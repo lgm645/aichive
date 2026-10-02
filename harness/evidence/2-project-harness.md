@@ -43,3 +43,45 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - observed: Existing locked installation succeeded. Harness passes on the repository and valid fixture; missing Outcome, broken local link, tracked environment file, adapter DB import and client DB import are rejected. All non-root locked package entries and forbidden tracked files are unchanged. Environment filename variants are ignored.
 - evidence: Focused checks executed locally; fixtures were outside the repository and removed after use.
 - limitations: A first Node-based fixture-copy attempt crashed before check results; native PowerShell fixture operations completed all six checks. No fixture helper/raw logs are committed. Typecheck/tests/build and Linux CI are still outstanding at this checkpoint. Existing action v7 tags were verified through authenticated read-only GitHub metadata.
+
+## Implementation remote checkpoint
+
+- recorded_at: 2026-10-02T15:15:11+09:00
+- subject_commit: 8c84f33c4159621b54d02773b91bfb61e2c1df5d
+- environment: Windows; Git
+- check: scoped implementation checkpoint
+- command: npm run check:harness; git diff --cached --check; git commit; git push origin chore/project-harness; git rev-parse HEAD; git ls-remote origin refs/heads/chore/project-harness
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-3, AC-5, AC-6
+- observed: Checker/templates/CI/bootstrap and checkpoint records committed; local/remote SHAs both 8c84f33c4159621b54d02773b91bfb61e2c1df5d.
+- evidence: https://github.com/lgm645/aichive/commit/8c84f33c4159621b54d02773b91bfb61e2c1df5d
+- limitations: Subsequent verification evidence is stored in a later metadata commit.
+
+## Windows verification
+
+- recorded_at: 2026-10-02T15:15:11+09:00
+- subject_commit: 8c84f33c4159621b54d02773b91bfb61e2c1df5d
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1
+- check: required local verification
+- command: npm run verify
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-3, AC-4, AC-5
+- observed: Harness validation and typecheck passed; existing tests passed 7/7 with zero failures/skips; Next 16.3.2 production build compiled successfully and retained dynamic feed/refresh/RSS/redirect routes. Tracked working tree remained clean after verification; forbidden files were unchanged.
+- evidence: Local observed verification on the stated commit; no full logs committed.
+- limitations: No real scraping, API/browser behavior, production database, deployment, capacity, or dependency audit was tested. The existing DB test used only its in-memory database.
+
+## Linux quality CI
+
+- recorded_at: 2026-10-02T15:15:11+09:00
+- subject_commit: 8c84f33c4159621b54d02773b91bfb61e2c1df5d
+- environment: GitHub Actions ubuntu-latest; pinned Node; explicit pglite/memory:// and empty DATABASE_URL; no production secrets
+- check: pull-request quality workflow and individual step conclusions
+- command: CI npm ci --no-audit --no-fund; npm run check:harness; npm run typecheck; npm test; npm run build; read-only run/job metadata inspection
+- result: PASS
+- exit_code: null (GitHub run/job/step conclusions are success)
+- acceptance_criteria: AC-3, AC-4
+- observed: Run 36972407145 and the quality job completed successfully; installation, harness, typecheck, tests, and build steps each have success conclusions.
+- evidence: https://github.com/lgm645/aichive/actions/runs/36972407145
+- limitations: This is quality verification, not deployment or production connectivity. Repository required-check settings were not changed.

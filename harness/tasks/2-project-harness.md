@@ -26,12 +26,12 @@
 
 - State: implementing
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: da167960bfc6f4deb2a6d525b3b0a078d34e432b (confirmed documentation milestone; fields describe confirmations known before this record's commit)
-- Last verified commit SHA: 36e44e5ef1ae2c6977865e8004e5cdd2afe98bef (read-only preflight only; application checks not yet run)
-- Last completed milestone: Narrow checker, Issue/PR/CI templates, and minimal bootstrap/runtime metadata corrections implemented; checker rejection fixtures and dependency/scope checks passed.
-- Next exact action: Push/confirm the implementation checkpoint, then run harness validation, typecheck, existing tests, and the safe production build on that commit; obtain the authorized fresh-context review.
+- Last remote checkpoint SHA: 8c84f33c4159621b54d02773b91bfb61e2c1df5d (confirmed implementation milestone; fields describe confirmations known before this record's commit)
+- Last verified commit SHA: 8c84f33c4159621b54d02773b91bfb61e2c1df5d (Windows harness/typecheck/7 tests/build and Linux quality CI passed)
+- Last completed milestone: Local safe verification and every required Linux CI step passed on the implementation checkpoint.
+- Next exact action: Finish the authorized fresh-context review, resolve any findings within allowed areas, update PR #1/evidence, and confirm the final remote checkpoint and CI head.
 - Blockers: none
-- Checks still required: Harness validation, typecheck, existing tests, safe production build, unchanged forbidden files/dependency versions, CI results if available, and fresh-context review.
+- Checks still required: Fresh-context review, any finding-specific rechecks, final scope/remote confirmation, and final-head CI.
 
 ## Implementation discoveries
 
