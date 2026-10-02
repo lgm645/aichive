@@ -226,3 +226,31 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - regression_additions: Parenthesized dynamic string/template imports; as-const/type-assertion/non-null/satisfies arguments; parenthesized/as/type-assertion/non-null/satisfies/instantiated require callees and as-const arguments; nested wrappers; .js/.jsx forbidden and allowed cases; normalized forbidden roots/descendants and allowed sibling/UI paths; unsupported text-file exclusion.
 - evidence: Exact named cases are retained in [the checker](../../scripts/check-harness.mjs); independent fixtures created real temporary source files, checked their own diagnostics/exit codes, and were removed.
 - limitations: This is the stated uncommitted snapshot, not a future-commit PASS. The checker covers direct static string/no-substitution template targets, not computed targets, aliases/symbol identity, or transitive dependencies. No production DB access, scraping, or deployment occurred. A separate final-head review remains required.
+
+## Committed wrapper/JavaScript repair and CI
+
+- recorded_at: 2026-10-02T17:22:05+09:00
+- subject_commit: ce83c2a8c75247a3ede420a4fbd069083543f81b; complete origin/main 932828fdc44bd4e07e557c70433adb308004496c...subject_commit range
+- environment: Windows Git checks; GitHub Actions pinned Node with isolated pglite/memory:// and empty DATABASE_URL
+- check: Commit-specific required quality checks, remote checkpoint, complete PR scope, and verified checker integrity
+- command: git commit; git push; git rev-parse HEAD; git ls-remote; git diff --check origin/main...HEAD; git rev-parse HEAD:scripts/check-harness.mjs; read-only CI run/job and PR metadata
+- result: PASS
+- exit_code: null (Git checks exited 0; CI job and all required steps concluded success)
+- acceptance_criteria: AC-2, AC-3, AC-4, AC-5, AC-6 checkpoint requirement
+- observed: Local/remote SHAs match ce83c2a8c75247a3ede420a4fbd069083543f81b. Run 36983514588 passed locked installation, harness including retained fixtures, typecheck, tests, and build. GitHub reports 24 PR files; the repair changed only four authorized files. Working tree is clean and checker blob remains 6bc0ac0496cf49ccd85ef86467595680bf5e8d70.
+- evidence: https://github.com/lgm645/aichive/actions/runs/36983514588
+- limitations: This is verified repair evidence, not READY_TO_MERGE. Later evidence-only metadata needs final-head CI confirmation; the separate final fresh-context review is not run here.
+
+## Final review after wrapper/JavaScript repair
+
+- recorded_at: 2026-10-02T17:22:05+09:00
+- subject_commit: ce83c2a8c75247a3ede420a4fbd069083543f81b; reviewer must use the newest remote HEAD after this metadata update is pushed
+- environment: Separate fresh-context reviewer requested by the human
+- check: Final complete-PR review and merge-readiness decision
+- command: NOT_RUN; stop and hand off complete origin/main...final remote HEAD
+- result: NOT_RUN
+- exit_code: null
+- acceptance_criteria: AC-6 final-review requirement
+- observed: Both supplied checker defects are repaired and required checks passed. No final independent review or READY_TO_MERGE decision is asserted by the implementer.
+- evidence: Updated task/evidence with the retained named fixture inventory in scripts/check-harness.mjs.
+- limitations: Direct literals only; no computed-target, alias/symbol-identity, or transitive analysis. Production access, scraping, deployment, and merge remain outside this repair.

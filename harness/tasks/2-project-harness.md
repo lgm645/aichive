@@ -27,14 +27,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: f435f30e4717807cb0e4b7fb00b2eb620e3bb516 (confirmed reviewed head before this repair; fields describe confirmations known before this record's commit)
-- Last verified commit SHA: f435f30e4717807cb0e4b7fb00b2eb620e3bb516 (prior CI passed; the subsequent final audit identified two IMPORTANT checker defects)
-- Last completed milestone: Both checker findings repaired; 52 retained fixtures, 29 independent adversarial cases, 15 existing disposable checks, all required individual commands and verify passed. Complete PR scope remains 24 approved files; immutable/forbidden paths and dependency versions are preserved.
-- Next exact action: Commit/push the four allowed repair files, confirm remote SHA and repair-head CI, record commit-specific results, push final evidence, confirm final-head CI, then stop for review.
+- Last remote checkpoint SHA: ce83c2a8c75247a3ede420a4fbd069083543f81b (confirmed wrapper/JavaScript repair milestone; fields describe confirmations known before this record's commit)
+- Last verified commit SHA: ce83c2a8c75247a3ede420a4fbd069083543f81b (all required Linux CI steps passed; same checker blob passed 52 retained/29 adversarial/15 existing disposable cases and required safe Windows commands)
+- Last completed milestone: The two supplied IMPORTANT checker findings are repaired and the repair is remotely recoverable. Required local verification and commit-specific CI passed; complete approved PR scope remains exactly 24 files.
+- Next exact action: A separate fresh-context reviewer audits fetched origin/main...the newest remote chore/project-harness HEAD with the complete 24-file contract and evidence. Stop implementation after final remote/CI confirmation; do not merge or claim READY_TO_MERGE.
 - Blockers: none
-- Checks still required: Remote checkpoints and commit-specific repair/final-head CI confirmation; separate final fresh-context review. Required local checks passed on the explicit uncommitted snapshot in evidence. No merge authorization or READY_TO_MERGE claim is granted.
+- Checks still required: Confirm the later evidence-only checkpoint's remote SHA and final-head CI; separate final fresh-context review and human decision. The implementer has not established merge readiness. No merge authorization is granted.
 
 ## Complete approved PR scope
 
