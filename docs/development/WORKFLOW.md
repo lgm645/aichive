@@ -87,6 +87,8 @@ Explicit driver/memory settings override any Next-loaded local database configur
 
 Every harness check, including CI, runs deterministic, in-memory boundary fixtures for exact forbidden directory roots and descendants. Use `npm run check:harness -- --fixtures` to list each fixture result. These fixtures share the checker guard and do not write or execute application source files.
 
+Boundary checking scans `.ts`, `.tsx`, `.js`, and `.jsx` under `src`. Direct dynamic `import()` and `require()` targets remain static string/no-substitution template literals after transparent parentheses and TypeScript wrappers are removed from callees/arguments. Relative paths are normalized before matching roots/descendants. This remains a direct literal-import guard, not variable/concatenation evaluation, alias/symbol resolution, or transitive dependency analysis.
+
 Dependency advisories are triaged in scoped follow-up work. Do not upgrade dependencies or claim a current audit PASS from historical output. Whether an audit becomes a required check is a reviewed policy decision; any exception follows [security rules](../security/RULES.md).
 
 ## Evidence format

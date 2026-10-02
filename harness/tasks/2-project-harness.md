@@ -8,7 +8,7 @@
 - Base commit: 36e44e5ef1ae2c6977865e8004e5cdd2afe98bef
 - PR review base: origin/main at 932828fdc44bd4e07e557c70433adb308004496c; evaluate the complete origin/main...HEAD range, including approved pre-harness additions. The implementation base above does not limit PR scope.
 - Approved pre-harness artifact: docs/CHATGPT_HANDOFF_2026-09-22.md was deliberately added in 36e44e5 as a historical/bootstrap artifact and is approved to remain in PR #1. Its contents are immutable during harness work. It is optional historical context, excluded from mandatory reading and current source-of-truth status.
-- Current repair scope: scripts/check-harness.mjs; this task contract; harness/evidence/2-project-harness.md; relevant harness/process documentation when necessary; PR scope description. No product/application changes.
+- Current repair scope: Fix only the transparent-AST-wrapper and .js/.jsx scan findings from reviewed HEAD f435f30e4717807cb0e4b7fb00b2eb620e3bb516. Allowed files: scripts/check-harness.mjs; this task contract; harness/evidence/2-project-harness.md; docs/development/WORKFLOW.md only for enforced-rule clarification. No product/application changes.
 - Dependencies: Existing Git access; Node 24.11.1; npm and the existing lockfile. No production infrastructure.
 - Allowed modification areas: AGENTS.md; .node-version; .agent/PLANS.md; docs/PROJECT_STATE.md; docs/product/SPEC.md; docs/architecture/OVERVIEW.md; docs/database/RULES.md; docs/security/RULES.md; docs/development/WORKFLOW.md; docs/decisions/0001-project-harness.md; harness/tasks/; harness/evidence/; scripts/check-harness.mjs; .github/ISSUE_TEMPLATE/task.yml; .github/pull_request_template.md; .github/workflows/ci.yml. Only necessary factual/metadata corrections in README.md, DEPLOY.md, .gitignore, .env.example, package.json, and package-lock.json.
 - Forbidden modification areas: src/**; db/schema.sql; tests/**; .github/workflows/scrape.yml; UI/CSS; vercel.json; next.config.mjs; tsconfig.json; docker-compose.yml; .claude/launch.json; docs/CHATGPT_HANDOFF_2026-09-22.md; dependency versions; secrets; hosting/database configuration.
@@ -20,21 +20,21 @@
   - AC-4: Harness validation, typecheck, existing tests, and a safe production build have actual recorded outcomes; no historical result is presented as a new PASS.
   - AC-5: All 24 files in the complete PR are intentionally approved: 23 harness/bootstrap documentation/tooling changes plus the immutable pre-harness historical artifact. Forbidden tracked files and dependency versions are unchanged by harness work; no secrets or raw full logs are committed.
   - AC-6: Meaningful milestones are committed, pushed, and confirmed against remote SHAs; the final state receives a fresh-context review.
-- Required verification: npm run check:harness -- --fixtures and disposable checker fixtures covering exact forbidden directory roots and descendants; npm run check:harness; npm run typecheck; npm test; npm run build with DB_DRIVER=pglite, PGLITE_DATA=memory://, and DATABASE_URL unset/empty; git diff --check; complete origin/main...HEAD scope/lockfile review and historical-artifact immutability; remote SHA comparison; fresh-context final audit.
+- Required verification: All retained fixtures plus independent disposable adversarial cases for transparent import/require wrappers, .ts/.tsx/.js/.jsx coverage, forbidden roots/descendants, normalized relative paths, and allowed server/client imports; npm run check:harness; npm run typecheck; npm test; npm run build; npm run verify with DB_DRIVER=pglite, PGLITE_DATA=memory://, and DATABASE_URL unset/empty; git diff --check origin/main...HEAD; complete 24-file PR scope/lockfile and historical-immutability review; commit/push, remote SHA and final-head CI confirmation; then stop for a separate fresh-context review. Do not claim READY_TO_MERGE.
 - Approval boundaries: Stop if a forbidden-area change, product-scope change, new architectural decision, or production access becomes necessary. Commit/push scoped checkpoints is authorized. Do not merge or change hosting/database settings.
 - ExecPlan: none; this task has bounded, independent milestones and the contract/checkpoint below provides the continuation sequence.
 - Evidence: ../evidence/2-project-harness.md
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: cd02056c19eace6ed1eba9d070350c5a1d5a74a9 (confirmed repair milestone; fields describe confirmations known before this record's commit)
-- Last verified commit SHA: cd02056c19eace6ed1eba9d070350c5a1d5a74a9 (Linux harness/typecheck/tests/build steps passed; the same checker blob passed Windows fixtures and safe verify before commit)
-- Last completed milestone: The scope attribution and directory-root findings are repaired. All required local checks and repair-head CI passed; GitHub and local full-range checks confirm the complete 24-file approved PR and immutable historical artifact.
-- Next exact action: A separate fresh-context reviewer audits fetched origin/main...the newest remote chore/project-harness HEAD with this contract/evidence and all 24 files. Stop implementation here; do not merge.
+- Last remote checkpoint SHA: f435f30e4717807cb0e4b7fb00b2eb620e3bb516 (confirmed reviewed head before this repair; fields describe confirmations known before this record's commit)
+- Last verified commit SHA: f435f30e4717807cb0e4b7fb00b2eb620e3bb516 (prior CI passed; the subsequent final audit identified two IMPORTANT checker defects)
+- Last completed milestone: Both checker findings repaired; 52 retained fixtures, 29 independent adversarial cases, 15 existing disposable checks, all required individual commands and verify passed. Complete PR scope remains 24 approved files; immutable/forbidden paths and dependency versions are preserved.
+- Next exact action: Commit/push the four allowed repair files, confirm remote SHA and repair-head CI, record commit-specific results, push final evidence, confirm final-head CI, then stop for review.
 - Blockers: none
-- Checks still required: Confirm the later evidence-only checkpoint's remote SHA and CI; separate final-head merge-readiness audit and human approval. Known repair findings are resolved; a final zero-BLOCKER/zero-IMPORTANT verdict is not yet independently established. No merge authorization is granted.
+- Checks still required: Remote checkpoints and commit-specific repair/final-head CI confirmation; separate final fresh-context review. Required local checks passed on the explicit uncommitted snapshot in evidence. No merge authorization or READY_TO_MERGE claim is granted.
 
 ## Complete approved PR scope
 
@@ -75,3 +75,4 @@ Evaluate `git diff origin/main...HEAD`, not only the implementation range beginn
 - Existing PR #1 targets chore/project-harness -> main and is reused. Required CI is an independent pull-request quality workflow; existing scrape.yml is unchanged.
 - The fresh-context reviewer identified a static template-literal dependency-check bypass. The checker now recognizes direct static import/require targets, including import options; application files were not changed.
 - 2026-10-02: The final merge-readiness audit identified incomplete PR scope attribution and an exact-directory-root bypass. Human approval explicitly includes the historical artifact in the complete 24-file PR without permitting edits. Repair review must use origin/main...HEAD; a separate final-head audit remains required after pushing.
+- 2026-10-02: The audit of f435f30 found transparent-expression wrapper bypasses and omitted .js/.jsx scanning. The repair normalizes dynamic import/require callee and argument ASTs and shares extension selection between production scanning and retained fixtures. The checker remains limited to direct static-literal targets; computed/aliased/transitive targets are outside its v1 checks.

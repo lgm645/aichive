@@ -197,3 +197,32 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - observed: The two supplied scope/root-guard findings are resolved by the repair and observed checks. No additional BLOCKER/IMPORTANT finding was identified during implementation verification; an independent final verdict has not been established.
 - evidence: Updated task contract and PR scope/evidence links are the handoff.
 - limitations: Stop after confirming the final push and report so a separate reviewer can audit the new HEAD. No merge or deployment authorization is granted.
+
+## Wrapper and JavaScript/JSX findings independently reproduced
+
+- recorded_at: 2026-10-02T17:17:26+09:00
+- subject_commit: f435f30e4717807cb0e4b7fb00b2eb620e3bb516
+- environment: Windows; Node 24.11.1; disposable repository outside the checkout; no application execution
+- check: Independent adversarial file fixtures against the reviewed checker
+- command: Disposable PowerShell adversarial suite invoking the real checker once per source-file case
+- result: FAIL
+- exit_code: 1
+- acceptance_criteria: AC-3
+- observed: 19 of 29 cases failed their expected rejection: 15 transparent-wrapper variants and four .js/.jsx cases were accepted. All five reported call forms were reproduced. Direct root/descendant checks and representative allowed cases retained their prior behavior.
+- evidence: Case-specific exit/own-source diagnostic assertions observed locally; fixture copies removed.
+- limitations: This records defects in the reviewed HEAD, not the repair result. No raw logs or temporary helpers are committed.
+
+## Wrapper and four-extension repair local verification
+
+- recorded_at: 2026-10-02T17:17:26+09:00
+- subject_commit: f435f30e4717807cb0e4b7fb00b2eb620e3bb516 plus the four authorized uncommitted repair files; checker blob 6bc0ac0496cf49ccd85ef86467595680bf5e8d70
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1
+- check: Retained/independent regression coverage, allowed behavior, required verification, and complete PR scope
+- command: node --check scripts/check-harness.mjs; npm run check:harness -- --fixtures; 29-case independent adversarial suite; 15-case existing disposable suite; npm run check:harness; npm run typecheck; npm test; npm run build; npm run verify; git diff --check origin/main...HEAD; git diff --check; complete 24-path allowlist, forbidden-path, immutable-blob and dependency comparisons
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-2, AC-3, AC-4, AC-5
+- observed: All 52 retained fixtures (28 additions), 29 independent adversarial cases, and 15 existing disposable checks passed. Dynamic import/require use one AST unwrapping helper for both callees and arguments. Production and retained fixtures share extension selection for .ts/.tsx/.js/.jsx. Individual and combined verification passed; tests passed 7/7 with no failures/skips and both safe builds succeeded. Complete PR remains exactly 24 approved paths, with historical blob e0ecf5b8dca3e2dc7dfe43f88a976af67b905416, forbidden areas, and dependency versions unchanged.
+- regression_additions: Parenthesized dynamic string/template imports; as-const/type-assertion/non-null/satisfies arguments; parenthesized/as/type-assertion/non-null/satisfies/instantiated require callees and as-const arguments; nested wrappers; .js/.jsx forbidden and allowed cases; normalized forbidden roots/descendants and allowed sibling/UI paths; unsupported text-file exclusion.
+- evidence: Exact named cases are retained in [the checker](../../scripts/check-harness.mjs); independent fixtures created real temporary source files, checked their own diagnostics/exit codes, and were removed.
+- limitations: This is the stated uncommitted snapshot, not a future-commit PASS. The checker covers direct static string/no-substitution template targets, not computed targets, aliases/symbol identity, or transitive dependencies. No production DB access, scraping, or deployment occurred. A separate final-head review remains required.

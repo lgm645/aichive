@@ -103,6 +103,16 @@ try {
   fail("git", "cannot inspect tracked filenames; run from the repository root");
 }
 
+function unwrapExpression(node) {
+  while (node && (
+    ts.isParenthesizedExpression(node) || ts.isAsExpression(node) ||
+    ts.isTypeAssertionExpression(node) || ts.isNonNullExpression(node) ||
+    ts.isSatisfiesExpression(node) || ts.isExpressionWithTypeArguments(node) ||
+    ts.isPartiallyEmittedExpression(node)
+  )) node = node.expression;
+  return node;
+}
+
 function forbiddenDependencies(file, text) {
   const violations = [];
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
@@ -110,9 +120,12 @@ function forbiddenDependencies(file, text) {
   function inspect(node) {
     let specifier;
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) specifier = node.moduleSpecifier.text;
-    if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === "require"))) {
-      const argument = node.arguments[0];
-      if (argument && (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument))) specifier = argument.text;
+    if (ts.isCallExpression(node)) {
+      const callee = unwrapExpression(node.expression);
+      if (callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require")) {
+        const argument = unwrapExpression(node.arguments[0]);
+        if (argument && (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument))) specifier = argument.text;
+      }
     }
     if (specifier) {
       const target = specifier.startsWith(".") ? slash(path.relative(root, path.resolve(root, path.dirname(file), specifier))) : specifier;
@@ -129,8 +142,14 @@ function forbiddenDependencies(file, text) {
   return violations;
 }
 
-for (const file of files("src").filter((file) => /\.tsx?$/.test(file))) {
-  for (const specifier of forbiddenDependencies(file, read(file))) fail(file, `forbidden direct dependency: ${specifier}`);
+function inspectDependencyFiles(sourceFiles, readSource) {
+  return sourceFiles.filter((file) => /\.[jt]sx?$/.test(file)).flatMap((file) =>
+    forbiddenDependencies(file, readSource(file)).map((specifier) => ({ file, specifier }))
+  );
+}
+
+for (const { file, specifier } of inspectDependencyFiles(files("src"), read)) {
+  fail(file, `forbidden direct dependency: ${specifier}`);
 }
 
 // Deterministic AST-only fixtures share the production guard. No source files
@@ -166,9 +185,39 @@ function checkDependencyFixtures() {
     { name: "adapter database import", file: "src/sources/adapters/fixture.ts", text: 'import "../../lib/db";', expected: ["../../lib/db"] },
     { name: "adapter template database import", file: "src/sources/adapters/fixture.ts", text: 'import(`../../lib/db`);', expected: ["../../lib/db"] },
     { name: "client import options", file: clientFile, text: client('import("../../lib", { with: { type: "json" } });'), expected: ["../../lib"] },
+    { name: "parenthesized dynamic string", file: clientFile, text: client('import(("../../lib"));'), expected: ["../../lib"] },
+    { name: "parenthesized dynamic template", file: clientFile, text: client('import((`../../lib`));'), expected: ["../../lib"] },
+    { name: "dynamic as const", file: clientFile, text: client('import("../../lib" as const);'), expected: ["../../lib"] },
+    { name: "dynamic type assertion", file: "src/app/fixture/page.ts", text: client('import(<string>"../../lib");'), expected: ["../../lib"] },
+    { name: "dynamic non-null argument", file: clientFile, text: client('import("../../lib"!);'), expected: ["../../lib"] },
+    { name: "dynamic satisfies argument", file: clientFile, text: client('import("../../lib" satisfies string);'), expected: ["../../lib"] },
+    { name: "parenthesized require argument", file: clientFile, text: client('require(("../../lib"));'), expected: ["../../lib"] },
+    { name: "parenthesized require identifier", file: clientFile, text: client('(require)("../../lib");'), expected: ["../../lib"] },
+    { name: "require as const argument", file: clientFile, text: client('require("../../lib" as const);'), expected: ["../../lib"] },
+    { name: "require as callee", file: clientFile, text: client('(require as typeof require)("../../lib");'), expected: ["../../lib"] },
+    { name: "require type assertion callee", file: "src/app/fixture/page.ts", text: client('(<typeof require>require)("../../lib");'), expected: ["../../lib"] },
+    { name: "require non-null callee", file: clientFile, text: client('require!("../../lib");'), expected: ["../../lib"] },
+    { name: "require satisfies callee", file: clientFile, text: client('(require satisfies typeof require)("../../lib");'), expected: ["../../lib"] },
+    { name: "require instantiation callee", file: "src/app/fixture/page.ts", text: client('declare function require<T>(path: string): T; (require<string>)("../../lib");'), expected: ["../../lib"] },
+    { name: "nested wrappers and normalized descendant", file: clientFile, text: client('((require as typeof require)!)((("./../../lib/./db" as const)!));'), expected: ["./../../lib/./db"] },
+    { name: "js client static root", file: "src/app/fixture/page.js", text: client('import { getNotices } from "../../lib";'), expected: ["../../lib"] },
+    { name: "jsx client static descendant", file: "src/app/fixture/page.jsx", text: client('import "../../lib/db"; export default () => <div />;'), expected: ["../../lib/db"] },
+    { name: "js client wrapped dynamic import", file: "src/app/fixture/page.js", text: client('import(("../../sources"));'), expected: ["../../sources"] },
+    { name: "jsx client wrapped require", file: "src/app/fixture/page.jsx", text: client('(require)("../../scraper"); export default () => <div />;'), expected: ["../../scraper"] },
+    { name: "normalized forbidden root", file: clientFile, text: client('import "./../../lib/../lib";'), expected: ["./../../lib/../lib"] },
+    { name: "normalized forbidden descendant", file: clientFile, text: client('import "../../sources/./run";'), expected: ["../../sources/./run"] },
+    { name: "allowed normalized sibling", file: clientFile, text: client('import("../../lib/../library");'), expected: [] },
+    { name: "allowed normalized client UI", file: clientFile, text: client('(require)(("../../lib/../app/components"));'), expected: [] },
+    { name: "allowed wrapped server import", file: "src/app/fixture/page.ts", text: 'import(("../../sources"));', expected: [] },
+    { name: "allowed js server import", file: "src/app/fixture/page.js", text: 'import "../../sources/run";', expected: [] },
+    { name: "allowed js client wrapped UI", file: "src/app/fixture/page.js", text: client('require(("../components"));'), expected: [] },
+    { name: "allowed jsx client UI", file: "src/app/fixture/page.jsx", text: client('import "../components"; export default () => <div />;'), expected: [] },
+    { name: "unsupported text asset skipped", file: "src/app/fixture/asset.txt", text: client('import "../../lib";'), expected: [] },
   );
   for (const fixture of fixtures) {
-    const actual = forbiddenDependencies(fixture.file, fixture.text);
+    const parsed = ts.createSourceFile(fixture.file, fixture.text, ts.ScriptTarget.Latest, true);
+    if (parsed.parseDiagnostics.length) { fail(`fixture/${fixture.name}`, "fixture syntax is invalid"); continue; }
+    const actual = inspectDependencyFiles([fixture.file], () => fixture.text).map(({ specifier }) => specifier);
     if (JSON.stringify(actual) !== JSON.stringify(fixture.expected)) fail(`fixture/${fixture.name}`, `expected ${JSON.stringify(fixture.expected)}, observed ${JSON.stringify(actual)}`);
     else if (process.argv.includes("--fixtures")) console.log(`PASS fixture: ${fixture.name}`);
   }
