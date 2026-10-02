@@ -1,0 +1,29 @@
+name: Development task
+description: Propose a scoped AICHIVE outcome and link its repository task contract.
+title: "<type>: <outcome>"
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and intended outcome
+      description: Describe the user need or maintenance problem. Do not claim implementation is complete.
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: Product requirement or approved decision
+      description: Link the relevant specification/decision; identify any human decision still needed.
+    validations:
+      required: true
+  - type: input
+    id: contract
+    attributes:
+      label: Task contract
+      description: After Issue creation, link harness/tasks/<this-issue>-<slug>.md. The contract owns acceptance criteria and modification boundaries.
+      placeholder: "Pending Issue number; add the repository link before implementation"
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Initial constraints or dependencies
+      description: Intake notes only; move the accepted contract to the repository and link it here instead of maintaining two copies.

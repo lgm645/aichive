@@ -1,0 +1,40 @@
+name: Harness quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harness-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Harness, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DB_DRIVER: pglite
+      PGLITE_DATA: memory://
+      DATABASE_URL: ""
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check:harness
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+# No production secrets, database services/init CLI, deployment, or real scraping.
+# Maintainers configure required checks separately; committing YAML does not do so.
