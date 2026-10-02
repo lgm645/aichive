@@ -1,0 +1,43 @@
+# Architecture overview
+
+This document owns code boundaries and architecture, not product priorities, database policy, or branch progress. Current code basis: `932828fdc44bd4e07e557c70433adb308004496c`.
+
+## Current architecture
+
+- `src/app`: Next App Router, server-rendered notice feed, refresh/RSS/redirect Route Handlers, two client components.
+- `src/lib/loadFeed.ts` -> `queries.ts` -> `db.ts`: parameters, cached reads, and persistence.
+- `src/scraper`: schema/collection CLI entry points.
+- `src/sources/run.ts`: collection orchestration shared by CLI and refresh API.
+- `src/sources/config.ts`, `registry.ts`, `adapters/`: source configuration, adapter lookup, HTML-to-notice parsing.
+- `src/lib/types.ts`, `normalize.ts`, `http.ts`, `logger.ts`: shared contracts and utilities.
+
+Web refresh writes to the database; refresh status can initialize metadata. The web application is therefore not strictly read-only. Cached reads and ingestion share the database but ordinary feed reads do not require live scraping.
+
+## Approved direction: modular monolith
+
+Keep one repository and cohesive deployment/application code. Introduce logical modules only as approved feature tasks need them; harness setup does not move code or create empty module directories.
+
+| Future module | Ownership |
+| --- | --- |
+| auth | Identity/session integration and permission decisions |
+| notices | Notice contracts, retrieval, ingestion persistence and feed behavior |
+| qna | Questions, answers, acceptance/helpful and moderation behavior |
+| timetable | Schedule data and timetable behavior |
+| admin | Authorized administrative use cases calling feature services |
+| platform | Database driver, HTTP, environment, logging infrastructure |
+| existing adapters | Source-specific fetching/parsing emitting notice contracts |
+
+Allowed direction: Next server composition -> feature public interfaces -> platform. Q&A/timetable may use auth public contracts. Admin may call feature public interfaces. Collection orchestration may use adapters and notices persistence. Adapters use notice contracts/platform HTTP, never persistence directly. Platform must not depend on feature modules; features must not depend on Next routes or another feature's internal tables/files. Client components must not import server/credential/database implementations.
+
+## Enforced v1 boundaries
+
+Only rules already compatible with current code are checked:
+
+1. `src/lib` does not import `src/app`, `src/sources`, or `src/scraper`.
+2. `src/sources` does not import `src/app` or `src/scraper`.
+3. Adapters do not import `src/lib/db`, `src/lib/queries`, or `src/lib/loadFeed`.
+4. Client components do not import `src/lib`, `src/sources`, `src/scraper`, or direct database packages.
+
+Existing exception: the server `src/app/api/refresh/route.ts` calls source orchestration. It is explicitly allowed; no refactor is required by the harness. The checker is a simple direct-import guard, not transitive dependency analysis or a general linter.
+
+New architectural decisions need approval and an ADR. See [database rules](../database/RULES.md), [security rules](../security/RULES.md), and [harness decision](../decisions/0001-project-harness.md).
