@@ -85,3 +85,31 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - observed: Run 36972407145 and the quality job completed successfully; installation, harness, typecheck, tests, and build steps each have success conclusions.
 - evidence: https://github.com/lgm645/aichive/actions/runs/36972407145
 - limitations: This is quality verification, not deployment or production connectivity. Repository required-check settings were not changed.
+
+## Fresh-context review and reproduced finding
+
+- recorded_at: 2026-10-02T15:21:34+09:00
+- subject_commit: f6bd187f66a2398c4059da8931b60a4eaad78615; implementation range 36e44e5..8c84f33
+- environment: Authorized separate read-only reviewer; no implementation conversation; repository contract/docs/diff/evidence only
+- check: Fresh-context scope, recovery, safety, and checker review
+- command: Read-only repository review; disposable adapter static-template import fixture
+- result: FAIL
+- exit_code: 1 (fixture expected rejection, but the original checker accepted the forbidden import)
+- acceptance_criteria: AC-3, AC-5, AC-6
+- observed: One P2 finding: a no-substitution template literal in dynamic import/require bypassed the direct-dependency guard. The adapter fixture reproduced it. No other actionable findings; forbidden scope and dependency versions remained preserved.
+- evidence: Review and reproduction observed locally; no raw logs committed.
+- limitations: This records the original finding, not the later repair or final-head review outcome.
+
+## Focused checker repair verification
+
+- recorded_at: 2026-10-02T15:21:34+09:00
+- subject_commit: f6bd187f66a2398c4059da8931b60a4eaad78615 plus the scoped uncommitted checker repair
+- environment: Windows; Node 24.11.1; disposable fixtures outside the repository
+- check: Static import/require guard repair and existing checker behavior
+- command: node --check scripts/check-harness.mjs; npm run check:harness; disposable PowerShell fixture checks; git diff --check
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-3, AC-5
+- observed: Checker syntax/repository validation passed. All twelve fixture checks passed, including adapter/client template imports, template requires, and import options. Fixtures were removed; no application files or tracked tests changed.
+- evidence: Focused checks observed locally; no fixture helpers/full logs committed.
+- limitations: The repair still requires its focused review and Linux CI. Earlier Windows application checks remain attributed to 8c84f33.
