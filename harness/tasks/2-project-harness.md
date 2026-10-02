@@ -27,14 +27,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: 6d0b983df72ba332dc5756c6905e3c896a3457b4 (confirmed before this repair; fields describe confirmations known before this record's commit)
-- Last verified commit SHA: 6d0b983df72ba332dc5756c6905e3c896a3457b4 (prior final-head Linux CI passed; later final audit identified scope attribution and directory-root guard issues)
-- Last completed milestone: Root guard repair passed 24 retained boundary fixtures, 15 disposable checks, and safe harness/typecheck/7 tests/build verification. The complete 24-file PR scope, historical immutability, and unchanged dependency versions were verified.
-- Next exact action: Commit/push the four authorized repair files, confirm remote SHA and repair-head CI, record commit-specific results, then stop for a separate final-head audit.
+- Last remote checkpoint SHA: cd02056c19eace6ed1eba9d070350c5a1d5a74a9 (confirmed repair milestone; fields describe confirmations known before this record's commit)
+- Last verified commit SHA: cd02056c19eace6ed1eba9d070350c5a1d5a74a9 (Linux harness/typecheck/tests/build steps passed; the same checker blob passed Windows fixtures and safe verify before commit)
+- Last completed milestone: The scope attribution and directory-root findings are repaired. All required local checks and repair-head CI passed; GitHub and local full-range checks confirm the complete 24-file approved PR and immutable historical artifact.
+- Next exact action: A separate fresh-context reviewer audits fetched origin/main...the newest remote chore/project-harness HEAD with this contract/evidence and all 24 files. Stop implementation here; do not merge.
 - Blockers: none
-- Checks still required: Remote repair checkpoint and repair/final-head CI confirmation; separate final-head merge-readiness audit and human approval. Required local repair checks passed on the explicit uncommitted snapshot in evidence. No merge authorization is granted.
+- Checks still required: Confirm the later evidence-only checkpoint's remote SHA and CI; separate final-head merge-readiness audit and human approval. Known repair findings are resolved; a final zero-BLOCKER/zero-IMPORTANT verdict is not yet independently established. No merge authorization is granted.
 
 ## Complete approved PR scope
 

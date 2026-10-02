@@ -169,3 +169,31 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - observed: All 24 complete-PR paths match the explicitly approved contract list. The historical file was added only by 36e44e5 and retains blob e0ecf5b8dca3e2dc7dfe43f88a976af67b905416. It is approved pre-harness/bootstrap context, immutable, excluded from mandatory reading, and non-authoritative. Application/configuration forbidden paths, dependency ranges, and non-root locked entries are unchanged against origin/main.
 - evidence: The contract contains the complete path list; historical Git blob equality and full-range scope comparison observed locally.
 - limitations: Scope verification is not an independent final merge-readiness audit. The separate reviewer must inspect the new final remote HEAD after this repair is pushed.
+
+## Committed directory-root repair checkpoint and CI
+
+- recorded_at: 2026-10-02T16:23:23+09:00
+- subject_commit: cd02056c19eace6ed1eba9d070350c5a1d5a74a9; complete PR range origin/main 932828fdc44bd4e07e557c70433adb308004496c...subject_commit
+- environment: Windows Git/scope checks; GitHub Actions pinned Node with pglite/memory:// and empty DATABASE_URL
+- check: Remote recovery, commit-specific required CI, complete GitHub/local PR scope, and clean working tree
+- command: git commit; git push; git rev-parse HEAD; git ls-remote; git diff --check origin/main...HEAD; authenticated read-only PR files and CI run/job metadata
+- result: PASS
+- exit_code: null (Git checks exited 0; CI job and every required step concluded success)
+- acceptance_criteria: AC-2, AC-3, AC-4, AC-5, AC-6 remote-checkpoint requirement
+- observed: Local and remote SHAs match cd02056c19eace6ed1eba9d070350c5a1d5a74a9. Run 36978195816 passed locked install, harness (including retained boundary fixtures), typecheck, tests, and build. GitHub reports exactly 24 changed files matching the contract list and base 932828f. The repair commit changed only the four authorized files; working tree was clean and complete-PR diff check passed.
+- evidence: https://github.com/lgm645/aichive/actions/runs/36978195816
+- limitations: Later changes to task/evidence metadata require their own final-head CI. This is verification and scope evidence, not the independent final merge-readiness audit.
+
+## Separate final-head merge-readiness audit
+
+- recorded_at: 2026-10-02T16:23:23+09:00
+- subject_commit: cd02056c19eace6ed1eba9d070350c5a1d5a74a9; the reviewer must audit the newest remote HEAD after this evidence-only update is pushed
+- environment: Separate fresh-context reviewer requested by the human; not run by the implementer in this repair turn
+- check: Complete-PR zero-BLOCKER/zero-IMPORTANT final audit
+- command: NOT_RUN; hand off origin/main...final remote HEAD with the complete 24-file scope
+- result: NOT_RUN
+- exit_code: null
+- acceptance_criteria: AC-6 final-review requirement
+- observed: The two supplied scope/root-guard findings are resolved by the repair and observed checks. No additional BLOCKER/IMPORTANT finding was identified during implementation verification; an independent final verdict has not been established.
+- evidence: Updated task contract and PR scope/evidence links are the handoff.
+- limitations: Stop after confirming the final push and report so a separate reviewer can audit the new HEAD. No merge or deployment authorization is granted.
