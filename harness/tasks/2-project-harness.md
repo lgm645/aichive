@@ -26,10 +26,10 @@
 
 - State: implementing
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: 36e44e5ef1ae2c6977865e8004e5cdd2afe98bef
+- Last remote checkpoint SHA: da167960bfc6f4deb2a6d525b3b0a078d34e432b (confirmed documentation milestone; fields describe confirmations known before this record's commit)
 - Last verified commit SHA: 36e44e5ef1ae2c6977865e8004e5cdd2afe98bef (read-only preflight only; application checks not yet run)
-- Last completed milestone: Canonical harness documents, task template, and preflight evidence created; staged scope/whitespace checked.
-- Next exact action: Confirm the documentation checkpoint push, then add the narrow checker, Issue/PR/CI templates, and approved bootstrap corrections.
+- Last completed milestone: Narrow checker, Issue/PR/CI templates, and minimal bootstrap/runtime metadata corrections implemented; checker rejection fixtures and dependency/scope checks passed.
+- Next exact action: Push/confirm the implementation checkpoint, then run harness validation, typecheck, existing tests, and the safe production build on that commit; obtain the authorized fresh-context review.
 - Blockers: none
 - Checks still required: Harness validation, typecheck, existing tests, safe production build, unchanged forbidden files/dependency versions, CI results if available, and fresh-context review.
 
@@ -39,3 +39,5 @@
 - Current main and the baseline tag point to 932828fdc44bd4e07e557c70433adb308004496c. This branch initially differs only by the historical handoff document.
 - Git transport works. The connected GitHub app cannot resolve this repository, but the existing Git authentication can access its metadata without displaying credentials.
 - Current code permits public manual collection and runtime metadata DDL. This task documents the facts without changing the implementation.
+- The human authorized a separate read-only fresh-context reviewer. Provide repository, contract, commit range, and evidence without implementation chat history.
+- Existing PR #1 targets chore/project-harness -> main and is reused. Required CI is an independent pull-request quality workflow; existing scrape.yml is unchanged.

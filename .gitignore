@@ -10,9 +10,8 @@
 next-env.d.ts
 
 # env (로컬 비밀값)
-.env
-.env.local
-.env*.local
+.env*
+!.env.example
 
 # PGlite 로컬 DB 데이터
 /.pgdata

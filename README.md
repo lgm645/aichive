@@ -3,26 +3,32 @@
 경북대학교·한국장학재단의 여러 공지 게시판을 자동 수집해 **한 화면에서 최신순으로** 모아보는 웹 서비스.
 
 - **수집기(scraper)** 가 각 게시판을 긁어 DB 에 `upsert` 하고,
-- **웹앱(Next.js)** 은 DB 만 읽어 통합 피드를 보여준다.
+- **웹앱(Next.js)** 은 DB에서 통합 피드를 조회하며, 수동 새로고침 API는 수집·저장도 수행한다.
 - 둘은 DB 로 느슨하게 연결되어, **수집기가 죽어도 웹은 계속 동작**한다.
 
 > 현재 상태: **MVP 동작 + 확장 일부 완료.** 5개 어댑터(`gnuboard`·`knu-wbbs`·`see`·`home-knu-cms`·`kosaf`)로
 > **11개 게시판**을 수집 → 저장(멱등) → 통합 피드(필터·검색·새 글·모바일) 까지 동작.
 > **RSS 피드**(`/feed.xml`)와 **GitHub Actions 주기 수집**도 포함. 크누큐브는 로그인 벽이라 보류.
 
+AICHIVE 개발은 [AGENTS.md](AGENTS.md)와 [개발·검증·복구 절차](docs/development/WORKFLOW.md)에서 시작한다.
+승인된 제품 범위는 [SPEC](docs/product/SPEC.md), main/배포 상태는 [PROJECT_STATE](docs/PROJECT_STATE.md)에서 관리한다.
+notice_all 운영 인프라는 별도이며 AICHIVE는 격리된 개발 인프라와 이후 자체 운영 환경을 사용한다.
+
 ---
 
 ## 1. 사전 준비
 
-- **Node.js 20.9+** — GitHub Actions 운영 수집은 Node.js 24를 사용한다.
+- **Node.js 24** — 저장소 초기 버전은 `.node-version`을 따른다. GitHub Actions 기존 수집도 Node.js 24를 사용한다.
 - 로컬 DB 는 **PGlite(임베디드 Postgres)** 라 Docker·외부 DB 가 **필요 없다**.
   데이터는 프로젝트 안 `.pgdata/` 디렉터리에 파일로 저장된다.
 
 ## 2. 빠른 시작
 
 ```bash
-# 0) 의존성 (.env 는 이미 PGlite 로 설정돼 있음)
-npm install
+# 0) 잠금 파일 기준 의존성 설치; 새 clone에서만 환경 예제 복사
+npm ci
+test -f .env || cp .env.example .env
+# DB_DRIVER=pglite와 로컬 DB 대상 확인. 운영 접속 문자열을 사용하지 않는다.
 
 # 1) 테이블 생성
 npm run db:init
@@ -58,6 +64,9 @@ npm run db:init && npm run scrape:cse && npm run dev
 |---|---|
 | `npm run dev` | Next.js 개발 서버 (통합 피드) |
 | `npm run build` / `npm run start` | 프로덕션 빌드 / 실행 |
+| `npm test` / `npm run typecheck` | 기존 자동 테스트 / TypeScript 검사 |
+| `npm run check:harness` | 하네스 구조·계약·링크·추적 파일·간단 의존 경계 검사 |
+| `npm run verify` | [안전한 비운영 환경](docs/development/WORKFLOW.md)에서 하네스·타입·테스트·빌드 검사 |
 | `npm run db:init` | `db/schema.sql` 적용 (멱등) |
 | `npm run scrape:cse` | 컴퓨터학부만 수집 |
 | `npm run scrape` | `enabled` 인 모든 소스 수집 |
@@ -88,7 +97,7 @@ src/
   app/
     page.tsx          # 통합 피드 (필터/검색/새 글/페이지네이션)
     feed.xml/route.ts # RSS 2.0 피드
-    components/        # Filters, NewSinceController
+    components/        # RefreshButton, NewSinceController
 db/schema.sql         # notices 테이블 + 인덱스
 .github/workflows/scrape.yml  # 주기 수집 cron
 docker-compose.yml    # (선택) 로컬 Postgres
