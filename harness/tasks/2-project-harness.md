@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/project-harness
-- Last remote checkpoint SHA: f6bd187f66a2398c4059da8931b60a4eaad78615 (confirmed verification-evidence milestone; fields describe confirmations known before this record's commit)
-- Last verified commit SHA: 8c84f33c4159621b54d02773b91bfb61e2c1df5d (Windows harness/typecheck/7 tests/build and Linux quality CI passed)
-- Last completed milestone: Fresh-context review completed; its static-template import finding was reproduced and repaired. Repository harness and twelve disposable fixture checks passed.
-- Next exact action: Push the checker repair, obtain the focused read-only review, inspect repair-head CI, update PR #1/evidence, and confirm the final remote checkpoint and CI head.
+- Last remote checkpoint SHA: 2bf65f4c6cbd3ce07e6bef7d8d336f0400910eba (confirmed repair milestone; fields describe confirmations known before this record's commit)
+- Last verified commit SHA: 2bf65f4c6cbd3ce07e6bef7d8d336f0400910eba (Linux harness/typecheck/tests/build passed; focused read-only repair review approved; Windows application checks remain attributed to 8c84f33)
+- Last completed milestone: All harness acceptance criteria verified; the fresh-context review finding is resolved, its repair is approved, and repair-head CI passed every required step.
+- Next exact action: Review PR #1 with the task/evidence and latest-head quality checks; obtain human merge approval before merging. Confirm the final evidence-only checkpoint's remote SHA and CI after push.
 - Blockers: none
-- Checks still required: Focused review of the repair, repair/final-head CI, and final scope/remote confirmation.
+- Checks still required: Latest-head quality CI and remote confirmation for the evidence-only checkpoint; human PR approval before merge. No implementation checks remain outstanding on the last verified commit. Merge/release verification is separate.
 
 ## Implementation discoveries
 

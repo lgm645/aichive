@@ -113,3 +113,17 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - observed: Checker syntax/repository validation passed. All twelve fixture checks passed, including adapter/client template imports, template requires, and import options. Fixtures were removed; no application files or tracked tests changed.
 - evidence: Focused checks observed locally; no fixture helpers/full logs committed.
 - limitations: The repair still requires its focused review and Linux CI. Earlier Windows application checks remain attributed to 8c84f33.
+
+## Repair checkpoint, review, CI, and final scope
+
+- recorded_at: 2026-10-02T15:25:42+09:00
+- subject_commit: 2bf65f4c6cbd3ce07e6bef7d8d336f0400910eba
+- environment: Windows Git/scope checks; authorized read-only reviewer; GitHub Actions with isolated memory DB configuration
+- check: Remote repair checkpoint, finding resolution, all required CI steps, and final approved scope
+- command: git push; git rev-parse HEAD; git ls-remote; focused read-only review of f6bd187..2bf65f4; read-only CI run/job metadata; base/head file allowlist and non-root lockfile/dependency-range comparison; git diff --check
+- result: PASS
+- exit_code: null (Git/scope checks exited 0; reviewer approved; all required CI steps concluded success)
+- acceptance_criteria: AC-1, AC-2, AC-3, AC-4, AC-5, AC-6
+- observed: Local/remote repair SHAs match. Focused review approved with no actionable findings. Run 36973340995 passed install, harness, typecheck, tests, and build. The 23 changed files are all approved; forbidden files, declared dependency versions/ranges, and non-root locked entries are unchanged. Working tree was clean before this evidence update.
+- evidence: https://github.com/lgm645/aichive/actions/runs/36973340995
+- limitations: The reviewer performed static review, not duplicate execution. These records do not claim that their later metadata commit has already passed CI; confirm the latest PR head separately. Human merge approval, required-check settings, deployment, real scraping, and production access are outside this task.
