@@ -114,7 +114,7 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - evidence: Focused checks observed locally; no fixture helpers/full logs committed.
 - limitations: The repair still requires its focused review and Linux CI. Earlier Windows application checks remain attributed to 8c84f33.
 
-## Repair checkpoint, review, CI, and final scope
+## Repair checkpoint, review, CI, and implementation-only scope
 
 - recorded_at: 2026-10-02T15:25:42+09:00
 - subject_commit: 2bf65f4c6cbd3ce07e6bef7d8d336f0400910eba
@@ -124,6 +124,48 @@ Concise observed results only. Task: [2-project-harness](../tasks/2-project-harn
 - result: PASS
 - exit_code: null (Git/scope checks exited 0; reviewer approved; all required CI steps concluded success)
 - acceptance_criteria: AC-1, AC-2, AC-3, AC-4, AC-5, AC-6
-- observed: Local/remote repair SHAs match. Focused review approved with no actionable findings. Run 36973340995 passed install, harness, typecheck, tests, and build. The 23 changed files are all approved; forbidden files, declared dependency versions/ranges, and non-root locked entries are unchanged. Working tree was clean before this evidence update.
+- observed: Local/remote repair SHAs match. Focused review approved with no actionable findings in its reviewed range. Run 36973340995 passed install, harness, typecheck, tests, and build. The 23 paths changed since implementation base 36e44e5 were checked; this was incomplete PR scope and excluded the approved earlier historical artifact. Dependency versions/ranges and non-root locked entries were unchanged. Working tree was clean before this evidence update.
 - evidence: https://github.com/lgm645/aichive/actions/runs/36973340995
-- limitations: The reviewer performed static review, not duplicate execution. These records do not claim that their later metadata commit has already passed CI; confirm the latest PR head separately. Human merge approval, required-check settings, deployment, real scraping, and production access are outside this task.
+- limitations: The scope observation above is not a complete-PR approval; the final audit correction and 24-file scope verification are recorded below. The reviewer performed static review, not duplicate execution. These records do not claim that their later metadata commit has already passed CI; confirm the latest PR head separately. Human merge approval, required-check settings, deployment, real scraping, and production access are outside this task.
+
+## Final-audit directory-root finding reproduced
+
+- recorded_at: 2026-10-02T16:19:59+09:00
+- subject_commit: 6d0b983df72ba332dc5756c6905e3c896a3457b4
+- environment: Windows; Node 24.11.1; disposable repository outside the checkout
+- check: Exact client directory-root rejection before repair
+- command: Disposable PowerShell checker fixture with src/lib/index.ts exporting getNotices and a use-client src/app/harness-root/page.tsx importing ../../lib
+- result: FAIL
+- exit_code: 1 (fixture expected rejection; original checker exited 0)
+- acceptance_criteria: AC-3, AC-5
+- observed: The original checker accepted the forbidden src/lib directory root. The human also corrected the earlier implementation-only scope claim: the complete PR has 24 approved files, including the immutable pre-harness/bootstrap historical artifact.
+- evidence: Locally reproduced exact case; no raw logs or fixture source committed under src/tests.
+- limitations: This records the original finding. Approval to retain the historical file does not permit edits or promote it to current authority.
+
+## Directory-root repair local verification
+
+- recorded_at: 2026-10-02T16:19:59+09:00
+- subject_commit: 6d0b983df72ba332dc5756c6905e3c896a3457b4 plus the four authorized uncommitted repair files; checker blob 44215c285db46fa265d1077d6071cf1ed4c6fcdd
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1
+- check: Final root guard, retained/disposable fixtures, required safe application checks, and whitespace
+- command: node --check scripts/check-harness.mjs; npm run check:harness -- --fixtures; disposable PowerShell fixture checks; npm run verify (runs check:harness, typecheck, test, build); git diff --check
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-2, AC-3, AC-4, AC-5
+- observed: All 24 retained AST fixtures and 15 disposable checks passed. Exact src/lib, src/sources, and src/scraper roots and descendants are rejected; permitted server/UI/sibling cases remain allowed. Normal harness/CI checks now execute the retained fixtures automatically. Typecheck passed, tests passed 7/7 with no failures/skips, and the safe production build succeeded.
+- evidence: Retained deterministic fixtures are in scripts/check-harness.mjs; temporary fixture copies were removed. Only the four declared repair files changed.
+- limitations: This is an explicitly identified uncommitted snapshot, not a claim of checks already run on its future commit. No production DB access, real scraping, or deployment occurred.
+
+## Complete PR scope and immutable artifact verification
+
+- recorded_at: 2026-10-02T16:19:59+09:00
+- subject_commit: origin/main 932828fdc44bd4e07e557c70433adb308004496c...6d0b983df72ba332dc5756c6905e3c896a3457b4 plus the four authorized uncommitted repair files
+- environment: Windows; Git and read-only file/lock metadata inspection
+- check: All approved paths in the complete PR, historical provenance/immutability, forbidden areas, and dependency versions
+- command: git fetch origin main chore/project-harness; git diff --name-only origin/main...HEAD; compare to the 24-path task allowlist; git log origin/main..HEAD -- docs/CHATGPT_HANDOFF_2026-09-22.md; git rev-parse 36e44e5:docs/CHATGPT_HANDOFF_2026-09-22.md; git hash-object docs/CHATGPT_HANDOFF_2026-09-22.md; complete-PR forbidden-path and dependency-entry/range comparisons; git diff --check origin/main...HEAD
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-2, AC-5
+- observed: All 24 complete-PR paths match the explicitly approved contract list. The historical file was added only by 36e44e5 and retains blob e0ecf5b8dca3e2dc7dfe43f88a976af67b905416. It is approved pre-harness/bootstrap context, immutable, excluded from mandatory reading, and non-authoritative. Application/configuration forbidden paths, dependency ranges, and non-root locked entries are unchanged against origin/main.
+- evidence: The contract contains the complete path list; historical Git blob equality and full-range scope comparison observed locally.
+- limitations: Scope verification is not an independent final merge-readiness audit. The separate reviewer must inspect the new final remote HEAD after this repair is pushed.

@@ -85,6 +85,8 @@ Explicit driver/memory settings override any Next-loaded local database configur
 
 `npm run check:harness`, `npm run typecheck`, `npm test`, and `npm run build` are individual entry points; `npm run verify` combines them. Existing tests enumerate two files explicitly; a future task adding tests must update discovery if needed. Harness CI runs V0-V2 using the pin and explicit memory DB settings with no production secrets. A local Windows result and Linux CI result are separate evidence.
 
+Every harness check, including CI, runs deterministic, in-memory boundary fixtures for exact forbidden directory roots and descendants. Use `npm run check:harness -- --fixtures` to list each fixture result. These fixtures share the checker guard and do not write or execute application source files.
+
 Dependency advisories are triaged in scoped follow-up work. Do not upgrade dependencies or claim a current audit PASS from historical output. Whether an audit becomes a required check is a reviewed policy decision; any exception follows [security rules](../security/RULES.md).
 
 ## Evidence format
@@ -112,6 +114,8 @@ The tested code SHA may precede a later evidence-only commit. Record this distin
 ## Fresh-context review and Definition of Done
 
 Give the reviewer only the repository, Issue/task contract, base/head commits, relevant canonical documents and evidence. Do not require implementation conversations. Review the diff, acceptance criteria, forbidden areas, input/data/authorization implications and dependency boundaries; reproduce important checks or record limitations. Findings live in the PR/review artifact and evidence links, not a second global build log. Fix findings and recheck affected criteria.
+
+Evaluate the complete PR range against its fetched target branch, for example `git diff origin/main...HEAD`. An implementation-only base cannot exclude earlier commits already in the PR. Classify any approved pre-task artifact explicitly and verify its immutability when required. In PR #1, the historical handoff from 36e44e5 is approved pre-harness/bootstrap context; it remains immutable, optional reading, and outside the current source of truth. Its complete approved file list belongs in the [task contract](../../harness/tasks/2-project-harness.md).
 
 Verification completion requires acceptance criteria evidenced or explicitly dispositioned, required checks passing, allowed areas respected, limitations recorded, documentation updated, review findings resolved, and remotely recoverable work. A merge-ready PR updates PROJECT_STATE only for changes to main behavior, never temporary feature progress. Verification completion, merge, and release are distinct states. No percentage estimates and no completion merely because files exist.
 

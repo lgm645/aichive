@@ -103,8 +103,9 @@ try {
   fail("git", "cannot inspect tracked filenames; run from the repository root");
 }
 
-for (const file of files("src").filter((file) => /\.tsx?$/.test(file))) {
-  const source = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true);
+function forbiddenDependencies(file, text) {
+  const violations = [];
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const client = source.statements.some((statement) => ts.isExpressionStatement(statement) && ts.isStringLiteral(statement.expression) && statement.expression.text === "use client");
   function inspect(node) {
     let specifier;
@@ -116,20 +117,68 @@ for (const file of files("src").filter((file) => /\.tsx?$/.test(file))) {
     if (specifier) {
       const target = specifier.startsWith(".") ? slash(path.relative(root, path.resolve(root, path.dirname(file), specifier))) : specifier;
       let forbidden = false;
-      if (file.startsWith("src/lib/")) forbidden ||= /^src\/(app|sources|scraper)\//.test(target);
-      if (file.startsWith("src/sources/")) forbidden ||= /^src\/(app|scraper)\//.test(target);
+      if (file.startsWith("src/lib/")) forbidden ||= /^src\/(app|sources|scraper)(?:\/|$)/.test(target);
+      if (file.startsWith("src/sources/")) forbidden ||= /^src\/(app|scraper)(?:\/|$)/.test(target);
       if (file.startsWith("src/sources/adapters/")) forbidden ||= /^src\/lib\/(db|queries|loadFeed)(?:\.|\/|$)/.test(target);
-      if (client) forbidden ||= /^src\/(lib|sources|scraper)\//.test(target) || /^(postgres|@electric-sql\/pglite)(?:\/|$)/.test(target);
-      if (forbidden) fail(file, `forbidden direct dependency: ${specifier}`);
+      if (client) forbidden ||= /^src\/(lib|sources|scraper)(?:\/|$)/.test(target) || /^(postgres|@electric-sql\/pglite)(?:\/|$)/.test(target);
+      if (forbidden) violations.push(specifier);
     }
     ts.forEachChild(node, inspect);
   }
   inspect(source);
+  return violations;
 }
+
+for (const file of files("src").filter((file) => /\.tsx?$/.test(file))) {
+  for (const specifier of forbiddenDependencies(file, read(file))) fail(file, `forbidden direct dependency: ${specifier}`);
+}
+
+// Deterministic AST-only fixtures share the production guard. No source files
+// are created or executed. Every checker/CI run checks them; --fixtures lists
+// each result explicitly: npm run check:harness -- --fixtures
+function checkDependencyFixtures() {
+  const clientFile = "src/app/fixture/page.tsx";
+  const client = (text) => `"use client";\n${text}`;
+  const fixtures = [
+    { name: "lib barrel export", file: "src/lib/index.ts", text: 'export { getNotices } from "./db";', expected: [] },
+    { name: "server refresh exception", file: "src/app/api/refresh/route.ts", text: 'import "../../../sources";', expected: [] },
+    { name: "client UI dependency", file: clientFile, text: client('import "../components";'), expected: [] },
+    { name: "similar sibling name", file: clientFile, text: client('import "../../library";'), expected: [] },
+  ];
+  for (const directory of ["lib", "sources", "scraper"]) {
+    const specifier = `../../${directory}`;
+    fixtures.push(
+      { name: `client exact ${directory} root`, file: clientFile, text: client(`import { getNotices } from "${specifier}";`), expected: [specifier] },
+      { name: `client ${directory} descendant`, file: clientFile, text: client(`import "${specifier}/index";`), expected: [`${specifier}/index`] },
+      { name: `client template ${directory} root`, file: clientFile, text: client(`import(\`${specifier}\`);`), expected: [specifier] },
+      { name: `client require ${directory} root`, file: clientFile, text: client(`require(\`${specifier}\`);`), expected: [specifier] },
+    );
+  }
+  for (const directory of ["app", "sources", "scraper"]) {
+    const specifier = `../${directory}`;
+    fixtures.push({ name: `lib exact ${directory} root`, file: "src/lib/fixture.ts", text: `import "${specifier}";`, expected: [specifier] });
+  }
+  for (const directory of ["app", "scraper"]) {
+    const specifier = `../${directory}`;
+    fixtures.push({ name: `sources exact ${directory} root`, file: "src/sources/fixture.ts", text: `import "${specifier}";`, expected: [specifier] });
+  }
+  fixtures.push(
+    { name: "adapter database import", file: "src/sources/adapters/fixture.ts", text: 'import "../../lib/db";', expected: ["../../lib/db"] },
+    { name: "adapter template database import", file: "src/sources/adapters/fixture.ts", text: 'import(`../../lib/db`);', expected: ["../../lib/db"] },
+    { name: "client import options", file: clientFile, text: client('import("../../lib", { with: { type: "json" } });'), expected: ["../../lib"] },
+  );
+  for (const fixture of fixtures) {
+    const actual = forbiddenDependencies(fixture.file, fixture.text);
+    if (JSON.stringify(actual) !== JSON.stringify(fixture.expected)) fail(`fixture/${fixture.name}`, `expected ${JSON.stringify(fixture.expected)}, observed ${JSON.stringify(actual)}`);
+    else if (process.argv.includes("--fixtures")) console.log(`PASS fixture: ${fixture.name}`);
+  }
+  return fixtures.length;
+}
+const fixtureCount = checkDependencyFixtures();
 
 if (errors.length) {
   for (const error of errors) console.error(`FAIL ${error}`);
   process.exitCode = 1;
 } else {
-  console.log(`PASS harness: required structure, ${tasks.length} task contract(s), local links, tracked filenames, and simple direct-import boundaries`);
+  console.log(`PASS harness: required structure, ${tasks.length} task contract(s), local links, tracked filenames, and simple direct-import boundaries; ${fixtureCount} deterministic dependency fixtures`);
 }
