@@ -2,6 +2,7 @@ import { AuthFrame, type Search } from "../../(auth)/form";
 import { pageAuth } from "../../auth/context";
 import { errorMessageCode } from "../../auth/messages";
 import { ownProfile, requireAccount, publicIdentity } from "../../../auth/account";
+import Link from "next/link";
 export const dynamic = "force-dynamic";
 
 export default async function ProfilePage({ searchParams }: { searchParams: Search }) {
@@ -15,6 +16,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
       <p>이메일 확인은 학생 인증이 아닙니다. 학생 인증은 추후 별도 절차로 진행합니다.</p>
       <form action="/auth/actions" method="post"><input type="hidden" name="operation" value="profile" /><label>닉네임<input name="nickname" defaultValue={profile?.nickname ?? ""} required maxLength={256} autoComplete="nickname" /><small>공백을 다듬고 정규화한 뒤 2~20자. 문자·숫자·밑줄·하이픈을 사용할 수 있습니다.</small></label><button type="submit">닉네임 저장</button></form>
       <form action="/auth/actions" method="post"><input type="hidden" name="operation" value="logout" /><button type="submit">로그아웃</button></form>
+      <Link href="/account/withdraw">회원 탈퇴</Link>
     </AuthFrame>;
   } catch (error) { return <AuthFrame title="내 프로필" message={errorMessageCode(error)}><p>로그인 상태를 확인해 주세요.</p></AuthFrame>; }
 }

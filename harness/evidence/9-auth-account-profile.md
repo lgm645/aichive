@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: M3_IMPLEMENTED_CANDIDATE; continuing M4 after checkpoint. Actual Supabase/provider/RLS checks BLOCKED.
+Current phase: M4_IMPLEMENTED_CANDIDATE; continuing M5 after checkpoint. Real provider revocation/RLS integration BLOCKED.
 
 ## Main security closeout and preparation basis
 
@@ -167,3 +167,16 @@ The first Unicode probe requested unsupported lc_ctype and returned a probe erro
 - acceptance_criteria: [AC-3, AC-4, AC-7]
 - observed: 25 tests across six files PASS; build includes account/profile. Services derive stable owner ID from verified mapping, reject nickname objects/blank/mass assignment, strip provider extra private fields and reject another profile's response. Public DTO includes nickname/trusted cohort/withdrawn only. Memory DB NFKC/case collision, including Greek and supplementary Unicode, preserves old claim on failure; no cooldown. M2 remote 5244815e417517f47592dd3acf9fd04d331eb896 confirmed local/tracking/actual equal, clean 0/0.
 - limitations: Browser/Supabase concurrent multi-connection/real RLS integration BLOCKED; no public directory, member verification or Q&A. Profile nickname cannot be saved blank; future protected content must use approved feature gates.
+
+## M4 lifecycle/cleanup checkpoint candidate
+
+- recorded_at: 2026-10-06T18:46:22.234Z
+- subject_commit: 0622263ddbd4aefde8cf4315a79b3a1e0969e4ec plus scoped M4 candidate (staged equality checked)
+- environment: Safe memory SQL/synthetic non-owner roles and mocked provider cleanup
+- check: Current-state-first self withdrawal, revocation failure, retry and attribution-dependent release
+- command: npm run typecheck; npm test; npm run build; scoped V0 checkpoint
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-4, AC-5, AC-6, AC-7]
+- observed: 29 tests/seven files PASS; withdrawal page builds. Database denial/job precedes global signout, cookie removal follows; failures retain denial/stable ID and retry state. SQL revokes outstanding app recovery grants at withdrawal. Old subject cannot read profile or rename; provider deletion SET NULL retains account; cleanup refuses a present provider or unknown archive truth. Fixture owner supplies none/retained truth: completed none permits release; retained remains reserved; repeated completion is safe. No user-facing privileged cleanup endpoint or automatic worker. M3 remote 0622263ddbd4aefde8cf4315a79b3a1e0969e4ec confirmed local/tracking/actual equal, clean 0/0.
+- limitations: Actual Supabase session revocation/admin deletion/RLS/browser integration BLOCKED. Synthetic owner supplies future attribution only in tests; no new verification/Q&A/retention or full private-data cleanup system. Optional narrow server secret is not provisioned or used.
