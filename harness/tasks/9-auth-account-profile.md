@@ -71,19 +71,19 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 - State: implementing
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: e00358393a2f32311ea473ba156e322a66cbbe8e (confirmed M1 checkpoint before this update)
-- Last verified commit SHA: e00358393a2f32311ea473ba156e322a66cbbe8e (M2 checks apply to this base plus the staged candidate; final M6 re-verifies full code)
-- Last completed milestone: M2 identity flows implemented and mock/memory checks PASS; actual provider/mail/browser integration BLOCKED
-- Next exact action: implement M3 owner profile/onboarding/nickname and safe projection tests
+- Last remote checkpoint SHA: 5244815e417517f47592dd3acf9fd04d331eb896 (confirmed M2 checkpoint)
+- Last verified commit SHA: 5244815e417517f47592dd3acf9fd04d331eb896 plus scoped M3 staged candidate (full M6 verification next)
+- Last completed milestone: M3 profile/onboarding/nickname and privacy-safe identity projection implemented; memory/mock verification PASS
+- Next exact action: implement M4 self-withdrawal and narrowly scoped retryable cleanup
 - Blockers: Actual local Supabase/Auth/mail/PostgREST/RLS/CLI checks BLOCKED: Docker/podman not on PATH, known Docker binary absent, WSL distribution list empty. Continue remaining implementation; no remote credentials currently needed.
 - Checks still required: M1-M6 feature tests, migration/retry/recovery and actual non-owner RLS tests, isolated email/session/callback integration, complete regression/typecheck/build, final-head CI, remote checkpoint confirmation and independent/human reviews
 - Implementation status: IMPLEMENTING M1-M6 continuously; no PR/deployment
-- Handoff status: M1_REMOTE_CONFIRMED; one active writer; no handoff requested
+- Handoff status: M2_REMOTE_CONFIRMED; one active writer; no handoff requested
 
-- Completed milestones: P0, M1 foundation, M2 identity flows (actual Supabase integration BLOCKED)
-- Current/in-progress milestone: M3 profile/nickname
-- Completed portions of current milestone: M1 services/atomic nickname schema; M3 UI and profile tests next
-- Checks completed: M2 typecheck/build PASS; 22 tests across five files PASS; V0/52 fixtures PASS. Actual provider/mail/session integration BLOCKED
+- Completed milestones: P0, M1, M2, M3 code/model checks; actual Supabase integration BLOCKED
+- Current/in-progress milestone: M4 lifecycle/withdrawal
+- Completed portions of current milestone: M1 DB withdrawal/reservation/cleanup foundation; provider service/UI/coordinator tests next
+- Checks completed: M3 typecheck/build PASS; 25 tests across six discovered files PASS, including Unicode case collisions/privacy/mass-assignment; V0 checkpoint repeats
 
 ## Human-approved implementation decisions (2026-10-07)
 

@@ -8,7 +8,7 @@ export function AuthFrame({ title, message, children }: { title: string; message
   const configured = authConfigured();
   return <main className={styles.frame}>
     <h1>{title}</h1>
-    {message && Object.hasOwn(messages, message) && <p role="status">{messages[message]}</p>}
+    {configured && message && Object.hasOwn(messages, message) && <p role="status">{messages[message]}</p>}
     {!configured ? <p role="status">{messages.unavailable}</p> : children}
     <nav aria-label="계정 메뉴"><Link href="/login">로그인</Link><Link href="/signup">회원가입</Link><Link href="/forgot-password">비밀번호 재설정</Link><Link href="/account/profile">내 프로필</Link><Link href="/">공지 목록</Link></nav>
   </main>;

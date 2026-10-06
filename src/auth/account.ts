@@ -7,8 +7,8 @@ export type AccountClient = Pick<SupabaseClient, "auth" | "rpc" | "from">;
 export function accountValue(value: unknown): Account {
   if (!value || typeof value !== "object") throw new AuthError("unavailable");
   const row = value as Record<string, unknown>;
-  if (typeof row.account_id !== "string" || !["active", "withdrawn"].includes(String(row.lifecycle)) || !["unverified", "verified", "revoked"].includes(String(row.member_verification)) || (row.verified_cohort !== null && !Number.isInteger(row.verified_cohort))) throw new AuthError("unavailable");
-  return row as unknown as Account;
+  if (typeof row.account_id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(row.account_id) || !["active", "withdrawn"].includes(String(row.lifecycle)) || !["unverified", "verified", "revoked"].includes(String(row.member_verification)) || (row.verified_cohort !== null && !Number.isInteger(row.verified_cohort))) throw new AuthError("unavailable");
+  return { account_id: row.account_id, lifecycle: row.lifecycle as Account["lifecycle"], member_verification: row.member_verification as Account["member_verification"], verified_cohort: row.verified_cohort as number | null };
 }
 
 export async function verifiedUser(client: AccountClient) {

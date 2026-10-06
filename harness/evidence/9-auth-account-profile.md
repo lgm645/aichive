@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: M2_IMPLEMENTED_CANDIDATE; continuing M3 after checkpoint. Actual Supabase/Auth/mail/RLS integration BLOCKED; no live acceptance/PR/deployment claimed.
+Current phase: M3_IMPLEMENTED_CANDIDATE; continuing M4 after checkpoint. Actual Supabase/provider/RLS checks BLOCKED.
 
 ## Main security closeout and preparation basis
 
@@ -154,3 +154,16 @@ The first Unicode probe requested unsupported lc_ctype and returned a probe erro
 - observed: Build compiles signup/login/forgot-password/confirm/actions/reset-password with no credentials; 22 discovered tests PASS (five files). Malformed/expired/replayed mock callbacks, unconfirmed/withdrawn login, normalized errors/no enumeration, member-state separation and memory non-owner recovery ownership/expiry/replay/withdrawal denial covered. 52 actual fixtures PASS. Earlier M1 remote confirmed e00358393a2f32311ea473ba156e322a66cbbe8e, local/tracking/actual equal, 0/0 CLEAN.
 - evidence: Selected flow/route/recovery SQL fingerprint 565759a16a9a9bc3f3a5fb5037270f9540ef902114a72ec3ac1edfbbe781d0e7; staged blob equality maps candidate to checkpoint.
 - limitations: Actual Supabase PKCE/mail/session/global signout/HTTP/browser and real non-owner PostgREST checks BLOCKED by absent local stack. Recovery grants are additional app guards; provider owns authentication and password state. Full live acceptance remains pending.
+
+## M3 profile/nickname checkpoint candidate
+
+- recorded_at: 2026-10-06T18:42:48.898Z
+- subject_commit: 5244815e417517f47592dd3acf9fd04d331eb896 plus M3 scoped candidate (staged equality checked)
+- environment: Safe memory SQL roles/mocked data services; no live provider
+- check: Required owner nickname UI, atomic uniqueness/no cooldown, safe identity projection
+- command: npm run typecheck; npm test; npm run build; final scoped V0 checkpoint
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-3, AC-4, AC-7]
+- observed: 25 tests across six files PASS; build includes account/profile. Services derive stable owner ID from verified mapping, reject nickname objects/blank/mass assignment, strip provider extra private fields and reject another profile's response. Public DTO includes nickname/trusted cohort/withdrawn only. Memory DB NFKC/case collision, including Greek and supplementary Unicode, preserves old claim on failure; no cooldown. M2 remote 5244815e417517f47592dd3acf9fd04d331eb896 confirmed local/tracking/actual equal, clean 0/0.
+- limitations: Browser/Supabase concurrent multi-connection/real RLS integration BLOCKED; no public directory, member verification or Q&A. Profile nickname cannot be saved blank; future protected content must use approved feature gates.
