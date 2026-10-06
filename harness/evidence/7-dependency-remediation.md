@@ -1,6 +1,6 @@
 # Evidence #7: Dependency remediation
 
-Current phase: VERIFIED_CANDIDATE, awaiting final scoped commit/push confirmation. Fresh audits show A. BLOCKING = 0; application checks passed on the explicitly identified candidate. Preserve the baseline FAIL and probe/candidate failures below. Separate fresh-context review and feature preparation remain pending; no Auth/Profile implementation is authorized here.
+Current phase: REMOTE_CHECKPOINT_CONFIRMED at 40aaa3466ab72501bd5ed21b86be327cbf995ef6, before this Task/Evidence-only confirmation update. Fresh audits show A. BLOCKING = 0; application checks map to the identical committed manifests. Preserve the baseline FAIL and probe/candidate failures below. Current branch refs own any newer metadata head; separate fresh-context review and feature preparation remain pending. No Auth/Profile implementation has started.
 
 ## Fresh baseline and precondition
 
@@ -154,6 +154,30 @@ Clean npm ci did not remove the npm ls labels:
 
 There are no invalid/missing target-version reports. The Windows native sharp-win32-x64 0.35.5 and SWC 16.3.6 resolve successfully. The two disconnected optional-package labels remain an installation limitation for review; they are not additional audit findings, do not leave the Next blocker unresolved, and were not manually deleted to present an extraneous-free PASS.
 
-## Checkpoint pending
+## Original pre-commit checkpoint (historical)
 
 The verified candidate is ready for final record/scope validation and the authorized scoped commit/push. This record does not contain its own future commit SHA. Main remains at the base; Issue #7 is open; fresh-context review and Auth/Profile feature preparation remain pending.
+
+## Confirmed remediation checkpoint
+
+- recorded_at: 2026-10-07T01:51:05+09:00
+- subject_commit: 40aaa3466ab72501bd5ed21b86be327cbf995ef6
+- environment: Windows; Node 24.11.1; npm 11.6.2; safe-memory candidate checks above, Git checkpoint verification only here
+- check: Final staged scope/record verification, committed snapshot mapping, push and actual remote confirmation
+- command: npm run check:harness; npm run check:harness -- --fixtures; git diff --cached --check; explicit four-path git add; git commit -m 'fix: remediate blocking dependency vulnerabilities'; inline Node committed-manifest/scope guard; git push -u origin fix/7-dependency-remediation; git rev-parse HEAD; git rev-parse @{upstream}; git ls-remote origin refs/heads/fix/7-dependency-remediation; git status --porcelain=v1
+- result: PASS
+- exit_code: 0 for the successful final sequence
+- acceptance_criteria: [AC-6, AC-7]
+- observed: Exactly package.json, package-lock.json, Task #7 and Evidence #7 were committed. Empty index was confirmed before staging; all staged blobs matched the verified worktree after LF normalization. Final staged harness/52 fixtures and whitespace PASS. Commit/package fingerprints map the preceding candidate application checks to the identical committed package content. Push completed and local/tracking/actual remote all equaled 40aaa3466ab72501bd5ed21b86be327cbf995ef6; worktree clean and index empty.
+- evidence: Authoritative branch https://github.com/lgm645/aichive/tree/fix/7-dependency-remediation
+- limitations: Application checks ran on the fingerprinted candidate before commit, not as a new post-commit application suite; committed content identity was verified. Fresh-context review, CI, PR/merge and deployment remain NOT_RUN. A later Task/Evidence-only confirmation commit is newer metadata, not new application behavior.
+
+### Final pre-commit whitespace repair
+
+The first staged whitespace gate rejected an extra blank line at EOF in the newly created Task #7 (pre-commit orchestration FAIL, exit 1). It stopped before any commit. New-record EOFs were normalized and both harness modes/52 fixtures, exact staged scope/blob equality and staged whitespace were rechecked successfully before 40aaa3466ab72501bd5ed21b86be327cbf995ef6. No package/source change was involved; the baseline audit FAIL and other dated observations remain preserved.
+
+### Confirmation update boundary
+
+This follow-up changes only Task #7 checkpoint metadata and Evidence #7's current phase/appended confirmation. package.json, package-lock.json, source/config/schema, product policy and all previous Issue records stay unchanged. Its own resulting SHA cannot be known within this record; the actual branch head and final reported local/tracking/remote SHA are authoritative. Its scoped harness/fixture/whitespace verification must pass before it is committed and pushed.
+
+Next exact action: fresh-context independent review of dependency remediation

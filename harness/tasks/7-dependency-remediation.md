@@ -27,12 +27,12 @@
 
 - State: ready-for-review
 - Branch: fix/7-dependency-remediation
-- Last remote checkpoint SHA: none (this new branch is not pushed yet)
-- Last verified commit SHA: f68acfe6cc376da031d35413227bbc616b6d7767 (read-only precondition, baseline installed versions and fresh dependency audits only; baseline audit FAIL is preserved in Evidence)
-- Last completed milestone: Minimal four-package remediation verified on the uncommitted candidate: clean npm ci, full/production audits with zero vulnerabilities, exact installed/locked target versions, typecheck, 7 tests including in-memory DB integration, production build, both harness modes/52 fixtures, native and isolated runtime smoke PASS. Candidate manifest fingerprints and limitations are in Evidence; this record does not claim the future commit SHA.
+- Last remote checkpoint SHA: 40aaa3466ab72501bd5ed21b86be327cbf995ef6 (scoped remediation commit actually pushed; local/tracking/actual remote equality and clean tree confirmed before this Task/Evidence-only metadata follow-up; current branch refs own any newer metadata head)
+- Last verified commit SHA: 40aaa3466ab72501bd5ed21b86be327cbf995ef6 (committed four-file scope and unchanged tested manifest fingerprints confirmed; candidate install/audit/typecheck/tests/build/native/runtime results map to identical committed package content; final staged V0/52 fixtures and whitespace PASS)
+- Last completed milestone: Minimal four-file remediation committed as 40aaa3466ab72501bd5ed21b86be327cbf995ef6, pushed to origin/fix/7-dependency-remediation and confirmed local/tracking/actual remote equality with a clean worktree. Fresh full/production audits have zero findings; installed targets, typecheck, 7 tests including in-memory DB integration, production build, both harness modes/52 fixtures and native/isolated runtime smoke PASS. This minimal two-record follow-up records the known checkpoint without changing package manifests.
 - Next exact action: fresh-context independent review of dependency remediation
 - Blockers: none in the verified candidate; A. BLOCKING = 0. Separate fresh-context review is still required before feature preparation. The two reproducible optional-package extraneous labels are recorded as an installation limitation, not concealed or treated as a resolved tree warning.
-- Checks still required: Final scoped candidate/record/whitespace validation, commit/push and actual remote confirmation; then separate fresh-context review. Lint/separate integration scripts do not exist; deployed/CI/exploit and feed-page checks remain unestablished.
+- Checks still required: Separate fresh-context independent review of dependency remediation. The Task/Evidence-only follow-up must pass its scoped V0/fixture/whitespace checks before commit/push; final refs are reported after observation. Lint/separate integration scripts do not exist; deployed/CI/exploit and feed-page checks remain unestablished. No feature preparation or PR authorization is implied.
 
 ## Milestone plan
 
