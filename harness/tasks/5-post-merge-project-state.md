@@ -3,7 +3,7 @@
 ## Current checkpoint authorization
 
 - Human review: PASS supplied on 2026-10-06; BLOCKER 0 / MAJOR 0 / MINOR 0. Product policy unchanged; historical Task/Evidence preservation, exact six-file scope, PROJECT_STATE synchronization and SPEC lifecycle-only changes accepted.
-- Current authorization: Re-run final V0, stage exactly the six allowed files, commit docs: synchronize post-merge project state and push origin/chore/5-post-merge-project-state. Confirm local/tracking/actual remote equality and clean status; if needed, make one minimal Task #5 / Evidence #5 confirmation follow-up only.
+- Current authorization: The six-file checkpoint f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 is committed, V0-verified, pushed and ref-confirmed with a clean tree. This minimal follow-up may modify only Task #5 / Evidence #5 confirmation metadata, verify and push it, then stop before fresh-context review/PR/merge.
 - Phase boundary: The original uncommitted-review stop in the Contract below has been satisfied and is superseded only for these checkpoint Git actions. Its accepted product/history scope remains unchanged. PR/merge, dependency audit/remediation, feature implementation and Issue #3 reopen remain prohibited; Issue #5 is not complete until its separate review/workflow finishes.
 - Next lifecycle step: fresh-context review of Issue #5 post-merge closeout.
 
@@ -34,12 +34,12 @@
 
 - State: ready-for-review
 - Branch: chore/5-post-merge-project-state
-- Last remote checkpoint SHA: none (this task branch has not been pushed; inspected remote main/base is 88db922258b0e101933546adf7418025256931dc)
-- Last verified commit SHA: none (no closeout commit exists; observed V0 identifies base 88db922258b0e101933546adf7418025256931dc plus the explicit uncommitted six-file diff, not squash-main executable verification)
-- Last completed milestone: Human review PASS supplied with zero BLOCKER/MAJOR/MINOR. After an explicit stop for three user-created review exports, the human authorized deleting exactly those exports; they are removed. Resumption inspection confirms the exact approved six-file scope, empty index, expected branch/base, frozen four-document closeout, 14/3/0 states and product/history preservation. Final checkpoint V0 must run on this candidate before staging.
-- Next exact action: Final pre-commit V0, exact six-file staging/commit/push and confirmed remote recovery; then fresh-context review of Issue #5 post-merge closeout.
+- Last remote checkpoint SHA: f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 (meaningful six-file checkpoint actually pushed; local/tracking/actual remote equality and clean state observed before this metadata-only follow-up; current refs own any newer metadata head)
+- Last verified commit SHA: f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 (actual committed V0/52 fixtures, six-file candidate/blob scope, policy/history/14-3-0/current-state/whitespace assertions PASS; follow-up checks identify this SHA plus only task5/evidence5 metadata)
+- Last completed milestone: Human-reviewed six-file closeout committed as f22035eecab9c6473e90e21b6f51eb11f5a3e1d3, actual committed V0/52 fixtures and preservation/current-state checks PASS, pushed to origin/chore/5-post-merge-project-state, with local/tracking/actual remote equality, ahead/behind 0/0 and clean tree confirmed. This minimal metadata follow-up records the known result; four core closeout documents remain frozen. Issue #5 is still awaiting fresh-context review.
+- Next exact action: fresh-context review of Issue #5 post-merge closeout
 - Blockers: none; GitHub connector returned 404, but existing Git-authenticated REST lookup/Issue creation succeeded without printing credentials.
-- Checks still required: Final pre-commit harness/52 fixtures, whitespace/policy/history/current-state/scope checks, exact staged scope and actual commit/push/ref/clean confirmation; fresh-context review afterward. No PR or merge is authorized.
+- Checks still required: Fresh-context review of Issue #5 post-merge closeout. The minimal metadata candidate is checked before its commit/push and actual final refs/status are reported after observation; no PR/Issue completion/merge or implementation authorization.
 
 ## Implementation discoveries
 

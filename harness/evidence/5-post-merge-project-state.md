@@ -1,6 +1,6 @@
 # Verification evidence: Issue #5
 
-Task: [5-post-merge-project-state](../tasks/5-post-merge-project-state.md). Docs-only closeout; existing product policy and historical records remain authoritative within their original scope. Human review PASS now authorizes the six-file checkpoint and, if needed, one minimal task5/evidence5 confirmation follow-up. All prior dated entries retain their original uncommitted-phase limitations. New executable/checkpoint results are recorded only after observation; PR/merge, audit/remediation and feature implementation remain prohibited.
+Task: [5-post-merge-project-state](../tasks/5-post-merge-project-state.md). Current phase: human review PASS and meaningful closeout checkpoint f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 committed/V0-verified/pushed, with local/tracking/actual remote equality and clean status observed. This minimal task5/evidence5 confirmation follow-up keeps the four core documents frozen; all prior dated entries retain their original results and limitations. Next exact action: fresh-context review of Issue #5 post-merge closeout. No PR/merge, audit/remediation or feature implementation is authorized.
 
 ## Read-only precondition
 
@@ -79,3 +79,31 @@ Task: [5-post-merge-project-state](../tasks/5-post-merge-project-state.md). Docs
 - observed: Exactly the three approved user-created export files were removed; no other file was deleted and .gitignore is unchanged. Branch/base match the contract and index is empty. Exactly four approved existing documents are modified and the two approved new task/evidence files are untracked before their first staging; no additional untracked path remains. Frozen four-document content, 14/3/0 states, complete original Task #3 snapshot and Evidence #3 history, PROJECT_STATE consistency and no code/config/dependency-change assertions passed.
 - evidence: SPEC LF SHA-256 remains 827e0ffed464bfb69fe2cdee47595f3db25a1a9ef3a25d0f31a25a6d37092f83; protected policy-body LF SHA-256 remains 7bdcd0f624dbf6c24dce8630fac93ff64e8f0f11e16c8b444df5de409a824e3c
 - limitations: Final pre-commit npm checks/staging/commit/push have not yet run in this resumption record. Authorization metadata is separately checked before staging; no audit, implementation, PR or merge occurs.
+
+## Review-ready checkpoint: observed V0, commit and remote recovery
+
+- recorded_at: 2026-10-06T21:30:08.002+09:00
+- subject_commit: f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 (meaningful closeout checkpoint; parent 88db922258b0e101933546adf7418025256931dc)
+- environment: Windows; Node 24.11.1/npm 11.6.2; existing locked installation; safe pglite/memory:// settings with DATABASE_URL unset and NEXT_TELEMETRY_DISABLED=1 for V0; Git transport to origin
+- check: Final pre-commit and committed V0, verified six-file staging/commit, preservation/current-state scope and remote recovery
+- command: npm run check:harness; npm run check:harness -- --fixtures; git diff --check; focused inline Node policy/history/state/current-state/scope/empty-index assertions and LF SHA-256 fingerprints; git add -- <the six contract paths>; staged file/hash/whitespace assertions; git commit -m "docs: synchronize post-merge project state"; committed npm run check:harness -- --fixtures and snapshot assertions; git push --set-upstream origin chore/5-post-merge-project-state; git rev-parse HEAD and refs/remotes/origin/chore/5-post-merge-project-state; git ls-remote origin refs/heads/chore/5-post-merge-project-state; git status --porcelain=v1 --untracked-files=all; git rev-list --left-right --count HEAD...origin/chore/5-post-merge-project-state
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-2 through AC-6; AC-7 original human-review stop satisfied and explicitly superseded for checkpoint recovery only
+- observed: Human review PASS remains supplied acceptance, separate from executable checks. Final pre-commit V0 at 2026-10-06T21:27:54.884+09:00 passed both harness commands and all 52 fixtures, exact six-file scope/empty index, SPEC exact-two-lifecycle/policy preservation, 14/3/0 states, entire Task #3 snapshot and Evidence #3 history preservation, PROJECT_STATE consistency, whitespace and no code/config/dependency changes. Staged blobs exactly matched the validated six-file candidate, with no untracked paths. Actual commit f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 contains only PROJECT_STATE, SPEC, task3, evidence3, task5 and evidence5, and all committed LF fingerprints match that candidate. Committed V0/52 fixtures and preservation assertions passed at 2026-10-06T21:29:40.877+09:00. Push succeeded; local HEAD, tracking HEAD and actual remote HEAD all equal the subject SHA, ahead/behind 0/0. Tree and index were clean after push.
+- evidence: https://github.com/lgm645/aichive/commit/f22035eecab9c6473e90e21b6f51eb11f5a3e1d3; SPEC LF SHA-256 827e0ffed464bfb69fe2cdee47595f3db25a1a9ef3a25d0f31a25a6d37092f83; protected policy-body LF SHA-256 7bdcd0f624dbf6c24dce8630fac93ff64e8f0f11e16c8b444df5de409a824e3c
+- limitations: This confirms the meaningful checkpoint, not the future SHA of this minimal task5/evidence5 confirmation follow-up. Follow-up V0/scope/staged/push/ref checks are observed separately before reporting without an endless self-SHA update. Fresh-context review, PR, Issue completion, merge and deployment are not established; audit/remediation, implementation and V1/V2/CI remain NOT_RUN by scope. SPEC/PROJECT_STATE/task3/evidence3 remain frozen during the follow-up.
+
+## Checkpoint confirmation: observed metadata V0
+
+- recorded_at: 2026-10-06T21:32:43.919+09:00
+- subject_commit: f22035eecab9c6473e90e21b6f51eb11f5a3e1d3 plus only uncommitted task5/evidence5 confirmation metadata (initial candidate before this evidence record)
+- environment: Windows; Node 24.11.1/npm 11.6.2; existing locked installation and safe memory settings; no services/production access
+- check: Minimal two-file scope, known-confirmation fields, frozen core documents, history/state/current-truth preservation and metadata V0
+- command: npm run check:harness -- --fixtures; git diff --check; focused inline Node assertions over refs/index/no-untracked/two-file scope, exact frozen SPEC/PROJECT_STATE/task3/evidence3 content, original Task #3/Evidence #3 histories, task5 allowed-field-only changes and evidence5 original dated-history prefix, confirmed checkpoint SHAs and fresh-context-review continuation
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-3 through AC-6; checkpoint confirmation only
+- observed: Harness and all 52 fixtures passed. Only task5/evidence5 metadata differs from the meaningful checkpoint; core documents and all 14/3/0 states remain unchanged. Prior task/evidence history is preserved, index is empty and no untracked path exists. Both checkpoint SHA fields name the actually verified/pushed meaningful commit, and next exact action is fresh-context review of Issue #5 post-merge closeout. Whitespace/scope/current-truth and known-result assertions passed.
+- evidence: Meaningful checkpoint f22035eecab9c6473e90e21b6f51eb11f5a3e1d3; policy-body LF SHA-256 7bdcd0f624dbf6c24dce8630fac93ff64e8f0f11e16c8b444df5de409a824e3c
+- limitations: This identifies the meaningful SHA plus its explicit two-file diff, not a future/self follow-up SHA. The final candidate including this record is rechecked before staging and its actual commit/push/ref/clean results are reported only after execution. Fresh-context review, PR, Issue completion, merge/deployment and implementation remain unstarted; no audit/remediation is performed.
