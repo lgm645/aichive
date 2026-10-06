@@ -7,7 +7,7 @@
 - Outcome: Email/password ownership-confirmed identity, session/recovery, required nickname/profile, withdrawal and server/RLS private-data boundaries. Continuous M1-M6 implementation is now authorized after the three-document preparation checkpoint.
 - Base commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
 - Dependencies: PR #8 MERGED/Issue #7 CLOSED and main production audit total 0. Architecture/nickname choices are HUMAN_APPROVED. Local isolated Supabase is preferred; absent stack blocks only actual integration checks.
-- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/**; minimal package.json discovery/approved @supabase/supabase-js and @supabase/ssr plus lockfile; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
+- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/** and scripts/test.mjs discovery; minimal package.json discovery/approved @supabase/supabase-js and @supabase/ssr plus lockfile; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
 - Forbidden modification areas: Canonical SPEC/prior Task-Evidence history; existing notice/scraper/adapters/feed/RSS/link/cooldown behavior; collection/deployment workflows; production/notice_all credentials/data. No unrelated upgrade/refactor, new privilege, feature PR/deployment, force push/force-with-lease, pushed amend/rebase.
 - Non-goals: Proof upload; Verification Reviewer UI; full member-verification/application processing; notice subscriptions; Q&A implementation; timetable/course/snapshot; source requests; notifications; deployment. Existing public refresh hardening is separate scope.
 - Acceptance criteria:
@@ -56,7 +56,7 @@ Use server routes/actions as composition only. Features expose public interfaces
 5. RLS/authz/security tests: complete access matrix and actual non-owner DB/provider negative tests; tests begin in M1 and are not deferred until this milestone.
 6. Full verification and handoff checkpoint: applicable complete suite, CI, scoped remote checkpoint and reviews. No deployment.
 
-Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. No M1-M6 implementation milestone is complete.
+Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1 foundation is implemented with memory-model checks; actual isolated Supabase verification remains BLOCKED. M2-M6 continue.
 
 ## Team handoff rules
 
@@ -71,19 +71,19 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 - State: implementing
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: none (first authorized preparation checkpoint not committed/pushed when this record is written)
-- Last verified commit SHA: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f (main sync/tree equality and locked/installed versions plus fresh production audit only; no Auth feature acceptance)
-- Last completed milestone: P0 preparation: repository preflight, Issue/branch and Task/Evidence/ExecPlan prepared; implementation M1-M6 NOT_STARTED
-- Next exact action: implement Milestone 1 of the approved Auth / Account / Profile vertical slice
-- Blockers: No policy/architecture approval blocker. Docker/Supabase CLI not found on PATH; actual local integration needs tool inspection. Continue code/migration/unit/security work without production fallback.
+- Last remote checkpoint SHA: 21d80615a67426eae258cbeba9b79519b5a2363b (confirmed preparation checkpoint before this update)
+- Last verified commit SHA: 21d80615a67426eae258cbeba9b79519b5a2363b (preparation V0; M1 checks below apply to this base plus the fingerprinted candidate, mapped by staged blob equality)
+- Last completed milestone: M1 DB/Auth foundation code and memory-model verification; actual local Supabase/CLI/provider/RLS verification BLOCKED by absent Docker runtime
+- Next exact action: implement M2 signup/login/session/email confirmation/password recovery flows
+- Blockers: Actual local Supabase/Auth/mail/PostgREST/RLS/CLI checks BLOCKED: Docker/podman not on PATH, known Docker binary absent, WSL distribution list empty. Continue remaining implementation; no remote credentials currently needed.
 - Checks still required: M1-M6 feature tests, migration/retry/recovery and actual non-owner RLS tests, isolated email/session/callback integration, complete regression/typecheck/build, final-head CI, remote checkpoint confirmation and independent/human reviews
-- Implementation status: AUTHORIZED; code NOT_STARTED before initial checkpoint
-- Handoff status: FIRST_REMOTE_CHECKPOINT_PENDING; one active writer
+- Implementation status: IMPLEMENTING M1-M6 continuously; no PR/deployment
+- Handoff status: PREPARATION_REMOTE_CONFIRMED; one active writer; no handoff requested
 
-- Completed milestones: P0 preparation and approval resolution
-- Current/in-progress milestone: Preparation checkpoint, then M1
-- Completed portions of current milestone: Initial-state guard and decision recording
-- Checks completed: Approved preparation harness and actual 52 fixtures, exact three-file scope, empty index and whitespace PASS before this record update; final V0 repeats before commit
+- Completed milestones: P0 recovery checkpoint; M1 implemented foundation (live integration explicitly BLOCKED)
+- Current/in-progress milestone: M2 signup/login/session/email/recovery flows
+- Completed portions of current milestone: M1 reusable account/profile services and validation prepared; M2 UI/routes/recovery grant NOT_STARTED
+- Checks completed: M1 typecheck/build PASS; 13 discovered tests PASS including seven notice regressions and memory non-owner/collision cases; fresh full audit 0; harness PASS. Final V0/type check repeats before checkpoint.
 
 ## Human-approved implementation decisions (2026-10-07)
 

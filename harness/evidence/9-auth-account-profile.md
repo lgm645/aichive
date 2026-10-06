@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: HUMAN_APPROVED_IMPLEMENTATION / FIRST_REMOTE_CHECKPOINT_PENDING. Initial records below are historical. Continuous implementation is authorized after the exact three-document checkpoint; code has not started at this record write.
+Current phase: M1_IMPLEMENTED_CANDIDATE; continuing to M2 after this scoped checkpoint. Actual Supabase/CLI/Auth/mail/RLS integration is BLOCKED by missing local Docker. Memory SQL model results below do not claim real provider integration.
 
 ## Main security closeout and preparation basis
 
@@ -122,3 +122,21 @@ Implementation remains NOT_STARTED. No src/UI/Auth/SQL/RLS/test/dependency chang
 - acceptance_criteria: [AC-0]
 - observed: Both modes PASS with five contracts and exactly 52 PASS fixture lines; empty index, exact three untracked records, no tracked application changes. Approval decisions are recorded without modifying canonical SPEC. Final staged guard repeats V0 before commit.
 - limitations: This documentation checkpoint is not feature runtime/integration verification. Its own resulting SHA is unknown within this record; the following actual branch head is authoritative.
+
+## M1 foundation verification and recovery checkpoint candidate
+
+- recorded_at: 2026-10-06T18:28:26.512Z
+- subject_commit: 21d80615a67426eae258cbeba9b79519b5a2363b plus the scoped M1 uncommitted candidate
+- environment: Windows; Node 24.11.1/npm 11.6.2; ordinary checks use memory PGlite/empty DATABASE_URL/telemetry off; SQL tests synthetic auth/non-owner roles; no production or scraping
+- check: SDK/SSR/proxy, additive stable identity schema and initial authorization foundation
+- command: npm install --save-exact @supabase/supabase-js@2.117.2 @supabase/ssr@0.12.7 --no-audit --no-fund; semantic old/new lock guard; npm run typecheck; npm test; npm run build; npm run check:harness; npm audit --json
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0, AC-6, AC-7]
+- observed: Exactly two direct SDKs plus ten new lock entries; every old non-root lock entry unchanged. Typecheck/build PASS; five baseline routes and scoped Auth proxy compile without Auth credentials/network. Three test files discovered, 13 tests PASS including seven existing regressions, Unicode/normalization/collision rollback and memory non-owner private/withdrawn denial. Full audit all counts 0. M1 table RLS/grants/private privileged axes and stable nullable auth linkage exist; no notice changes/runtime Auth DDL.
+- evidence: Aggregate SHA-256 of sorted package/src/supabase file fingerprints: 3aca315a7c68b8defac3cb78481a619b8be0c55a7442c1be3e14bc8351f38f6c; staged blob equality maps the candidate to its later commit. No raw logs stored.
+- limitations: PGlite serializes its memory transactions; Promise.all collision demonstrates atomic model uniqueness, not independent real PostgreSQL connection contention. Actual local CLI apply/retry/Auth/email/PostgREST/JWT/RLS/browser checks BLOCKED by missing Docker/podman/WSL stack; no deployed result or complete Auth UI claimed.
+
+### M1 diagnostic note
+
+The first Unicode probe requested unsupported lc_ctype and returned a probe error. Removing that unsupported inspection produced observed normalization/classification output. PostgreSQL POSIX alnum excludes some allowed Unicode numeric characters, so the final migration uses the fixed Unicode 16 L/N class. No application test was weakened. The initial preparation string-replacement assertion also stopped before any write; approved document edits were corrected and verified before the preparation commit.
