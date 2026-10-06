@@ -56,7 +56,7 @@ Use server routes/actions as composition only. Features expose public interfaces
 5. RLS/authz/security tests: complete access matrix and actual non-owner DB/provider negative tests; tests begin in M1 and are not deferred until this milestone.
 6. Full verification and handoff checkpoint: applicable complete suite, CI, scoped remote checkpoint and reviews. No deployment.
 
-Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1 foundation is implemented with memory-model checks; actual isolated Supabase verification remains BLOCKED. M2 identity flows are implemented with mock/memory checks; M3-M6 continue.
+Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1-M6 implementation is a review candidate with ordinary/model verification; actual integration and independent/human acceptance remain outstanding.
 
 ## Team handoff rules
 
@@ -69,21 +69,21 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 7d92340750084c8942da14bf2ef9950766d48876 (confirmed M4 checkpoint)
-- Last verified commit SHA: 7d92340750084c8942da14bf2ef9950766d48876 plus scoped M5 candidate; staged equality checked
-- Last completed milestone: M5 expanded non-owner authorization/security/migration model tests implemented; actual local integration BLOCKED
-- Next exact action: run M6 npm ci/full and production audits/full regression/build/runtime/scope checks and final review-candidate checkpoint
-- Blockers: Actual local Supabase/Auth/mail/PostgREST/RLS/CLI checks BLOCKED: Docker/podman not on PATH, known Docker binary absent, WSL distribution list empty. Continue remaining implementation; no remote credentials currently needed.
-- Checks still required: M1-M6 feature tests, migration/retry/recovery and actual non-owner RLS tests, isolated email/session/callback integration, complete regression/typecheck/build, final-head CI, remote checkpoint confirmation and independent/human reviews
-- Implementation status: IMPLEMENTING M1-M6 continuously; no PR/deployment
-- Handoff status: M4_REMOTE_CONFIRMED; one active writer; no handoff requested
+- Last remote checkpoint SHA: 56227fbd7f5d06f54e9a517516eaacd698095e10 (confirmed M5 before this final candidate record; current actual remote branch head is authoritative)
+- Last verified commit SHA: 56227fbd7f5d06f54e9a517516eaacd698095e10 (npm ci/verify/39 tests/full-prod audits/code CI PASS); final static entry candidate type/build/HTTP checks PASS, staged equality maps it to the final checkpoint
+- Last completed milestone: M6 implementation-complete candidate with ordinary verification PASS and actual isolated provider/RLS verification explicitly BLOCKED
+- Next exact action: fresh-context independent review of Issue #9
+- Blockers: Actual Supabase/Auth/mail/PostgREST/non-owner PostgreSQL/browser and real CLI apply/retry/restore BLOCKED by absent Docker/podman/WSL/local stack. Continue with independent review; live acceptance remains required before merge/release. No remote credentials currently required/requested
+- Checks still required: Fresh-context independent review and subsequent human review; actual isolated provider/mail/browser/RLS/concurrent PostgreSQL/CLI migration verification; CI must run on any later final PR head. No PR/merge/deployment authorized
+- Implementation status: IMPLEMENTATION_COMPLETE_CANDIDATE; not acceptance-complete/merge-ready/released; execution stops after confirmed checkpoint
+- Handoff status: Review checkpoint candidate; no executor handoff requested; current remote ref resolves the complete source/evidence
 
-- Completed milestones: P0, M1-M5 implementation/model checks; actual Supabase integration BLOCKED
-- Current/in-progress milestone: M6 full verification/review candidate
-- Completed portions of current milestone: 39 discovered tests/typecheck/build PASS; fresh install/audits/final scope/runtime/remote checks next
-- Checks completed: M5 39 tests/11 files PASS including all private-table RLS/grants, malformed/forged requests, cookie isolation, Unicode full folding, checksum/failure/retry/restore/collision preservation; build/types PASS. Actual integration runner correctly BLOCKED (Node exit 2, no connection)
+- Completed milestones: P0 and M1-M5 implementation; M6 ordinary verification/review candidate. Actual integration remains BLOCKED, not PASS
+- Current/in-progress milestone: none; independent review is next
+- Completed portions of current milestone: No partially written implementation; live acceptance checks remain BLOCKED
+- Checks completed: npm ci PASS; full/prod audits 0; npm run verify PASS; 39 tests/11 files; type/build PASS; 52 fixtures; loopback credential-free HTTP/private-cache/safe-redirect checks PASS; complete Issue scope/immutable artifacts/old lock/module checks PASS; code CI success on M5. Final checkpoint/CI confirmation follows this record
 
 ## Human-approved implementation decisions (2026-10-07)
 

@@ -14,6 +14,7 @@ import "@fontsource/gothic-a1/korean-700.css";
 import "@fontsource/gothic-a1/latin-400.css";
 import "@fontsource/gothic-a1/latin-700.css";
 import "./globals.css";
+import { AccountEntry } from "./auth/entry";
 
 // 서버 함수 실행 리전(서울/icn1)은 vercel.json 의 "regions" 로 지정한다.
 // (preferredRegion 라우트 설정은 Edge 런타임 전용 — 여기 nodejs 함수엔 무효)
@@ -35,7 +36,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body><AccountEntry />{children}</body>
     </html>
   );
 }

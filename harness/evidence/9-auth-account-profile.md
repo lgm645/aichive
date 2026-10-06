@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: M5_IMPLEMENTED_CANDIDATE; continuing M6 after checkpoint. Actual local provider/RLS/CLI/mail/browser checks BLOCKED.
+Current phase: IMPLEMENTATION_COMPLETE_CANDIDATE; next exact action: fresh-context independent review of Issue #9. Ordinary/model checks PASS; actual isolated integration BLOCKED. No acceptance-complete/merge/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -206,3 +206,37 @@ The first Unicode probe requested unsupported lc_ctype and returned a probe erro
 - acceptance_criteria: [AC-1, AC-2, AC-4, AC-5, AC-6, AC-7]
 - observed: BLOCKED message before connection; actual child status 2 verified. Target guard rejects remote/notice_all/unconfirmed opt-in in unit tests. Runnable suite added, typechecked; no live PASS inferred.
 - limitations: Real CLI apply/retry/restore, live concurrent DB/Auth/mail/session/RLS and provider-backed browser acceptance remain unestablished. A future isolated stack can run the suite; remote keys are not currently necessary/requested.
+
+## M6 final implementation-review candidate
+
+- recorded_at: 2026-10-06T19:10:03.465Z
+- subject_commit: 56227fbd7f5d06f54e9a517516eaacd698095e10 (full code suite/audits/code CI), plus scoped final static account-entry and placeholder/record candidate
+- environment: Windows Node 24.11.1/npm 11.6.2; DB_DRIVER=pglite/PGLITE_DATA=memory://, DATABASE_URL empty, telemetry off. Loopback production HTTP process without Auth credentials; no production/scraping/refresh POST
+- check: Clean install/full verification/security gate, credential-free runtime and complete Issue-range scope
+- command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run verify; final entry npm run typecheck/build; loopback Next start/fetch assertions; complete base-to-candidate Git/lock/AST/credential guards; final V0/52 fixtures/staged guard
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
+- observed: Clean install 71 packages; full and production audit all severity counts 0. Verify passes Harness/types/all 39 discovered tests (11 files, seven existing regressions, no skips)/production build. Final static entry type/build and nine loopback HTTP checks PASS: six Auth pages 200/unconfigured fail-closed/private-no-store; public root 200 with static account link; unavailable callback 303/loopback-only ignores external next/no-referrer; unavailable mutation 303 denies use. No user session read is introduced into public notice query/cache. Full range currently contains 59 scoped paths, with canonical SPEC/PROJECT_STATE/prior histories/notice schema/query/feed/scrapers/workflows unchanged. Every old non-root lock entry preserved; six targeted installed versions agree. No feature->route/platform->feature dependency or detected credential literal. M5 checkpoint 56227fbd7f5d06f54e9a517516eaacd698095e10 confirmed local/tracking/actual equal, clean 0/0 before this record.
+- evidence: [code CI Harness quality success](https://github.com/lgm645/aichive/actions/runs/37516024479) at 56227fbd7f5d06f54e9a517516eaacd698095e10; entry/layout candidate SHA-256 ca82daef3322afa08831fe64965588eaf977e6071f249f00a5c803f7a23991c6. A final-head quality dispatch/remote equality is checked after this checkpoint; its own future SHA/result cannot be embedded here.
+- limitations: Static entry is the only root-layout composition change; ordinary runtime has no provider and does not validate actual signup/mail/RLS/withdrawal. Static credential guard is not complete secret/exploit assurance. No PR/deployment or live credentials.
+
+### Runtime diagnostic preserved
+
+The first credential-free callback smoke assertion expected the literal 127.0.0.1 hostname, but Next normalized its unavailable-config fallback to localhost at the same port. That assertion failed; the final repeat checks only the two explicit loopback aliases plus exact scheme/port/login path and exclusion of the untrusted next. Configured Auth callbacks always use validated APP_ORIGIN. No Auth policy was loosened.
+
+### Acceptance disposition at review candidate
+
+| Criteria | Current observed disposition |
+| --- | --- |
+| AC-0 preparation/checkpoints | PASS; authorized records and scoped remote milestones |
+| AC-1 signup/email ownership | Code/mock PASS; real local Auth/mail BLOCKED |
+| AC-2 sessions/recovery | Model/negative/runtime fallback PASS; real provider/browser BLOCKED |
+| AC-3 required nickname/privacy/atomic uniqueness | Model/memory PASS; independent real DB concurrency BLOCKED |
+| AC-4 owner/privilege/RLS | Synthetic non-owner grants/RLS PASS; actual Supabase roles/JWT BLOCKED |
+| AC-5 withdrawal/retry/reservation/stable identity | Model/memory PASS; real provider revocation/cleanup BLOCKED |
+| AC-6 migration/restore/notice invariants | Memory failure/retry/checksum/restore PASS; real CLI/PostgreSQL recovery BLOCKED |
+| AC-7 complete discovery | 39 executed tests PASS; actual provider integration BLOCKED (runner exit 2 before connection) |
+| AC-8 verification/review | Ordinary checks/code CI PASS; final-head CI follows checkpoint; independent/human review pending; not merge-ready |
+
+Implementation-complete candidate is a stop for independent review, not feature acceptance, merge or release. No PR created. All historical observations above remain associated with their original subject.
