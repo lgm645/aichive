@@ -71,19 +71,19 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 - State: ready-for-review
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 56227fbd7f5d06f54e9a517516eaacd698095e10 (confirmed M5 before this final candidate record; current actual remote branch head is authoritative)
-- Last verified commit SHA: 56227fbd7f5d06f54e9a517516eaacd698095e10 (npm ci/verify/39 tests/full-prod audits/code CI PASS); final static entry candidate type/build/HTTP checks PASS, staged equality maps it to the final checkpoint
+- Last remote checkpoint SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (confirmed complete implementation checkpoint; this follow-up changes only Task/Evidence metadata, actual current ref is authoritative)
+- Last verified commit SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (final-head GitHub Harness quality SUCCESS, run 37517165750; all source/SQL/package behavior unchanged by this record-only follow-up)
 - Last completed milestone: M6 implementation-complete candidate with ordinary verification PASS and actual isolated provider/RLS verification explicitly BLOCKED
 - Next exact action: fresh-context independent review of Issue #9
 - Blockers: Actual Supabase/Auth/mail/PostgREST/non-owner PostgreSQL/browser and real CLI apply/retry/restore BLOCKED by absent Docker/podman/WSL/local stack. Continue with independent review; live acceptance remains required before merge/release. No remote credentials currently required/requested
 - Checks still required: Fresh-context independent review and subsequent human review; actual isolated provider/mail/browser/RLS/concurrent PostgreSQL/CLI migration verification; CI must run on any later final PR head. No PR/merge/deployment authorized
 - Implementation status: IMPLEMENTATION_COMPLETE_CANDIDATE; not acceptance-complete/merge-ready/released; execution stops after confirmed checkpoint
-- Handoff status: Review checkpoint candidate; no executor handoff requested; current remote ref resolves the complete source/evidence
+- Handoff status: Implementation checkpoint REMOTE_CONFIRMED and final-head CI PASS; record-only follow-up; no executor handoff requested
 
 - Completed milestones: P0 and M1-M5 implementation; M6 ordinary verification/review candidate. Actual integration remains BLOCKED, not PASS
 - Current/in-progress milestone: none; independent review is next
 - Completed portions of current milestone: No partially written implementation; live acceptance checks remain BLOCKED
-- Checks completed: npm ci PASS; full/prod audits 0; npm run verify PASS; 39 tests/11 files; type/build PASS; 52 fixtures; loopback credential-free HTTP/private-cache/safe-redirect checks PASS; complete Issue scope/immutable artifacts/old lock/module checks PASS; code CI success on M5. Final checkpoint/CI confirmation follows this record
+- Checks completed: npm ci PASS; full/prod audits 0; 39 tests/11 files; type/build PASS; 52 fixtures; loopback HTTP/private-cache/safe-redirect/scope/immutability checks PASS. GitHub quality CI SUCCESS at 9063ed6fa5157883967cc7a38eb9a0186088be3a. Local/tracking/actual remote equality 0/0 CLEAN confirmed; final metadata follow-up only two records
 
 ## Human-approved implementation decisions (2026-10-07)
 
