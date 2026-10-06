@@ -1,6 +1,6 @@
 # Verification evidence: Issue #3
 
-Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: remote checkpoint of the human-reviewed D-01 through D-07 in [SPEC](../../docs/product/SPEC.md), including the accepted D-05/D-06 corrections. Meaningful snapshot 94a646314450464b17c541e51364e64e91f8359d is verified and pushed. D-08 through D-17 remain UNDECIDED and Issue #3 remains in progress; implementation is not authorized. Earlier local-review/no-push records remain dated historical observations. Current checkpoint results below identify their own actual snapshot; no earlier result becomes a new PASS and no self-referential metadata SHA is invented.
+Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: record the additionally supplied human-approved policies in [SPEC](../../docs/product/SPEC.md), preserving D-01 through D-07 and their accepted corrections. Resumed remote/local HEAD is 92e0a7c3d75daef214ec25bc272c28c8af5049ca. Current decision states are D-01 through D-13/D-17 HUMAN_APPROVED and D-14 through D-16 DEFERRED; the old ten-UNDECIDED state below is dated partial-phase history. Issue #3 remains in progress, transcription/full-Issue review is pending and implementation is not authorized. Each new result identifies its observed snapshot; no historical result becomes a new PASS and no self-referential metadata SHA is invented.
 
 ## Read-only repository and Issue preflight
 
@@ -169,3 +169,59 @@ Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: remot
 - observed: Only task/evidence metadata changed after the first confirmed push. The full range still contains exactly the approved three documents; SPEC retains blob 6f82eb75883e13db9c24b15617440c8875b92db3 and every decision row matches the meaningful snapshot. The contract records its actual remote/verified SHA, completed human review, Issue #3 in progress, implementation prohibition and next exact D-08 human decision review. Earlier no-push language is marked as historical/superseded. Harness passed including 52 fixtures; current/full-range whitespace and all-file conflict/newline checks passed.
 - evidence: Confirmed meaningful remote SHA 94a646314450464b17c541e51364e64e91f8359d; concise metadata V0 PASS; exact two-file follow-up and three-file full-range guards
 - limitations: This identifies the tested metadata diff, not its own future commit SHA. One explicitly scoped metadata commit/push and final committed-head V0, actual remote/local/tracking equality and clean-state confirmation follow before reporting; the newest head is reported from Git refs without another self-SHA commit. No PR, Issue closure, merge, application checks or feature implementation is authorized.
+
+## Additional approved policies: read-only resumption
+
+- recorded_at: 2026-10-06T18:02:35+09:00
+- subject_commit: 92e0a7c3d75daef214ec25bc272c28c8af5049ca (clean pre-edit assigned branch)
+- environment: Windows; Node 24.11.1; npm 11.6.2; documentation/read-only Git and Issue inspection; no application/DB execution
+- check: Current branch/remote/tree, required task records, exact approval source and Issue scope
+- command: git status --short and --porcelain=v1 --untracked-files=all; git branch --show-current; git rev-parse HEAD and refs/remotes/origin/chore/3-mvp-product-spec; git remote -v; git ls-remote origin refs/heads/main refs/heads/chore/3-mvp-product-spec; git diff --check; read AGENTS/workflow/template/SPEC/task/evidence/PROJECT_STATE/security/database rules and the supplied D08–D17 text; read-only GET of Issue #3 using existing Git authentication; node --version; npm --version
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1, AC-2, AC-6
+- observed: Clean chore/3-mvp-product-spec; actual remote/local/tracking heads equal the subject SHA. Remote main remains 2516703500c8f64c58111e024cd7503b05227f6b. Issue #3 is open with the expected title and documentation-only/no-invented-policy constraints. The supplied text approves D-08 through D-13 and D-17 and explicitly defers D-14 through D-16; the contract transitioned before SPEC editing. Runtime versions match the pins. Default sandbox process creation failed during ACL setup; the execution fallback succeeded without exposing credentials or using the historical handoff.
+- evidence: Actual Git ref equality; read-only Issue response; complete supplied approval SHA-256 after BOM removal/LF normalization 5df3ecef2ebb914739144a99baba0427a285209618ccab8085b99f1171cb1f12
+- limitations: Resumption confirms the previously pushed partial snapshot, not the new uncommitted transcription, final Issue review or feature correctness. No external product URL was fetched or scraped.
+
+## Additional approved policies: source-preserving transcription
+
+- recorded_at: 2026-10-06T18:02:35+09:00
+- subject_commit: 92e0a7c3d75daef214ec25bc272c28c8af5049ca plus only uncommitted docs/product/SPEC.md, harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md
+- environment: Windows; Node 24.11.1; documentation processing only
+- check: New policy bodies preserved; existing approved behavior and the D-05/D-06 corrections unchanged
+- command: Focused Node transcription assertions: parse all ten supplied policy blocks; enforce their supplied states/order; compare each output body's content after whitespace/heading/D-ID/first-MVP normalization; compare D-01 through D-07 with the prior SPEC allowing exactly eleven enumerated obsolete-status reference replacements; inspect git diff -- docs/product/SPEC.md
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-2, AC-3, AC-6, AC-7
+- observed: All ten additional policy bodies retain the source requirements, examples, optional clauses and exceptions. Fourteen groups are intended HUMAN_APPROVED and three DEFERRED. The prior D-01 through D-07 section text matches exactly after only eleven named cross-decision status/reference updates; mandatory D-05 expiry/deletion, both Guest denials and other approved behavior are unchanged. Formatting uses SPEC headings, Korean titles and readable paragraphs/lists without fixing schema/framework/API details. Supplied consistency rules are recorded; separate V0 below checks final structure/scope and those rules. Omitted admin evaluator-visibility/abuse-invalidation details and expressly reserved sanction/audit periods remain unfilled.
+- evidence: Transcription assertion PASS; SPEC SHA-256 with LF normalization 0387e94fc36e34650c9449d448c2c25a6abd876eacfaefa2a826fe873fac9623; approval fingerprint above
+- limitations: This checks preservation of supplied text, not completeness of unprovided policy or independent full-Issue review. Existing seven sections have synchronized references, rather than byte-for-byte identical obsolete statuses. No implementation or Issue completion is established.
+
+## Additional approved policies: checks outside documentation scope
+
+- recorded_at: 2026-10-06T18:02:35+09:00
+- subject_commit: 92e0a7c3d75daef214ec25bc272c28c8af5049ca plus the three uncommitted documents
+- environment: Documentation-only scope; no services or production access
+- check: V1/V2/application/DB verification, new dependency audit, fresh-context full-Issue review, PR/Issue mutation, merge and release
+- command: NOT_RUN
+- result: NOT_RUN
+- exit_code: null
+- acceptance_criteria: AC-4, AC-5, AC-8
+- observed: Typecheck/tests/build are not applicable to unchanged code/config/runtime. The existing locked npm ci installation is reused; no fresh installation or audit result is claimed. No application/Auth/RLS/admin/schema/migration/infra/timetable implementation, live scraping, PR, Issue update/closure, merge or deployment is performed. Full transcription review remains the next human task; separately scoped implementation and necessary residual policy/design decisions are still required.
+- evidence: Contract scope/approval boundaries and SPEC implementation gates
+- limitations: Human policy approval is not approval of the new repository transcription or full Issue completion. Historical audit findings retain their original date and are not a current audit claim.
+
+## Additional approved policies: observed V0 and complete scope
+
+- recorded_at: 2026-10-06T18:02:35+09:00
+- subject_commit: 92e0a7c3d75daef214ec25bc272c28c8af5049ca plus only uncommitted docs/product/SPEC.md, harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md; complete Issue range also compared with 2516703500c8f64c58111e024cd7503b05227f6b
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1; existing locked installation reused
+- check: Harness/local links/boundaries, exact allowed scope, ordered decision states, source/consistency fidelity, preserved prior policies and whitespace
+- command: npm run check:harness; git diff --check; git diff --check 2516703500c8f64c58111e024cd7503b05227f6b; focused Node assertions over git branch --show-current, git rev-parse HEAD, git diff --cached --name-only, git diff <resumed/base> --name-only, git status --porcelain=v1 --untracked-files=all, all three documents, git show 92e0a7c3d75daef214ec25bc272c28c8af5049ca:docs/product/SPEC.md and the complete supplied approval text
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1, AC-2, AC-3, AC-4, AC-6, AC-7; AC-5 documentation preparation only
+- observed: Harness passed required structure, two task contracts, local links, tracked filenames, direct-import boundaries and 52 deterministic fixtures. Working/full-Issue whitespace checks passed. Both current and complete Issue ranges contain exactly the three allowed documents, with empty index and assigned branch/HEAD unchanged. SPEC has seventeen ordered sections and the contract seventeen ordered four-column rows: fourteen HUMAN_APPROVED, three DEFERRED, no active UNDECIDED group. Every new policy body's normalized content and every supplied cross-decision consistency clause matches the source. The prior D-01 through D-07 match after exactly eleven enumerated reference updates; original targets/priorities and mandatory D-05/D-06 corrections are preserved. All three documents pass newline/trailing-whitespace/conflict checks.
+- evidence: Concise local harness/assertion PASS; unchanged SPEC SHA-256 0387e94fc36e34650c9449d448c2c25a6abd876eacfaefa2a826fe873fac9623. Final checkpoint/evidence metadata is rechecked before checkpointing/reporting.
+- limitations: Local implementer V0/transcription checks are not independent fresh-context review, required CI, feature behavior, a fresh audit or Issue completion. This result names the resumed commit plus explicit uncommitted diff; no future commit SHA or push result is claimed here.
