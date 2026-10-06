@@ -1,0 +1,124 @@
+# Evidence #9: Auth / Account / Profile foundation
+
+Current phase: HUMAN_APPROVED_IMPLEMENTATION / FIRST_REMOTE_CHECKPOINT_PENDING. Initial records below are historical. Continuous implementation is authorized after the exact three-document checkpoint; code has not started at this record write.
+
+## Main security closeout and preparation basis
+
+- recorded_at: 2026-10-06T17:36:23.156Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
+- environment: Windows; Node 24.11.1; existing lock/installation; GitHub/Git and read-only source inspection; no production DB, credentials or scraping
+- check: PR #8 merge, Issue #7 automatic completion, main synchronization and dependency branch cleanup
+- command: Authenticated GitHub GET /pulls/8, /pulls/8/files, /pulls/8/commits, /commits/<reviewed-head>/check-runs, /issues/7 and main/feature refs; PUT /pulls/8/merge with reviewed SHA and merge_method=squash; post-merge GET; git fetch origin; git switch main; git pull --ff-only origin main; git diff --name-only fix/7-dependency-remediation main; git push origin --delete fix/7-dependency-remediation; git branch -D fix/7-dependency-remediation; local/ref/status guards
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0]
+- observed: Pre-merge PR OPEN/ready, expected 0f884af921954ea0904580d6bd95f4d5d42323d9 head, exact four files/two commits, Harness quality SUCCESS, mergeable=true/clean. Squash main is the subject SHA. PR MERGED; Issue #7 automatically CLOSED(completed), no manual close. Local main/origin/main/actual remote main equal subject, ahead/behind 0/0, clean tree, empty index/no untracked. Reviewed feature tree exactly matches main before authorized local/remote branch deletion.
+- evidence: [merged PR #8](https://github.com/lgm645/aichive/pull/8), [completed Issue #7](https://github.com/lgm645/aichive/issues/7)
+- limitations: Merge is not deployment or Auth implementation. Prior Issue #7 Task/Evidence entries are preserved; no post-merge metadata follow-up or housekeeping Issue.
+
+### Actual main patch versions and production audit
+
+- recorded_at: 2026-10-06T17:36:23.156Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
+- environment: Windows; Node 24.11.1; npm 11.6.2; read-only manifests/installed package metadata and npm registry audit
+- check: Main security closeout
+- command: Inline Node assertions against package-lock.json and node_modules/<package>/package.json; npm audit --omit=dev --json
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0]
+- observed: Locked/installed next 16.3.6, sharp 0.35.5, undici 7.29.1, source-map-js 1.2.2 agree. Production audit vulnerabilities={} and total/info/low/moderate/high/critical all 0.
+- evidence: Concise observed versions/counts above; no raw audit log stored.
+- limitations: This phase ran production audit only, not a fresh full audit. PR #8's earlier full/prod and application/CI verification remain associated with their recorded head; no exploit test, deployment or complete advisory-feed proof claimed.
+
+## Actual repository preflight
+
+- recorded_at: 2026-10-06T17:36:23.156Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
+- environment: Read-only tracked source/schema/docs/environment-name inspection; no environment values printed or live provider/DB connection
+- check: Auth / DB / Supabase / RLS / validation / test starting facts
+- command: rg --files src db scripts tests docs/decisions; read canonical SPEC/rules and actual src/app, src/lib/db.ts, queries.ts, db/schema.sql, src/scraper/db-init.ts, package.json, lock, test files, tsconfig.json, next.config.mjs, .node-version, .env.example, .github/workflows/ci.yml and harness checker; rg scoped auth/session/RLS/migration/validation names; presence-only environment/path inspection
+- result: PASS
+- exit_code: 0 (final focused inspection); initial inventory included absent docs/exec-plans and produced a harmless missing-directory diagnostic, then focused reads established its absence
+- acceptance_criteria: [AC-0]
+- observed: Next App Router public notice application. DB is PGlite/postgres.js with internal driver and notice exports. Schema only notices/app_meta; bootstrap db:init, no versioned migrations. No src/auth/platform/proxy/middleware, Auth/Supabase SDK, application auth/session, RLS or validation library. Upstream KNU WBBS session redirect is not app authentication. Tests use node:test/assert through tsx; npm test explicitly lists two files and contains seven tests. Runtime Node 24.11.1 matches pin. Only .env.example was present; parsed active names are DB_DRIVER/PGLITE_DATA/PG_POOL_MAX/FEED_REVALIDATE/REFRESH_COOLDOWN_MIN, with no Supabase variable names in local file/process. Supabase appears only in DB examples/comments.
+- evidence: Actual source map and consequences in [ExecPlan](../../docs/exec-plans/9-auth-account-profile.md); authoritative scope in [Task](../tasks/9-auth-account-profile.md)
+- limitations: Absence inspection is repository/runtime-name scope, not a claim about every external secret store or live infrastructure. No deployed Auth/Supabase project, DB grants/roles/RLS, SMTP or provider config verified. Existing PROJECT_STATE is an older snapshot and remains immutable.
+
+## Issue and local preparation branch
+
+- recorded_at: 2026-10-06T17:36:23.156Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
+- environment: GitHub Issue creation and local Git branch only
+- check: Correct Issue number/base and no feature implementation checkpoint
+- command: GitHub open Issue duplicate lookup then POST /issues; git switch -c feat/9-auth-account-profile main; git rev-parse HEAD; git ls-remote origin refs/heads/main and refs/heads/feat/9-auth-account-profile; branch/index/status guards
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0]
+- observed: Issue #9 OPEN, title feat: implement auth account and profile foundation; created local branch feat/9-auth-account-profile from subject main after confirming main/local/tracking/actual remote equality and clean state. No pre-existing Auth foundation Issue/feature branch; remote feature branch absent. No commit/stage/push or source/schema/test/dependency change.
+- evidence: https://github.com/lgm645/aichive/issues/9
+- limitations: Current Task/Evidence/ExecPlan are local uncommitted drafts, not remote handoff. A separate authorization is needed before their checkpoint commit/push and before implementation.
+
+## Feature acceptance checks
+
+| Check | Result | Exit | Reason |
+| --- | --- | --- | --- |
+| Provider signup/confirmation/login/logout/reset/session | NOT_RUN | null | No feature code/provider configured; current request stops before implementation |
+| Profile/nickname validation/concurrency/reservation | NOT_RUN | null | No code/schema; user-facing nickname details await approval |
+| Withdrawal/provider revocation/private cleanup | NOT_RUN | null | No code/config; no real identities or credentials used |
+| Schema/migration retry/recovery | NOT_RUN | null | No migration created/applied |
+| Server authorization / actual non-owner DB RLS | NOT_RUN | null | No feature RLS/roles implemented or isolated provider/database provisioned |
+| New feature tests/full typecheck/test/build | NOT_RUN | null | Preparation only; earlier PR #8 results are not Auth acceptance |
+| Feature final-head CI / independent review / remote checkpoint | NOT_RUN | null | No feature commit/PR/remote branch |
+| Deployment / production access / scraping | NOT_RUN | null | Outside current authorization |
+
+## Preparation record verification
+
+NOT_RUN before the initial record write. Append actual V0/fixture/scope outcomes after executing them; do not infer PASS from these file paths or from the earlier dependency review.
+
+Use the [workflow](../../docs/development/WORKFLOW.md). Historical records remain unchanged. Next exact action: implement Milestone 1 of the approved Auth / Account / Profile vertical slice
+
+## Observed preparation verification
+
+- recorded_at: 2026-10-06T17:43:19.960Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f plus exactly the uncommitted Task #9, Evidence #9 and ExecPlan #9 preparation records
+- environment: Windows; Node 24.11.1; npm 11.6.2; read-only harness and scoped Git/file inspection, no app/provider/DB execution
+- check: New preparation contract, local links, 52 fixtures and no-implementation scope
+- command: npm run check:harness; npm run check:harness -- --fixtures; git diff --check; inline Node branch/HEAD/main/index/tracked/untracked/whitespace/absent-feature-path guards
+- result: PASS
+- exit_code: 0 for all three executed final command groups
+- acceptance_criteria: [AC-0]
+- observed: Harness recognizes 5 task contracts and local links. Explicit fixtures print exactly 52 PASS fixture: lines with no failed fixture; harness exit 0. Branch is feat/9-auth-account-profile at the subject SHA; local main/origin/main unchanged. Tracked changes 0, index empty, feature commits 0, and only the three allowed preparation records are untracked. New record EOF/trailing-whitespace checks and git diff --check PASS. src/auth/platform/proxy.ts/db/migrations/supabase remain absent.
+- evidence: Concise actual output: PASS harness: ... 5 task contract(s) ... 52 deterministic dependency fixtures; exact new-file list in Task scope.
+- limitations: These V0 checks validate preparation structure/scope only, not Auth behavior, provider/RLS/migrations or feature acceptance AC-1 through AC-8. No new feature runtime checks or remote checkpoint.
+
+### Fixture-count diagnostic
+
+The first orchestration counter counted every PASS line, including the separate harness summary, and rejected 53. All npm/harness/fixture commands themselves returned 0. Counting the actual PASS fixture: prefix on the same observed output confirms 52; no checker or fixture was changed to obtain that count. The final record verification will re-run both modes after this append.
+
+Implementation remains NOT_STARTED. No src/UI/Auth/SQL/RLS/test/dependency change, stage/commit/push, feature PR, infrastructure provisioning or deployment was performed.
+
+## Human approval and continuation
+
+- recorded_at: 2026-10-06T18:07:48.930Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f plus approved three-document updates
+- environment: GitHub/Git precondition and human instruction; no app/provider/DB execution
+- check: Initial-state match and approved implementation decisions
+- command: Git branch/HEAD/main/actual-remote/index/untracked guards; GitHub Issue #9 GET; read human attachment; update only three records
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0]
+- observed: Initial state matches Issue #9 OPEN, expected branch/base, empty index/no remote feature branch and exactly three preparation files. Supabase Auth/SSR, Supabase migrations, stable identity/independent states, exact nickname/no cooldown, initial RLS/withdrawal foundation and continuous implementation/checkpoint commits are approved. No PR/deployment.
+- limitations: Approval is not behavior verification. Docker/Supabase CLI not found on PATH; actual integration unestablished. Recheck approved documents before commit.
+
+## Approved preparation checkpoint verification
+
+- recorded_at: 2026-10-06T18:09:06.827Z
+- subject_commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f plus the three approved preparation records
+- environment: Windows; Node 24.11.1; npm 11.6.2; V0 only
+- check: First recovery-checkpoint gate
+- command: npm run check:harness; npm run check:harness -- --fixtures; git diff --check; exact three-file/index/whitespace guard
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0]
+- observed: Both modes PASS with five contracts and exactly 52 PASS fixture lines; empty index, exact three untracked records, no tracked application changes. Approval decisions are recorded without modifying canonical SPEC. Final staged guard repeats V0 before commit.
+- limitations: This documentation checkpoint is not feature runtime/integration verification. Its own resulting SHA is unknown within this record; the following actual branch head is authoritative.
