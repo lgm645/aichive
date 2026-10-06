@@ -6,6 +6,7 @@ import { sameOriginMutation } from "../../../auth/validation";
 import { login, logout, requestRecovery, signup, updateRecoveredPassword, recoveryCookie } from "../../../auth/flows";
 import { setNickname } from "../../../auth/account";
 import { withdraw } from "../../../auth/withdrawal";
+import { authForm } from "../../../auth/request";
 
 export async function POST(request: NextRequest) {
   const response = new NextResponse(null, { status: 303 });
@@ -14,11 +15,7 @@ export async function POST(request: NextRequest) {
   try {
     const { config, client } = routeAuth(request, response); origin = config.origin;
     sameOriginMutation(request.headers.get("origin"), origin);
-    if (!request.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded") || Number(request.headers.get("content-length")) > 8192) throw new AuthError("invalid_input");
-    const form = await request.formData(), op = form.get("operation");
-    const fields: Record<string, string[]> = { signup: ["email", "password"], login: ["email", "password", "next"], recovery: ["email"], password: ["password"], logout: [], profile: ["nickname"], withdraw: ["confirm"] };
-    if (typeof op !== "string" || !Object.hasOwn(fields, op)) throw new AuthError("invalid_input");
-    for (const key of form.keys()) if ((key !== "operation" && !fields[op].includes(key)) || form.getAll(key).length !== 1) throw new AuthError("invalid_input");
+    const { form, operation: op } = await authForm(request);
     destination = op === "signup" ? "/signup" : op === "recovery" ? "/forgot-password" : op === "password" ? "/account/reset-password" : op === "profile" ? "/account/profile" : op === "withdraw" ? "/account/withdraw" : "/login";
     switch (op) {
       case "signup": await signup(client, origin, form.get("email"), form.get("password")); destination += "?message=signup_sent"; break;

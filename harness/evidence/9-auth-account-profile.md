@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: M4_IMPLEMENTED_CANDIDATE; continuing M5 after checkpoint. Real provider revocation/RLS integration BLOCKED.
+Current phase: M5_IMPLEMENTED_CANDIDATE; continuing M6 after checkpoint. Actual local provider/RLS/CLI/mail/browser checks BLOCKED.
 
 ## Main security closeout and preparation basis
 
@@ -180,3 +180,29 @@ The first Unicode probe requested unsupported lc_ctype and returned a probe erro
 - acceptance_criteria: [AC-4, AC-5, AC-6, AC-7]
 - observed: 29 tests/seven files PASS; withdrawal page builds. Database denial/job precedes global signout, cookie removal follows; failures retain denial/stable ID and retry state. SQL revokes outstanding app recovery grants at withdrawal. Old subject cannot read profile or rename; provider deletion SET NULL retains account; cleanup refuses a present provider or unknown archive truth. Fixture owner supplies none/retained truth: completed none permits release; retained remains reserved; repeated completion is safe. No user-facing privileged cleanup endpoint or automatic worker. M3 remote 0622263ddbd4aefde8cf4315a79b3a1e0969e4ec confirmed local/tracking/actual equal, clean 0/0.
 - limitations: Actual Supabase session revocation/admin deletion/RLS/browser integration BLOCKED. Synthetic owner supplies future attribution only in tests; no new verification/Q&A/retention or full private-data cleanup system. Optional narrow server secret is not provisioned or used.
+
+## M5 authorization/security/migration checkpoint candidate
+
+- recorded_at: 2026-10-06T19:01:14.233Z
+- subject_commit: 7d92340750084c8942da14bf2ef9950766d48876 plus scoped M5 candidate (staged blob equality checked)
+- environment: Memory PostgreSQL synthetic non-owner roles; mocked Auth; no production/scraping
+- check: Expanded denial matrix, safe request/cookie boundaries and forward migration/recovery
+- command: npm run typecheck; npm test; npm run build; node --import tsx tests/auth/integration/run.ts; scoped V0 checkpoint
+- result: PASS
+- exit_code: 0 for ordinary checks; integration separately BLOCKED below
+- acceptance_criteria: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+- observed: 39 tests/11 files PASS; all eight private tables reject runtime roles and remain RLS-denied with accidental SELECT grants. Public profile direct writes stay RLS-denied with accidental write grants. Verified membership never confers another owner's access. Forged IDs/privileges/cookies, cross-site/oversized/duplicate requests and stale lifecycle deny; repeated SDK cookie writes preserve chunks and cache headers. Additive forward guards recheck email state/Unicode edge trim. Unicode 16 full default case-folding handles sigma/sharp-s/case collisions independent of locale, preserving UNIQUE/atomic failure. Migration checksums, injected transaction failure/retry, raw repeat refusal, memory backup/restore and populated-key collision refusal preserve stable users/notices. M4 remote 7d92340750084c8942da14bf2ef9950766d48876 equal local/tracking/actual, clean 0/0.
+- limitations: Synthetic memory roles are not Supabase; serial memory collision is not independent real PostgreSQL contention. Runtime rate limits remain provider-owned; local email interval is 1s solely for synthetic local tests, hosted config untouched.
+
+### Actual isolated integration gate
+
+- recorded_at: 2026-10-06T19:01:14.234Z
+- subject_commit: 7d92340750084c8942da14bf2ef9950766d48876 plus opt-in local runner candidate
+- environment: No Docker/podman/WSL distribution/local Supabase CLI or privately provisioned test configuration
+- check: Actual provider/mail/PKCE/PostgREST/non-owner PostgreSQL checks
+- command: npm run test:auth:integration; direct Node runner and spawnSync exit inspection
+- result: BLOCKED
+- exit_code: 2 (Node runner); native/npm shell tool reports nonzero as 1
+- acceptance_criteria: [AC-1, AC-2, AC-4, AC-5, AC-6, AC-7]
+- observed: BLOCKED message before connection; actual child status 2 verified. Target guard rejects remote/notice_all/unconfirmed opt-in in unit tests. Runnable suite added, typechecked; no live PASS inferred.
+- limitations: Real CLI apply/retry/restore, live concurrent DB/Auth/mail/session/RLS and provider-backed browser acceptance remain unestablished. A future isolated stack can run the suite; remote keys are not currently necessary/requested.

@@ -7,7 +7,7 @@
 - Outcome: Email/password ownership-confirmed identity, session/recovery, required nickname/profile, withdrawal and server/RLS private-data boundaries. Continuous M1-M6 implementation is now authorized after the three-document preparation checkpoint.
 - Base commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
 - Dependencies: PR #8 MERGED/Issue #7 CLOSED and main production audit total 0. Architecture/nickname choices are HUMAN_APPROVED. Local isolated Supabase is preferred; absent stack blocks only actual integration checks.
-- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/** and scripts/test.mjs discovery; minimal package.json discovery/approved @supabase/supabase-js and @supabase/ssr plus lockfile; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
+- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/** and scripts/test.mjs discovery; minimal package.json discovery/explicit opt-in local integration script/approved @supabase/supabase-js and @supabase/ssr plus lockfile; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
 - Forbidden modification areas: Canonical SPEC/prior Task-Evidence history; existing notice/scraper/adapters/feed/RSS/link/cooldown behavior; collection/deployment workflows; production/notice_all credentials/data. No unrelated upgrade/refactor, new privilege, feature PR/deployment, force push/force-with-lease, pushed amend/rebase.
 - Non-goals: Proof upload; Verification Reviewer UI; full member-verification/application processing; notice subscriptions; Q&A implementation; timetable/course/snapshot; source requests; notifications; deployment. Existing public refresh hardening is separate scope.
 - Acceptance criteria:
@@ -71,19 +71,19 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 - State: implementing
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 0622263ddbd4aefde8cf4315a79b3a1e0969e4ec (confirmed M3 checkpoint)
-- Last verified commit SHA: 0622263ddbd4aefde8cf4315a79b3a1e0969e4ec plus scoped M4 staged candidate
-- Last completed milestone: M4 withdrawal/UI/provider revocation/retryable cleanup implemented; memory/mock lifecycle checks PASS
-- Next exact action: complete M5 negative authorization/security and migration recovery checks; prepare opt-in local integration tests
+- Last remote checkpoint SHA: 7d92340750084c8942da14bf2ef9950766d48876 (confirmed M4 checkpoint)
+- Last verified commit SHA: 7d92340750084c8942da14bf2ef9950766d48876 plus scoped M5 candidate; staged equality checked
+- Last completed milestone: M5 expanded non-owner authorization/security/migration model tests implemented; actual local integration BLOCKED
+- Next exact action: run M6 npm ci/full and production audits/full regression/build/runtime/scope checks and final review-candidate checkpoint
 - Blockers: Actual local Supabase/Auth/mail/PostgREST/RLS/CLI checks BLOCKED: Docker/podman not on PATH, known Docker binary absent, WSL distribution list empty. Continue remaining implementation; no remote credentials currently needed.
 - Checks still required: M1-M6 feature tests, migration/retry/recovery and actual non-owner RLS tests, isolated email/session/callback integration, complete regression/typecheck/build, final-head CI, remote checkpoint confirmation and independent/human reviews
 - Implementation status: IMPLEMENTING M1-M6 continuously; no PR/deployment
-- Handoff status: M3_REMOTE_CONFIRMED; one active writer; no handoff requested
+- Handoff status: M4_REMOTE_CONFIRMED; one active writer; no handoff requested
 
-- Completed milestones: P0, M1-M4 implementation/model checks; actual Supabase integration BLOCKED
-- Current/in-progress milestone: M5 RLS/authz/security tests
-- Completed portions of current milestone: Initial non-owner/withdrawal/recovery/collision negatives PASS; expanded access/grant/recovery matrix next
-- Checks completed: M4 typecheck/build PASS; 29 tests across seven files PASS; provider failure/idempotent withdrawal/reservation/release/archive stability covered; V0 repeats
+- Completed milestones: P0, M1-M5 implementation/model checks; actual Supabase integration BLOCKED
+- Current/in-progress milestone: M6 full verification/review candidate
+- Completed portions of current milestone: 39 discovered tests/typecheck/build PASS; fresh install/audits/final scope/runtime/remote checks next
+- Checks completed: M5 39 tests/11 files PASS including all private-table RLS/grants, malformed/forged requests, cookie isolation, Unicode full folding, checksum/failure/retry/restore/collision preservation; build/types PASS. Actual integration runner correctly BLOCKED (Node exit 2, no connection)
 
 ## Human-approved implementation decisions (2026-10-07)
 

@@ -32,6 +32,8 @@ minimum_password_length = 8
 enable_signup = true
 enable_confirmations = true
 double_confirm_changes = true
+# Short delay for synthetic local Mailpit checks only; never a hosted Auth policy.
+max_frequency = "1s"
 
 [analytics]
 enabled = false

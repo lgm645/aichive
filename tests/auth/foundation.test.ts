@@ -62,7 +62,7 @@ test("Memory SQL nickname atomic collisions, normalized uniqueness, rollback and
     for (const nickname of ["Changed", "ChangedAgain", "፩፪", "𐐀𐐁"]) await asUser(loser, tx => tx.query("select public.set_my_nickname($1)", [nickname]));
     const winner = loser === userA ? userB : userA;
     await asUser(loser, tx => tx.query("select public.set_my_nickname($1)", ["FreshLoser"]));
-    for (const [upper, lower] of [["ΑΒ", "αβ"], ["𐐀𐐁", "𐐨𐐩"]]) {
+    for (const [upper, lower] of [["ΑΒ", "αβ"], ["𐐀𐐁", "𐐨𐐩"], ["ΟΣ", "ος"], ["Straße", "STRASSE"]]) {
       await asUser(winner, tx => tx.query("select public.set_my_nickname($1)", [upper]));
       await assert.rejects(asUser(loser, tx => tx.query("select public.set_my_nickname($1)", [lower])), /duplicate key/);
     }

@@ -17,7 +17,8 @@
     "verify": "npm run check:harness && npm run typecheck && npm test && npm run build",
     "db:init": "tsx src/scraper/db-init.ts",
     "scrape": "tsx src/scraper/scrape.ts --all",
-    "scrape:cse": "tsx src/scraper/scrape.ts --source cse"
+    "scrape:cse": "tsx src/scraper/scrape.ts --source cse",
+    "test:auth:integration": "node --import tsx tests/auth/integration/run.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",
