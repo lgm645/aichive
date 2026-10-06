@@ -1,6 +1,6 @@
 # Verification evidence: Issue #3
 
-Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: fix only the D-05 withdrawal wording MINOR from independent review of b8cd79e4d1c47317cff47f94144c600414ca17e5. Verdict REVIEW PASS WITH MINOR/NOTES; BLOCKER 0 / MAJOR 0 / MINOR 1 / NOTE 2. Both NOTES stay later design. Existing deletion deadlines and all other policies/decision rows remain unchanged. Current-fix V0/commit/push is pending; historical observed results below are retained. Issue #3 remains incomplete and implementation unauthorized. Next exact action: fresh-context re-review after the D05 MINOR clarification; do not start that review, PR, merge or Issue closure here.
+Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: D-05 withdrawal MINOR clarified and remotely checkpointed at 934a3a70ffba163cd6a5e9b6ccf70320b1268d68, with this minimal task/evidence-only confirmation follow-up. Independent review of b8cd79e4d1c47317cff47f94144c600414ca17e5 reported REVIEW PASS WITH MINOR/NOTES; BLOCKER 0 / MAJOR 0 / MINOR 1 / NOTE 2. Fix committed V0/52 fixtures and policy/state/retention/scope checks PASS; actual local/tracking/remote equality and clean tree confirmed. Both NOTES remain later design; SPEC stays frozen in this follow-up. Historical Evidence is retained; current branch ref owns any newer metadata head. Issue #3 is incomplete and implementation unauthorized. Next exact action: fresh-context re-review after the D05 MINOR clarification; stop before that review, PR, merge or Issue closure.
 
 ## Read-only repository and Issue preflight
 
@@ -457,3 +457,31 @@ Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: fix o
 - observed: Harness and all 52 listed deterministic fixtures passed. SPEC differs by exactly the two authorized withdrawal passages; every other product-policy byte is preserved after LF normalization. D-04/D-09/D-11/D-14 through D-16 and all task decision rows are unchanged; states remain 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED. Mandatory 30-day expiry/unverified/deletion/reapplication, approval-decision and rejection-notice seven-day deadlines, prompt applicant-cancellation deletion, immediate pending-withdrawal deletion target, audit maximum 90 days, proof/audit separation and reviewer-only access remain intact. Both NOTES stay later design with no new policy. Historical Evidence is preserved. Working/full-Issue scope is exactly the three allowed documents; index empty, no untracked files and whitespace checks pass.
 - evidence: Actual concise fixture/assertion PASS; SPEC LF SHA-256 38442fd82d22efbcbbde0b1052bf1bf7dd3a2162a730a7cd7687f0d5762184c5
 - limitations: This identifies the reviewed HEAD plus explicit uncommitted diff, not a future commit or push. Final evidence/continuation metadata is rechecked before commit. V1/V2/CI are NOT_RUN for unchanged code/config/runtime; no installation/audit/remediation, services/scraping, feature implementation, PR/Issue mutation, merge/deployment or fresh-context re-review. Historical dependency-audit FAIL remains unresolved in separate scope.
+
+## D-05 review fix: observed committed V0 and remote checkpoint
+
+- recorded_at: 2026-10-06T20:14:30.958+09:00
+- subject_commit: 934a3a70ffba163cd6a5e9b6ccf70320b1268d68 (review-fix commit; parent b8cd79e4d1c47317cff47f94144c600414ca17e5)
+- environment: Windows; Node 24.11.1; npm 11.6.2; workflow safe memory settings; existing locked installation; Git transport to origin
+- check: Final working/staged/committed scope and V0, push, actual ref equality and clean recovery
+- command: Final inline preservation/state/retention/history/continuation and exact-scope assertions; confirm unchanged remote branch/main; git add -- docs/product/SPEC.md harness/tasks/3-mvp-product-spec.md harness/evidence/3-mvp-product-spec.md; staged assertions and npm run check:harness; git commit -m "docs: clarify verification proof retention on withdrawal"; committed assertions and npm run check:harness; git push origin chore/3-mvp-product-spec; git rev-parse HEAD origin branch; git ls-remote origin assigned branch/main; git status --porcelain=v1 --untracked-files=all; git rev-list --left-right --count HEAD...origin/chore/3-mvp-product-spec
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1 through AC-7; AC-8 remote-recovery component only
+- observed: Staged/committed scope was exactly SPEC/task/evidence. Actual fix commit passed V0 and 52 deterministic fixtures plus exact two-replacement/all-other-policy preservation, D-04/D-05 state/30-day/7-day/90-day invariants, unchanged D-09/D-11/D-14 through D-16 and decision rows, historical Evidence and whitespace/scope guards. Push succeeded. Local/tracking/actual remote heads all equal the subject SHA; tree clean, index empty, no untracked files, ahead/behind 0/0. Main remains 2516703500c8f64c58111e024cd7503b05227f6b. No NOTE policy was supplied or changed.
+- evidence: Actual concise staged/committed V0 and assertion PASS plus commit/push/ref outputs; SPEC LF SHA-256 38442fd82d22efbcbbde0b1052bf1bf7dd3a2162a730a7cd7687f0d5762184c5
+- limitations: This is confirmed recovery of the D-05 clarification, not fresh-context re-review or Issue completion. The following metadata commit cannot predict its own SHA; final actual head is verified/reported from refs. V1/V2/CI, installation/audit/remediation, application/schema/infra work, live scraping, PR/Issue mutation, merge and deployment remain NOT_RUN.
+
+## D-05 review fix: observed metadata V0
+
+- recorded_at: 2026-10-06T20:15:36.035+09:00
+- subject_commit: 934a3a70ffba163cd6a5e9b6ccf70320b1268d68 plus only uncommitted harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md
+- environment: Windows; Node 24.11.1; npm 11.6.2; workflow safe memory settings; existing locked installation
+- check: Minimal confirmed-checkpoint metadata, frozen SPEC/decision rows and history, exact two-file/full-Issue scope, V0 and continuation
+- command: npm run check:harness; inline Node exact-two-replacement/SPEC-hash/all-other-policy/state/retention/history/next-action and metadata-scope assertions; git diff --check/current staged full-Issue range; git diff --stat
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-3 through AC-7; AC-8 recovery record only
+- observed: Metadata changes exactly task/evidence. SPEC equals the fix commit with unchanged LF SHA-256 38442fd82d22efbcbbde0b1052bf1bf7dd3a2162a730a7cd7687f0d5762184c5; every other product policy and decision row remains preserved, with 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED. D-04/D-05 state/30-day/7-day/90-day invariants and historical Evidence remain intact. Both NOTES stay later design. Harness passed with 52 fixtures; whitespace/scope/empty-index/no-untracked guards passed. Both checkpoint SHA fields identify the actually verified/pushed fix. Next exact action is fresh-context re-review after the D05 MINOR clarification.
+- evidence: Actual concise metadata harness/assertion PASS and two-file diff; known confirmed fix SHA above
+- limitations: This names the fix plus identified metadata diff, not a future/self commit SHA. Final metadata candidate is rechecked before commit and actual push/ref/clean results reported after execution. Re-review/PR/Issue completion/merge/deployment/feature implementation remain unstarted.
