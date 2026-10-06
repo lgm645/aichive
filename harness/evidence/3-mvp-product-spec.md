@@ -1,6 +1,6 @@
 # Verification evidence: Issue #3
 
-Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: human-reviewed Product Spec remotely checkpointed, with one minimal confirmation-metadata follow-up. Human transcription/consistency review reported PASS; actual V0 and Git confirmations are separate observations below. Known meaningful snapshot 52bfdbdb70668efb8a8fe1b994a5d957030c8a8a was verified/pushed and local/tracking/actual remote equality/clean status confirmed before this follow-up. SPEC and decision rows remain frozen; D-01 through D-13/D-17 are HUMAN_APPROVED, D-14 through D-16 are DEFERRED, zero UNDECIDED. The current branch ref is authoritative for newer metadata; this record does not predict its own SHA. Historical evidence is retained. Issue #3 is incomplete, fresh-context review is the next exact action and feature implementation is unauthorized. Stop after verified metadata recovery, before fresh-context review, PR, merge or Issue closure.
+Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: fix only the D-05 withdrawal wording MINOR from independent review of b8cd79e4d1c47317cff47f94144c600414ca17e5. Verdict REVIEW PASS WITH MINOR/NOTES; BLOCKER 0 / MAJOR 0 / MINOR 1 / NOTE 2. Both NOTES stay later design. Existing deletion deadlines and all other policies/decision rows remain unchanged. Current-fix V0/commit/push is pending; historical observed results below are retained. Issue #3 remains incomplete and implementation unauthorized. Next exact action: fresh-context re-review after the D05 MINOR clarification; do not start that review, PR, merge or Issue closure here.
 
 ## Read-only repository and Issue preflight
 
@@ -418,3 +418,42 @@ Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: human
 - observed: Metadata differs only in the two permitted task/evidence documents. SPEC fingerprint and decision rows remain unchanged; 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED groups and required policy consistency hold. Both checkpoint SHA fields name the actually verified/pushed meaningful snapshot; next exact action is fresh-context review of the complete Issue #3 Product Spec scope. Harness passed with 52 fixtures; current/staged/full-Issue whitespace and scope/ref checks passed. Branch heads remain the meaningful SHA with empty index/no untracked paths before follow-up staging. Final metadata record is rechecked in the staged candidate before commit.
 - evidence: Concise metadata harness/52-fixture and focused assertion PASS; known meaningful SHA above
 - limitations: This tests the identified metadata diff, not a future/self SHA. Follow-up commit/push/final-head equality is verified and reported after execution without another self-reference commit. Fresh-context review, PR, Issue completion/closure, merge, deployment and feature implementation remain unstarted/unauthorized in this phase.
+
+## D-05 review fix: independent review disposition and human authorization (not executable V0)
+
+- source_date: 2026-10-06, Asia/Seoul
+- reviewed_subject: b8cd79e4d1c47317cff47f94144c600414ca17e5; full Issue range from 2516703500c8f64c58111e024cd7503b05227f6b
+- review_verdict: REVIEW PASS WITH MINOR/NOTES; BLOCKER 0 / MAJOR 0 / MINOR 1 / NOTE 2
+- review_source: Completed independent read-only review of canonical repository records/Git history; the human follow-up confirms the verdict and authorizes this fix. Follow-up request LF-normalized SHA-256 31559b69d227594905ecbaf59afd9c72dafa596a346848ce3b63f8c1c83fa70b
+- MINOR_1: D-05 summary/detail wrongly assume approved/rejected proof is already deleted at withdrawal within the seven-day deadline. Correct the time relationship only; preserve approval-decision-plus-7-days and rejection-notice-plus-7-days, with no immediate approved/rejected withdrawal deletion rule or new deadline. Pending withdrawal proof remains an immediate deletion target.
+- NOTE_1: D-09/D-11/D-17 evaluator admin access and confirmed-abuse invalidation details remain intentional later policy; no new access/capability/procedure.
+- NOTE_2: Nickname cleanup timing, withdrawn evaluator linkage/retention, meaningful-revision technical detection and exact sanction/audit periods remain intentional later design; no schema/identifier/pseudonymization/period choice.
+- authority_and_limit: Review judgement and human clarification authorization are separate from executable validation. Only SPEC/task/evidence may change; commit/push follows actual passing validation. Re-review, PR, merge, Issue close, dependency remediation and feature implementation are not authorized.
+
+## D-05 review fix: observed read-only preflight
+
+- recorded_at: 2026-10-06T20:08:54.366+09:00
+- subject_commit: b8cd79e4d1c47317cff47f94144c600414ca17e5 (clean pre-edit checkout)
+- environment: Windows; Node 24.11.1; npm 11.6.2; read-only Git/document inspection
+- check: Assigned branch, clean scope/index, actual remote/tracking/local heads, current D-05 and workflow/constraint records
+- command: Read current SPEC/task/evidence/workflow/AGENTS/security/database rules and supplied review-fix request; git status --porcelain=v1 --untracked-files=all; git branch --show-current; git rev-parse HEAD origin/chore/3-mvp-product-spec origin/main; git diff --cached --name-only; git ls-remote origin assigned branch/main; node --version; npm --version
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1
+- observed: Assigned branch is chore/3-mvp-product-spec; local/tracking/actual remote equal the subject SHA. Tree clean, index empty, no untracked paths. Main remains 2516703500c8f64c58111e024cd7503b05227f6b. Runtime matches pins. Current contract was transitioned before the two D-05 replacements.
+- evidence: Actual concise ref/status/runtime output; current review disposition/source above
+- limitations: This is preflight only, not current-fix V0 or commit/push evidence. Existing locked installation is reused; no installation/audit, services/production access, Issue API update, PR or re-review. Approved execution fallback is reused for the previously observed Windows ACL sandbox limitation.
+
+## D-05 review fix: observed pre-commit V0 and preservation checks
+
+- recorded_at: 2026-10-06T20:11:19.957+09:00
+- subject_commit: b8cd79e4d1c47317cff47f94144c600414ca17e5 plus only uncommitted docs/product/SPEC.md, harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md; full Issue range compared with 2516703500c8f64c58111e024cd7503b05227f6b
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1; existing locked installation
+- check: V0/52 fixtures, exact D-05 clarification, unchanged other policies/decision rows, D-04/D-05 state/retention, review disposition and complete/current file scope
+- command: npm run check:harness -- --fixtures; focused inline Node assertions reconstructing SPEC from reviewed HEAD with exactly the two approved replacements, LF SHA-256, complete unchanged D-04/D-09/D-11/D-14 through D-16 sections and decision rows, 17 ordered states, D-04 state/D-05 retention clauses, unchanged historical Evidence and exact next action; git branch --show-current; git diff --name-only/current full-Issue range; git diff --cached --name-only; git ls-files --others --exclude-standard; git diff --check/current staged full-Issue range; manual SPEC diff review
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1 through AC-7 bounded documentation checks; AC-8 re-review remains pending
+- observed: Harness and all 52 listed deterministic fixtures passed. SPEC differs by exactly the two authorized withdrawal passages; every other product-policy byte is preserved after LF normalization. D-04/D-09/D-11/D-14 through D-16 and all task decision rows are unchanged; states remain 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED. Mandatory 30-day expiry/unverified/deletion/reapplication, approval-decision and rejection-notice seven-day deadlines, prompt applicant-cancellation deletion, immediate pending-withdrawal deletion target, audit maximum 90 days, proof/audit separation and reviewer-only access remain intact. Both NOTES stay later design with no new policy. Historical Evidence is preserved. Working/full-Issue scope is exactly the three allowed documents; index empty, no untracked files and whitespace checks pass.
+- evidence: Actual concise fixture/assertion PASS; SPEC LF SHA-256 38442fd82d22efbcbbde0b1052bf1bf7dd3a2162a730a7cd7687f0d5762184c5
+- limitations: This identifies the reviewed HEAD plus explicit uncommitted diff, not a future commit or push. Final evidence/continuation metadata is rechecked before commit. V1/V2/CI are NOT_RUN for unchanged code/config/runtime; no installation/audit/remediation, services/scraping, feature implementation, PR/Issue mutation, merge/deployment or fresh-context re-review. Historical dependency-audit FAIL remains unresolved in separate scope.
