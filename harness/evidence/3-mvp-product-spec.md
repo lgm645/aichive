@@ -1,6 +1,6 @@
 # Verification evidence: Issue #3
 
-Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: D-05 withdrawal MINOR clarified and remotely checkpointed at 934a3a70ffba163cd6a5e9b6ccf70320b1268d68, with this minimal task/evidence-only confirmation follow-up. Independent review of b8cd79e4d1c47317cff47f94144c600414ca17e5 reported REVIEW PASS WITH MINOR/NOTES; BLOCKER 0 / MAJOR 0 / MINOR 1 / NOTE 2. Fix committed V0/52 fixtures and policy/state/retention/scope checks PASS; actual local/tracking/remote equality and clean tree confirmed. Both NOTES remain later design; SPEC stays frozen in this follow-up. Historical Evidence is retained; current branch ref owns any newer metadata head. Issue #3 is incomplete and implementation unauthorized. Next exact action: fresh-context re-review after the D05 MINOR clarification; stop before that review, PR, merge or Issue closure.
+Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current status: Issue #3 COMPLETE / CLOSED(completed); [PR #4](https://github.com/lgm645/aichive/pull/4) squash MERGED to main at 88db922258b0e101933546adf7418025256931dc. Product Spec recording/review is complete, with no further Issue #3 action. Policy approval/completion does not establish feature implementation or release. All dated entries below retain their original snapshots/results/phase limitations; the appended post-merge entry records separate read-only observations. Documentation closeout belongs to [Issue #5](https://github.com/lgm645/aichive/issues/5), [task](../tasks/5-post-merge-project-state.md).
 
 ## Read-only repository and Issue preflight
 
@@ -485,3 +485,17 @@ Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: D-05 
 - observed: Metadata changes exactly task/evidence. SPEC equals the fix commit with unchanged LF SHA-256 38442fd82d22efbcbbde0b1052bf1bf7dd3a2162a730a7cd7687f0d5762184c5; every other product policy and decision row remains preserved, with 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED. D-04/D-05 state/30-day/7-day/90-day invariants and historical Evidence remain intact. Both NOTES stay later design. Harness passed with 52 fixtures; whitespace/scope/empty-index/no-untracked guards passed. Both checkpoint SHA fields identify the actually verified/pushed fix. Next exact action is fresh-context re-review after the D05 MINOR clarification.
 - evidence: Actual concise metadata harness/assertion PASS and two-file diff; known confirmed fix SHA above
 - limitations: This names the fix plus identified metadata diff, not a future/self commit SHA. Final metadata candidate is rechecked before commit and actual push/ref/clean results reported after execution. Re-review/PR/Issue completion/merge/deployment/feature implementation remain unstarted.
+
+## Post-merge closeout: observed main and lifecycle
+
+- recorded_at: 2026-10-06T21:06:55.849+09:00
+- subject_commit: 88db922258b0e101933546adf7418025256931dc (inspected main squash commit, before current-state documentation edits)
+- environment: Windows; Node 24.11.1/npm 11.6.2; read-only Git/GitHub metadata and document comparisons; no DB/application commands
+- check: PR #4 / Issue #3 completion, canonical three documents on main, final decision states, unchanged application scope and need for current-state documentation closeout
+- command: Authenticated read-only GET pulls/4, issues/3 and git/ref/heads/main; git status --porcelain=v1 --untracked-files=all; git branch --show-current; git rev-parse HEAD/main/origin/main; git ls-remote origin refs/heads/main; inline Node comparisons of git show <subject>:docs/product/SPEC.md, harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md against pre-edit local files, all seventeen decision headings/states; git diff --name-only 932828fdc44bd4e07e557c70433adb308004496c <subject> -- src db
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-8 (post-merge lifecycle observation only, separate from historical executable verification)
+- observed: PR #4 is MERGED at the subject SHA and Issue #3 is CLOSED(completed). Pre-mutation main/local/tracking/actual GitHub main match with clean tree/empty index/no untracked paths. All three canonical documents exist on main and match their pre-edit worktree content after LF normalization. D01-D13/D17 are HUMAN_APPROVED (14), D14-D16 DEFERRED (3), UNDECIDED 0. No src/db application implementation was introduced by Issue #3; inspected main retains the existing application baseline. Current PROJECT_STATE and lifecycle introductions/continuations still describe pre-merge state and require separate documentation closeout.
+- evidence: https://github.com/lgm645/aichive/pull/4; https://github.com/lgm645/aichive/issues/3; [Issue #5 evidence](5-post-merge-project-state.md)
+- limitations: This new entry observes the main snapshot; it does not rerun historical V0 on squash main, change old PASS/FAIL/NOT_RUN, establish a fresh audit/current severity/remediation, or verify feature behavior, required checks or deployment. The closeout diff remains separate and uncommitted; historical review NOTES and product gates are unchanged.
