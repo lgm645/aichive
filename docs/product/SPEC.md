@@ -1,6 +1,6 @@
 # AICHIVE product specification
 
-이 문서는 승인된 제품 행동과 우선순위의 정식 기록이다. 대상 사용자와 우선순위는 2026-10-02 승인 내용이며, D-01~D-07은 2026-10-03 승인 정책과 D-05/D-06 정정을 보존하며, 2026-10-06 사람이 제공한 상세 정책과 두 보완사항을 함께 기록한다. 보완사항은 30일 미처리 인증 신청의 만료·미인증 복귀·증빙 삭제·재신청, 그리고 탈퇴 후 공개 attribution이 남은 닉네임의 reservation이다. 각 D-01~D-07의 핵심 요약과 승인된 상세 정책을 함께 적용하며 기존 승인 의미를 약화시키지 않는다. D-08~D-13 및 D-17은 2026-10-06 추가 승인 원문을 구조화한 **HUMAN_APPROVED** 정책이며, D-14~D-16은 첫 MVP 밖으로 명시적으로 미룬 **DEFERRED** 결정이다. 전체 열일곱 결정 그룹 중 HUMAN_APPROVED는 열네 개, DEFERRED는 세 개이며 UNDECIDED 그룹은 없다. Issue #3은 전체 문서 검토가 남아 미완료이고, 정책 기록은 기능 구현 승인이나 구현 완료를 뜻하지 않는다.
+이 문서는 승인된 제품 행동과 우선순위의 정식 기록이다. 대상 사용자와 우선순위는 2026-10-02 승인 내용이며, D-01~D-07은 2026-10-03 승인 정책과 D-05/D-06 정정을 보존하며, 2026-10-06 사람이 제공한 상세 정책과 두 보완사항을 함께 기록한다. 보완사항은 30일 미처리 인증 신청의 만료·미인증 복귀·증빙 삭제·재신청, 그리고 탈퇴 후 공개 attribution이 남은 닉네임의 reservation이다. 각 D-01~D-07의 핵심 요약과 승인된 상세 정책을 함께 적용하며 기존 승인 의미를 약화시키지 않는다. D-08~D-13 및 D-17은 2026-10-06 추가 승인 원문을 구조화한 **HUMAN_APPROVED** 정책이며, D-14~D-16은 첫 MVP 밖으로 명시적으로 미룬 **DEFERRED** 결정이다. 전체 열일곱 결정 그룹 중 HUMAN_APPROVED는 열네 개, DEFERRED는 세 개이며 UNDECIDED 그룹은 없다. Product Spec은 PR #4를 통해 main에 squash merge되었고 Issue #3는 CLOSED(completed)이다. 이 문서는 canonical product policy이며, 정책 승인과 Issue 완료는 기능 구현 승인·완료 또는 release/deployment를 뜻하지 않는다.
 
 추가로 2026-10-06 사람이 승인한 두 보완사항을 기록한다. D-04는 회원의 현재 인증 상태와 개별 인증 신청의 처리 상태를 별도 축으로 명확히 구분하며, D-09는 정상 평가자의 탈퇴 후에도 해당 revision의 평가·집계·기존 평가 시점을 보존한다. 기존 상세 정책과 결정 상태는 유지하며 exact DB enum/schema나 탈퇴 후 개인정보 연결·보존 구현은 확정하지 않는다.
 
@@ -3039,4 +3039,4 @@ D-01~D-13 및 D-17의 승인과 D-14~D-16의 명시적 유예를 기록했다. �
 
 후속 정책·설계에 남긴 사항은 임의의 기본값으로 채우지 않는다. 특히 의미 있는 revision의 기술적 판정, 정확한 제재 기간과 audit-log 보관기간, D-09 개별 평가자의 관리자 접근 범위와 평가 악용 무효화의 상세 정책은 제공된 승인 범위를 넘어 확정하지 않는다. D-05의 인증자료 보존·삭제 기한은 그대로 적용한다.
 
-새로운 제품 정책·수집 정보·보존 확대는 사람 승인이 필요하다. 기술 선택과 경계는 후속 승인 task, [architecture](../architecture/OVERVIEW.md), [database rules](../database/RULES.md), [security rules](../security/RULES.md)를 따른다. Issue #3의 다음 작업은 전체 SPEC·Task Contract·Evidence의 원문 충실성 및 일관성 검토이며, 이 문서 기록만으로 Issue 완료·merge·release 또는 기능 구현을 승인하지 않는다.
+새로운 제품 정책·수집 정보·보존 확대는 사람 승인이 필요하다. 기술 선택과 경계는 후속 승인 task, [architecture](../architecture/OVERVIEW.md), [database rules](../database/RULES.md), [security rules](../security/RULES.md)를 따른다. Issue #3의 Product Spec 기록·검토 workflow는 PR #4 merge와 Issue 완료로 종료되었다. 후속 기능 작업에는 별도 Issue/Task Contract와 구현 승인이 필요하며, D-14~D-16의 future implementation에는 별도 human product decision이 선행되어야 한다. 정책 승인과 Issue 완료는 release/deployment 또는 기능 구현 완료를 뜻하지 않는다.
