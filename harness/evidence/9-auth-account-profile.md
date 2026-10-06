@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: M1_IMPLEMENTED_CANDIDATE; continuing to M2 after this scoped checkpoint. Actual Supabase/CLI/Auth/mail/RLS integration is BLOCKED by missing local Docker. Memory SQL model results below do not claim real provider integration.
+Current phase: M2_IMPLEMENTED_CANDIDATE; continuing M3 after checkpoint. Actual Supabase/Auth/mail/RLS integration BLOCKED; no live acceptance/PR/deployment claimed.
 
 ## Main security closeout and preparation basis
 
@@ -140,3 +140,17 @@ Implementation remains NOT_STARTED. No src/UI/Auth/SQL/RLS/test/dependency chang
 ### M1 diagnostic note
 
 The first Unicode probe requested unsupported lc_ctype and returned a probe error. Removing that unsupported inspection produced observed normalization/classification output. PostgreSQL POSIX alnum excludes some allowed Unicode numeric characters, so the final migration uses the fixed Unicode 16 L/N class. No application test was weakened. The initial preparation string-replacement assertion also stopped before any write; approved document edits were corrected and verified before the preparation commit.
+
+## M2 identity-flow checkpoint candidate
+
+- recorded_at: 2026-10-06T18:38:59.009Z
+- subject_commit: e00358393a2f32311ea473ba156e322a66cbbe8e plus scoped M2 candidate
+- environment: Safe memory PGlite; mocked provider (no mail/real Auth); Node 24.11.1
+- check: Identity routes/forms, verified sessions, constrained callbacks and owner-bound one-use recovery
+- command: npm run typecheck; npm test; npm run build; npm run check:harness -- --fixtures; git diff --check
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-4, AC-7]
+- observed: Build compiles signup/login/forgot-password/confirm/actions/reset-password with no credentials; 22 discovered tests PASS (five files). Malformed/expired/replayed mock callbacks, unconfirmed/withdrawn login, normalized errors/no enumeration, member-state separation and memory non-owner recovery ownership/expiry/replay/withdrawal denial covered. 52 actual fixtures PASS. Earlier M1 remote confirmed e00358393a2f32311ea473ba156e322a66cbbe8e, local/tracking/actual equal, 0/0 CLEAN.
+- evidence: Selected flow/route/recovery SQL fingerprint 565759a16a9a9bc3f3a5fb5037270f9540ef902114a72ec3ac1edfbbe781d0e7; staged blob equality maps candidate to checkpoint.
+- limitations: Actual Supabase PKCE/mail/session/global signout/HTTP/browser and real non-owner PostgREST checks BLOCKED by absent local stack. Recovery grants are additional app guards; provider owns authentication and password state. Full live acceptance remains pending.

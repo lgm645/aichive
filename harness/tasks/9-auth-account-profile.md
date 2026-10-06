@@ -56,7 +56,7 @@ Use server routes/actions as composition only. Features expose public interfaces
 5. RLS/authz/security tests: complete access matrix and actual non-owner DB/provider negative tests; tests begin in M1 and are not deferred until this milestone.
 6. Full verification and handoff checkpoint: applicable complete suite, CI, scoped remote checkpoint and reviews. No deployment.
 
-Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1 foundation is implemented with memory-model checks; actual isolated Supabase verification remains BLOCKED. M2-M6 continue.
+Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1 foundation is implemented with memory-model checks; actual isolated Supabase verification remains BLOCKED. M2 identity flows are implemented with mock/memory checks; M3-M6 continue.
 
 ## Team handoff rules
 
@@ -71,19 +71,19 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 
 - State: implementing
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 21d80615a67426eae258cbeba9b79519b5a2363b (confirmed preparation checkpoint before this update)
-- Last verified commit SHA: 21d80615a67426eae258cbeba9b79519b5a2363b (preparation V0; M1 checks below apply to this base plus the fingerprinted candidate, mapped by staged blob equality)
-- Last completed milestone: M1 DB/Auth foundation code and memory-model verification; actual local Supabase/CLI/provider/RLS verification BLOCKED by absent Docker runtime
-- Next exact action: implement M2 signup/login/session/email confirmation/password recovery flows
+- Last remote checkpoint SHA: e00358393a2f32311ea473ba156e322a66cbbe8e (confirmed M1 checkpoint before this update)
+- Last verified commit SHA: e00358393a2f32311ea473ba156e322a66cbbe8e (M2 checks apply to this base plus the staged candidate; final M6 re-verifies full code)
+- Last completed milestone: M2 identity flows implemented and mock/memory checks PASS; actual provider/mail/browser integration BLOCKED
+- Next exact action: implement M3 owner profile/onboarding/nickname and safe projection tests
 - Blockers: Actual local Supabase/Auth/mail/PostgREST/RLS/CLI checks BLOCKED: Docker/podman not on PATH, known Docker binary absent, WSL distribution list empty. Continue remaining implementation; no remote credentials currently needed.
 - Checks still required: M1-M6 feature tests, migration/retry/recovery and actual non-owner RLS tests, isolated email/session/callback integration, complete regression/typecheck/build, final-head CI, remote checkpoint confirmation and independent/human reviews
 - Implementation status: IMPLEMENTING M1-M6 continuously; no PR/deployment
-- Handoff status: PREPARATION_REMOTE_CONFIRMED; one active writer; no handoff requested
+- Handoff status: M1_REMOTE_CONFIRMED; one active writer; no handoff requested
 
-- Completed milestones: P0 recovery checkpoint; M1 implemented foundation (live integration explicitly BLOCKED)
-- Current/in-progress milestone: M2 signup/login/session/email/recovery flows
-- Completed portions of current milestone: M1 reusable account/profile services and validation prepared; M2 UI/routes/recovery grant NOT_STARTED
-- Checks completed: M1 typecheck/build PASS; 13 discovered tests PASS including seven notice regressions and memory non-owner/collision cases; fresh full audit 0; harness PASS. Final V0/type check repeats before checkpoint.
+- Completed milestones: P0, M1 foundation, M2 identity flows (actual Supabase integration BLOCKED)
+- Current/in-progress milestone: M3 profile/nickname
+- Completed portions of current milestone: M1 services/atomic nickname schema; M3 UI and profile tests next
+- Checks completed: M2 typecheck/build PASS; 22 tests across five files PASS; V0/52 fixtures PASS. Actual provider/mail/session integration BLOCKED
 
 ## Human-approved implementation decisions (2026-10-07)
 

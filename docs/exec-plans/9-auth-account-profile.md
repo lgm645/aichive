@@ -2,7 +2,7 @@
 
 ## Purpose and authority
 
-Prepare the first Auth / Account / Profile vertical slice on branch feat/9-auth-account-profile without implementing it. The [Task Contract](../../harness/tasks/9-auth-account-profile.md) owns acceptance criteria, allowed/forbidden areas and current checkpoint; [Evidence](../../harness/evidence/9-auth-account-profile.md) owns actual observations. [Issue #9](https://github.com/lgm645/aichive/issues/9) owns the queue and approval discussion.
+Implement the approved Auth / Account / Profile vertical slice on branch feat/9-auth-account-profile after its three-document preparation checkpoint. The [Task Contract](../../harness/tasks/9-auth-account-profile.md) owns acceptance criteria, allowed/forbidden areas and current checkpoint; [Evidence](../../harness/evidence/9-auth-account-profile.md) owns actual observations. [Issue #9](https://github.com/lgm645/aichive/issues/9) owns the queue and approval discussion.
 
 Canonical [SPEC](../product/SPEC.md) D02/D03/D04/D05/D06/D07/D17 and the [architecture](../architecture/OVERVIEW.md), [database](../database/RULES.md), [security](../security/RULES.md), [workflow](../development/WORKFLOW.md) and [plan rules](../../.agent/PLANS.md) govern this work. No product-policy text is changed. Human approves implementation and the decisions below. First checkpoint only the three records; afterwards continue M1-M6 through candidate unless a real stop condition occurs.
 
@@ -142,3 +142,8 @@ Next exact action: implement Milestone 1 of the approved Auth / Account / Profil
 - Prefer isolated local Supabase/Docker. If unavailable, actual provider/RLS checks are BLOCKED; continue remaining implementation without production/notice_all fallback.
 
 - 2026-10-07: Later approval supersedes preceding historical proposal/stop; continue M1-M6. Docker/Supabase CLI were not found on PATH; actual integration may be BLOCKED while remaining implementation continues.
+
+## Implemented approach updates
+
+- M1: Fixed Unicode 16 L/N validation in SQL agrees with pinned Node normalization; private account state is separated from owner-only public.account_profiles. SDK additions preserve all previous non-root lock entries. Memory PGlite synthetic roles provide model checks only; no installed Docker/WSL stack permits actual Supabase integration here.
+- M2: Plain server-rendered forms use same-origin POST /auth/actions and safe 303 redirects; no user IDs or provider error text are accepted/exposed. PKCE email callback uses fresh getUser plus current lifecycle; optional sb_flow_id is validated and passed to the pinned SDK. Password recovery issues a random HTTP-only nonce with only its hash retained in an owner-bound 15-minute single-use DB grant. Consumption precedes provider update; uncertain failures require a fresh email. Provider email confirmations/rate limits and redirect allowlist must be enabled in the isolated target before acceptance. No new product eligibility or retention rule.
