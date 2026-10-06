@@ -1,6 +1,6 @@
 # Verification evidence: Issue #3
 
-Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: additionally approved policy/deferral recording in [SPEC](../../docs/product/SPEC.md), ready for full transcription review. Meaningful snapshot 18694c2a711acf845d0c3130845550a3563da78c is V0/fidelity-verified and pushed; D-01 through D-07 and their accepted corrections are preserved. Current states are D-01 through D-13/D-17 HUMAN_APPROVED and D-14 through D-16 DEFERRED; old ten-UNDECIDED entries below are dated partial-phase history. Issue #3 remains in progress, full review is pending and implementation is not authorized. Each result identifies its observed snapshot; no historical result becomes a new PASS. The latest remote ref is authoritative for the metadata-only follow-up; no self-referential SHA is invented.
+Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: human-accepted full Product Spec recording and authorized review-ready remote checkpoint in [SPEC](../../docs/product/SPEC.md). Human transcription/consistency review reported PASS; no human-review blocker remains. Executable V0 and Git confirmations are separate observations below. Resumed local/tracking/actual remote HEAD is 155d53262b4c72660653573df12be6d94783bf79; the approved uncommitted detail is not yet in that snapshot. D-01 through D-13/D-17 remain HUMAN_APPROVED, D-14 through D-16 remain DEFERRED, with zero UNDECIDED groups. SPEC is frozen, prior history is retained, Issue #3 is incomplete and implementation is unauthorized. The human authorizes the three-document checkpoint and one task/evidence-only confirmation follow-up; then stop before fresh-context review.
 
 ## Read-only repository and Issue preflight
 
@@ -253,3 +253,140 @@ Task: [3-mvp-product-spec](../tasks/3-mvp-product-spec.md). Current phase: addit
 - observed: Only the two metadata documents differ from the meaningful snapshot; SPEC and all decision rows are unchanged. The complete Issue range contains exactly the three permitted documents. Both checkpoint SHA fields name the actually verified/pushed meaningful snapshot; state is ready-for-review, next action is full transcription review, Issue #3 is incomplete and feature implementation remains unauthorized. Harness passed with 52 fixtures, whitespace/conflict/newline and all policy/state/fidelity checks passed.
 - evidence: Meaningful snapshot 18694c2a711acf845d0c3130845550a3563da78c; unchanged SPEC SHA-256 0387e94fc36e34650c9449d448c2c25a6abd876eacfaefa2a826fe873fac9623; concise metadata V0 PASS
 - limitations: This is the observed metadata diff, not its future commit SHA or independent full-Issue review. One explicit two-file metadata commit/push and final-head V0/ref/clean checks follow before reporting; no additional self-SHA commit is required. No application/CI/audit/merge/release result is claimed.
+
+## Detailed D-01 through D-07: human decision source (not a test result)
+
+- source_date: 2026-10-06, Asia/Seoul
+- source: Human-supplied D01–D07 approved policy/detail, two explicit supplements and ten additional consistency requirements; complete request SHA-256 after BOM removal/LF normalization 3cbf7446e9fc46d7d314e0a1f9625987dcc4d8f824c4f438389edd7e10c9f58a
+- synchronization: D-01 through D-13/D-17 remain HUMAN_APPROVED; D-14 through D-16 remain DEFERRED. Approved 30-day unprocessed application expiration returns current member verification to unverified, deletes pending proof and permits reapplication; it is separate from rejection/revoke. Withdrawn attribution-bearing nicknames remain reserved; no surviving attribution-bearing public content requires no permanent reservation, with cleanup timing left for later design.
+- canonical_record: SPEC D-01 through D-07 contain the previous concise constraints and complete supplied detail; D-03/D-07 carry nickname reservation and D-04/D-05 carry pending-expiration consequences. Task scope and decision rows reflect the same policy. D-08 through D-17 remain the prior approved/deferred record.
+- authority_and_limit: These states/additions come from human approval, not executable tests, AI inference or historical code. Their repository transcription still requires review; the actual comparison and V0 results are recorded independently below. No policy approval is fabricated as a test PASS.
+
+## Detailed-policy supplement: read-only preflight
+
+- recorded_at: 2026-10-06T18:14:49+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 (clean pre-edit assigned branch)
+- environment: Windows; Node 24.11.1; npm 11.6.2; read-only repository/document/Git inspection
+- check: Current repository/branch/remote/index, required canonical records, approval source and pinned runtime
+- command: git status --short --branch and --porcelain=v1 --untracked-files=all; git branch --show-current; git rev-parse HEAD and refs/remotes/origin/chore/3-mvp-product-spec; git ls-remote origin refs/heads/main refs/heads/chore/3-mvp-product-spec; git diff --cached --name-only; git diff --check; read AGENTS/workflow/SPEC/task/evidence/security/database rules and complete supplied request; node --version; npm --version
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1, AC-2, AC-5
+- observed: Clean chore/3-mvp-product-spec with empty index; local/actual remote/tracking heads equal the subject SHA and remote main remains 2516703500c8f64c58111e024cd7503b05227f6b. Required records and full approval/request were read before edits; runtime matches the pins. The contract transitioned before SPEC and records the explicit stop before Git lifecycle advancement. This source confirms two human-approved additions and no state change for any decision group.
+- evidence: Actual ref/status output; runtime output; approval source fingerprint recorded separately above
+- limitations: This verifies the pre-edit repository, not the new supplement or product behavior. No new Issue API lookup, CI, production access, installation or audit result is claimed.
+
+## Detailed-policy supplement: observed V0, source and consistency validation
+
+- recorded_at: 2026-10-06T18:23:42+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus only uncommitted docs/product/SPEC.md, harness/tasks/3-mvp-product-spec.md and harness/evidence/3-mvp-product-spec.md; complete Issue diff compared with 2516703500c8f64c58111e024cd7503b05227f6b
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1; existing locked installation reused
+- check: Harness, exact scope/index/refs, seventeen matching decision states, complete source transcription, prior-policy preservation and the two gap consistencies
+- command: npm run check:harness; git diff --check; git diff --check 2516703500c8f64c58111e024cd7503b05227f6b; focused Node assertions reading all three documents, the supplied request and git show 155d53262b4c72660653573df12be6d94783bf79:docs/product/SPEC.md, checking git diff <resumed/base> --name-only, git status --porcelain=v1 --untracked-files=all, git diff --cached --name-only, git ls-files --others --exclude-standard, branch/local/tracking/actual remote refs and git rev-list --left-right --count HEAD...origin/chore/3-mvp-product-spec
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1, AC-2, AC-3, AC-4, AC-5 documentation preparation, AC-6, AC-7
+- observed: Harness passed required structure, two task contracts, local links, tracked filenames/direct-import guards and 52 deterministic fixtures. Working/full-Issue whitespace checks passed. Both diff ranges and all working-tree entries contain exactly the three allowed documents, with empty index/no untracked paths. HEAD, actual origin branch and tracking ref remain the subject SHA; ahead/behind is 0/0 and no new commit/push occurred. SPEC/contract contain seventeen ordered matching states: fourteen HUMAN_APPROVED, three DEFERRED, no active UNDECIDED row. All seven detailed bodies and ten new consistency requirements match the source after whitespace/heading/D-ID/first-MVP normalization. Prior concise constraints match after exactly three approved gap edits; D-08 through D-17 and their previous consistency/gates are unchanged. Explicit assertions confirm D-03/D-07 reserved nicknames, no-content exception and later cleanup timing, plus D-04/D-05 expiration/unverified/proof-deletion/reapplication and rejection distinction. The two Guest denials and original 7-day/90-day retention constraints remain preserved. All three documents pass newline/trailing-whitespace/conflict checks.
+- evidence: Concise harness/assertion PASS; SPEC LF-normalized SHA-256 f7712be6bb513b6ed554ab5c640d5b15491db53f709a53f7dbd4d18e3edef6ad; separate approval-source fingerprint above. Final checkpoint/evidence metadata is rechecked before reporting.
+- limitations: These are executed documentation assertions and V0 results, not tests proving product-policy truth or future runtime behavior. The supplement is uncommitted and not in the remote SHA. Human/full-Issue fresh-context review, CI, application correctness and Issue completion are not established.
+
+## Detailed-policy supplement: manual cross-decision review
+
+- recorded_at: 2026-10-06T18:23:42+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus the same uncommitted three-document diff
+- environment: Documentation/source review only; no application execution
+- check: D-01 through D-07 against preserved D-08 through D-17 policy meanings
+- command: Manual comparison of supplied approval, preserved concise constraints, detailed SPEC sections, decision table and both consistency sections; focused diff/heading/policy-location reads
+- result: PASS
+- exit_code: null (manual documentation review)
+- acceptance_criteria: AC-2, AC-3, AC-6, AC-7
+- observed: Reviewed separate email/member verification and application/account/restriction concepts; 30-day expiration differs from rejection/revoke/periodic expiration and keeps mandatory proof deletion. Nickname reservation follows retained public attribution while no-attribution cleanup timing remains unspecified. Guest public read and Member subscriptions remain distinct from verified contributions; D-09/D-11 self-evaluation denials remain applicable. D-07 evidence-attachment exception matches D-08; validity/accuracy is separate from abuse reports; revisions, acceptance, helpful evaluation, open questions and withdrawn archive/acceptance rules remain aligned. Reviewer-only proof access and capability/restriction/audit constraints remain consistent with D-17; timetable/course/snapshots remain DEFERRED. Existing stronger privacy/history/retention/denial constraints were retained rather than weakened by descriptive detail. No unprovided admin-evaluator access, abuse-invalidation rule, exact sanction/audit period or technical implementation was supplied.
+- evidence: SPEC D-01 through D-17, both consistency sections, preserved prior-text assertions and updated contract
+- limitations: Implementer review is not the workflow's independent fresh-context/human completion review. No product decision itself is reported as an executable test result; unspecified future cases remain unspecified.
+
+## Detailed-policy supplement: actions not performed
+
+- recorded_at: 2026-10-06T18:23:42+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus the three uncommitted documents
+- environment: Documentation-only phase; no services/production access
+- check: V1/V2/runtime/DB checks, installation/audit/remediation, staging/commit/push and lifecycle advancement
+- command: NOT_RUN
+- result: NOT_RUN
+- exit_code: null
+- acceptance_criteria: AC-4, AC-5, AC-8
+- observed: Typecheck/tests/build are not applicable to unchanged code/config/runtime. No new npm ci or audit, dependency remediation, API/UI/Auth/RLS/admin/schema/migration/infra/timetable implementation or live scraping was run. No staging, commit/push, PR, Issue update/closure, merge or deployment was performed. The human requires this report and stop before further lifecycle work, overriding routine checkpoint timing. Previous remote recovery applies to the prior snapshot only.
+- evidence: Current contract approval boundaries, unchanged commit refs and empty index
+- limitations: This supplement still needs human review and later authorized remote recovery; Issue #3 is incomplete and feature implementation remains unauthorized.
+
+## D-04/D-09 supplements: human decision source (not a test result)
+
+- source_date: 2026-10-06, Asia/Seoul
+- source: Latest human-supplied request approving exactly the D-04 state-axis clarification and D-09 evaluator-withdrawal policy; complete request SHA-256 after BOM removal/LF normalization e4b8f3c089eb5d7e9e9d59331056da793adac99f1b864de8ff1b1f3ae7a27f61
+- synchronization: D-01 through D-13/D-17 remain HUMAN_APPROVED; D-14 through D-16 remain DEFERRED; no D-18 or UNDECIDED group. Separate member verification, application processing and operational restriction; applicant cancellation is not revocation. Preserve normal D-09 evaluations, revision aggregates and original evaluation times after evaluator withdrawal, without new public evaluator identity. Exact post-withdrawal linkage/retention and confirmed-abuse invalidation detail remain later design.
+- canonical_record: SPEC D-04/D-05 and related D-02/D-06/D-17 state references; added D-09 withdrawal block; synchronized task rows/scope/checkpoint. Preserve the existing detailed uncommitted policy record and D-11/DEFERRED bodies.
+- authority_and_limit: HUMAN_APPROVED is supplied human authority, not a test outcome. Transcription still requires human review. Existing 30-day/7-day/90-day limits, nickname reservation and other policies are retained; no implementation or Git lifecycle advancement is authorized.
+
+## D-04/D-09 supplements: read-only preflight
+
+- recorded_at: 2026-10-06T19:24:55+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus the already present uncommitted three-document policy record, before this supplement
+- environment: Windows; Node 24.11.1; npm 11.6.2; read-only document/Git inspection
+- check: Latest working policy/source, branch/index/scope, actual remote/tracking/local heads and pins
+- command: Read AGENTS/workflow/current SPEC/task/evidence/security/database rules and full latest request; git status --short --branch and --porcelain=v1 --untracked-files=all; git diff --cached --name-only; git diff --check; git rev-parse HEAD and origin/chore/3-mvp-product-spec; git ls-remote origin refs/heads/main refs/heads/chore/3-mvp-product-spec; node --version; npm --version; read-only Node SHA-256 of the LF-normalized working documents/source
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: AC-1, AC-4 preflight, AC-5
+- observed: Assigned branch resumed with exactly three unstaged modified documents, empty index and no untracked paths. Local/actual remote/tracking heads equal the subject SHA; main remains 2516703500c8f64c58111e024cd7503b05227f6b. Pre-edit SPEC fingerprint is f7712be6bb513b6ed554ab5c640d5b15491db53f709a53f7dbd4d18e3edef6ad; prior Task/Evidence fingerprints are d176868d52f2e905a5e6bf1ba8aae6ff0c0eedf437b53db8de43b88fdce10e24 and dd06a0789726cd05f474790d51c0c1290eec1ddf49e76fda094cc96b01acd73e. Contract scope transitioned before SPEC. The 19:24:55 timestamp records this entry; inspection began earlier in this turn.
+- evidence: Actual status/ref/runtime output and pre-edit fingerprints; separate human source above
+- limitations: This is inspection evidence, not new harness/product-runtime verification. No new Issue API lookup, dependency installation/audit, commit or push occurred.
+
+## D-04/D-09 supplements: observed V0 and consistency validation
+
+- recorded_at: 2026-10-06T19:28:03+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus only the uncommitted SPEC/task/evidence diff, including prior detailed-policy changes; full Issue range compared with 2516703500c8f64c58111e024cd7503b05227f6b
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1; existing locked installation reused
+- check: Harness/fixtures, pre-existing working-text preservation, latest source, decision states, state/retention/withdrawal/restriction consistency, exact scope/index/refs and whitespace
+- command: npm run check:harness; inline Node assertions reading the three documents and human source, reversing the thirteen enumerated SPEC edits and comparing the pre-edit LF SHA-256, comparing the complete new D-09 body after formatting-only normalization, reversing enumerated task metadata edits and comparing earlier Evidence history; seventeen SPEC headings/task rows; D-04/D-05/D-06/D-09/D-11/D-17 clause assertions; git diff --check and git diff --check 2516703500c8f64c58111e024cd7503b05227f6b; git diff <resumed/base> --name-only; git status --porcelain=v1 --untracked-files=all; git diff --cached --name-only; git ls-files --others --exclude-standard; git rev-parse HEAD/origin branch; git ls-remote origin assigned branch/main; git rev-list --left-right --count HEAD...origin/chore/3-mvp-product-spec
+- result: PASS
+- exit_code: 0 (harness and focused assertion command)
+- acceptance_criteria: AC-1 through AC-7 documentation checks; AC-8 full-review/remote-recovery requirements remain outstanding
+- observed: Harness passed required structure, two task contracts, local links, tracked filenames/direct-import boundaries and 52 deterministic fixtures. All prior uncommitted SPEC text outside thirteen enumerated state clarifications/additions is retained; prior Task/Evidence text/history is preserved outside listed metadata updates. The complete D-09 approval body is recorded with formatting/D-ID normalization only. Seventeen matching groups remain fourteen HUMAN_APPROVED, three DEFERRED, zero UNDECIDED; no D-18. D-04 current member state and application processing are distinct from restriction; applicant cancellation is distinct from revoke. D-05 still mandates 30-day unprocessed expiry/proof deletion/reapplication, approval-decision/rejection-notification 7-day deletion, prompt applicant-cancellation deletion and existing withdrawal audit maximum 90 days. D-09 normal withdrawn-evaluator assessments, aggregates and original times remain with their revisions consistently with unchanged D-11; evaluator identity remains private and exact post-withdrawal linkage/retention is left for later design. Existing meaningful-revision rules and confirmed-abuse/D-17 detail gates are retained. Current/full-Issue whitespace checks pass. Both diff ranges and working status contain exactly three allowed paths; index is empty and no untracked path exists. Local/tracking/actual remote remain the subject SHA, ahead/behind 0/0; remote main is unchanged.
+- evidence: Actual concise harness/52-fixture and focused assertion PASS; SPEC LF SHA-256 61f6ff956e219383df1537c2c7faaf4df00fa29f5feb617a81f87a3a34bf0f31. Final checkpoint/evidence metadata is rechecked before the report.
+- limitations: These are documentation checks on the explicitly identified uncommitted diff, not product-runtime tests, independent full-Issue review or a remote checkpoint containing this supplement. Human approval itself is not an executable PASS. No code/config/schema/dependency changed; V1/V2, installation/audit/remediation, services, implementation, staging/commit/push, PR, Issue update/closure, merge and deployment are NOT_RUN. Issue #3 remains incomplete.
+
+## D-04/D-09 supplements: manual policy consistency review
+
+- recorded_at: 2026-10-06T19:28:03+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus the same three uncommitted documents
+- environment: Documentation/source review only
+- check: Human-supplied fourteen consistency requirements against canonical SPEC and current Task Contract
+- command: Manual comparison of the supplied state/event examples, proof lifecycle, D-09 withdrawal/identity/abuse/revision qualifiers, unchanged D-11 and D-06/D-17 boundaries; targeted section/line reads and preservation assertion output
+- result: PASS
+- exit_code: null (manual documentation review)
+- acceptance_criteria: AC-2, AC-3, AC-5 through AC-7
+- observed: Approval, rejection, expiration, applicant cancellation and later existing-verification revocation have distinct product meanings; no state machine merges restriction with verification. All required D-05 timing/mandatory-deletion consequences remain intact. Normal historical evaluation preservation neither reveals withdrawn evaluator identity nor requires keeping manipulated evaluations; confirmed-abuse handling remains separate later D-17 moderation/accountability detail. Exact account linkage, pseudonymization/unlink timing, internal-identifier retention and FKs are not selected. D-09's existing three labels, eligibility/non-self rule, one evaluation/change/cancel, current-revision reset and privacy remain unchanged. D-14 through D-16 remain DEFERRED; no new group or policy default. Contract/checkpoint and Evidence distinguish human approval from validation and point to human review before Git continuation.
+- evidence: Approved source fingerprint, preserved working-text checks and SPEC/Task Contract cross-references
+- limitations: Implementer documentation review is not independent fresh-context/human completion review. No feature implementation or new Git checkpoint is authorized; stop uncommitted/unpushed for human review.
+
+## Review-ready checkpoint: supplied HUMAN REVIEW acceptance (not executable V0)
+
+- source_date: 2026-10-06, Asia/Seoul
+- source: Human review and checkpoint authorization; complete request LF-normalized SHA-256 5837c55566afec29908821ca38752e48f3e977aef70136b39f5351ebfdf11bc4
+- reviewed_subject: Resumed 155d53262b4c72660653573df12be6d94783bf79 plus the full uncommitted three-document policy record; SPEC LF SHA-256 61f6ff956e219383df1537c2c7faaf4df00fa29f5feb617a81f87a3a34bf0f31
+- human_review: PASS reported by the human for transcription fidelity/consistency, fourteen HUMAN_APPROVED/three DEFERRED/zero UNDECIDED groups; D-04 member/application/restriction distinction, cancellation versus revoke, D-05 mandatory expiry/deletion/reapplication, D-03/D-07 withdrawn-attribution nickname reservation, D-09 withdrawal/revision/time preservation and identity privacy/later linkage, SPEC/task/evidence consistency. No human-review blocker remains.
+- authorized_action: Re-run actual V0, then explicitly stage/commit/push exactly the three approved documents; after confirmed remote recovery, record/verify/commit/push only task/evidence confirmation metadata. Product policy and decision rows remain frozen.
+- authority_and_limit: Human review acceptance is a supplied review fact, not an executable V0 test or independent fresh-context review. Issue #3 remains incomplete; feature implementation is unauthorized. Do not begin fresh-context review, PR, Issue update/closure, merge or deployment. Earlier uncommitted-stop entries are historical and superseded only for these explicitly authorized Git steps.
+
+## Review-ready checkpoint: final pre-commit V0
+
+- recorded_at: 2026-10-06T19:42:40+09:00
+- subject_commit: 155d53262b4c72660653573df12be6d94783bf79 plus only uncommitted SPEC/task/evidence; full Issue range compared with 2516703500c8f64c58111e024cd7503b05227f6b
+- environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; NEXT_TELEMETRY_DISABLED=1; existing locked installation
+- check: V0 harness/fixtures, frozen reviewed SPEC/decision rows, required cross-decision consistency, exact scope/index/refs and whitespace
+- command: npm run check:harness; inline Node assertions reading SPEC/task/evidence, comparing frozen SPEC/decision-row/history fingerprints, seventeen headings/rows and D-04/D-05/D-06/D-09/D-11/D-17 clauses; git diff --check; git diff --cached --check; git diff --check 2516703500c8f64c58111e024cd7503b05227f6b; git diff --name-only <HEAD/base>; git status --porcelain=v1 --untracked-files=all; git diff --cached --name-only; git ls-files --others --exclude-standard; branch/HEAD/tracking/actual remote/main and ahead/behind checks
+- result: PASS
+- exit_code: 0 (harness and executed compact assertion invocation)
+- acceptance_criteria: AC-1 through AC-7 documentation/checkpoint preparation; AC-8 completion review remains pending
+- observed: Harness passed required structure, two contracts, links/tracked filename/direct-import guards and 52 deterministic fixtures. Approved SPEC LF/raw SHA-256 remains 61f6ff956e219383df1537c2c7faaf4df00fa29f5feb617a81f87a3a34bf0f31, and all decision rows are unchanged. Seventeen matching groups remain 14 HUMAN_APPROVED/3 DEFERRED/0 UNDECIDED. D-04 state/cancellation/revoke/restriction, D-05 mandatory 30-day/7-day retention and reapplication, D-09 withdrawal/revision/time/privacy/later linkage, unchanged D-11 withdrawal and D-06/D-17 separation pass the focused assertions. Human review remains separate from executable checks; old Evidence history is retained. Working/full-Issue scopes are exactly the three allowed documents, index empty, no untracked paths. Current/staged/full-Issue whitespace checks pass. Local/tracking/actual remote still equal the resumed SHA, ahead/behind 0/0; main remains the Issue base. This evidence metadata is rechecked before staging.
+- evidence: Actual harness/52-fixture and compact assertion PASS; frozen SPEC fingerprint above
+- limitations: The first oversized assertion invocation could not start on Windows (CreateProcess OS error 206), so that attempt was NOT_RUN, not a document-test failure or PASS. Removing unused payload brought the invocation to 17,502 characters; the same document checks then executed and passed. No policy/schema/config/dependency changed. Commit/stage/push confirmations are recorded only after observation in the follow-up. Fresh-context review, CI, implementation, audit/remediation, PR, Issue mutation, merge and deployment are NOT_RUN.
