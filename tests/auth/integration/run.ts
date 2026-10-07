@@ -4,7 +4,7 @@ import { readdir } from "node:fs/promises";
 import postgres from "postgres";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
-import { confirmEmail, login, requestRecovery, signup, updateRecoveredPassword } from "../../../src/auth/flows";
+import { confirmEmail, login, logout, recoveryHash, requestRecovery, signup, updateRecoveredPassword } from "../../../src/auth/flows";
 import { requireAccount, setNickname } from "../../../src/auth/account";
 import { withdraw } from "../../../src/auth/withdrawal";
 import { localIntegrationTarget } from "./target";
@@ -23,12 +23,14 @@ async function run() {
   };
   const pass = (name: string) => console.log(`PASS local integration: ${name}`);
   const tag = randomBytes(6).toString("hex"), email = `issue9-${tag}@example.invalid`, password = randomBytes(24).toString("base64url");
+  const seenMail = new Set<string>();
   const mailCallback = async (subject: string) => {
     for (let attempt = 0; attempt < 40; attempt++) {
       const response = await fetch(`${target.mail}/view/latest.html?query=${encodeURIComponent(`to:${email} subject:${subject}`)}`, { signal: AbortSignal.timeout(3000) });
       if (response.ok) {
         const html = await response.text(), href = html.match(/href="([^"]*\/auth\/v1\/verify[^\"]*)"/i)?.[1]?.replace(/&amp;/g, "&");
-        if (href) {
+        if (href && !seenMail.has(href)) {
+          seenMail.add(href);
           const verify = new URL(href);
           assert.equal(verify.origin, target.url); assert.equal(verify.pathname, "/auth/v1/verify");
           const checked = await fetch(verify, { redirect: "manual", signal: AbortSignal.timeout(5000) });
@@ -60,6 +62,9 @@ async function run() {
     const created = await admin.auth.admin.createUser({ email: bEmail, password, email_confirm: true });
     assert.ok(created.data.user && !created.error); ids.push(created.data.user.id);
     const b = makeClient(); await login(b, bEmail, password, "/"); const accountB = await requireAccount(b); accounts.push(accountB.account_id);
+    await logout(b); assert.equal((await b.auth.getUser()).data.user, null);
+    await login(b, bEmail, password, "/");
+    pass("real login/logout and fresh server identity");
     const nickname = `race_${tag}`;
     const outcomes = await Promise.allSettled([setNickname(a, nickname), setNickname(b, nickname.toUpperCase())]);
     assert.equal(outcomes.filter(o => o.status === "fulfilled").length, 1); assert.equal(outcomes.filter(o => o.status === "rejected").length, 1);
@@ -84,10 +89,21 @@ async function run() {
     await requestRecovery(a, target.origin, email);
     const recovery = await mailCallback("Reset");
     const grant = await confirmEmail(a, recovery.searchParams.get("code"), "recovery", "/", recovery.searchParams.get("sb_flow_id"));
-    assert.ok(grant.recovery); const nextPassword = randomBytes(24).toString("base64url");
-    await updateRecoveredPassword(a, grant.recovery, nextPassword);
+    assert.ok(grant.recovery);
+    await assert.rejects(confirmEmail(a, recovery.searchParams.get("code"), "recovery", "/", recovery.searchParams.get("sb_flow_id")));
+    // Age only this generated fixture's grant; no provider/session policy change.
+    await sql`update auth_private.password_recoveries set expires_at=clock_timestamp()-interval '1 second'
+      where account_id=${accountA.account_id} and token_hash=${recoveryHash(grant.recovery)}`;
+    await assert.rejects(updateRecoveredPassword(a, grant.recovery, password));
+    pass("real recovery callback replay and expired owner grant denial");
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    await requestRecovery(a, target.origin, email);
+    const freshRecovery = await mailCallback("Reset");
+    const freshGrant = await confirmEmail(a, freshRecovery.searchParams.get("code"), "recovery", "/", freshRecovery.searchParams.get("sb_flow_id"));
+    assert.ok(freshGrant.recovery); const nextPassword = randomBytes(24).toString("base64url");
+    await updateRecoveredPassword(a, freshGrant.recovery, nextPassword);
     const retry = makeClient(); await login(retry, email, nextPassword, "/");
-    await assert.rejects(updateRecoveredPassword(retry, grant.recovery, nextPassword));
+    await assert.rejects(updateRecoveredPassword(retry, freshGrant.recovery, nextPassword));
     // Raw token is used only to construct a stale-JWT client, never as identity authority.
     const session = (await retry.auth.getSession()).data.session; assert.ok(session);
     const stale = createClient(target.url, target.key, { global: { headers: { Authorization: `Bearer ${session.access_token}` } }, auth: { persistSession: false } });

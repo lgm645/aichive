@@ -67,23 +67,31 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 - First confirm the authorized three-document remote checkpoint; then push/confirm each natural milestone. Actual remote branch head is authoritative.
 - Current remote checkpoint fields describe confirmations known before writing. Do not replace historical evidence or claim application acceptance from file existence/harness PASS.
 
+## Review finding disposition (review target 697562202b8a8d6f346cf6cb90ac150b8b9873c5)
+
+- Independent review verdict: REVIEW FAIL; 0 BLOCKER, 2 MAJOR, 1 MINOR, 1 NOTE. This executor fixes those findings only; no PR/merge/deployment authorized.
+- MAJOR-1 cleanup starvation: RESOLVED in the current review-fix diff. Forward migration 006 atomically claims a fair least-attempted batch with SKIP LOCKED and a five-minute worker lease; existing migrations remain immutable. Model regression processes job 101 on retry 2 despite 100 unknown jobs/provider failure; 205-job lease/rotation and retry/idempotency checks PASS. Real concurrency remains under MAJOR-2.
+- MAJOR-2 actual Supabase integration: BLOCKED. Rechecked runtime/CLI/WSL/local configuration; no usable isolated target/keys. Real provider/PostgREST/grants/SSR/browser/concurrency/migration recovery are not PASS. Expanded provider runner plus HTTP/SSR and actual CLI/PostgreSQL scratch recovery runners/runbook are prepared; explicit configuration absence exits 2 before connection. Human environment preparation is required.
+- MINOR-1 notice restore: RESOLVED. A meaningful synthetic notice is inserted before Auth migrations/backup; all fields, including stable source/external id and first_seen_at, match after migration and restore. Existing notice schema/behavior unchanged.
+- NOTE-1 final HEAD CI: PENDING at this pre-push record. Dispatch Harness quality on the new exact code/metadata HEAD, observe SUCCESS, then confirm final remote equality. A subsequent metadata-only checkpoint also requires its own exact-head CI; older CI cannot satisfy it.
+
 ## Checkpoint
 
-- State: ready-for-review
+- State: blocked
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (confirmed complete implementation checkpoint; this follow-up changes only Task/Evidence metadata, actual current ref is authoritative)
-- Last verified commit SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (final-head GitHub Harness quality SUCCESS, run 37517165750; all source/SQL/package behavior unchanged by this record-only follow-up)
-- Last completed milestone: M6 implementation-complete candidate with ordinary verification PASS and actual isolated provider/RLS verification explicitly BLOCKED
-- Next exact action: fresh-context independent review of Issue #9
-- Blockers: Actual Supabase/Auth/mail/PostgREST/non-owner PostgreSQL/browser and real CLI apply/retry/restore BLOCKED by absent Docker/podman/WSL/local stack. Continue with independent review; live acceptance remains required before merge/release. No remote credentials currently required/requested
-- Checks still required: Fresh-context independent review and subsequent human review; actual isolated provider/mail/browser/RLS/concurrent PostgreSQL/CLI migration verification; CI must run on any later final PR head. No PR/merge/deployment authorized
-- Implementation status: IMPLEMENTATION_COMPLETE_CANDIDATE; not acceptance-complete/merge-ready/released; execution stops after confirmed checkpoint
-- Handoff status: Implementation checkpoint REMOTE_CONFIRMED and final-head CI PASS; record-only follow-up; no executor handoff requested
+- Last remote checkpoint SHA: 697562202b8a8d6f346cf6cb90ac150b8b9873c5 (fetch/local/tracking/actual remote equal before review fixes; current branch ref is authoritative after push)
+- Last verified commit SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (historical ordinary CI; new review-fix checks cover 6975622 plus the explicit uncommitted diff, not a claimed new commit)
+- Last completed milestone: Review fixes for fair cleanup/notice restore and executable live validation preparation; full ordinary verification PASS
+- Next exact action: confirm the review-fix remote checkpoint and exact-head GitHub CI; then STOP for isolated Supabase environment preparation
+- Blockers: MAJOR-2 actual integration: no Docker/Podman/Supabase CLI, WSL distro, configured local stack or keys. No production/notice_all fallback. Provider/email/browser/SSR/PostgREST/non-owner PostgreSQL/concurrency/CLI apply-repeat-failure-retry-restore remain BLOCKED
+- Checks still required: Exact final-head Harness quality SUCCESS; actual isolated suites/browser expiry checklist; fresh-context re-review of Issue #9 after live acceptance evidence, then human review. No PR/merge/deployment
+- Implementation status: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; not acceptance-complete/PR-ready/merge-ready/released
+- Handoff status: One executor; no executor handoff requested. Stop after scoped confirmed remote checkpoint/final-head CI
 
-- Completed milestones: P0 and M1-M5 implementation; M6 ordinary verification/review candidate. Actual integration remains BLOCKED, not PASS
-- Current/in-progress milestone: none; independent review is next
-- Completed portions of current milestone: No partially written implementation; live acceptance checks remain BLOCKED
-- Checks completed: npm ci PASS; full/prod audits 0; 39 tests/11 files; type/build PASS; 52 fixtures; loopback HTTP/private-cache/safe-redirect/scope/immutability checks PASS. GitHub quality CI SUCCESS at 9063ed6fa5157883967cc7a38eb9a0186088be3a. Local/tracking/actual remote equality 0/0 CLEAN confirmed; final metadata follow-up only two records
+- Completed milestones: P0/M1-M6 ordinary review candidate; MAJOR-1/MINOR-1 fixes and live runner preparation
+- Current/in-progress milestone: review-fix remote checkpoint/CI confirmation
+- Completed portions of current milestone: 42 tests/12 files including 101/205-job regressions and full notice restore; full/prod audits 0; typecheck/build/harness/52 fixtures/diff/immutability/scope PASS
+- Checks completed: Ordinary checks cover the uncommitted review-fix diff described in Evidence. Three real runners return BLOCKED/exit 2 without configuration, before connecting; this is a guard observation, never live acceptance PASS
 
 ## Human-approved implementation decisions (2026-10-07)
 

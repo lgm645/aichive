@@ -18,7 +18,9 @@
     "db:init": "tsx src/scraper/db-init.ts",
     "scrape": "tsx src/scraper/scrape.ts --all",
     "scrape:cse": "tsx src/scraper/scrape.ts --source cse",
-    "test:auth:integration": "node --import tsx tests/auth/integration/run.ts"
+    "test:auth:integration": "node --import tsx tests/auth/integration/run.ts",
+    "test:auth:http": "node --import tsx tests/auth/integration/http.ts",
+    "test:auth:migrations": "node --import tsx tests/auth/integration/migrations.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",

@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: IMPLEMENTATION_COMPLETE_CANDIDATE; next exact action: fresh-context independent review of Issue #9. Ordinary/model checks PASS; actual isolated integration BLOCKED. No acceptance-complete/merge/release claim.
+Current phase: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1/MINOR-1 resolved, MAJOR-2 BLOCKED, final-head CI PENDING until observed after push. STOP after remote/CI confirmation for isolated environment preparation. No PR/acceptance-complete/merge/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -254,3 +254,54 @@ Implementation-complete candidate is a stop for independent review, not feature 
 - observed: Workflow run 37517165750 completed SUCCESS at exact subject. Its job runs npm ci, Harness, typecheck, all discovered tests and build in memory. Implementation commit local/tracking/actual remote match subject, ahead/behind 0/0, clean tree. Only Task/Evidence current checkpoint fields plus this dated record are changed afterwards; no source/SQL/dependency/env/SPEC/history rewrite. Final follow-up ref/SHA confirmation is reported externally; its own future SHA cannot be written into itself.
 - evidence: [final implementation CI](https://github.com/lgm645/aichive/actions/runs/37517165750)
 - limitations: CI is memory-only and does not resolve actual Supabase integration BLOCKED. Independent/human review remains pending; no PR, merge or deployment.
+
+## Independent review fixes and fresh preflight
+
+- recorded_at: 2026-10-07T10:52:02.934Z
+- subject_commit: 697562202b8a8d6f346cf6cb90ac150b8b9873c5 plus the explicit uncommitted review-fix diff: fair cleanup migration 006, coordinator claim contract, cleanup regressions, notice restore, live validation runners/scripts/runbook and Task/Evidence metadata
+- environment: Windows; Node 24.11.1/npm 11.6.2; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL unset, NEXT_TELEMETRY_DISABLED=1; no production or scraping
+- check: Review-target guard, scoped fixes and ordinary complete verification
+- command: git fetch origin; branch/local/upstream/ls-remote/status guards; npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run typecheck; npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures; git diff --check; git diff --check origin/main...HEAD; focused Node diff/immutability/scope assertions
+- result: PASS
+- exit_code: 0 (all listed ordinary commands)
+- acceptance_criteria: [AC-2, AC-3, AC-6, AC-7]
+- observed: Preflight feat/9-auth-account-profile local/tracking/actual remote all review target; ahead/behind 0/0 and clean/empty index. Actual main remains 02d7d38ad02bfb75ada6743d7c2152b4cbea609f. npm ci installed 71 packages. Both audits total/info/low/moderate/high/critical 0. 42/42 tests across 12 files PASS, existing seven notice tests retained; typecheck/build PASS; each of 52 fixture lines actually PASS. Forward 006 has a checksum; prior five pushed SQL versions, SPEC, PROJECT_STATE, notice schema/code and package-lock are unchanged by fixes. Package change adds only explicit integration commands, no dependency changes. Historical Evidence below/above this appended record remains preserved.
+- evidence: [cleanup regression](../../tests/auth/cleanup-queue.test.ts), [notice restore regression](../../tests/auth/migration.test.ts), [forward migration](../../supabase/migrations/202610070006_fair_cleanup_claims.sql)
+- limitations: Ordinary memory-model checks are not actual Supabase/provider/browser/CLI evidence. CI for this new checkpoint is PENDING until exact-head success is observed. A local build does not establish live acceptance.
+
+### MAJOR-1 and MINOR-1 regression observations
+
+- recorded_at: 2026-10-07T10:52:02.934Z
+- subject_commit: Same base plus uncommitted review-fix diff
+- environment: Isolated in-memory PGlite synthetic auth/roles; mock provider port; no live Supabase
+- check: Cleanup starvation/retry/concurrency model and full notice backup/restore preservation
+- command: node --import tsx --test tests/auth/cleanup-queue.test.ts tests/auth/migration.test.ts tests/auth/withdrawal.test.ts; npm test
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-3, AC-6, AC-7]
+- observed: Focused 10/10 PASS. With 101 pending jobs, first 100 unknown attribution and one provider failure, retry 1 attempted 100 and allowed the other 99 provider deletions; retry 2 selected/completed job 101. Stable 101 accounts and 100 unknown reservations remained. Active leases were not reclaimed; simulated lease expiry retried all waiting jobs; fixture-only confirmed none allowed completion, repeat completion preserved completed_at. With 205 pending jobs, overlapping uncompleted claims returned disjoint 100/100/5 and rotated least-recently attempted work after expiry. Injected 006 failure rolled back and forward retry preserved pending reservation. A notice containing all 16 baseline fields predates Auth migration/backup; whole-row equality holds after apply and loaded backup, including id/source/external id/first_seen_at, publication fields, URL and attachment/fixed metadata. No notice schema/runtime behavior changed.
+- evidence: MAJOR-1 RESOLVED; MINOR-1 RESOLVED in the review-fix diff
+- limitations: Model checks cannot prove real PostgreSQL multi-connection locking or provider deletion. Claims use at-least-once delivery with a five-minute worker lease; crashed/long-running workers can overlap a later retry, and existing provider/completion operations remain idempotent. No new attribution or nickname release policy.
+
+### MAJOR-2 actual environment recheck and executable validation preparation
+
+- recorded_at: 2026-10-07T10:52:02.934Z
+- subject_commit: Same base plus uncommitted review-fix diff
+- environment: Read-only tool/process/service/WSL and repository/process variable-name inspection; no values printed or provider/DB connection
+- check: Actual isolated Supabase availability and missing-target runner guard
+- command: Get-Command docker,podman,wsl,supabase; known Docker executable presence; filtered container process/service counts; wsl --list --quiet; .env file/variable-name and Supabase state presence checks; direct node --import tsx tests/auth/integration/{run,http,migrations}.ts
+- result: BLOCKED
+- exit_code: 2 (each direct Node runner; availability inspection exit 0)
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+- observed: Docker/Podman/Supabase CLI absent on PATH; known Docker Desktop executable absent; matching container processes/services 0. WSL command exists, list exit 0/distro count 0. Only .env.example found, no process Supabase/Auth integration/origin variables, no Supabase local state/configured keys. All three actual runners independently emitted BLOCKED and exited 2 before connection. The provider runner now includes explicit logout, recovery callback replay and aged synthetic DB-grant expiry plus fresh-mail retry. New HTTP runner covers actual Next cookies/SSR/proxy refresh/private caching/forged owner/stale withdrawal; new real migration runner covers CLI tracking/failure/retry/repeat, generated-scratch pg_dump/restore/forward recovery with meaningful notice data and multi-connection queue claims. Typecheck covers all runners; live bodies are unexecuted. Runbook lists prerequisites/variables/local redirects/Mailpit and manual browser/provider expiry checks.
+- evidence: [live runbook](../../supabase/README.md), [provider runner](../../tests/auth/integration/run.ts), [HTTP runner](../../tests/auth/integration/http.ts), [migration runner](../../tests/auth/integration/migrations.ts)
+- limitations: MAJOR-2 BLOCKED. Still unobserved: real signup/mail confirmation/login/logout/recovery/expiry/replay; browser cookie propagation; actual HTTP/SSR/proxy refresh; PostgREST/non-owner PostgreSQL grants/RLS/privilege and forged-identity denial; real nickname concurrency; withdrawn/stale JWT denial; full local Supabase migration apply/repeat/failure-retry/restore. The scratch runner's auth schema is synthetic on real PostgreSQL, not provider evidence. Provider email expiry needs an actual elapsed-expiry browser case; DB-grant aging cannot substitute. Need human-provisioned container runtime, CLI, PostgreSQL client tools and generated local test keys/DB URL with the exact loopback callbacks/Mailpit. No credentials requested in chat; no system installation/remote development/production fallback performed.
+
+### Finding disposition before remote checkpoint
+
+| Finding | Disposition | Remaining condition |
+| --- | --- | --- |
+| MAJOR-1 cleanup starvation | RESOLVED | Forward fix/model regression PASS; actual contention follows MAJOR-2 |
+| MAJOR-2 actual integration | BLOCKED | Safe local runtime/CLI/keys and observed live suites/browser cases |
+| MINOR-1 notice restore | RESOLVED | Meaningful pre-migration notice whole-row restore assertion PASS |
+| NOTE-1 final HEAD CI | PENDING | Must dispatch and observe exact new code/metadata head SUCCESS; older 9063 CI is insufficient |
