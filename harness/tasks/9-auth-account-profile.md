@@ -7,7 +7,7 @@
 - Outcome: Email/password ownership-confirmed identity, session/recovery, required nickname/profile, withdrawal and server/RLS private-data boundaries. Continuous M1-M6 implementation is now authorized after the three-document preparation checkpoint.
 - Base commit: 02d7d38ad02bfb75ada6743d7c2152b4cbea609f
 - Dependencies: PR #8 MERGED/Issue #7 CLOSED and main production audit total 0. Architecture/nickname choices are HUMAN_APPROVED. Local isolated Supabase is preferred; absent stack blocks only actual integration checks.
-- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/** and scripts/test.mjs discovery; minimal package.json discovery/explicit opt-in local integration script/approved @supabase/supabase-js and @supabase/ssr plus lockfile; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
+- Allowed modification areas: FIRST CHECKPOINT: exactly this Task, matching Evidence, ExecPlan. AFTERWARDS: src/auth/**, necessary src/platform/**, scoped src/app/(auth)/**, account/**, auth/**, api/account/**, src/proxy.ts and minimal root composition; supabase/config.toml, supabase/migrations/*.sql and isolated SQL/tests; tests/auth/** and scripts/test.mjs discovery; minimal package.json discovery/explicit opt-in local integration script/approved @supabase/supabase-js and @supabase/ssr plus lockfile; human-authorized exact project Supabase CLI devDependency, supabase/.gitignore and tests/auth/integration/** isolated stack/browser helpers; placeholder .env.example; approved Auth ADR and minimum architecture/database/security docs. No parallel migration history.
 - Forbidden modification areas: Canonical SPEC/prior Task-Evidence history; existing notice/scraper/adapters/feed/RSS/link/cooldown behavior; collection/deployment workflows; production/notice_all credentials/data. No unrelated upgrade/refactor, new privilege, feature PR/deployment, force push/force-with-lease, pushed amend/rebase.
 - Non-goals: Proof upload; Verification Reviewer UI; full member-verification/application processing; notice subscriptions; Q&A implementation; timetable/course/snapshot; source requests; notifications; deployment. Existing public refresh hardening is separate scope.
 - Acceptance criteria:
@@ -56,7 +56,7 @@ Use server routes/actions as composition only. Features expose public interfaces
 5. RLS/authz/security tests: complete access matrix and actual non-owner DB/provider negative tests; tests begin in M1 and are not deferred until this milestone.
 6. Full verification and handoff checkpoint: applicable complete suite, CI, scoped remote checkpoint and reviews. No deployment.
 
-Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1-M6 implementation is a review candidate with ordinary/model verification; actual integration and independent/human acceptance remain outstanding.
+Detailed paths, sequencing, rollback and check applicability live in the ExecPlan. M1-M6 implementation and the scoped MAJOR-2 live validation are a review candidate with ordinary/model and actual isolated integration verification. Fresh-context re-review and human acceptance remain outstanding.
 
 ## Team handoff rules
 
@@ -70,28 +70,28 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 ## Review finding disposition (review target 697562202b8a8d6f346cf6cb90ac150b8b9873c5)
 
 - Independent review verdict: REVIEW FAIL; 0 BLOCKER, 2 MAJOR, 1 MINOR, 1 NOTE. This executor fixes those findings only; no PR/merge/deployment authorized.
-- MAJOR-1 cleanup starvation: RESOLVED in the current review-fix diff. Forward migration 006 atomically claims a fair least-attempted batch with SKIP LOCKED and a five-minute worker lease; existing migrations remain immutable. Model regression processes job 101 on retry 2 despite 100 unknown jobs/provider failure; 205-job lease/rotation and retry/idempotency checks PASS. Real concurrency remains under MAJOR-2.
-- MAJOR-2 actual Supabase integration: BLOCKED. Rechecked runtime/CLI/WSL/local configuration; no usable isolated target/keys. Real provider/PostgREST/grants/SSR/browser/concurrency/migration recovery are not PASS. Expanded provider runner plus HTTP/SSR and actual CLI/PostgreSQL scratch recovery runners/runbook are prepared; explicit configuration absence exits 2 before connection. Human environment preparation is required.
+- MAJOR-1 cleanup starvation: RESOLVED. Immutable forward migration 006 claims a fair batch with SKIP LOCKED/five-minute leases. Prior 101/205-job model regressions PASS; actual PostgreSQL now verifies 206 disjoint selections across concurrent 100/100/6 batches, lease expiry/retry, explicit held-row SKIP LOCKED and idempotent retained-reservation completion.
+- MAJOR-2 actual Supabase integration: RESOLVED by observed provider, production HTTP/SSR/proxy, installed Edge browser and actual PostgreSQL/CLI migration suites on the dedicated Docker local stack. Canonical 001-006 apply/repeat; signup/mail confirmation/login/logout/recovery/elapsed provider expiry; ownership/privilege/non-owner-role denial; nickname contention; withdrawn stale cookies/JWT; cleanup concurrency/locks/leases; failed migration rollback/retry and backup/restore PASS. Evidence distinguishes real provider data from synthetic scratch auth/attribution, forced cookie expiry and aged DB grants. No production/notice_all access or policy/source/migration change.
 - MINOR-1 notice restore: RESOLVED. A meaningful synthetic notice is inserted before Auth migrations/backup; all fields, including stable source/external id and first_seen_at, match after migration and restore. Existing notice schema/behavior unchanged.
-- NOTE-1 final HEAD CI: RESOLVED at the confirmed review-fix code/metadata checkpoint 50fe5696e9679dcde389bb8eed420bbd94a79982: [Harness quality SUCCESS](https://github.com/lgm645/aichive/actions/runs/37610390549), all required steps completed successfully. This record-only follow-up must additionally receive its own exact-head CI SUCCESS after push before session closeout; no future SHA/result is invented.
+- NOTE-1 final HEAD CI: Previous review-fix checkpoint SUCCESS is historical ([run 37610390549](https://github.com/lgm645/aichive/actions/runs/37610390549)); the incoming metadata head 2974e477c8016ec39d2c6b117caf124652e93672 also received [exact-head SUCCESS](https://github.com/lgm645/aichive/actions/runs/37610887765). This new live-validation checkpoint and any final metadata head must receive their own observed exact-head SUCCESS after push; pending until observed.
 
 ## Checkpoint
 
-- State: blocked
+- State: ready-for-review
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 50fe5696e9679dcde389bb8eed420bbd94a79982 (review-fix code/metadata checkpoint confirmed local/tracking/actual remote equal, ahead/behind 0/0 CLEAN; this follow-up changes only Task/Evidence, actual current ref is authoritative)
-- Last verified commit SHA: 50fe5696e9679dcde389bb8eed420bbd94a79982 (Harness quality SUCCESS, run 37610390549; installation/harness/types/42 tests/build all successful. Ordinary local verification passed its identical staged source)
-- Last completed milestone: MAJOR-1/MINOR-1 review fixes, live validation runner/runbook preparation, full ordinary verification and review-fix checkpoint CI SUCCESS
-- Next exact action: provision isolated local Supabase environment, then run actual integration validation for Issue #9
-- Blockers: MAJOR-2 actual integration: no Docker/Podman/Supabase CLI, WSL distro, configured local stack or keys. No production/notice_all fallback. Provider/email/browser/SSR/PostgREST/non-owner PostgreSQL/concurrency/CLI apply-repeat-failure-retry-restore remain BLOCKED
-- Checks still required: Actual isolated provider/HTTP/migration suites and manual browser/provider-expiry cases; fresh-context re-review of Issue #9 after live evidence, then human review. This metadata-only head must pass its own exact-head CI after push; its actual check-run/branch ref is authoritative and will be confirmed separately. No PR/merge/deployment
-- Implementation status: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1 RESOLVED / MAJOR-2 BLOCKED / MINOR-1 RESOLVED / NOTE-1 RESOLVED at the confirmed checkpoint above; not acceptance-complete/PR-ready/merge-ready/released
-- Handoff status: One executor; no executor handoff requested. Stop after confirmed metadata remote checkpoint and its own final-head CI SUCCESS, waiting for human environment preparation
+- Last remote checkpoint SHA: 2974e477c8016ec39d2c6b117caf124652e93672 (incoming local/tracking/actual remote equal, 0/0 CLEAN before this scoped live-validation diff; new checkpoint confirmation follows commit/push)
+- Last verified commit SHA: 2974e477c8016ec39d2c6b117caf124652e93672 (incoming metadata exact-head CI SUCCESS run 37610887765; live tests/ordinary regression cover this base plus the explicit uncommitted validation-tooling diff documented in Evidence)
+- Last completed milestone: MAJOR-2 actual isolated Supabase/Auth/PostgREST/PostgreSQL, production SSR/proxy and browser validation; all four live suites PASS, final clean-install/types/42 tests/build PASS
+- Next exact action: fresh-context re-review of Issue #9
+- Blockers: none for the mandatory actual integration suite; Docker now works. The local stack is stopped preserving data after fixture cleanup. No production/notice_all fallback
+- Checks still required: Scoped staging/commit/push/remote confirmation and exact final-head CI SUCCESS before session closeout; then fresh-context re-review and human review. No PR/merge/deployment
+- Implementation status: REVIEW_FIXES_ACTUAL_INTEGRATION_PASS; MAJOR-1 RESOLVED / MAJOR-2 RESOLVED / MINOR-1 RESOLVED; NOTE-1 new final-head CI pending until observed; not acceptance-complete/PR-ready/merge-ready/released
+- Handoff status: One executor; no executor handoff requested. Stop after clean remote checkpoint and final-head CI SUCCESS with the next action above
 
-- Completed milestones: P0/M1-M6 ordinary review candidate; review fixes and ordinary/CI checks at the confirmed checkpoint above
-- Current/in-progress milestone: MAJOR-2 waiting for isolated environment preparation; no ongoing feature expansion
-- Completed portions of current milestone: Safe live runners and exact prerequisites ready; actual live test bodies are unexecuted/BLOCKED
-- Checks completed: npm ci PASS; full/prod audits 0; 42 tests/12 files including 101/205-job regressions and full notice restore PASS; typecheck/build/harness/52 fixtures/diff/immutability/scope PASS. Code/metadata checkpoint CI SUCCESS at 50fe5696e9679dcde389bb8eed420bbd94a79982. Three real runners return BLOCKED/exit 2 before connection without configuration; never live acceptance PASS
+- Completed milestones: P0/M1-M6 review candidate, review fixes and all mandatory isolated live acceptance checks; no feature expansion
+- Current/in-progress milestone: Remote/CI closeout for the validated MAJOR-2 candidate
+- Completed portions of current milestone: Exact CLI 2.120.0, dedicated five-service stack, real canonical apply/repeat, Auth/email/browser/HTTP/RLS matrix, independent nickname contention, stale-access denial, cleanup fairness/SKIP LOCKED/lease/idempotency and real CLI failure/retry/restore observed PASS
+- Checks completed: npm ci PASS; full/prod audits all severities 0; typecheck PASS; TEST_CONCURRENCY=1 npm test discovers all 12 files and passes 42/42 with no skips; safe production build PASS. Provider/HTTP/migrations/browser local suites exit 0. Fixture users/accounts/scratch DBs remaining 0; only owned server/stack stopped. Harness and all 52 fixtures PASS; diff/16-file scope/empty index/policy/source/SQL/history/lock-entry preservation PASS. Historical FAIL/BLOCKED evidence retained
 
 ## Human-approved implementation decisions (2026-10-07)
 
@@ -102,7 +102,7 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 - Nickname: required, trim/NFKC, 2-20 normalized Unicode code points; Unicode letters/numbers, underscore/hyphen only; reject whitespace/control/emoji/other symbols. Case-insensitive NFKC comparison key with DB UNIQUE and concurrent collision tests. MVP nickname-change cooldown NONE.
 - Withdrawn retained public attribution reserves nickname; absent attribution may permit release after privacy cleanup. Model trusted future attribution/release eligibility and retryable cleanup with no invented retention or Q&A implementation.
 - Exposed user tables initially use RLS/minimum grants; verified auth subject maps to account_id ownership. Withdrawal denies current app/DB access even with an old JWT and attempts provider sign-out/revocation; stable identity survives cleanup failure.
-- Prefer isolated local Supabase/Docker. If unavailable, actual provider/RLS checks are BLOCKED; continue remaining implementation without production/notice_all fallback.
+- Prefer isolated local Supabase/Docker. If unavailable, actual provider/RLS checks are BLOCKED; continue remaining implementation without production/notice_all fallback. Human later authorized project-pinned CLI/npx, actual Docker local integration and scoped tooling/bug fixes to resolve MAJOR-2. No system software installation or unrelated dependency upgrade.
 
 ## Implementation discoveries
 
@@ -113,5 +113,7 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 - 2026-10-07: src/app/go/knu-main/route.ts handles upstream WBBSSESSIONID only; it is unrelated to application identity and remains immutable.
 - 2026-10-07: npm test explicitly lists tests/date-parsing.test.ts and tests/http-retry.test.ts; they use node:test/assert via tsx, including memory DB regression. New Auth tests will otherwise not run. The existing Harness quality workflow uses memory PGlite and cannot establish real provider/RLS/mail integration.
 - 2026-10-07: docs/PROJECT_STATE.md is an older inspected snapshot, including a now-outdated unresolved dependency follow-up. This preparation does not change it or prior Task/Evidence metadata; current security truth is PR #8 plus this main audit.
+
+- 2026-10-07 MAJOR-2 continuation: Docker Engine 29.8.2/desktop-linux permits the dedicated stack. CLI 2.120.0 is an exact devDependency; existing non-root lock entries are unchanged. Container PostgreSQL 17.11 supplies backup tools. Port 3100 avoids the observed Windows 3000 reservation; isolated OTP expiry 60s enables an actual elapsed provider-email denial without changing the app's 15-minute recovery policy. The live runbook owns reproducible commands; Evidence owns failures/fixes/observations.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). This Task owns accepted scope and continuation, the plan owns approach, and Evidence owns observed checks.

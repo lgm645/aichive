@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1/MINOR-1 RESOLVED, MAJOR-2 BLOCKED, NOTE-1 RESOLVED at confirmed review-fix code/metadata checkpoint 50fe5696e9679dcde389bb8eed420bbd94a79982 (CI SUCCESS below). This record-only follow-up requires its own exact-head CI after push before session closeout; no future-head PASS is recorded. Next exact action: provision isolated local Supabase environment, then run actual integration validation for Issue #9. No PR/acceptance-complete/merge/release claim.
+Current phase: REVIEW_FIXES_ACTUAL_INTEGRATION_PASS; MAJOR-1/MAJOR-2/MINOR-1 RESOLVED by the observed local suites below. Incoming remote/CI checkpoint is 2974e477c8016ec39d2c6b117caf124652e93672; this scoped tooling/evidence diff requires its own confirmed push and exact final-head CI SUCCESS. Fresh-context re-review/human acceptance remain pending. Next exact action: fresh-context re-review of Issue #9. No PR/merge/deployment/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -330,3 +330,122 @@ Implementation-complete candidate is a stop for independent review, not feature 
 | NOTE-1 final HEAD CI | RESOLVED at subject checkpoint | Actual exact code/metadata run SUCCESS; metadata follow-up must also pass its own head-specific run before closeout |
 
 STOP after final metadata remote/CI confirmation. Human preparation and guarded live validation in [runbook](../../supabase/README.md) are next; no PR/merge/deployment. After live acceptance succeeds, next review is fresh-context re-review of Issue #9.
+
+## MAJOR-2 actual isolated environment and canonical schema
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: 2974e477c8016ec39d2c6b117caf124652e93672 plus explicit uncommitted MAJOR-2 validation-tooling/config/runbook/Task/Evidence diff; application source and all six canonical migrations unchanged
+- environment: Windows Node 24.11.1/npm 11.6.2; human-provisioned Docker Desktop, observed Engine 29.8.2/desktop-linux/linux-amd64; dedicated aichive-auth-development project only
+- check: Incoming checkpoint, pinned CLI, healthy isolated stack and actual canonical migration ledger
+- command: git fetch origin; local/upstream/ls-remote/status/index guards; npm install --save-dev --save-exact supabase@2.120.0 --no-audit --no-fund; npx --no-install supabase --version; npx --no-install supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor; npx --no-install supabase migration up --local (twice); guarded status/SQL and selected container inspection
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-6, AC-7]
+- observed: Assigned branch incoming local/tracking/actual remote all subject SHA, ahead/behind 0/0 CLEAN/empty index; actual main remains 02d7d38ad02bfb75ada6743d7c2152b4cbea609f. Exact project CLI 2.120.0; every existing non-root lock entry unchanged, only CLI/transitive additions. PostgreSQL 17.11, Auth v2.197.0, PostgREST v16.4, Kong 2.8.1 and Mailpit v1.31.3 healthy. Initial stack startup applied canonical 001-006; two later migration-up commands skipped already-applied versions successfully; actual ledger exactly 202610070001 through 202610070006. Only loopback API/DB/mail and example.invalid fixtures; generated values remain in process memory, no env file/log/secret recorded. Observed local Auth site/callbacks match localhost:3100 and exact confirmation/recovery paths; email OTP expiry 60 seconds.
+- limitations: No hosted provider, production/notice_all infrastructure, deployment, real scraping or system software/settings installation. Five excluded feature families/services are unnecessary for this slice. Startup apply and later skips are distinguished; scratch recovery tests below separately observe a fresh transition.
+
+### Actual Auth, PostgREST and non-owner PostgreSQL matrix
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff
+- environment: Actual local Supabase Auth/Mailpit/PostgREST and PostgreSQL 17.11; independent generated users A/B and anon/authenticated non-owner roles
+- check: Provider lifecycle, own/other-user authorization, privilege mutation denial, atomic nickname contention and stale JWT denial
+- command: npm run test:auth:local -- provider
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-7]
+- observed: Non-school signup, actual captured email and PKCE confirmation/replay denial; verified login/logout; membership stays unverified. Independent A/B PostgREST transactions contend on case-insensitive nickname UNIQUE: exactly one succeeds and one rejects. A-to-B and B-to-A profile reads return no rows; guest access, forged owner mutation, foreign withdrawal and privileged cleanup RPC deny. User-editable provider metadata forging verification/cohort/admin cannot change the authoritative account DTO. A trusted synthetic verified/cohort fixture still cannot read another owner. Actual SET LOCAL anon/authenticated roles reject reads on all eight private tables and privileged verification/cohort, restriction, lifecycle/archive and capability mutation plus cleanup RPC with 42501. Actual recovery mail/PKCE, callback replay, aged DB-grant expiry, fresh reset, global signout and grant reuse denial; new password login succeeds. Captured prior genuine JWT after withdrawal cannot ensure an account or read private profile; withdrawn login denies.
+- evidence: [provider and role runner](../../tests/auth/integration/run.ts)
+- limitations: No user-facing verification/admin/cleanup worker added. Trusted verification fixture is setup-only, not a member-verification workflow. Recovery-grant time is aged only for generated fixture state; it does not claim an elapsed 15-minute interval. Fresh provider email/reset and genuine JWT/RLS operations are actual.
+
+### Actual production Next HTTP, cookies, SSR and proxy refresh
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff
+- environment: Local Next 16.3.6 production build/start, actual Supabase provider, safe separate notice DB memory://; independent cookie jars
+- check: Server session/cookie propagation, cache isolation and actual refresh/withdrawal/logout
+- command: Safe npm run build; npm run test:auth:local -- serve; npm run test:auth:local -- http
+- result: PASS
+- exit_code: 0 (build and HTTP runner; owned long-running server stopped after checks)
+- acceptance_criteria: [AC-2, AC-3, AC-4, AC-5, AC-7]
+- observed: Real Next login/profile POSTs return cookies carried into owner-specific SSR; A/B pages contain only their own profile. Per-user pages/routes emit private/no-store. Age only cached expires_at, retaining genuine provider tokens: actual proxy obtains a rotated refresh token/new expiry and propagates Set-Cookie into subsequent SSR/client requests. Forged account_id form field rejects invalid_input. Captured stale cookie jar loses private profile form after withdrawal; logout clears user identity.
+- evidence: [HTTP runner](../../tests/auth/integration/http.ts), [local production wrapper](../../tests/auth/integration/local.ts)
+- limitations: Cookie jars are actual HTTP evidence, separately supplemented by the installed browser below. Cached expiry manipulation forces the actual refresh mechanism without claiming a full elapsed access-token lifetime. Existing public notice cache/feed/scraper code is unchanged.
+
+### Actual PostgreSQL migration recovery, notices and cleanup concurrency
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff; canonical SQL and migration checksum manifest immutable
+- environment: PostgreSQL 17.11 container pg_dump/pg_restore, pinned Supabase CLI; two generated scratch DBs; synthetic auth schema on real PostgreSQL (separate from actual provider suite)
+- check: Fresh apply/repeat/failure-retry/backup-restore/forward recovery and real multi-connection cleanup
+- command: npm run test:auth:local -- migrations
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-3, AC-5, AC-6, AC-7]
+- observed: Fresh 001-005 apply through real CLI tracking. Injected division-by-zero into temporary copy of 006 fails as expected, leaves ledger/column transition/notice/reservation unchanged; canonical corrected 006 retry succeeds and repeat skips with identical ledger. Container pg_dump custom archive restores into a separate fresh DB; forward 006 applies after restore. All 16 pre-migration notice fields match, including source/external id/first_seen_at; stable account/nickname reservation and RLS survive. 205 queued fixtures plus one existing withdrawal yield disjoint concurrent 100/100 batches then six, selecting all 206 despite unknown attribution. Active leases prevent reclaim; aged fixture leases permit retry. A held row lock in connection one is skipped by another within a two-second statement timeout; released row becomes eligible. Provider unlink keeps stable account; unknown cleanup waits/reserves; trusted retained-attribution completion succeeds twice without releasing its reserved name. Both generated scratch DBs and temporary archive directory are removed.
+- evidence: [real CLI/PostgreSQL recovery runner](../../tests/auth/integration/migrations.ts)
+- limitations: Scratch auth/users and future attribution are synthetic fixtures on actual PostgreSQL, not live provider/Q&A behavior. Actual provider operations are evidenced separately. Only generated scratch DBs are restored/dropped; the populated local stack is never reset or restored over.
+
+### Actual installed browser and elapsed provider-email expiry
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff
+- environment: Installed Edge 154.0.4258.53, headless fresh disposable profile and independent contexts; actual local Next/Auth/Mailpit; no personal browser profile, download, tracing or screenshots
+- check: Real DOM forms, email/cookie/SSR isolation, recovery/replay/expiry and stale withdrawal
+- command: npm run test:auth:local -- browser (owned production local server running)
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-7]
+- observed: DOM signup -> same-browser-context captured email -> PKCE confirmation -> required nickname onboarding; member remains unverified. Nickname save and SSR reload use browser cookies. Replayed/malformed confirmation and external next fail safely at the local login origin. Logout removes private form; login restores only the owner. Independent B context never receives A profile. Recovery nonce cookie is HTTP-only/SameSite=Lax; expiring only that generated cookie causes real browser omission and denies password mutation. Fresh recovery mail/reset rejects old password, accepts new and denies replay. After capturing another genuine reset email, wait at least 62 seconds with observed local OTP lifetime 60 seconds: actual provider link expiry redirects safely to invalid_recovery. A copied genuine cookie context initially accesses A, then loses private access after A withdraws; B remains independent. Fixture provider users/accounts and browser temp profile are cleaned.
+- evidence: [actual browser runner](../../tests/auth/integration/browser.ts)
+- limitations: The elapsed interval proves isolated provider email expiry. Forced cookie expiry and aged DB grants prove app expiry mechanisms, not an elapsed 15-minute app interval. Browser control uses existing browser test protocol; no native desktop UI success is claimed. Hosted provider behavior is outside this local task.
+
+### Failed attempts and narrow validation repairs (preserved)
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff
+- environment: Same isolated local host/stack; no production access
+- check: Meaningful initial failures before successful final suites
+- command: Initial npm test during Docker startup; port-3000 Next start/bind probe; first migrations/http/browser runner attempts
+- result: FAIL
+- exit_code: 1 for initial test/migration/http/browser attempts; Next bind EACCES (startup nonzero); browser-helper infrastructure exited unexpectedly
+- acceptance_criteria: [AC-2, AC-6, AC-7]
+- observed: Parallel PGlite plus Docker startup exhausted V8 memory: initial 33 reported tests, 27 pass/six worker failures. Optional validated TEST_CONCURRENCY=1-32 now bounds workers without excluding tests; final serial run executes all 42. Windows Docker/WSL reserved range 2997-3096 includes 3000; loopback 3100 bind succeeds, isolated configuration moved consistently without changing system settings. pg_restore failed after the runner dropped builtin empty public; retaining that schema fixes actual restore. Next dev overrode cache headers, so actual HTTP evidence now uses production next start. Browser fixture nickname exceeded approved 20-code-point limit and was correctly rejected; shorter synthetic names and load-event synchronization fix the runner. Native browser helper crashed; the existing installed Edge test protocol with disposable profile supplied actual browser evidence. All final live suites exit 0; no app source/product policy/canonical migration repair was needed.
+- limitations: Failed attempts are not rewritten as PASS. No system install, global CLI/PostgreSQL client, unrelated upgrade or security/policy exception was introduced.
+
+### Final ordinary regression and local cleanup
+
+- recorded_at: 2026-10-07T12:36:52Z
+- subject_commit: Same incoming SHA plus explicit live-validation diff
+- environment: Windows Node 24.11.1/npm 11.6.2; ordinary DB_DRIVER=pglite/PGLITE_DATA=memory://, DATABASE_URL empty, NEXT_TELEMETRY_DISABLED=1; local stack stopped after actual tests
+- check: Clean install, locked dependency gate and complete ordinary regression
+- command: npm ci --no-audit --no-fund; npx --no-install supabase --version; npm audit --json; npm audit --omit=dev --json; npm run typecheck; TEST_CONCURRENCY=1 npm test; npm run build; selected fixture SQL counts; npx --no-install supabase stop
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-6, AC-7, AC-8]
+- observed: Clean npm ci installed 79 packages; CLI 2.120.0. Both audits total/info/low/moderate/high/critical 0. Every prior non-root lock entry identical; CLI is the sole added direct dependency. Typecheck/production build PASS. All 12 discovered test files run, 42/42 PASS, fail/skipped/cancelled 0; existing seven notice regressions remain. After final live runs actual synthetic provider users/accounts/scratch DBs remaining 0; canonical 001-006 ledger intact. Only owned Next process and dedicated local stack stopped, data preserved. Next-generated AGENTS appendix is removed to preserve the contributor guide. Final harness/scope/remote/new-head CI follows; no future result implied.
+- limitations: Windows bounded-worker result and Linux default-worker CI are distinct. Ordinary memory regression/CI does not substitute for the four separately observed actual suites. Fresh-context re-review/human acceptance remain pending; no PR/merge/deployment.
+
+### MAJOR-2 disposition after actual local observations
+
+| Finding | Current disposition | Evidence boundary |
+| --- | --- | --- |
+| MAJOR-1 cleanup starvation | RESOLVED | Prior model plus real PostgreSQL concurrent selection, held-row SKIP LOCKED, fairness/lease/idempotency PASS |
+| MAJOR-2 actual Supabase/Auth/RLS integration | RESOLVED | Provider, production HTTP/SSR/proxy, PostgreSQL/CLI recovery and actual Edge browser suites all observed exit 0 |
+| MINOR-1 notice restore | RESOLVED | Meaningful 16-field notice preserved in actual migration/backup/restore/forward recovery |
+| NOTE-1 final HEAD CI | PENDING for this new checkpoint | Incoming metadata exact-head SUCCESS run 37610887765 is historical; new code/metadata and final follow-up head require their own SUCCESS |
+
+Next exact action after confirmed clean remote/final-head CI: fresh-context re-review of Issue #9. Historical dated PASS/FAIL/BLOCKED/PENDING entries above retain their original subjects and outcomes.
+
+### Pre-commit Harness and preservation guard
+
+- recorded_at: 2026-10-07T12:41:30.666Z
+- subject_commit: 2974e477c8016ec39d2c6b117caf124652e93672 plus the explicit 16-file uncommitted MAJOR-2 validation diff
+- environment: Same isolated/safe Windows verification environment; stack stopped
+- check: Mandatory V0, exact scope, canonical policy/history/migration/source and dependency preservation
+- command: npm run check:harness; npm run check:harness -- --fixtures; git diff --check; git diff --check origin/main...HEAD; focused Node Git/manifest/history/credential-literal assertions
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0, AC-6, AC-7, AC-8]
+- observed: Harness PASS and exactly 52 actual fixture PASS lines. Empty index before staging; local/tracking/actual remote still incoming subject, 0/0. Exactly 16 scoped modified/new paths. AGENTS, SPEC/14 approved/three deferred/zero undecided, PROJECT_STATE, prior Issue records, all application/notice source, baseline schema, workflows, all six canonical SQL versions and checksum manifest unchanged. Every historical Evidence entry remains byte-equivalent after newline normalization except the current-phase line; ExecPlan historical prefix unchanged. No detected generated JWT/key/private-key literal, no env/database/raw-log artifact. CLI is the sole added direct dependency and all prior lock entries identical. Explicit staging and staged-source equality are checked next; final remote/CI still pending.
+- limitations: Static literal scan is not complete secret/exploit assurance. Reviewer/human acceptance and final-head GitHub CI cannot be inferred from these guards.

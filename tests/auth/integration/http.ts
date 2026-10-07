@@ -92,4 +92,9 @@ async function run() {
     await sql.end();
   }
 }
-run().catch(() => { console.error("FAIL real local Auth HTTP (sensitive details suppressed)"); process.exitCode = 1; });
+run().catch((error: unknown) => {
+  const e = error as { name?: string; code?: string; stack?: string };
+  console.error(JSON.stringify({ result: "FAIL real local Auth HTTP", errorClass: e.name, code: e.code,
+    source: e.stack?.match(/http\.ts:\d+:\d+/)?.[0], sensitiveDetailsSuppressed: true }));
+  process.exitCode = 1;
+});

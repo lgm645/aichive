@@ -2,13 +2,13 @@
 
 Only `migrations/*.sql` owns the new versioned Auth schema. `db/schema.sql`/`db:init` still own existing notices/app_meta bootstrap and are not migrated or refactored here. No migration executes during an HTTP request.
 
-With an already available Docker runtime and Supabase CLI, use this repository's `config.toml` to start an **isolated local** stack:
+The repository pins Supabase CLI 2.120.0 as a devDependency. Run npm ci, then use npx --no-install (no global CLI or hosted project login/link). With a healthy Docker runtime, use this repository's config.toml to start an **isolated local** stack:
 
 ```text
 npm test
-npx supabase start
-npx supabase migration up --local
-npx supabase migration up --local
+npx --no-install supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx --no-install supabase migration up --local
+npx --no-install supabase migration up --local
 ```
 
 Confirm the target is local before every DB operation. Copy generated local URL/publishable configuration privately to `.env.local` according to `.env.example`; set APP_ORIGIN to the actual loopback application origin. Never commit local keys or use `notice_all` infrastructure. Local Auth requires email confirmation, supports a non-school email and captures confirmation/recovery emails in local Mailpit (configured port 54324). Register only the intended loopback confirmation callback. SDK clients use PKCE cookies.
@@ -39,7 +39,7 @@ Local email minimum frequency is 1s for synthetic tests; provider endpoint limit
 
 ## Review-fix live validation runbook
 
-Prerequisites: an available Docker Desktop/compatible container runtime, an installed Supabase CLI on PATH, and PostgreSQL 17 client tools pg_dump/pg_restore on PATH for the recovery runner. This executor never installs system virtualization. Use a dedicated synthetic AICHIVE local stack configured by this repository; confirm no production/notice_all project or data is involved. Check Node against .node-version. Verify CLI/runtime versions and start/status first; retain concise redacted exit/results, never full status output containing keys. Run npm test before applying reviewed SQL, then migration up --local twice and record the actual successful versions. Starting Supabase may already apply versions; do not mistake skipped versions for a newly observed upgrade.
+Prerequisites: an available Linux Docker Desktop/compatible container runtime and npm ci for the project-pinned Supabase CLI. The recovery runner uses pg_dump/pg_restore inside this project's PostgreSQL container, so no global CLI or host PostgreSQL client installation is required. This executor never installs system virtualization. Use a dedicated synthetic AICHIVE local stack configured by this repository; confirm no production/notice_all project or data is involved. Check Node against .node-version. Verify CLI/runtime versions and start/status first; retain concise redacted exit/results, never full status output containing keys. Run npm test before applying reviewed SQL, then migration up --local twice and record the actual successful versions. Starting Supabase may already apply versions; do not mistake skipped versions for a newly observed upgrade.
 
 Privately set the following process variables for the integration commands (a committed example has placeholders only):
 
@@ -50,7 +50,7 @@ Privately set the following process variables for the integration commands (a co
 | NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY | Local generated publishable/anon key |
 | SUPABASE_SECRET_KEY | Local generated secret/service_role key, server/test process only |
 | AUTH_TEST_DATABASE_URL | Local PostgreSQL port 54322, database postgres, privileged test/migration role |
-| APP_ORIGIN | http://localhost:3000, matching local config/Next origin |
+| APP_ORIGIN | http://localhost:3100, matching local config/Next origin |
 | AUTH_TEST_MAIL_URL | Local Mailpit HTTP origin, port 54324 |
 
 The runners do not load .env.local automatically. Next needs the same public Auth/origin variables privately configured; use DB_DRIVER=pglite, PGLITE_DATA=memory:// and unset DATABASE_URL for its unrelated notice DB. Only AUTH_TEST_DATABASE_URL targets the isolated PostgreSQL. Keep administrative credentials out of the browser. Use the same localhost origin consistently for forms and callbacks. The allowlist must accept /auth/confirm and its recovery query parameters; verify this through actual captured mail. If the installed provider rejects a recovery query under the exact callback rule, configure only the intended local callback/query match in the isolated config and record/review that technical fix before proceeding.
@@ -67,11 +67,13 @@ The migration runner additionally requires CREATE DATABASE on this local test cl
 For actual HTTP/SSR/proxy verification, start the configured local app in another terminal with safe notice DB settings:
 
 ```text
-npm run dev -- --hostname localhost --port 3000
-npm run test:auth:http
+npm run build
+npm run test:auth:local -- serve
+# In another terminal:
+npm run test:auth:local -- http
 ```
 
-The HTTP runner creates two synthetic confirmed provider users, posts real login/profile/logout/withdrawal forms to Next, follows response cookies across independent cookie jars, and reads actual SSR pages. It expires only the cached session timestamp while retaining genuine provider tokens, then asserts actual proxy refresh-token rotation, response Set-Cookie propagation and private/no-store headers. It rejects a forged owner field and denies stale cookies after withdrawal. This is actual HTTP/SSR verification with a cookie jar, **not browser-engine evidence**. Stop the app before ordinary builds.
+The HTTP runner creates two synthetic confirmed provider users, posts real login/profile/logout/withdrawal forms to Next, follows response cookies across independent cookie jars, and reads actual SSR pages. It expires only the cached session timestamp while retaining genuine provider tokens, then asserts actual proxy refresh-token rotation, response Set-Cookie propagation and private/no-store headers. It rejects a forged owner field and denies stale cookies after withdrawal. This is actual HTTP/SSR verification with a cookie jar, **not browser-engine evidence**. The local serve mode runs the production build: Next dev overrides cache headers and generates AGENTS.md. Use the production server for cache/SSR evidence and stop it before rebuilding.
 
 Complete the browser checklist with two separate clean browser contexts and synthetic example.invalid addresses, using local Mailpit only. Do not record passwords, tokens, email URLs, cookie values or private keys in screenshots/evidence:
 
@@ -82,3 +84,27 @@ Complete the browser checklist with two separate clean browser contexts and synt
 5. Preserve a concise result per case, tested full Git SHA, target class, actual runtime/CLI versions and exit code (or manual observation). Every omitted case remains NOT_RUN/BLOCKED. Re-run final-head ordinary CI independently; it proves none of the live cases above.
 
 A hosted development project is not a fallback for these loopback-only runners. Using one requires a separately confirmed AICHIVE development-only project, its publishable key, server-only admin secret, isolated DB/test role, test inbox/SMTP and exact development callback allowlist, plus an explicitly reviewed target-guard adaptation. Never provide secrets in chat or substitute production credentials. Until a safe target exists, live provider/email/browser/PostgREST/RLS/concurrency/CLI recovery remain BLOCKED.
+
+## Repository-local execution (MAJOR-2)
+
+Run npm ci --no-audit --no-fund and confirm npx --no-install supabase --version is 2.120.0. If Docker Desktop was installed after the current shell started, use its confirmed executable directory in this process PATH; do not change system settings. The wrapper also checks the standard machine/user Docker executable locations and requires a healthy Linux daemon. Only the five necessary services run: PostgreSQL, Auth, PostgREST, gateway and Mailpit. Excluded optional services are not needed for this slice's acceptance.
+
+Port 3000 can be reserved by Docker/WSL on Windows; this repository's isolated config and wrapper use http://localhost:3100 consistently. Callback allowlist includes exact /auth/confirm and /auth/confirm?intent=recovery. Local email OTP expiry is 60 seconds for observed synthetic expiry testing; the app's recovery grant/cookie still lasts 15 minutes. These are isolated test settings, not a hosted Auth policy change.
+
+The wrapper loads only this repository's generated local status JSON into child-process memory and enforces the loopback target guard before connections. It never writes an env file or prints generated secrets. API 54321, DB 54322/postgres and Mailpit 54324 remain fixed. The explicit local command is opt-in; direct scripts still require privately provisioned variables listed above.
+
+```text
+npm run test:auth:local -- provider
+npm run test:auth:local -- migrations
+# Build using the workflow's safe memory DB settings first:
+npm run test:auth:local -- serve
+# Separate terminal, while the production build is running:
+npm run test:auth:local -- http
+npm run test:auth:local -- browser
+```
+
+The browser runner uses a pre-existing Edge/Chromium executable (or AUTH_TEST_BROWSER_EXECUTABLE), a generated temporary profile, and independent contexts through the browser's built-in test protocol. No personal browser profile, tracing, screenshot, browser download or extra package is used. It exercises real DOM forms, same-context confirmation/recovery mail, SSR reload, callback replay/malformed redirects, logout/login, independent users, forced fixture-cookie expiry, password reset/old-new password behavior, actual elapsed provider email expiry (at least 62 seconds with observed 60-second local config), and withdrawal using a copied stale-cookie context. Forced cookie expiry and aged DB grants test the mechanisms; neither claims an elapsed 15-minute app expiry interval. Only fixture identities/rows and the generated browser profile are cleaned up. A stopped run may leave synthetic artifacts; inspect exact generated names before manual cleanup.
+
+The actual PostgreSQL migration runner also holds a row lock in one connection while another claims within a two-second statement timeout, verifies SKIP LOCKED, and verifies subsequent eligibility. Pending unknown jobs do not hide later jobs; lease expiry and idempotent retained-reservation completion preserve stable identity. pg_dump streams a custom archive into the generated temp directory and pg_restore streams it into a separate generated scratch DB; the built-in empty public schema must remain present. Never restore over this populated stack.
+
+On hosts running Docker and PGlite together, set TEST_CONCURRENCY=1 for npm test if memory is constrained. Every discovered test still executes; the default/CI behavior remains unchanged. Record an OOM attempt separately from the successful bounded-worker run. After checks, stop only the owned Next process and use npx --no-install supabase stop to preserve the isolated stack's data; do not use --no-backup/reset.

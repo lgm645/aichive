@@ -72,17 +72,27 @@ async function run() {
     const anon = createClient(target.url, target.key, { auth: { persistSession: false } });
     assert.ok((await anon.from("account_profiles").select("*")).error);
     assert.equal((await b.from("account_profiles").select("*").eq("account_id", accountA.account_id)).data?.length, 0);
+    assert.equal((await a.from("account_profiles").select("*").eq("account_id", accountB.account_id)).data?.length, 0);
     assert.ok((await b.from("account_profiles").update({ account_id: accountA.account_id, nickname: "forged" }).eq("account_id", accountB.account_id)).error);
     assert.ok((await a.rpc("finish_account_cleanup", { p_account_id: accountB.account_id })).error);
+    assert.ok((await a.rpc("withdraw_my_account", { p_account_id: accountB.account_id })).error);
+    const edited = await a.auth.updateUser({ data: { account_id: accountB.account_id, member_verification: "verified", verified_cohort: 26, capability: "admin" } });
+    assert.equal(edited.error, null);
+    const unchanged = await requireAccount(a); assert.equal(unchanged.account_id, accountA.account_id); assert.equal(unchanged.member_verification, "unverified"); assert.equal(unchanged.verified_cohort, null);
+    // Trusted fixture promotion does not grant another owner's resource access.
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${accountB.account_id}`;
+    assert.equal((await b.from("account_profiles").select("*").eq("account_id", accountA.account_id)).data?.length, 0);
     pass("real PostgREST JWT ownership/grants/forged mutation/concurrent DB unique collision");
 
     for (const role of ["anon", "authenticated"]) {
       const conn = postgres(target.database, { max: 1 });
       try {
         for (const table of ["accounts", "member_verifications", "operational_restrictions", "account_capabilities", "archive_identity", "nickname_claims", "cleanup_jobs", "password_recoveries"]) await assert.rejects(conn.begin(async tx => { await tx.unsafe(`set local role ${role}`); await tx`select set_config('request.jwt.claim.sub', ${user.id}, true)`; await tx.unsafe(`select * from auth_private.${table}`); }), (e: unknown) => !!e && typeof e === "object" && "code" in e && e.code === "42501");
+        for (const statement of ["update auth_private.member_verifications set state='verified',verified_cohort=26", "update auth_private.operational_restrictions set restricted=false", "insert into auth_private.account_capabilities values(gen_random_uuid(),'admin')", "update auth_private.accounts set lifecycle='active'", "update auth_private.archive_identity set public_attribution='none'", "select public.pending_account_cleanups()"])
+          await assert.rejects(conn.begin(async tx => { await tx.unsafe(`set local role ${role}`); await tx`select set_config('request.jwt.claim.sub', ${user.id}, true)`; await tx.unsafe(statement); }), (e: unknown) => !!e && typeof e === "object" && "code" in e && e.code === "42501");
       } finally { await conn.end(); }
     }
-    pass("real PostgreSQL non-owner private-table denials");
+    pass("real PostgreSQL non-owner private-table reads/privileged mutations denied; editable metadata and member verification cannot forge ownership/privilege");
 
     // Local provider email throttling remains active; wait its configured interval.
     await new Promise(resolve => setTimeout(resolve, 1500));

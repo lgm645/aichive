@@ -22,8 +22,8 @@ port = 54324
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/confirm"]
+site_url = "http://localhost:3100"
+additional_redirect_urls = ["http://localhost:3100/auth/confirm", "http://localhost:3100/auth/confirm?intent=recovery"]
 enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
@@ -34,6 +34,8 @@ enable_confirmations = true
 double_confirm_changes = true
 # Short delay for synthetic local Mailpit checks only; never a hosted Auth policy.
 max_frequency = "1s"
+# Short, observed email-link expiry for this isolated synthetic test stack only.
+otp_expiry = 60
 
 [analytics]
 enabled = false
