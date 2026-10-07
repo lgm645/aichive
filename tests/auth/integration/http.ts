@@ -57,6 +57,15 @@ async function run() {
     assert.match(bHtml, new RegExp(`http_b_${tag}`)); assert.doesNotMatch(bHtml, new RegExp(`http_a_${tag}`));
     console.log("PASS real Auth HTTP: login Set-Cookie propagation, SSR ownership and separate private/no-store responses");
 
+    const normalizedName = `00${tag}`;
+    assert.match((await a.request("/auth/actions", { operation: "profile", nickname: normalizedName })).headers.get("location") ?? "", /profile_saved/);
+    const collision = await b.request("/auth/actions", { operation: "profile", nickname: String.fromCodePoint(0x1ccf0).repeat(2) + tag });
+    assert.match(collision.headers.get("location") ?? "", /nickname_taken/);
+    assert.match(await (await b.request("/account/profile")).text(), new RegExp(`http_b_${tag}`));
+    assert.equal((await sql`select nickname_key from auth_private.nickname_claims where account_id=${accounts[0]}`)[0].nickname_key, normalizedName);
+    assert.match((await a.request("/auth/actions", { operation: "profile", nickname: `http_a_${tag}` })).headers.get("location") ?? "", /profile_saved/);
+    console.log("PASS real Auth HTTP: outlined-digit collision denied through Next owner mutation, losing previous SSR nickname preserved");
+
     // Expire only the cached fixture session timestamp; keep genuine provider
     // access/refresh tokens unchanged. This forces the SDK refresh path without
     // forging claims or waiting for the normal provider JWT lifetime.

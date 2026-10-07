@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: REVIEW_FIXES_ACTUAL_INTEGRATION_PASS; MAJOR-1/MAJOR-2/MINOR-1 RESOLVED. Confirmed live-validation checkpoint 656ebf0b5ac9543a1e04ac9f90a3460bb0d3f2ff has exact-head CI SUCCESS run 37622981259 below; NOTE-1 RESOLVED at that checkpoint. This Task/Evidence-only metadata follow-up must receive its own clean remote confirmation and exact-head CI SUCCESS before closeout; its future result is not claimed here. Fresh-context re-review/human acceptance remain pending. Next exact action: fresh-context re-review of Issue #9. No PR/merge/deployment/release claim.
+Current phase: NORMALIZATION_MAJOR_RESOLVED_VERIFICATION_PASS. New NFKC uniqueness bypass RESOLVED by observed pinned Unicode 16/007/full actual conformance/35020 accepted mutations/direct JWT/concurrency/reservation/rollback/critical integration/general regression below; previous four findings remain RESOLVED. Incoming SHA 51e50bac8df618f0ce33486532dbe7a86885e81d; new code and final metadata exact-head CI still required after scoped push. Next exact action: fresh-context final re-review of Issue #9. Independent/human review remains pending; no PR/merge/deployment/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -474,3 +474,110 @@ Next exact action after confirmed clean remote/final-head CI: fresh-context re-r
 | NOTE-1 | RESOLVED at subject checkpoint | Exact new code-head CI SUCCESS; final Task/Evidence metadata HEAD still must pass its own exact-head run before closeout |
 
 Next exact action after final clean remote/CI confirmation: fresh-context re-review of Issue #9. STOP; no PR/merge/deployment. Historical records remain intact.
+
+## New NFKC re-review preflight and actual exploit before fix
+
+- recorded_at: 2026-10-07T13:57:36.649Z
+- subject_commit: 51e50bac8df618f0ce33486532dbe7a86885e81d before source/schema changes
+- environment: Windows Node 24.11.1/Unicode 16.0/ICU 77.1, dedicated Docker local Supabase/PostgreSQL 17.11; two generated ordinary authenticated users
+- check: Assigned review target/clean remote truth and exact reviewer exploit reproduction
+- command: git fetch origin; branch/local/upstream/ls-remote/0-0/worktree/index/untracked guards; guarded pinned CLI start; actual ordinary-JWT PostgREST set_my_nickname for 00 and U+1CCF0 twice, selected private claim inspection and fixture cleanup
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-3, AC-4, AC-9]
+- observed: Expected assigned branch, local/tracking/actual remote all subject SHA, 0/0 CLEAN, index empty/untracked zero. Fresh review FAIL has only the new NFKC MAJOR; prior four findings remain resolved. Actual ordinary user A registers 00, B registers the two outlined zeroes; both requests succeed and database stores distinct keys, while Node NFKC returns 00 for both. This PASS confirms reproduction of a vulnerability, not acceptance of the vulnerable implementation. Generated fixture users/rows removed.
+- limitations: No production data/credentials accessed; raw JWT values/passwords/status output not printed or recorded. Historical evidence remains unchanged.
+
+### Root cause, alternatives and deterministic authority
+
+- recorded_at: 2026-10-07T13:57:36.649Z
+- subject_commit: Same incoming SHA plus explicit uncommitted nickname-only canonicalization/migration/tests/ADR/runbook/records diff
+- environment: Read-only current server/RPC/grants/schema/runtime investigation and hash-verified official Unicode 16 UCD generation
+- check: Systemic correction and source/artifact provenance
+- command: Inspect nickname.ts, account/server mutation, RPC 005, private claims/reservations/grants, lifecycle adapter, Node pin; fetch four official versioned UCD sources; node tests/auth/unicode/generate.mjs <generated temporary source directory>; focused conformance/unit/type checks
+- result: PASS
+- exit_code: 0 for generation/initial four unit tests/final initial typecheck; initial new-test typecheck failed on an unknown result type, corrected before actual suite
+- acceptance_criteria: [AC-3, AC-4, AC-6, AC-9]
+- observed: Root cause is runtime-versus-DB NFKC version drift; existing 1557 C/F folding mappings are valid. Option B preserves ordinary JWT/RLS/atomic owner RPC and provides deterministic existing-data rekey in the same authority; Option A would introduce a new privileged profile-identity adapter plus separate trusted migration rekey. Complete UCD sources verify pinned SHA-256; generated Unicode 16 dataset contains 5913 fully expanded decompositions, 934 combining classes, 961 canonical compositions with complete exclusions, algorithmic Hangul, 1557 full default C/F folds and 770 L/N ranges. Dataset SHA-256 e2b53b5f84b7c0c737f91b608e5ca34a1a446ef55dd4a803c7f77a66c53fca05. Official conformance corpus 19965 vectors; app checks all five columns against normative NFKC plus pinned Node oracle; complete 0..10FFFF L/N classification matches. SQL/template/data equality and runtime-pin guard PASS. New 007 locks claims/profiles, detects active/reserved collisions before row updates, safely aborts transaction and recomputes DB keys with no client key. No manual 36-codepoint denylist, Unicode-range narrowing, app pre-check uniqueness, new product policy or privileged profile CRUD.
+- evidence: [authority/generator/license](../../tests/auth/unicode/README.md), [readable SQL algorithm](../../tests/auth/unicode/migration-007.template.sql)
+- limitations: Prior pushed migrations 001-006/checksums stay immutable; generated artifacts and tests are nickname-scoped. Final actual full conformance/corpus/SSR/browser/general regression and new final-head CI pending at this record.
+
+### Preserved intermediate actual observations and fixture failure
+
+- recorded_at: 2026-10-07T13:57:36.649Z
+- subject_commit: Same incoming SHA plus the evolving explicit nickname-fix diff
+- environment: Same actual dedicated Supabase/PostgreSQL plus separate generated scratch DB, no production
+- check: First actual 007 conflict/apply/rejection and broad fixed-key mutation run
+- command: npm run test:auth:local -- normalization; npm run test:auth:local -- provider; npm run test:auth:local -- migrations
+- result: PASS
+- exit_code: 0 on second normalization run and provider/migrations; first normalization attempt exit 1 on an overlength generated fixture, preserved below
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-9]
+- observed: Actual CLI scratch 007 conflict abort preserves active/reserved claims, profiles, stable account rows, previous RPC/function and six-version ledger; local canonical 007 initial apply and repeat PASS. Genuine ordinary JWT outlined exploit rejects 23505, previous B profile/claims unchanged; supplied key parameter/private helper/direct write deny. Initial expanded compatibility/conformance corpus 33167 actual authenticated-role raw-RPC mutations PASS; 5271 accepted compatibility candidates reproduce exactly 36 legacy builtin mismatches and zero new app/DB display-key mismatches. Independent genuine-JWT normalization-equivalent race exactly one winner/one duplicate; losing old name, no orphan and retained withdrawn reservation/stale RLS denial PASS. Existing actual provider Auth/recovery/privilege/PostgREST/withdrawn JWT and scratch migration failure/retry/backup/restore/full notice/cleanup checks re-run PASS; runner only orders later canonical versions after prior 006 exercise.
+- limitations: A first fixture named CorpusStart plus a random suffix exceeded the approved 20-character limit and was correctly rejected (invalid_input, exit 1); shortened fixture fixes the runner, no policy loosened. App raw input guard was aligned to PostgreSQL's 256 code-point budget (display policy still 2-20), covering trimmed supplementary-plane inputs. Final run expands all accepted C/F sources and full actual PostgreSQL official conformance; no final result implied by the intermediate run.
+
+### Final actual Unicode authority, mutation and data-safety verification
+
+- recorded_at: 2026-10-07T14:08:27.050Z
+- subject_commit: 51e50bac8df618f0ce33486532dbe7a86885e81d plus explicit uncommitted pinned nickname algorithm/data, forward 007 and scoped tests/docs/records diff
+- environment: Dedicated actual Supabase/PostgREST/PostgreSQL 17.11; ordinary genuine user JWTs; independently connected authenticated non-owner DB role and generated scratch DB
+- check: Complete NFKC conformance/equivalence, direct exploit/key bypass, concurrent/reserved claim preservation, migration collision rollback
+- command: npm run test:auth:local -- normalization; deterministic second node tests/auth/unicode/generate.mjs <generated temporary source directory> and artifact hash equality
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-3, AC-4, AC-5, AC-6, AC-9]
+- observed: Final actual official NFKC conformance: 19965 vectors, 37505 distinct inputs, zero DB mismatches. Broad allowed-domain corpus includes all accepted decompositions/compatibility forms, all accepted full-fold source/output forms and normative composition/decomposition cases plus Latin/Hangul/Greek/supplementary/outlined/trimmed supplementary boundaries. 5271 accepted compatibility candidates still reveal exactly 36 legacy builtin-version differences; 35020 accepted corpus inputs each executed through real authenticated-role set_my_nickname; every DB normalized display/key agrees with the pinned app, mismatch zero. Stored last claim per batch agrees with the key comparison and enforced DB CHECK/UNIQUE. Actual ordinary JWT B raw outlined-zero claim after A's 00 returns 23505; all prior claims and B profile unchanged. Client key parameter, direct profile write/private PostgREST helper deny; actual anon/authenticated SQL EXECUTE of all four new/private canonical helpers denies 42501. Concurrent equivalent ordinary-JWT claims yield exactly one success/one 23505; full losing claim snapshot/profile preserved, one canonical key and no orphan. Retained withdrawn nickname rejects its normalized alias, B's full claim snapshot unchanged, A's genuine stale access/read/write denies. Scratch CLI 007 conflict with active/reserved legacy duplicate aborts preserving all claims/profiles/accounts/RPC definition/EXECUTE ACL/ledger; no automatic deletion/rename or collision resolution. Canonical 007 actual initial apply/repeat observed earlier; final repeat/ledger seven versions PASS. All prior six SQL bytes/checksums unchanged. Repeated generator yields identical app dataset, complete corpus, SQL 007 and checksum artifacts.
+- evidence: [actual normalization runner](../../tests/auth/integration/normalization.ts), [official conformance/runtime/artifact guard](../../tests/auth/nickname-canonicalization.test.ts), [source hashes/algorithm/trade-off/license](../../tests/auth/unicode/README.md)
+- limitations: Corpus-based observations supplement the full pinned algorithm/data/shared template and constraints, not enumeration of every possible 2-20-character string. Key-function comparisons cover every corpus input; actual mutation display is recorded for every input and stored claim checked per batch, while exact exploit/concurrency/reservation checks compare full stored rows. Scratch auth is synthetic on real PostgreSQL; direct JWT/owner/SSR/browser cases separately use actual provider accounts. No hosted provider/production data or new policy.
+
+### Affected actual production HTTP/browser regression and cleanup
+
+- recorded_at: 2026-10-07T14:16:26.155Z
+- subject_commit: 51e50bac8df618f0ce33486532dbe7a86885e81d plus explicit pinned nickname/007/scoped regression diff
+- environment: Production Next 16.3.6 on loopback, actual Supabase/PostgreSQL, existing Edge 154.0.4258.53 with disposable independent contexts; no production infrastructure
+- check: Owner mutation/cookie/SSR/proxy/browser regression and synthetic-only cleanup
+- command: Safe npm run build; npm run test:auth:local -- serve; npm run test:auth:local -- http; npm run test:auth:local -- browser; selected actual fixture/ledger SQL counts; stop only owned Next and npx --no-install supabase stop
+- result: PASS
+- exit_code: 0 for build/http/final browser/fixture inspection/local stop
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-9]
+- observed: Production HTTP real login/Set-Cookie/owner SSR/no-store PASS; Next profile POST rejects outlined alias collision with nickname_taken, preserves losing old SSR name and stores authoritative expected key. Real proxy refresh rotates provider token/response cookies; forged-owner form, stale withdrawal and logout deny. Final actual browser native DOM signup/mail-confirm/nickname/onboarding/logout/login/private contexts PASS; outlined alias form denial/previous owner name PASS. Recovery nonce-cookie expiry denies update; fresh reset rejects old password/accepts new, replay and actual 62-second provider-email expiry deny; copied stale cookies after withdrawal lose private profile, other owner remains independent. Final actual fixture provider users/accounts/scratch DBs all zero; exact canonical ledger 001-007. Only owned Next/browser processes and dedicated Docker stack stopped, preserving local data.
+- limitations: First browser attempt failed on DOM evaluation/action at browser.ts:63 (exit 1); no raw browser description, passwords, URLs or cookies printed. Pre-action form presence and submission-specific load events now synchronize the driver, including repeated saves sharing a message URL; final rerun PASS. Added diagnostics expose only fixed path/message/operation/readiness and boolean error classification, never raw sensitive details. Forced app-cookie/DB-grant expiry differs from actual elapsed provider-email expiry; neither claims elapsed 15-minute app policy. No unrelated Auth/cleanup/notice rewrite or feature expansion.
+
+### Final sequential clean-install/general verification and finding disposition
+
+- recorded_at: 2026-10-07T14:20:37.071Z
+- subject_commit: 51e50bac8df618f0ce33486532dbe7a86885e81d plus explicit uncommitted pinned nickname/007/targeted tests/docs/records diff
+- environment: Windows Node 24.11.1/npm 11.6.2, safe DB_DRIVER=pglite/PGLITE_DATA=memory://, DATABASE_URL empty, NEXT_TELEMETRY_DISABLED=1; owned server/isolated stack stopped
+- check: Required complete ordinary regression/security gate after actual integration
+- command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run typecheck; TEST_CONCURRENCY=1 npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures
+- result: PASS
+- exit_code: 0 for every final listed command
+- acceptance_criteria: [AC-0, AC-3, AC-6, AC-7, AC-8, AC-9]
+- observed: Confirmed clean npm ci installs 79 packages with unchanged dependency manifests/lock. Fresh full/production audit total/info/low/moderate/high/critical all 0. Final sequential typecheck/all 13 discovered files/46 tests/production build PASS, fail/skipped/cancelled zero. New four meaningful tests cover all five columns of 19965 official vectors, complete scalar L/N classification, runtime pin/data/template checks, exact outlined duplicate/loser preservation and full 007 populated collision rollback; prior 42 tests/seven notice regressions remain. Harness PASS and exactly 52 observed fixture PASS lines. An initial ordinary pass overlapped the clean install; after observing install exit 0, audit/types/all tests/build were re-run sequentially and these final results are the acceptance evidence. No test omission or dependency upgrade. Final staged scope/preservation and exact new-head CI follow independently.
+- limitations: Local Windows bounded-worker and later Linux default-worker CI are separate results; ordinary checks do not replace actual local provider/PG evidence. No new remote-head SUCCESS is claimed before dispatch/observation.
+
+### Current finding disposition
+
+| Review finding | Disposition | Observed basis |
+| --- | --- | --- |
+| Previous cleanup starvation | RESOLVED | Historical forward 006/model/actual concurrency retained; existing critical regression PASS |
+| Previous actual Supabase integration | RESOLVED | Historical actual evidence preserved and affected current provider/HTTP/browser/RLS/withdrawal regression PASS |
+| Previous notice restore | RESOLVED | Historical 16-field preservation and current real recovery runner PASS |
+| Previous final-head CI | RESOLVED | Incoming target 51e50bac8df618f0ce33486532dbe7a86885e81d exact-head SUCCESS run 37623497316; new checkpoint still needs its own CI |
+| New Unicode NFKC uniqueness bypass | RESOLVED | Actual pre-fix exploit reproduced; pinned app/DB algorithm/data, actual post-fix direct JWT rejection, zero broad/conformance mismatch, exact concurrent/reserved claim preservation and CLI collision rollback PASS |
+
+Next exact action after new clean remote/final-head CI confirmation: fresh-context final re-review of Issue #9. No PR/merge/deployment.
+
+### Final pre-commit preservation guard
+
+- recorded_at: 2026-10-07T14:21:57.606Z
+- subject_commit: 51e50bac8df618f0ce33486532dbe7a86885e81d plus explicit 20-file uncommitted normalization fix
+- environment: Read-only Git/source assertions, safe Harness, stopped isolated stack
+- check: Exact allowed scope, immutable migration/history/policy/dependency baseline and staged prerequisites
+- command: local/upstream/ls-remote/status/index guards; focused Node preservation/manifest/history/literal assertions; npm run check:harness -- --fixtures; git diff --check; git diff --check origin/main...HEAD
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-0, AC-3, AC-6, AC-8, AC-9]
+- observed: Exactly 20 scoped source/forward-migration/generated-data/test/ADR/runbook/records files; no external artifact. Incoming local/tracking/actual remote all subject, 0/0, empty index. Prior 001-006 SQL/checksums immutable; manifest adds 007 only. Package/lock/runtime pin/config/env/workflows/notice/schema/platform/other Auth/main state/SPEC and earlier Issue records unchanged. 14 approved/three deferred/zero undecided policy preserved. Every historical Evidence entry exact after newline normalization except current-phase line; plan old prefix exact. Static generated-key/JWT/private-key literal findings zero; no env/database/raw-log artifact. Harness and all 52 actual fixture lines PASS; current/full prior range whitespace guards PASS. Explicit staging/source equality and new remote/CI follow separately.
+- limitations: Static literal guard is not complete secret/exploit assurance; independent/human review and final-head CI still required.
+
+The first staged whitespace guard caught an extra blank EOF line in the new Unicode license README (exit 2); commit/push did not run. Removed only that EOF whitespace, retained the license, and repeated staged scope/content/Harness guards. No algorithm, data, migration or runtime source changed.

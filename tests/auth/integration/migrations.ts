@@ -51,7 +51,7 @@ async function run() {
     await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
     const forward = "202610070006_fair_cleanup_claims.sql";
-    for (const file of files.filter(n => n !== forward)) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile(`supabase/migrations/${file}`));
+    for (const file of files.filter(n => n < forward)) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile(`supabase/migrations/${file}`));
     for (const name of names) {
       // Names are generated identifiers, never a caller-supplied database name.
       assert.match(name, /^aichive_issue9_[a-f0-9]{16}_(apply|restore)$/);
@@ -88,7 +88,7 @@ async function run() {
     await writeFile(path.join(scratch, "supabase", "migrations", forward), source);
     migrate(names[0]);
     const versionsAfter = await db`select version from supabase_migrations.schema_migrations order by version`;
-    assert.equal(versionsAfter.length, files.length); migrate(names[0]);
+    assert.equal(versionsAfter.length, files.filter(n => n <= forward).length); migrate(names[0]);
     assert.deepEqual(await db`select version from supabase_migrations.schema_migrations order by version`, versionsAfter);
     console.log("PASS real migration: Supabase CLI initial apply, transactional failure, retry and repeated apply tracking");
 
@@ -102,6 +102,13 @@ async function run() {
     migrate(names[1]);
     assert.deepEqual(await restored`select * from notices`, noticeBefore);
     console.log("PASS real migration: pg_dump/pg_restore and forward recovery preserve every notice field, stable identity, reservation and RLS");
+    // Later forward migrations remain ordered after the original 006 failure/retry
+    // exercise; never stage 007 before an absent 006 in CLI migration tracking.
+    for (const file of files.filter(n => n > forward)) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile(`supabase/migrations/${file}`));
+    migrate(names[0]); migrate(names[1]);
+    assert.equal((await db`select version from supabase_migrations.schema_migrations`).length, files.length);
+    assert.deepEqual(await restored`select * from notices`, noticeBefore);
+    console.log("PASS real migration: later canonical forwards apply in order after 006 recovery");
 
     await db`insert into auth_private.accounts(account_id,lifecycle,withdrawn_at) select md5('queue-'||n)::uuid,'withdrawn',now() from generate_series(1,205) n`;
     await db`insert into auth_private.archive_identity(account_id) select md5('queue-'||n)::uuid from generate_series(1,205) n`;

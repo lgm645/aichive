@@ -60,7 +60,14 @@ async function run() {
       await connection.call("Page.enable", {}, sessionId);
       const evaluate = async (expression: string) => {
         const r = await connection.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
-        if (r.exceptionDetails) throw new Error("Browser DOM assertion/action failed"); return r.result.value;
+        if (r.exceptionDetails) {
+          const details = r.exceptionDetails.exception?.description ?? r.exceptionDetails.text ?? "";
+          console.error(JSON.stringify({ browserDomFailure: true, missingElement: /null|Missing fixture field/.test(details), transientContext: /context|navigation|destroyed|collected/i.test(details) }));
+          const state = await connection.call("Runtime.evaluate", { expression: "({path:location.pathname,message:new URLSearchParams(location.search).get('message'),forms:[...document.querySelectorAll('[name=operation]')].map(x=>x.value),ready:document.readyState})", returnByValue: true }, sessionId).catch(() => null);
+          if (state?.result?.value) console.error(JSON.stringify({ browserState: state.result.value }));
+          throw new Error("Browser DOM assertion/action failed");
+        }
+        return r.result.value;
       };
       const wait = async (expression: string) => {
         for (let n=0;n<120;n++) { if (await evaluate(expression)) return; await delay(100); }
@@ -75,9 +82,16 @@ async function run() {
         await wait("document.readyState === 'complete' && location.href !== 'about:blank'");
       };
       const submit = async (operation: string, fields: Record<string, string>) => {
+        await wait(`!!document.querySelector('[name="operation"][value="${operation}"]')`);
+        const key=`${sessionId}:Page.loadEventFired`, before=connection.events.get(key)??0;
         await evaluate(`(() => { const form=document.querySelector('[name="operation"][value="${operation}"]').closest('form');
           for(const [name,value] of Object.entries(${JSON.stringify(fields)})){const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(input.type==='checkbox')input.checked=true;else input.value=value;}
           form.requestSubmit();return true;})()`);
+        // Repeated saves can keep the same ?message=profile_saved URL. Wait for
+        // this submission's actual navigation, not a previous page's message.
+        for (let n=0;n<200 && (connection.events.get(key)??0)<=before;n++) await delay(100);
+        assert.ok((connection.events.get(key)??0)>before);
+        await wait("document.readyState === 'complete'");
       };
       return { browserContextId, evaluate, wait, navigate, submit };
     };
@@ -120,6 +134,13 @@ async function run() {
     const bName = `brB_${tag}`; await b.submit("profile", { nickname: bName }); await b.wait("location.search.includes('profile_saved')");
     assert.equal(await b.evaluate(`document.body.innerText.includes(${JSON.stringify(nickname)})`), false);
     console.log("PASS actual browser: callback replay/malformed redirect denied, logout/login and independent user contexts");
+
+    await b.submit("profile", { nickname: `00${tag}` }); await b.wait("location.search.includes('profile_saved')");
+    await a.navigate(`${target.origin}/account/profile`); await a.submit("profile", { nickname: String.fromCodePoint(0x1ccf0).repeat(2)+tag });
+    await a.wait("location.search.includes('nickname_taken')");
+    await a.navigate(`${target.origin}/account/profile`); await a.wait(`document.body.innerText.includes(${JSON.stringify(nickname)})`);
+    await b.submit("profile", { nickname: bName }); await b.wait("location.search.includes('profile_saved')");
+    console.log("PASS actual browser: outlined-digit form claim collision rejected; losing owner keeps previous nickname");
 
     const recover = async () => {
       await delay(1500); await a.navigate(`${target.origin}/forgot-password`); await a.submit("recovery", { email });
