@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: REVIEW_FIXES_ACTUAL_INTEGRATION_PASS; MAJOR-1/MAJOR-2/MINOR-1 RESOLVED by the observed local suites below. Incoming remote/CI checkpoint is 2974e477c8016ec39d2c6b117caf124652e93672; this scoped tooling/evidence diff requires its own confirmed push and exact final-head CI SUCCESS. Fresh-context re-review/human acceptance remain pending. Next exact action: fresh-context re-review of Issue #9. No PR/merge/deployment/release claim.
+Current phase: REVIEW_FIXES_ACTUAL_INTEGRATION_PASS; MAJOR-1/MAJOR-2/MINOR-1 RESOLVED. Confirmed live-validation checkpoint 656ebf0b5ac9543a1e04ac9f90a3460bb0d3f2ff has exact-head CI SUCCESS run 37622981259 below; NOTE-1 RESOLVED at that checkpoint. This Task/Evidence-only metadata follow-up must receive its own clean remote confirmation and exact-head CI SUCCESS before closeout; its future result is not claimed here. Fresh-context re-review/human acceptance remain pending. Next exact action: fresh-context re-review of Issue #9. No PR/merge/deployment/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -449,3 +449,28 @@ Next exact action after confirmed clean remote/final-head CI: fresh-context re-r
 - acceptance_criteria: [AC-0, AC-6, AC-7, AC-8]
 - observed: Harness PASS and exactly 52 actual fixture PASS lines. Empty index before staging; local/tracking/actual remote still incoming subject, 0/0. Exactly 16 scoped modified/new paths. AGENTS, SPEC/14 approved/three deferred/zero undecided, PROJECT_STATE, prior Issue records, all application/notice source, baseline schema, workflows, all six canonical SQL versions and checksum manifest unchanged. Every historical Evidence entry remains byte-equivalent after newline normalization except the current-phase line; ExecPlan historical prefix unchanged. No detected generated JWT/key/private-key literal, no env/database/raw-log artifact. CLI is the sole added direct dependency and all prior lock entries identical. Explicit staging and staged-source equality are checked next; final remote/CI still pending.
 - limitations: Static literal scan is not complete secret/exploit assurance. Reviewer/human acceptance and final-head GitHub CI cannot be inferred from these guards.
+
+## Confirmed actual-integration checkpoint and exact-head CI
+
+- recorded_at: 2026-10-07T12:46:02.893Z
+- subject_commit: 656ebf0b5ac9543a1e04ac9f90a3460bb0d3f2ff
+- environment: GitHub Harness quality Linux/Node 24.11.1/safe memory PGlite; Windows Git/Docker/process checks; no production secrets or scraping
+- check: Scoped live-validation remote recovery, complete Issue range and exact code-head CI
+- command: git push origin feat/9-auth-account-profile; local/upstream/ls-remote/status/index guards; POST actions/workflows/ci.yml/dispatches; GET actions/runs/37622981259 and jobs; complete origin/main...HEAD allowed-area assertions; selected Docker/process counts
+- result: PASS
+- exit_code: 0; GitHub dispatch HTTP 204 and run completed/success
+- acceptance_criteria: [AC-0, AC-6, AC-7, AC-8]
+- observed: Exactly 16 scoped tooling/config/runbook/records files committed; staged blobs equal the verified source candidate (aggregate SHA-256 5313e30abf1f4036a2cc0b5e821e7d43c275b543cba54a8e93f579160c4dc61d). Local/tracking/actual remote all subject SHA, ahead/behind 0/0 CLEAN. Complete Issue range is 67 allowed paths with no outside-scope change; all app source, notice/schema, canonical product policy/main state/earlier histories and six migration/checksum files remain unchanged from incoming 2974. Exact run head_sha matches subject; npm ci, harness, typecheck, default npm test and build all SUCCESS. Local Docker healthy 29.8.2/linux-amd64, running containers 0, owned Next/fixture browser processes 0; dedicated stack data preserved. GitHub Issue #9 OPEN and open PRs for this branch 0. Only Task/Evidence checkpoint/current phase and this appended observed record change after the subject; next own metadata HEAD requires separate CI confirmation.
+- evidence: [actual-integration checkpoint CI](https://github.com/lgm645/aichive/actions/runs/37622981259)
+- limitations: CI is ordinary memory regression, independently supplemental to the four actual live suites above. A first full-range guard used an incorrect ADR filename (0001 instead of the existing approved 0002); corrected read-only guard PASS, repository source unchanged. This record cannot contain its own future SHA/CI result. Final metadata-head equality/SUCCESS is verified and reported externally without another follow-up. Independent/human review remains pending; no PR/merge/deployment.
+
+### Disposition at the confirmed actual-integration checkpoint
+
+| Finding | Disposition | Observed basis |
+| --- | --- | --- |
+| MAJOR-1 | RESOLVED | Model regression and actual PostgreSQL fairness/concurrency/SKIP LOCKED/leases/idempotency PASS |
+| MAJOR-2 | RESOLVED | Actual isolated provider, HTTP/SSR/proxy, PostgreSQL migration/RLS and Edge browser suites exit 0 |
+| MINOR-1 | RESOLVED | Actual full-row notice preservation after migrate/restore/forward recovery PASS |
+| NOTE-1 | RESOLVED at subject checkpoint | Exact new code-head CI SUCCESS; final Task/Evidence metadata HEAD still must pass its own exact-head run before closeout |
+
+Next exact action after final clean remote/CI confirmation: fresh-context re-review of Issue #9. STOP; no PR/merge/deployment. Historical records remain intact.
