@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1/MINOR-1 resolved, MAJOR-2 BLOCKED, final-head CI PENDING until observed after push. STOP after remote/CI confirmation for isolated environment preparation. No PR/acceptance-complete/merge/release claim.
+Current phase: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1/MINOR-1 RESOLVED, MAJOR-2 BLOCKED, NOTE-1 RESOLVED at confirmed review-fix code/metadata checkpoint 50fe5696e9679dcde389bb8eed420bbd94a79982 (CI SUCCESS below). This record-only follow-up requires its own exact-head CI after push before session closeout; no future-head PASS is recorded. Next exact action: provision isolated local Supabase environment, then run actual integration validation for Issue #9. No PR/acceptance-complete/merge/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -305,3 +305,28 @@ Implementation-complete candidate is a stop for independent review, not feature 
 | MAJOR-2 actual integration | BLOCKED | Safe local runtime/CLI/keys and observed live suites/browser cases |
 | MINOR-1 notice restore | RESOLVED | Meaningful pre-migration notice whole-row restore assertion PASS |
 | NOTE-1 final HEAD CI | PENDING | Must dispatch and observe exact new code/metadata head SUCCESS; older 9063 CI is insufficient |
+
+## Confirmed review-fix checkpoint and exact-head CI
+
+- recorded_at: 2026-10-07T10:57:01.147Z
+- subject_commit: 50fe5696e9679dcde389bb8eed420bbd94a79982
+- environment: GitHub Harness quality Linux/Node pin, safe memory PGlite/no production secrets or scraping; Windows Git remote confirmation
+- check: Exact review-fix code/metadata HEAD CI and remote recoverability
+- command: git push origin feat/9-auth-account-profile; local/upstream/ls-remote/status guards; POST actions/workflows/ci.yml/dispatches for assigned branch; GET actions/runs/37610390549 and jobs with full head_sha comparison
+- result: PASS
+- exit_code: 0 (Git guards/push); HTTP 204 dispatch and successful read responses
+- acceptance_criteria: [AC-2, AC-3, AC-6, AC-7]
+- observed: Scoped checkpoint contains exactly the 12 reviewed fix/validation/Task/Evidence files. Local/tracking/actual remote all subject SHA; ahead/behind 0/0 CLEAN. Workflow_dispatch run 37610390549 head_sha exactly subject SHA, status completed/conclusion success; npm ci, harness, typecheck, npm test and build steps all success. No older 9063 result substituted. Only Task/Evidence current metadata and this appended record change in the follow-up; all code/SQL/scripts/runbook remain identical. This follow-up's own resulting HEAD still requires separate dispatch/head comparison/SUCCESS after push; the final actual GitHub check-run is authoritative and reported by the executor without creating another follow-up.
+- evidence: [exact review-fix checkpoint CI](https://github.com/lgm645/aichive/actions/runs/37610390549)
+- limitations: This observed PASS covers the subject code/metadata commit only, not this record's future SHA. Ordinary CI is memory-only and does not resolve MAJOR-2 actual integration. Historical failed/blocked/pending records above remain time-specific and unchanged.
+
+### Disposition after observed checkpoint CI
+
+| Finding | Disposition | Evidence / boundary |
+| --- | --- | --- |
+| MAJOR-1 cleanup starvation | RESOLVED | Forward 006 + 101/205-job and failure/retry/idempotency regressions PASS locally and in subject CI |
+| MAJOR-2 actual Supabase integration | BLOCKED | Fresh environment absence; all actual suites/browser/provider expiry still unobserved |
+| MINOR-1 notice restore | RESOLVED | Meaningful pre-migration notice, all 16 fields equal after restore; subject CI SUCCESS |
+| NOTE-1 final HEAD CI | RESOLVED at subject checkpoint | Actual exact code/metadata run SUCCESS; metadata follow-up must also pass its own head-specific run before closeout |
+
+STOP after final metadata remote/CI confirmation. Human preparation and guarded live validation in [runbook](../../supabase/README.md) are next; no PR/merge/deployment. After live acceptance succeeds, next review is fresh-context re-review of Issue #9.

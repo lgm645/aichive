@@ -73,25 +73,25 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 - MAJOR-1 cleanup starvation: RESOLVED in the current review-fix diff. Forward migration 006 atomically claims a fair least-attempted batch with SKIP LOCKED and a five-minute worker lease; existing migrations remain immutable. Model regression processes job 101 on retry 2 despite 100 unknown jobs/provider failure; 205-job lease/rotation and retry/idempotency checks PASS. Real concurrency remains under MAJOR-2.
 - MAJOR-2 actual Supabase integration: BLOCKED. Rechecked runtime/CLI/WSL/local configuration; no usable isolated target/keys. Real provider/PostgREST/grants/SSR/browser/concurrency/migration recovery are not PASS. Expanded provider runner plus HTTP/SSR and actual CLI/PostgreSQL scratch recovery runners/runbook are prepared; explicit configuration absence exits 2 before connection. Human environment preparation is required.
 - MINOR-1 notice restore: RESOLVED. A meaningful synthetic notice is inserted before Auth migrations/backup; all fields, including stable source/external id and first_seen_at, match after migration and restore. Existing notice schema/behavior unchanged.
-- NOTE-1 final HEAD CI: PENDING at this pre-push record. Dispatch Harness quality on the new exact code/metadata HEAD, observe SUCCESS, then confirm final remote equality. A subsequent metadata-only checkpoint also requires its own exact-head CI; older CI cannot satisfy it.
+- NOTE-1 final HEAD CI: RESOLVED at the confirmed review-fix code/metadata checkpoint 50fe5696e9679dcde389bb8eed420bbd94a79982: [Harness quality SUCCESS](https://github.com/lgm645/aichive/actions/runs/37610390549), all required steps completed successfully. This record-only follow-up must additionally receive its own exact-head CI SUCCESS after push before session closeout; no future SHA/result is invented.
 
 ## Checkpoint
 
 - State: blocked
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 697562202b8a8d6f346cf6cb90ac150b8b9873c5 (fetch/local/tracking/actual remote equal before review fixes; current branch ref is authoritative after push)
-- Last verified commit SHA: 9063ed6fa5157883967cc7a38eb9a0186088be3a (historical ordinary CI; new review-fix checks cover 6975622 plus the explicit uncommitted diff, not a claimed new commit)
-- Last completed milestone: Review fixes for fair cleanup/notice restore and executable live validation preparation; full ordinary verification PASS
-- Next exact action: confirm the review-fix remote checkpoint and exact-head GitHub CI; then STOP for isolated Supabase environment preparation
+- Last remote checkpoint SHA: 50fe5696e9679dcde389bb8eed420bbd94a79982 (review-fix code/metadata checkpoint confirmed local/tracking/actual remote equal, ahead/behind 0/0 CLEAN; this follow-up changes only Task/Evidence, actual current ref is authoritative)
+- Last verified commit SHA: 50fe5696e9679dcde389bb8eed420bbd94a79982 (Harness quality SUCCESS, run 37610390549; installation/harness/types/42 tests/build all successful. Ordinary local verification passed its identical staged source)
+- Last completed milestone: MAJOR-1/MINOR-1 review fixes, live validation runner/runbook preparation, full ordinary verification and review-fix checkpoint CI SUCCESS
+- Next exact action: provision isolated local Supabase environment, then run actual integration validation for Issue #9
 - Blockers: MAJOR-2 actual integration: no Docker/Podman/Supabase CLI, WSL distro, configured local stack or keys. No production/notice_all fallback. Provider/email/browser/SSR/PostgREST/non-owner PostgreSQL/concurrency/CLI apply-repeat-failure-retry-restore remain BLOCKED
-- Checks still required: Exact final-head Harness quality SUCCESS; actual isolated suites/browser expiry checklist; fresh-context re-review of Issue #9 after live acceptance evidence, then human review. No PR/merge/deployment
-- Implementation status: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; not acceptance-complete/PR-ready/merge-ready/released
-- Handoff status: One executor; no executor handoff requested. Stop after scoped confirmed remote checkpoint/final-head CI
+- Checks still required: Actual isolated provider/HTTP/migration suites and manual browser/provider-expiry cases; fresh-context re-review of Issue #9 after live evidence, then human review. This metadata-only head must pass its own exact-head CI after push; its actual check-run/branch ref is authoritative and will be confirmed separately. No PR/merge/deployment
+- Implementation status: REVIEW_FIXES_ORDINARY_PASS_LIVE_BLOCKED; MAJOR-1 RESOLVED / MAJOR-2 BLOCKED / MINOR-1 RESOLVED / NOTE-1 RESOLVED at the confirmed checkpoint above; not acceptance-complete/PR-ready/merge-ready/released
+- Handoff status: One executor; no executor handoff requested. Stop after confirmed metadata remote checkpoint and its own final-head CI SUCCESS, waiting for human environment preparation
 
-- Completed milestones: P0/M1-M6 ordinary review candidate; MAJOR-1/MINOR-1 fixes and live runner preparation
-- Current/in-progress milestone: review-fix remote checkpoint/CI confirmation
-- Completed portions of current milestone: 42 tests/12 files including 101/205-job regressions and full notice restore; full/prod audits 0; typecheck/build/harness/52 fixtures/diff/immutability/scope PASS
-- Checks completed: Ordinary checks cover the uncommitted review-fix diff described in Evidence. Three real runners return BLOCKED/exit 2 without configuration, before connecting; this is a guard observation, never live acceptance PASS
+- Completed milestones: P0/M1-M6 ordinary review candidate; review fixes and ordinary/CI checks at the confirmed checkpoint above
+- Current/in-progress milestone: MAJOR-2 waiting for isolated environment preparation; no ongoing feature expansion
+- Completed portions of current milestone: Safe live runners and exact prerequisites ready; actual live test bodies are unexecuted/BLOCKED
+- Checks completed: npm ci PASS; full/prod audits 0; 42 tests/12 files including 101/205-job regressions and full notice restore PASS; typecheck/build/harness/52 fixtures/diff/immutability/scope PASS. Code/metadata checkpoint CI SUCCESS at 50fe5696e9679dcde389bb8eed420bbd94a79982. Three real runners return BLOCKED/exit 2 before connection without configuration; never live acceptance PASS
 
 ## Human-approved implementation decisions (2026-10-07)
 
