@@ -82,25 +82,25 @@ Detailed paths, sequencing, rollback and check applicability live in the ExecPla
 - New MAJOR: Unicode NFKC canonicalization uniqueness bypass. Node Unicode 16 NFKC and PostgreSQL 17 built-in normalization differ; the fixed 1557 case-fold mappings are not the cause. Actual ordinary-JWT 00/outlined-zero duplicate confirmed before fix.
 - Authorized choice: Option B, complete hash-pinned Unicode 16 UCD and UAX15 NFKC/default C-F fold/NFKC in app/DB. Raw RPC remains authenticated/owner-checked but independently canonicalizes from pinned data; no client key or new service/admin profile boundary. Reject example-only denylist, ASCII restriction and app-only uniqueness checks.
 - Forward migration: 007, new canonicalizer/functions and safe active/reserved rekey under table locks, collision detection before updates and complete transactional rollback. 001-006 immutable. Normal user profile CRUD and existing RLS are preserved.
-- Current disposition: RESOLVED by actual exploit rejection, full actual DB official conformance (37505 inputs, zero mismatch), accepted corpus 35020 actual authenticated-role mutations with zero app/DB mismatch, direct JWT/claim concurrency/reservation/007 conflict rollback and affected critical production HTTP/browser plus ordinary regression PASS. New code/final metadata exact-head CI still required before closeout; fresh-context final re-review/human acceptance pending.
+- Current disposition: RESOLVED by actual exploit rejection, full actual DB official conformance (37505 inputs, zero mismatch), accepted corpus 35020 actual authenticated-role mutations with zero app/DB mismatch, direct JWT/claim concurrency/reservation/007 conflict rollback and affected critical production HTTP/browser plus ordinary regression PASS. Code checkpoint 8de0903a1045b9706cd857e0a6bbf0bd357deaee exact-head CI SUCCESS run 37636404811; this Task/Evidence-only metadata follow-up must receive its own final-head CI before closeout. Fresh-context final re-review/human acceptance pending.
 
 ## Checkpoint
 
 - State: ready-for-review
 - Branch: feat/9-auth-account-profile
-- Last remote checkpoint SHA: 51e50bac8df618f0ce33486532dbe7a86885e81d (incoming local/tracking/actual remote equal, 0/0 CLEAN; new tested scoped normalization-fix candidate awaits commit/push confirmation)
-- Last verified commit SHA: 51e50bac8df618f0ce33486532dbe7a86885e81d (incoming exact-head CI SUCCESS run 37623497316; current local/unit/actual/ordinary checks cover this base plus explicit uncommitted scoped normalization diff)
-- Last completed milestone: New NFKC MAJOR resolved by complete pinned Unicode authority, actual 007/exploit/equivalence/data-safety/concurrency/reservation and critical integration PASS; clean-install/46 tests/types/build/audits/Harness/52 fixtures PASS
+- Last remote checkpoint SHA: 8de0903a1045b9706cd857e0a6bbf0bd357deaee (normalization code/test/data/migration/records checkpoint confirmed local/tracking/actual remote equal, 0/0 CLEAN; only Task/Evidence confirmation follows, actual branch ref is authoritative)
+- Last verified commit SHA: 8de0903a1045b9706cd857e0a6bbf0bd357deaee (local actual/unit/ordinary source equality PASS; exact-head GitHub CI SUCCESS run 37636404811, installation/Harness/types/default tests/build all success)
+- Last completed milestone: New NFKC MAJOR resolved, all actual/general verification PASS, scoped clean remote checkpoint and exact code-head CI SUCCESS
 - Next exact action: fresh-context final re-review of Issue #9
 - Blockers: none; all mandatory actual normalization/integration checks observed PASS. Dedicated local stack stopped preserving data, fixture users/accounts/scratch DBs and owned processes removed
-- Checks still required: Scoped staged-source/commit/push/clean remote confirmation and exact new code/final metadata HEAD CI SUCCESS before closeout; then fresh-context final re-review/human review. No PR/merge/deployment
-- Implementation status: NORMALIZATION_MAJOR_RESOLVED_VERIFICATION_PASS; previous four findings remain RESOLVED; new exact-head CI pending until observed. Not acceptance-complete/PR-ready/merge-ready/released
+- Checks still required: This Task/Evidence-only follow-up must be committed/pushed/clean remote-confirmed and receive its own exact metadata HEAD CI SUCCESS before closeout; then fresh-context final re-review/human review. No PR/merge/deployment
+- Implementation status: NORMALIZATION_MAJOR_RESOLVED_VERIFICATION_PASS; previous four findings remain RESOLVED; code checkpoint exact-head CI SUCCESS, final metadata head CI still required. Not acceptance-complete/PR-ready/merge-ready/released
 - Handoff status: One executor, no handoff. Stop after clean checkpoint/final-head CI with the next action above
 
 - Completed milestones: Prior M1-M6/actual integration and previous review fixes preserved; new systemic nickname authority and all mandatory actual/general verification complete
-- Current/in-progress milestone: Scoped remote/code CI and Task/Evidence-only metadata confirmation closeout
+- Current/in-progress milestone: Final Task/Evidence-only metadata confirmation and its own exact-head CI; no further source change
 - Completed portions of current milestone: Unicode 16 full dataset/generator/template, new 007 transactional transition, complete conformance/35020 actual mutation corpus, genuine JWT denial/concurrent/reserved/owner HTTP-browser/RLS/withdrawal proofs
-- Checks completed: npm ci 79 packages PASS; full/prod audits all severities 0; typecheck PASS; all 13 discovered test files/46 tests PASS with no skips; build PASS; Harness/all 52 actual fixture lines PASS; five actual local modes normalization/provider/migrations/http/browser PASS. Exact 001-007 live ledger and fixture cleanup zero; no production or new privilege/policy. 20-file scope/history/policy/001-006/no dependency change/empty index/diff guards PASS. Final CI remains a separate required observation
+- Checks completed: npm ci 79 packages PASS; full/prod audits all severities 0; typecheck PASS; all 13 discovered test files/46 tests PASS with no skips; build PASS; Harness/all 52 actual fixture lines PASS; five actual local modes normalization/provider/migrations/http/browser PASS. Exact 001-007 live ledger and fixture cleanup zero; no production or new privilege/policy. 20-file scope/history/policy/001-006/no dependency change/empty index/diff guards PASS. Code checkpoint 8de0903a1045b9706cd857e0a6bbf0bd357deaee exact-head CI SUCCESS run 37636404811; complete Issue range 76 allowed files. Final metadata CI remains a separate required observation
 
 ## Human-approved implementation decisions (2026-10-07)
 

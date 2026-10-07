@@ -1,6 +1,6 @@
 # Evidence #9: Auth / Account / Profile foundation
 
-Current phase: NORMALIZATION_MAJOR_RESOLVED_VERIFICATION_PASS. New NFKC uniqueness bypass RESOLVED by observed pinned Unicode 16/007/full actual conformance/35020 accepted mutations/direct JWT/concurrency/reservation/rollback/critical integration/general regression below; previous four findings remain RESOLVED. Incoming SHA 51e50bac8df618f0ce33486532dbe7a86885e81d; new code and final metadata exact-head CI still required after scoped push. Next exact action: fresh-context final re-review of Issue #9. Independent/human review remains pending; no PR/merge/deployment/release claim.
+Current phase: NORMALIZATION_MAJOR_RESOLVED_VERIFICATION_PASS. New NFKC uniqueness bypass RESOLVED; previous four findings remain RESOLVED. Confirmed code checkpoint 8de0903a1045b9706cd857e0a6bbf0bd357deaee exact-head CI SUCCESS run 37636404811 below. This Task/Evidence-only follow-up still requires its own clean remote/exact final metadata-head CI confirmation; no future result claimed here. Next exact action: fresh-context final re-review of Issue #9. Fresh/human review pending; no PR/merge/deployment/release claim.
 
 ## Main security closeout and preparation basis
 
@@ -581,3 +581,19 @@ Next exact action after new clean remote/final-head CI confirmation: fresh-conte
 - limitations: Static literal guard is not complete secret/exploit assurance; independent/human review and final-head CI still required.
 
 The first staged whitespace guard caught an extra blank EOF line in the new Unicode license README (exit 2); commit/push did not run. Removed only that EOF whitespace, retained the license, and repeated staged scope/content/Harness guards. No algorithm, data, migration or runtime source changed.
+
+## Confirmed normalization-fix remote checkpoint and exact code-head CI
+
+- recorded_at: 2026-10-07T14:28:14.314Z
+- subject_commit: 8de0903a1045b9706cd857e0a6bbf0bd357deaee
+- environment: GitHub Harness quality Linux/Node pin/safe memory PGlite, Windows scoped Git/owned-process confirmation; actual isolated integration separately evidenced above
+- check: Exact tested source checkpoint, full Issue range and code-head CI SUCCESS
+- command: scoped git add/commit/push; staged-source hash/content and local/upstream/ls-remote/status guards; POST actions/workflows/ci.yml/dispatches; GET actions/runs/37636404811/jobs and exact head comparison; complete origin/main...HEAD scope/diff and owned-process guards
+- result: PASS
+- exit_code: 0; workflow dispatch HTTP 204, completed/success
+- acceptance_criteria: [AC-0, AC-3, AC-6, AC-7, AC-8, AC-9]
+- observed: Code checkpoint contains exactly 20 approved nickname source/generated data/007/targeted tests/ADR/runbook/Task/Evidence paths. Every staged blob equals the checked working source; final aggregate SHA-256 92fa9655b5722ae46807da574e09515906342100533dd84f6e017b9a84c09f89. Local/tracking/actual remote equal subject SHA, ahead/behind 0/0 CLEAN/empty index/untracked zero. Complete Issue range 76 allowed files, outside scope zero/full-range whitespace PASS. Canonical 001-006/prior checksums, dependencies/runtime pin/config/env/notice/schema/platform/other Auth/SPEC/main-state/earlier Issue histories unchanged from incoming review target; historical Issue #9 Evidence preserved. Exact run head_sha equals subject, all required npm ci/Harness/typecheck/default npm test/build steps SUCCESS. Owned Next and generated fixture browser processes zero; local stack stopped preserving data.
+- evidence: [exact normalization code checkpoint CI](https://github.com/lgm645/aichive/actions/runs/37636404811)
+- limitations: This observed CI proves ordinary Linux regression at this code SHA, supplementing actual local suites. Only Task/Evidence checkpoint/current phase and this append change in the follow-up; its own future SHA cannot be written here and must separately receive final-head CI SUCCESS. Final equality/SUCCESS is verified/reported externally without a further follow-up. Independent/human review still pending; no PR/merge/deployment.
+
+New Unicode NFKC canonicalization uniqueness bypass: RESOLVED at the confirmed code checkpoint. Previous cleanup starvation/actual integration/notice restore/final-head CI findings remain RESOLVED. Next exact action after final metadata remote/CI confirmation: fresh-context final re-review of Issue #9. STOP.
