@@ -41,13 +41,13 @@
 
 - State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: ced33547a50a83b16db6b55d389a8b33b15cc38d
-- Last verified commit SHA: ced33547a50a83b16db6b55d389a8b33b15cc38d (M6 checks; M7 uncommitted-diff observations/repairs explicitly recorded in Evidence).
-- Last completed milestone: M6 my/all/source/detail/subscription/request/management UI, native authoritative forms/pending and safe login returns/private proxy; catalog-before-pagination, five focused tests, typecheck/harness/production build PASS.
-- Partial milestone: M7 actual provider/fixture ingestion/concurrency (5 groups), production HTTP (3 groups), real 018 rollback and 017 backup/restore-forward through 024 PASS. First Edge run found encoded opaque-ID detail mismatch; route-boundary decode repair and 3 focused cases PASS, temporary diagnostics removed. 024 repairs actual Supabase safeupdate default-set rejection without rewriting 022. Browser and affected regressions remain.
-- Next exact action: Rebuild safe production app after the opaque-ID repair, restart only the owned localhost:3100 server, rerun actual Edge suite; fix observed failures, run affected Auth/verification/Q&A regressions, then M8 full checks/code CI/final metadata CI.
+- Last remote checkpoint SHA: 3e60681ccd277f3a25c66659dd8bdb766a8d4a2d
+- Last verified commit SHA: 3e60681ccd277f3a25c66659dd8bdb766a8d4a2d (production app/provider/HTTP/browser/recovery/regressions; two integration-test refinements explicitly recorded in Evidence).
+- Last completed milestone: M7 actual Supabase/provider/fixture ingestion/concurrency (5 groups), production HTTP (3 groups), Edge (5 groups), scratch rollback/backup/restore-forward and repeat through 024 PASS; Auth provider 7 groups, verification 13 checks, Q&A provider 7/HTTP 5/browser 7 groups PASS. Opaque-ID and safeupdate failures repaired; no temporary diagnostics remain.
+- Partial milestone: none; M8 final full verification and exact code/final metadata CI remain.
+- Next exact action: Stop only the owned localhost:3100 production test server, run the locked safe full verification/audits and full-range security/scope review, push the code candidate and verify its exact CI; then final Task/Evidence metadata, exact final CI and fresh-context independent review handoff.
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: M7-M8 actual provider/ingestion/browser/recovery/regressions and full current verification; exact code/final CI still required.
+- Checks still required: M8 locked install, both audits, full typecheck/tests/build/harness/52 fixtures and full-range security/scope review; exact code/final metadata HEAD CI and final clean remote-state confirmation.
 
 ## Implementation discoveries
 

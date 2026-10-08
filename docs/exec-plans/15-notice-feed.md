@@ -36,3 +36,5 @@ Every milestone has relevant observed checks and scoped commit/push/full remote 
 ## Approach changes
 
 - Initial inspection found canonical defaults and detailed source requests; explicit opt-in-only and source-request deferral would violate the inspected policy, so implement defaults and decision A.
+- Actual PostgREST safeupdate rejects a settings rewrite with an unqualified DELETE. Preserve frozen 022 and add forward 024 with an explicit predicate; repeat/recovery checks include all 24 versions.
+- Actual Next dynamic route params retained encoded opaque notice identifiers. Decode exactly once at that route boundary and keep identifier bytes separate from NFC-normalized search text; include colon, literal percent/slash and decomposed Unicode regressions.

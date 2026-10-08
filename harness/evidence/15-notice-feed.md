@@ -36,7 +36,23 @@ evidence: concise observed runner summaries; no raw DB rows, keys, provider diag
 limitations: Actual subscription/feed/PostgREST/browser behavior not yet implemented or established; real concurrency/plan/recovery remain M7.
 ```
 
-## Outstanding feature verification
+## Milestone verification
+
+```yaml
+recorded_at: 2026-10-09T04:36:00+09:00
+subject_commit: 3e60681ccd277f3a25c66659dd8bdb766a8d4a2d plus uncommitted browser fixture URL/stage-label refinement and provider cross-owner cancellation assertion
+environment: Windows; Node 24.11.1; npm 11.6.2; dedicated loopback Supabase/Docker Linux; production Next; Edge 154.0.4258.62 disposable profile
+check: M7 actual browser, provider repeat, migration repeat and affected baseline regressions
+command: npm run test:notices:local -- browser; npm run test:notices:local -- provider; pinnedCli migration up --local with before/after ledger assertion; npm run test:auth:local -- provider; npm run test:verification:local; npm run test:qna:provider; npm run test:qna:http; npm run test:qna:browser; npm run typecheck; npm run check:harness
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-3, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11]
+observed: Notice Edge five groups pass guest public/source/detail/login CTA, real unverified A/C 50+12 and B-only feeds, empty/search/filter/reload/session/pagination, subscription changes, verified requests and capability-native review/default/state forms, planned cancellation/support without auto-subscription, literal stored XSS and safe link omission, zero candidate sentinel requests, withdrawal/stale denial/private preference removal/requester unlink/public retention and 390px no overflow. Provider rerun passes five groups including direct cross-owner cancellation denial. Actual migration repeat retains all 24 version rows unchanged through 024 without reset. Auth provider seven groups, verification thirteen checks, Q&A provider seven/HTTP five/browser seven groups pass actual identity/role/Storage/races/restriction/withdrawal/archive/Korean pagination/image workflows. Typecheck and harness eight contracts/52 fixtures pass.
+evidence: Ignored synthetic-only screenshots .recon/issue15-my-feed.png and .recon/issue15-sources-mobile.png visually inspected; actual Issue #15 open with linked Task/Evidence/ExecPlan; concise aggregate runner outputs only
+limitations: Browser rerun after opaque-ID repair initially failed request creation because the test had assigned the exact candidate URL to an already registered source; correct duplicate denial was observed, then the fixture metadata URL was made distinct and the full browser suite passed. No application change was needed for that test-fixture collision. Source metadata/default/refresh state was restored and only generated rows/accounts removed after every run. Supabase getSession warning occurs only in fixture refresh-token setup; application authorization uses getUser/requireAccount and SQL identity. M8 full verification and exact CI remain.
+```
+
+M7 explicit security inspection: PASS, eleven notice-related tables have RLS and zero anon/auth raw SELECT/INSERT/UPDATE/DELETE grants; every notice SECURITY DEFINER function has empty search_path and private helpers have zero anon/auth EXECUTE grants. Actual PostgREST bypass/privacy/XSS/SSRF/withdrawal negatives pass as above. Scoped source search found no arbitrary fetch/axios/raw HTML rendering/elevated credential/raw diagnostic in new notice production code; final full-range review remains M8. Actual small-fixture EXPLAIN proves a bounded Limit returning 31 rows and presence of five relevant indexes, not a production-scale latency or guaranteed planner index-choice claim.
 
 M7 partial recorded 2026-10-09T04:16:20+09:00; subject ced33547a50a83b16db6b55d389a8b33b15cc38d plus uncommitted actual integration harness/024/form-decoding/opaque-ID repairs: actual local `migration up --local` and repeat PASS through 023, preserving nine pre-existing notice/Auth/profile/verification/Q&A tables exactly without reset. `npm run test:notices:local -- provider` initially FAIL at source-default rewrite: Supabase PostgREST safeupdate code 21000 rejects DELETE without WHERE; new forward 024 adds an explicit predicate and subsequent actual provider suite PASS (5 groups, exit 0). Real shared driver/adapters ingest 93 Korean rows (31 per A/B/C), repeated batch/re-crawl/title update and zero-row parser failure preserve IDs/links/first_seen. A/C 50+12 versus B31, filters/observation/public DTO/privacy, 12 duplicate plus 12 mixed RPC races, PostgREST/raw/forged owner denial, source requests/review/state/defaults, withdrawal and zero sentinel candidate fetches PASS. Actual EXPLAIN ANALYZE returns bounded Limit with 31 fixture rows; five FK/unique/order indexes exist, no per-row source queries. `npm run test:notices:local -- migrations` PASS: generated scratch databases, pre-feature 17-version pg_dump/pg_restore, deliberate 018 failure rollback/schema/ledger preservation, canonical retry/repeat to 24, unchanged 15 populated notice/Auth/profile/verification/Q&A table snapshots and eight private RLS tables with zero anon/auth raw grants. Both scratch DBs removed; existing stack retained.
 
@@ -56,4 +72,4 @@ M2 recorded 2026-10-09T03:13:27+09:00; subject 7bb0f86a4ca29f300511a2bf3de4099b2
 
 M0 contract/plan/evidence diff: `npm run check:harness` PASS, eight contracts and 52 deterministic boundary fixtures. Initial Markdown Evidence field failed the checker; corrected to its required relative-path format and recheck PASS. `npm ci --no-audit --no-fund` PASS, 80 locked packages installed under Node 24.11.1/npm 11.6.2. No dependency/lockfile change.
 
-M7 actual browser after repair and affected regressions; M8 full verification/security review/exact code and final CI: NOT_RUN at this partial integration checkpoint. No feature completion claim.
+M8 full verification/security review/exact code and final CI: NOT_RUN at this M7 checkpoint. No implementation-complete claim.

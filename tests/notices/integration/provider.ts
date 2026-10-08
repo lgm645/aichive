@@ -58,6 +58,7 @@ async function run() {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${a.account_id}`;
     await sql`insert into auth_private.account_capabilities values(${u.account_id},'notice_source_manager')`;
     const r = await createRequest(a.client, { name: `새 공지 ${tag}`, url: candidate, reason: "추가 이유\n한국어", notes: "참고" }); f.requestIds.add(r.request_id);
+    await assert.rejects(cancelRequest(b.client, { request_id: r.request_id }), /not_found/);
     const metadata = await createRequest(a.client, { name: `참고 ${tag}`, url: `http://169.254.169.254/latest/${tag}`, reason: "참고 후보" }); f.requestIds.add(metadata.request_id);
     for (const url of ["file:///etc/passwd", "ftp://example.invalid/a"]) await assert.rejects(createRequest(a.client, { name: "x", url, reason: "need" }), /invalid_input/);
     await assert.rejects(createRequest(a.client, { name: "duplicate", url: candidate + "#x", reason: "need" }), /duplicate_request/);

@@ -33,7 +33,7 @@ async function run() {
   const pass = (name: string) => { groups++; console.log("PASS actual notice browser: " + name); };
   try {
     await f.seed();
-    await sql`update notice_sources set display_name=${'한국어 전자 <img src=x onerror="window.__notice_xss=3">'},description=${'<script>window.__notice_xss=4</script> & <broken <b'},public_url=${candidate} where source_id='see'`;
+    await sql`update notice_sources set display_name=${'한국어 전자 <img src=x onerror="window.__notice_xss=3">'},description=${'<script>window.__notice_xss=4</script> & <broken <b'},public_url=${candidate + '/metadata'} where source_id='see'`;
     const unsafe = `cse:unsafe-${tag}`, internal = `knu-main:internal-${tag}`; f.noticeIds.add(unsafe); f.noticeIds.add(internal);
     await sql`insert into notices(id,source_id,source_name,category,title,url,external_id) values(${unsafe},'cse','fixture','학사','위험 링크 fixture','javascript:window.__notice_xss=5',${'unsafe-' + tag}),(${internal},'knu-main','fixture','학사','내부 이동 fixture','/go/knu-main?doc_no=1101&note_div=row',${'internal-' + tag})`;
     let active = ""; for (let n = 0; n < 100; n++) { try { active = await readFile(path.join(profile, "DevToolsActivePort"), "utf8"); break; } catch { await delay(100); } }
@@ -94,11 +94,11 @@ async function run() {
     stage = "requests and management"; await a.navigate(target.origin + "/notices/requests"); assert.equal(await a.evaluate("!!document.querySelector('form[aria-label=\"새 출처 요청\"]')"), false);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[userA.account_id, userB.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${userU.account_id},'notice_source_manager')`;
-    await a.navigate(target.origin + "/notices/requests"); await a.submit("request", { name: `한국어 요청 <img onerror="window.__notice_xss=8"> ${tag}`, url: candidate, reason: "필요한 공지\n한국어", notes: "참고" }); await a.wait("location.search.includes('request_created')"); await xss(a);
+    stage = "request creation"; await a.navigate(target.origin + "/notices/requests"); await a.submit("request", { name: `한국어 요청 <img onerror="window.__notice_xss=8"> ${tag}`, url: candidate, reason: "필요한 공지\n한국어", notes: "참고" }); await a.wait("location.search.includes('request_created')"); await xss(a);
     const r = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id}`)[0]; f.requestIds.add(r.request_id);
     await b.navigate(target.origin + "/notices/requests"); assert.equal(await b.evaluate("document.body.innerText.includes('내 요청')"), false);
     for (const user of f.users) for (const value of [user.id, user.account_id, user.email, user.nickname]) assert.equal(await b.evaluate(`document.documentElement.innerHTML.includes(${JSON.stringify(value)})`), false);
-    await login(manager, userU); await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "planned", public_reason: "검토 예정 " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
+    stage = "manager planned review"; await login(manager, userU); await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "planned", public_reason: "검토 예정 " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
     await a.navigate(target.origin + "/notices/requests"); await a.submit("cancel_request", { request_id: r.request_id }); assert.equal(await a.evaluate("document.body.innerText.includes('지원 예정') && document.body.innerText.includes('요청자 취소')"), true);
     await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "supported", public_reason: "등록 확인 " + tag, source_id: "cse" });
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
