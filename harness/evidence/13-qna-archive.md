@@ -30,3 +30,13 @@ command: npm ci --no-audit --no-fund; node --import tsx --test tests/qna/schema.
 observed: npm ci installed 80 locked packages, exit 0. Three new schema tests passed: stable FK/provider-unlink preservation, zero raw client grants and accidental-grant RLS denial, normalized plain text/control denial, historical nickname reservation. Existing focused regression results recorded after completion. No schema/runtime migration executes in a request; 001-013 unchanged.
 limitations: Memory model uses synthetic Auth/Storage; actual Supabase/CLI/browser still NOT_RUN at this milestone.
 Focused Auth regression: PASS, 10 tests/3 files, 0 failed/skipped, exit 0; initial harness format failure fixed before M0 checkpoint and 7 contracts/52 fixtures passed.
+
+## M2 public reads
+
+recorded_at: 2026-10-08T20:52:02+09:00
+subject_commit: f824fa69c8b287c8b266b87287762285d4a478f5 plus pending 015/read DTO/validation/read tests/hash diff
+result: PASS
+check: explicit DTO boundary and database search/pagination
+command: node --import tsx --test tests/qna/read.test.ts
+observed: Two tests passed, exit 0. Actual memory PostgreSQL queries returned 43 Korean fixtures as 20/20/3 disjoint deterministic tied-timestamp pages; category+search page returned the expected one remaining row. Korean composed/decomposed word-prefix/AND search passed; punctuation/injection-like/no-result inputs returned none. Detail answer page bounded 20 of 21, ownership boolean derived, no private IDs/PII returned, withdrawal/revoke preserve creation-time attribution. Public DTO strips extra mocked fields. GIN simple-config search and category/latest/FK indexes exist.
+limitations: Prefix matching of PostgreSQL simple tokens, not Korean morphology/arbitrary substring/semantic search. Live provider/browser still NOT_RUN.
