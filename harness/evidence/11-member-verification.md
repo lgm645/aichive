@@ -213,3 +213,26 @@ limitations: Independent review, production deployment and operational scheduler
 ```
 
 Local fixture cleanup observed applications/proof jobs/events/Storage proof objects all 0. Owned loopback Next server stopped; dedicated Supabase stop exited 0 with backup confirmation and no volume-reset option. No generated credentials or raw proof were retained by tests. Implementation candidate is ready for the exact next action: fresh-context independent review of Member Verification Issue. No PR/merge/deploy performed.
+
+## Independent review: required PDF repair
+
+Human-provided fresh-context review targets dbdbd8ad16f5705676292417041e13f6e61cff2a: REVIEW FAIL; BLOCKER 0, MAJOR 1, MINOR 0, NOTE 0; mandatory fixes before PR YES; PR-ready NO. All other areas independently PASS and are frozen for this repair. MAJOR: allowed valid PDF uploads/pending/capability/signing/HTTP 200 succeed, but the production reviewer iframe with complete sandbox renders an internal Chromium error document; the same PDF renders outside that sandbox. Previous PNG-only browser coverage did not establish PDF support. Finding disposition is NOT_RESOLVED until this executor observes actual native PDF browser rendering.
+
+Repair preflight PASS: assigned branch unchanged; local/tracking/actual remote all equal reviewed dbdbd8ad16f5705676292417041e13f6e61cff2a; ahead/behind 0/0; clean worktree, empty index and no untracked before edits. Node 24.11.1/npm 11.6.2 match pins. Clean lockfile npm ci --no-audit --no-fund PASS, 80 packages; no dependency update.
+
+```yaml
+recorded_at: 2026-10-08T19:02:05.000+09:00
+subject_commit: dbdbd8ad16f5705676292417041e13f6e61cff2a plus new proof-browser test; production rendering unchanged
+environment: isolated local Supabase Storage/Auth; production Next.js 16.3.8; Edge 154.0.4258.62
+check: reproduce independent PDF MAJOR with the new actual browser regression
+command: safe npm run build; npm run test:auth:local -- serve; npm run test:auth:local -- proof-browser
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-9]
+observed: Valid synthetic PDF native upload/pending and reviewer signing/HTTP 200 succeeded. Reviewer visible-render assertion failed: nativePdfRendered false, internalErrorDocument true. Production sandbox remained empty. This is the intended failing regression on the reviewed behavior, not a signature/provider failure.
+limitations: Baseline run stops on PDF failure; later image/security cases remain unobserved until repaired run. Docker initially stopped; starting its existing desktop installation and dedicated stack succeeded without reset or hosted keys.
+```
+
+Chosen fix reuses the existing authorized proof RPC to obtain only a trusted MIME for server-side detail rendering. Images keep the full original sandbox; PDF detail renders only a stable protected app link with noopener/noreferrer. Every click independently rechecks current provider identity/account/capability and intended application through the unchanged RPC, then redirects to a new 60-second signed Storage URL for browser-native PDF viewing. Signed URL/path is never placed in detail HTML or stored in audit. Pre-submit PDF link is a local blob URL with lifetime cleanup, not a Storage read. Redirect and denial retain private/no-store/no-referrer and add nosniff; provider returns actual application/pdf. No streaming, parser, filename-derived headers, migration, policy, retention or dependency change. Finding remains NOT_RESOLVED pending actual repaired viewer results.
+
+Focused repair checks PASS: 4 tests (MIME/magic/current-identity/capability/type privacy and unchanged Storage model), typecheck/build/harness. Both current audits PASS, 0 vulnerabilities. Early repaired local-preview probe returned FAIL because Edge's native UI does not expose Chromium's pdf-viewer element. Synthetic diagnostic screenshot visually confirms the actual single-page local PDF text AICHIVE PDF PROOF TEST with native page toolbar and no error; the test now additionally checks text decoded into the native accessibility tree. This is preview evidence only; reviewer/security/image matrix is still pending at this checkpoint. Diagnostic image is ignored, synthetic and removed after inspection.

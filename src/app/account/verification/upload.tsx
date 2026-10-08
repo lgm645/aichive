@@ -11,7 +11,7 @@ export function ProofUpload(){
     <label>증빙 파일<input type='file' name='proof' accept={proofPolicy.mimeTypes.join(',')} required onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
     <small>JPEG·PNG·PDF, 최대 10 MiB. 제출 후 원본은 다시 다운로드할 수 없습니다. 지정 검토자만 심사하며 정해진 기한에 삭제됩니다.</small>
     {preview&&file?.type.startsWith('image/')&&<img src={preview} alt='제출 전 증빙 미리보기' style={{maxWidth:'100%',maxHeight:320,objectFit:'contain'}}/>}
-    {preview&&file?.type==='application/pdf'&&<iframe src={preview} title='제출 전 PDF 미리보기' sandbox='' style={{width:'100%',height:320}}/>}
+    {preview&&file?.type==='application/pdf'&&<a href={preview} data-proof-preview target='_blank' rel='noopener noreferrer'>제출 전 PDF 미리보기 (새 탭)</a>}
     <button type='submit' disabled={!!file&&(file.size>proofPolicy.maxBytes||!proofPolicy.mimeTypes.includes(file.type))}>인증 신청 제출</button>
   </form>;
 }

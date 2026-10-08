@@ -45,12 +45,20 @@ export async function cancelApplication(client:SupabaseClient,id:unknown) {
 export async function finishUpload(client:SupabaseClient,id:unknown) {
   await requireAccount(client); await verificationRPC(client,'finalize_my_verification',{p_application_id:applicationId(id)});
 }
-export async function reviewerProof(client:SupabaseClient,id:unknown,sign:(objectName:string)=>Promise<string>) {
+async function authorizedProof(client:SupabaseClient,id:unknown) {
   await requireAccount(client);
   const data=await verificationRPC(client,'authorize_verification_proof',{p_application_id:applicationId(id)}) as Record<string,unknown>;
   if(!data||!uuid.test(String(data.object_name))||!proofPolicy.mimeTypes.includes(String(data.mime_type))) throw new AuthError('unavailable');
-  const signed_url=await sign(data.object_name as string);
-  return {signed_url,mime_type:data.mime_type as string,expires_in:proofPolicy.signedSeconds};
+  return {object_name:data.object_name as string,mime_type:data.mime_type as string};
+}
+// Detail rendering needs only the trusted MIME, never a path or a signed URL.
+// Use the same existing capability/application gate as actual proof access.
+export async function reviewerProofType(client:SupabaseClient,id:unknown) {
+  return (await authorizedProof(client,id)).mime_type;
+}
+export async function reviewerProof(client:SupabaseClient,id:unknown,sign:(objectName:string)=>Promise<string>) {
+  const data=await authorizedProof(client,id),signed_url=await sign(data.object_name);
+  return {signed_url,mime_type:data.mime_type,expires_in:proofPolicy.signedSeconds};
 }
 export interface ReviewerDTO extends ApplicationDTO { nickname:string|null; member_verification:'unverified'|'verified'|'revoked'; }
 export async function requireReviewer(client:SupabaseClient) {

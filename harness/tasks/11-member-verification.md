@@ -19,6 +19,7 @@
   - AC-6: Minimal applicant/reviewer/public responses and authenticated applicant/reviewer UI; current-account/server identity gate reused; no client-controlled privilege or stored signed URL.
   - AC-7: Forward migrations preserve existing data, constraints/RLS/grants and safe rollback/recovery; actual local Auth/PostgREST/PostgreSQL/Storage/concurrency/cleanup negative tests observed.
   - AC-8: Full required checks, actual test/fixture counts, exact-head CI, concise commit-specific evidence, clean local/tracking/actual remote checkpoint. Next action is fresh-context independent review.
+  - AC-9: Resolve independent-review MAJOR on dbdbd8ad16f5705676292417041e13f6e61cff2a: valid allowed PDF preview and reviewer native viewing actually render in production-mode Edge/Chromium; preserve full image sandbox and all existing authorization/Storage/retention policies. Actual PDF/PNG/JPEG, admin/anonymous/member/revoked capability/manipulated identifier/expired signed/deleted proof and invalid upload regressions pass. No schema/migration/policy/dependency redesign in this repair.
 - Required verification: Node 24.11.1/npm 11.6.2; npm ci --no-audit --no-fund; npm audit --json and npm audit --omit=dev --json; npm run typecheck; npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures; git diff --check origin/main...HEAD; dedicated loopback local Supabase integration. Ordinary checks use DB_DRIVER=pglite/PGLITE_DATA=memory://, unset DATABASE_URL and NEXT_TELEMETRY_DISABLED=1; no scraping.
 - Approval boundaries: actual eligibility/product-right ambiguity, scope/architecture expansion, production access; required ambiguity resolved above. Technical security defaults are adjustable implementation decisions, not new SPEC policy.
 - Explicit human exceptions 2026-10-08: update Next.js 16.3.6 to exactly 16.3.8 and its matching bundled dependencies for security only; remove only the final blank line from this Issue's pushed 008 and update its checksum. SQL content and 001-007 remain immutable.
@@ -27,14 +28,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: 2b4c3fde0f602db4336602cc1f08b52cb040be2c
-- Last verified commit SHA: 2b4c3fde0f602db4336602cc1f08b52cb040be2c (complete local verification/live integration plus successful exact-SHA Linux Harness quality CI)
-- Last completed milestone: M0-M8 implementation-complete candidate; full local/live verification, own range inspection, exact implementation-SHA CI and clean remote checkpoint observed. This record is the final evidence-only update.
-- Next exact action: fresh-context independent review of Member Verification Issue
-- Blockers: none; all required local checks and actual integration passed.
-- Checks still required: fresh-context independent review. Final evidence-only HEAD CI and remote cleanliness are confirmed on the linked Issue/branch Actions before session completion; SHA fields above intentionally reference confirmations known before this metadata commit.
+- Last remote checkpoint SHA: dbdbd8ad16f5705676292417041e13f6e61cff2a
+- Last verified commit SHA: dbdbd8ad16f5705676292417041e13f6e61cff2a (previous candidate CI; independent review FAIL for PDF viewing only)
+- Last completed milestone: PDF baseline failure reproduced in real production Edge; minimal native-view/preview implementation compiled and focused tests passed. Full actual viewer/security matrix remains in progress; finding NOT_RESOLVED.
+- Next exact action: Finish native Edge content assertion and actual PDF/PNG/JPEG/security matrix, then relevant Supabase/full regression and exact new HEAD CI.
+- Blockers: none; review-target preflight local/tracking/actual remote match, ahead/behind 0/0, worktree/index/untracked clean.
+- Checks still required: AC-9 actual production browser and relevant Supabase regression, full required checks, new code and final metadata exact-head CI, clean remote checkpoint and fresh-context re-review.
 
 ## Implementation discoveries
 
