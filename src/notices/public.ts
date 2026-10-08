@@ -1,0 +1,10 @@
+export const pageSize = 50;
+export const sourceStates = { active: "활성", paused: "일시 중단", retired: "지원 종료" } as const;
+export type SourceState = keyof typeof sourceStates;
+export interface NoticeSource { source_id: string; display_name: string; public_url: string | null; description: string; category: string; state: SourceState; }
+export interface Notice { notice_id: string; source: NoticeSource; title: string; category: string; url: string | null; published_at: string | null; first_seen_at: string; display_at: string; has_attachment: boolean; is_fixed: boolean; }
+export interface Pagination { page: number; page_size: number; has_more: boolean; }
+export interface SourcePage extends Pagination { sources: NoticeSource[]; }
+export interface NoticePage extends Pagination { notices: Notice[]; }
+export type NoticeErrorCode = "invalid_input" | "not_found" | "unauthenticated" | "withdrawn" | "verification_required" | "restricted" | "forbidden" | "rate_limited" | "unavailable" | "duplicate_request";
+export class NoticeError extends Error { constructor(public readonly code: NoticeErrorCode) { super(code); } }

@@ -23,7 +23,7 @@ Initial sandbox Git FETCH_HEAD write and Docker named-pipe read were denied; aut
 ## M1 foundation
 
 ```yaml
-recorded_at: 2026-10-09T03:10:00+09:00
+recorded_at: 2026-10-09T03:13:27+09:00
 subject_commit: a6b876004774c91740f3aa593469d6ee1ee04fee plus uncommitted 018 migration, model.test.ts and checksum-manifest additions
 environment: Windows; Node 24.11.1; npm 11.6.2; PGlite memory; dedicated loopback Supabase/Docker Linux
 check: source/subscription/default/withdrawal model and actual migration preservation
@@ -38,6 +38,8 @@ limitations: Actual subscription/feed/PostgREST/browser behavior not yet impleme
 
 ## Outstanding feature verification
 
+M2 recorded 2026-10-09T03:13:27+09:00; subject 7bb0f86a4ca29f300511a2bf3de4099b273388e9 plus uncommitted 019 migration/src/notices public-read/validation/read.test/checksum additions: PASS `node --import tsx --test --test-concurrency=1 tests/notices/read.test.ts` (2 cases, zero failures/skips), `npm run typecheck` and `npm run check:harness` (8 contracts, 52 fixtures), exit 0. AC-2/5/9: eleven active sources; paused historic source still readable; 55 Korean rows exercise bounded nonoverlapping deterministic pages, literal NFC Korean substring/category/source filters, missing-publication observation fallback, no internal keys and generic errors. SQL/TS guards reject unsafe/credential/malformed schemes and preserve the exact source-bound knu-main redirect; untrusted text remains text in DTO. Joined bounded query carries source composites without per-row source lookup. Actual 019 provider/HTTP/browser observations remain NOT_RUN until M7.
+
 M0 contract/plan/evidence diff: `npm run check:harness` PASS, eight contracts and 52 deterministic boundary fixtures. Initial Markdown Evidence field failed the checker; corrected to its required relative-path format and recheck PASS. `npm ci --no-audit --no-fund` PASS, 80 locked packages installed under Node 24.11.1/npm 11.6.2. No dependency/lockfile change.
 
-M2-M8 unit/model, actual isolated provider/ingestion/browser/migration recovery, security/regressions, full verification and exact candidate/final CI: NOT_RUN at this foundation checkpoint. No feature completion claim.
+M3-M8 unit/model, actual isolated provider/ingestion/browser/migration recovery, security/regressions, full verification and exact candidate/final CI: NOT_RUN at this public-read checkpoint. No feature completion claim.
