@@ -7,6 +7,7 @@ import styles from "./qna.module.css";
 export const messages: Record<string, string> = {
   question_created: "질문이 등록되었습니다.", answer_created: "답변이 등록되었습니다.",
   invalid_input: "입력 내용을 확인해주세요. 필수 항목, 글자 수와 자료 형식을 확인할 수 있습니다.",
+  invalid_evidence: "정상적으로 열리는 유효한 PNG 또는 JPEG 이미지를 첨부해주세요.",
   unauthenticated: "로그인이 필요합니다.", verification_required: "질문과 답변 작성에는 회원 인증이 필요합니다.",
   restricted: "현재 Q&A 작성 기능이 제한되어 있습니다.", withdrawn: "탈퇴한 계정으로는 작성할 수 없습니다.",
   profile_required: "닉네임을 먼저 설정해주세요.", rate_limited: "짧은 시간에 여러 번 등록했습니다. 잠시 후 다시 시도해주세요.",

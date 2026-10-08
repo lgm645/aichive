@@ -5,7 +5,7 @@ import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { qnaFixtures, png } from "./fixture";
+import { qnaFixtures, png, jpeg, invalidImages } from "./fixture";
 
 // Installed headless Edge/Chromium and a generated disposable test profile only.
 // Follows the repository's existing browser integration convention, never a
@@ -92,13 +92,33 @@ async function run() {
     stage = "verified B typed answers and image"; await login(b, userB, `/qna/${qid}`); await b.choose("answer_type", "experience"); await b.wait("!!document.querySelector('[name=experience_period]')");
     await b.submit("answer", { body: `B의 경험 답변 ${tag}`, experience_period: "2026-2학기" }); await b.wait("location.search.includes('answer_created')");
     await b.choose("answer_type", "official"); await b.wait("!!document.querySelector('[name=evidence]')");
-    await b.evaluate(`(() => {const bytes=Uint8Array.from(atob(${JSON.stringify(Buffer.from(png).toString("base64"))}),c=>c.charCodeAt(0)); const dt=new DataTransfer(); dt.items.add(new File([bytes],'synthetic.png',{type:'image/png'})); const input=document.querySelector('[name=evidence]'); input.files=dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); return true;})()`);
+    const attach = async (bytes: Uint8Array, mime: string) => b.evaluate(`(() => {const bytes=Uint8Array.from(atob(${JSON.stringify(Buffer.from(bytes).toString("base64"))}),c=>c.charCodeAt(0)); const dt=new DataTransfer(); dt.items.add(new File([bytes],'synthetic-evidence',{type:${JSON.stringify(mime)}})); const input=document.querySelector('[name=evidence]'); input.files=dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); return true;})()`);
+    const artifacts = async () => (await sql`select
+      (select count(*)::int from qna_private.answers where question_id=${qid}) answers,
+      (select count(*)::int from qna_private.evidence_uploads where author_account_id=${userB.account_id}) slots,
+      (select count(*)::int from storage.objects where bucket_id='qna-evidence') objects`)[0];
+    const beforeInvalid = await artifacts();
+    await attach(invalidImages[0].bytes, "image/png");
+    await b.submit("answer", { body: `손상 자료 ${tag}`, source_description: "합성 손상 자료" });
+    await b.wait("location.search.includes('invalid_evidence') && document.body.innerText.includes('유효한 PNG 또는 JPEG')");
+    assert.deepEqual(await artifacts(), beforeInvalid);
+    assert.equal(await b.evaluate(`document.body.innerText.includes(${JSON.stringify(`손상 자료 ${tag}`)})`), false);
+    assert.equal(await b.evaluate("document.querySelectorAll('section[aria-label=\"답변 목록\"] img').length"), 0);
+    pass("reviewer's exact corrupt eight-byte PNG rejected through native UI with safe image message; no answer/slot/object or published broken-image placeholder");
+    await b.choose("answer_type", "official"); await b.wait("!!document.querySelector('[name=evidence]')"); await attach(png, "image/png");
     await b.wait("!!document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]') && document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]').naturalWidth>0");
+    assert.equal(await b.evaluate("(async()=>{const i=document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]');await i.decode();return i.naturalWidth>0;})()"), true);
     await b.submit("answer", { body: `B의 공식자료 답변 ${tag}`, source_description: "경북대학교 학사공지" }); await b.wait("location.search.includes('answer_created')");
     await b.wait("!!document.querySelector('img[alt=\"답변의 공식자료 근거 이미지\"]') && document.querySelector('img[alt=\"답변의 공식자료 근거 이미지\"]').naturalWidth>0");
-    await guest.navigate(`${target.origin}/qna/${qid}`); await guest.wait("document.querySelectorAll('section[aria-label=\"답변 목록\"] article').length===3");
-    await guest.wait("document.querySelector('img[alt=\"답변의 공식자료 근거 이미지\"]').naturalWidth>0"); await checkXss(guest);
-    pass("verified B multiple experience/official answers, actual native multipart PNG preview/upload and public decoded image; A/B's three contributions remain visible");
+    assert.equal(await b.evaluate("(async()=>{const i=document.querySelector('img[alt=\"답변의 공식자료 근거 이미지\"]');await i.decode();return i.naturalWidth>0;})()"), true);
+    await b.choose("answer_type", "official"); await b.wait("!!document.querySelector('[name=evidence]')"); await attach(jpeg, "image/jpeg");
+    await b.wait("document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]').naturalWidth>0");
+    assert.equal(await b.evaluate("(async()=>{const i=document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]');await i.decode();return i.naturalWidth>0;})()"), true);
+    await b.submit("answer", { body: `B의 JPEG 자료 답변 ${tag}`, source_description: "합성 JPEG 학사공지" }); await b.wait("location.search.includes('answer_created')");
+    await guest.navigate(`${target.origin}/qna/${qid}`); await guest.wait("document.querySelectorAll('section[aria-label=\"답변 목록\"] article').length===4");
+    await guest.wait("document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]').length===2 && [...document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]')].every(i=>i.naturalWidth>0)");
+    assert.equal(await guest.evaluate("(async()=>{const images=[...document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]')];await Promise.all(images.map(i=>i.decode()));return images.every(i=>i.naturalWidth>0&&i.naturalHeight>0);})()"), true); await checkXss(guest);
+    pass("verified B experience/multiple official answers, native PNG/JPEG preview/upload and guest decode() with naturalWidth>0; four A/B contributions remain visible");
 
     stage = "guest Korean search and pagination"; await sql`insert into qna_private.questions(author_account_id,author_nickname,author_cohort,title,body,category,created_at)
       select ${userA.account_id},${userA.nickname},26,'기숙사 검색 '||n,${`한글 ${tag}`},'campus','2026-10-08Z'::timestamptz from generate_series(1,23)n`;
@@ -123,7 +143,7 @@ async function run() {
     await b.navigate(`${target.origin}/account/withdraw`); await b.submit("withdraw", { confirm: "withdraw" }); await b.wait("location.search.includes('withdrawn_done')");
     await stale.navigate(`${target.origin}/qna/${qid}`); await stale.wait(`document.body.innerText.includes(${JSON.stringify(userB.nickname + " · 탈퇴됨")})`);
     assert.equal(await stale.evaluate("!!document.querySelector('form[aria-label=\"답변 작성\"]')"), false);
-    await guest.navigate(`${target.origin}/qna/${qid}`); await guest.wait("document.querySelectorAll('section[aria-label=\"답변 목록\"] article').length===3"); await checkXss(guest);
+    await guest.navigate(`${target.origin}/qna/${qid}`); await guest.wait("document.querySelectorAll('section[aria-label=\"답변 목록\"] article').length===4"); await checkXss(guest);
     pass("real reviewer revoke preserves archive/denies actual browser POST; native withdrawal with a stale-cookie context preserves attribution/multiple answers and disables future forms");
 
     await guest.navigate(`${target.origin}/qna`); await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, guest.sessionId);

@@ -6,7 +6,7 @@ import { requireAccount } from "../../../src/auth/account";
 import { localStackEnvironment } from "../../auth/integration/local-stack";
 import { localIntegrationTarget } from "../../auth/integration/target";
 
-export const png = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1EAAAAASUVORK5CYII=", "base64"));
+export { png, jpeg, invalidImages } from "../image-fixtures";
 export async function qnaFixtures() {
   const env = localStackEnvironment(), target = localIntegrationTarget(env);
   const sql = postgres(target.database, { max: 6, connect_timeout: 5 });

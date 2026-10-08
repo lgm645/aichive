@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createServerClient } from "@supabase/ssr";
-import { qnaFixtures, png } from "./fixture";
+import { qnaFixtures, png, jpeg, invalidImages } from "./fixture";
 
 async function run() {
   const f = await qnaFixtures(), { users: [userA, userB, userU], target, sql } = f;
@@ -49,13 +49,30 @@ async function run() {
     pass("actual route rejects cross-origin, forged/unknown/duplicate fields, malformed UTF-8, JSON and oversized body without extra rows");
 
     const image = new FormData(); for (const [key, value] of Object.entries({ ...answer, answer_type: "official", source_description: "학교 학사공지" })) image.set(key, value);
+    const artifacts = async () => (await sql`select
+      (select count(*)::int from qna_private.answers where question_id=${qid}) answers,
+      (select count(*)::int from qna_private.evidence_uploads where author_account_id=${userB.account_id}) slots,
+      (select count(*)::int from qna_private.answers where question_id=${qid} and evidence_upload_id is not null) relations,
+      (select count(*)::int from storage.objects where bucket_id='qna-evidence') objects`)[0];
+    const beforeInvalid = await artifacts();
+    for (const invalid of invalidImages) {
+      image.set("evidence", new File([invalid.bytes], "synthetic-invalid", { type: invalid.mimeType }));
+      const rejected = await b.request("/qna/actions", image);
+      assert.equal(rejected.status, 303); assert.ok(["invalid_input", "invalid_evidence"].includes(message(rejected) ?? ""), invalid.name);
+      assert.deepEqual(await artifacts(), beforeInvalid, invalid.name);
+    }
+    pass("actual corrupt/signature-only/truncated PNG/JPEG and MIME mismatch POST denial; answer/evidence relation/slot/Storage object counts unchanged");
     image.set("evidence", new File([png], "synthetic.png", { type: "image/png" }));
     const official = await b.request("/qna/actions", image); assert.equal(message(official), "answer_created");
     const aid = new URL(official.headers.get("location")!).hash.replace("#answer-", "");
     const read = await guest.request(`/qna/evidence/${aid}`); assert.equal(read.status, 200); assert.equal(read.headers.get("content-type"), "image/png"); assert.equal(read.headers.get("x-content-type-options"), "nosniff"); assert.deepEqual(new Uint8Array(await read.arrayBuffer()), png);
+    image.set("evidence", new File([jpeg], "synthetic.jpg", { type: "image/jpeg" }));
+    const jpg = await b.request("/qna/actions", image); assert.equal(message(jpg), "answer_created");
+    const jid = new URL(jpg.headers.get("location")!).hash.replace("#answer-", "");
+    const jpegRead = await guest.request(`/qna/evidence/${jid}`); assert.equal(jpegRead.status, 200); assert.equal(jpegRead.headers.get("content-type"), "image/jpeg"); assert.deepEqual(new Uint8Array(await jpegRead.arrayBuffer()), jpeg);
     assert.equal((await guest.request(`/qna/evidence/${userA.account_id}`)).status, 404);
     image.set("evidence", new File(["<svg onload=alert(1)>"], "fake.png", { type: "image/png" })); assert.equal(message(await b.request("/qna/actions", image)), "invalid_input");
-    pass("actual multipart official PNG and anonymous binary route with nosniff; wrong identifier and MIME/magic spoof denied");
+    pass("actual multipart official PNG/JPEG, exact original public bytes/MIME and nosniff; wrong identifier and MIME/magic spoof denied");
 
     const session = (await a.sdk.auth.getSession()).data.session; assert.ok(session);
     const prefix = `sb-${new URL(target.url).hostname.split(".")[0]}-auth-token`;

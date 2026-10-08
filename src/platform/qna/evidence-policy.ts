@@ -1,4 +1,5 @@
-export const evidencePolicy = { bucket: "qna-evidence", maxBytes: 5 * 1024 * 1024, mimeTypes: ["image/png", "image/jpeg"] } as const;
+export const evidencePolicy = { bucket: "qna-evidence", maxBytes: 5 * 1024 * 1024, mimeTypes: ["image/png", "image/jpeg"],
+  maxPixels: 16_000_000, maxDimension: 8192, maxChannels: 4, decodeSeconds: 3 } as const;
 export interface EvidenceImage { bytes: Uint8Array; mimeType: "image/png" | "image/jpeg"; }
 export interface EvidenceStorage {
   put(id: string, image: EvidenceImage): Promise<void>;

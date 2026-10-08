@@ -7,7 +7,7 @@ import { evidenceFile, evidencePolicy, type EvidenceImage, type EvidenceStorage 
 import { qnaForm } from "../../src/qna/request";
 import type { CommunityClient } from "../../src/auth/community";
 
-const png = new Uint8Array(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1EAAAAASUVORK5CYII=", "base64"));
+import { png } from "./image-fixtures";
 
 test("Multiple/self typed answers persist; wrong parent/type/evidence/identity denies and Storage exposes only linked evidence", async () => {
   const { db, asUser } = await databaseFixture();

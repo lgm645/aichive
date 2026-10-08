@@ -28,14 +28,21 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: ce0021a1c3253145ae4c01a61129234df1266250 (M7 exact code candidate confirmed).
-- Last verified commit SHA: ce0021a1c3253145ae4c01a61129234df1266250 (all required local checks/executor security inspection PASS; exact code-head Harness quality CI SUCCESS).
-- Last completed milestone: M0-M8 code implementation, actual provider/production Edge/HTTP/security/Korean/recovery and existing regressions; 74 tests/25 files, audits zero, typecheck/build/harness/full-range checks and exact code-head CI PASS. Final metadata-head confirmation is recorded externally after this self-referential record is committed.
-- Next exact action: fresh-context independent review of Q&A Knowledge Archive Issue
+- Last remote checkpoint SHA: 85aa9f1ae16b211c4f94c8805d23112ee7a407dd (reviewed HEAD; repair preflight local/tracking/actual remote equality and clean state confirmed).
+- Last verified commit SHA: 85aa9f1ae16b211c4f94c8805d23112ee7a407dd (historical exact final CI SUCCESS; independent review FAIL supersedes implementation readiness).
+- Last completed milestone: Mandatory decode MAJOR repaired and actual Supabase/production Edge confirmed: provider seven, HTTP five, browser seven groups PASS; all 88 tests/26 files, audit zero, typecheck/build/harness seven contracts/52 fixtures PASS. NOTE 1 remains non-blocking/unresolved; independent re-review still required.
+- Next exact action: Commit/push scoped repair, confirm exact repair code HEAD CI, then metadata-only checkpoint/exact final CI/clean remote; next executor action fresh-context re-review of Issue #13.
 - Blockers: none.
-- Checks still required: fresh-context independent review. Before this executor stops, final Task/Evidence/ExecPlan-only HEAD must have exact CI SUCCESS, local/tracking/actual remote equality, ahead/behind 0/0 and clean index/worktree/untracked; record those post-commit results in Issue #13 and branch Actions because this record cannot contain its own resulting SHA. No PR, merge, Issue closure or deployment is authorized.
+- Checks still required: final complete/staged diff security inspection and exact repair code/final metadata HEAD CI, clean remote confirmation, then fresh-context re-review of Issue #13. No PR, merge, Issue closure or deployment is authorized.
+
+## Mandatory review remediation
+
+- Reviewed HEAD above failed one MAJOR: the exact eight-byte PNG signature was published with has_evidence=true/HTTP 200 while Edge decode failed/naturalWidth=0. Cheap MIME/size/signature checks do not establish D-08's viewable evidence.
+- Authorized scope is bounded server full pixel decoding with actual format/MIME and dimension/pixel checks, original byte preservation, a safe image validation message, focused unit/live HTTP/provider/browser regressions and current Task/Evidence/runbook. Reuse locked sharp 0.35.5 already supplied by Next; no new dependency or format.
+- Add AC-9: signature-only/truncated/corrupt PNG/JPEG, declared format mismatch and excessive bytes/dimensions/pixels deny before evidence slot/object/answer publication; valid PNG/JPEG retain exact bytes and actually decode/render in production Edge. Do not resolve the MAJOR until actual Supabase and browser observations pass.
+- Forbidden: Auth/gates/DTO/search/pagination/RLS/Storage authorization redesign; migrations 001-017, schema/SPEC/dependency policy changes; cleanup scheduler/worker. NOTE 1 (private abandoned evidence after failed compensation has no automatic cleanup) stays non-blocking, unresolved operational follow-up.
 
 ## Implementation discoveries
 

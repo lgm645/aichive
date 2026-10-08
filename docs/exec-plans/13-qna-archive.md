@@ -40,3 +40,11 @@ No destructive down migration and no resetting populated local state. Failed SQL
 ## Executor stopping checkpoint
 
 All ordered code milestones and actual integration/ordinary/security checks passed on ce0021a1c3253145ae4c01a61129234df1266250, including exact code-head Harness quality run 37780065873. Owned runtime services were stopped with local data backups preserved. Task/Evidence own the result counts and documented limitations. Only final metadata-head CI and clean remote confirmation follow this record; their resulting SHA/run are recorded in Issue #13 before the executor stops. The next executor action is the user's required fresh-context independent review, with no PR, merge, Issue closure or deployment here.
+
+## Fresh-context review remediation
+
+The independent review of final 85aa9f1ae16b211c4f94c8805d23112ee7a407dd failed one mandatory image-decode MAJOR. It supersedes readiness above; historical observations remain unchanged. Keep this repair bounded to the Task's AC-9.
+
+1. Establish reviewed local/tracking/actual remote equality and clean state. Add service regressions that fail the old signature-only implementation. Reuse the already locked sharp, validate actual format and complete pixels with fixed byte/dimension/pixel/channel/time bounds before slot/upload, discard decoded raster and upload original bytes. Preserve Auth/gates/Storage policy/schema.
+2. Expand existing Q&A HTTP/browser suites with signature-only/truncated/corrupt PNG/JPEG and mismatch denial, unchanged DB/Storage artifacts, original valid PNG/JPEG public bytes and actual production Edge decode/render. Rerun related provider/Storage/multiple/type/lifecycle/XSS paths. Do not build orphan cleanup; keep the non-blocking NOTE unresolved.
+3. Run every required ordinary check/audit, inspect complete diff/security/frozen paths and ignored recon helper. Commit/push scoped repair, observe exact repair code CI, then metadata-only checkpoint and exact final CI/clean remote. Stop for **fresh-context re-review of Issue #13**, without PR/merge/deploy.

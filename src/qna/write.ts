@@ -3,6 +3,7 @@ import { QnaError } from "./public";
 import { qnaRPC, type QnaClient } from "./read";
 import { categoryValue, normalizedText, publicId } from "./validation";
 import { validEvidenceBytes, type EvidenceImage, type EvidenceStorage } from "./evidence";
+import { validDecodedEvidence } from "../platform/qna/evidence-decoder";
 
 export interface QnaLimits { title_max: number; body_max: number; }
 export async function qnaLimits(client: QnaClient): Promise<QnaLimits> {
@@ -42,6 +43,9 @@ export async function createAnswer(client: CommunityClient, input: unknown, imag
   if ((p_answer_type === "official" && (!p_source_description || p_experience_period || !image || !validEvidenceBytes(image.bytes, image.mimeType)))
     || (p_answer_type === "experience" && (!p_experience_period || p_source_description || image))
     || (p_answer_type === "opinion" && (p_source_description || p_experience_period || image))) throw new QnaError("invalid_input");
+  // Current identity is checked first; invalid evidence never creates even an
+  // upload slot. This also protects direct service callers beyond File parsing.
+  if (image && !await validDecodedEvidence(image)) throw new QnaError("invalid_evidence");
   let slot: string | null = null;
   try {
     if (image) {

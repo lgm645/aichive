@@ -17,7 +17,7 @@ export interface Answer {
 }
 export interface QuestionPage { questions: QuestionSummary[]; has_more: boolean; page: number; page_size: number; }
 export interface DetailPage { question: Question; answers: Answer[]; has_more: boolean; page: number; page_size: number; }
-export type QnaErrorCode = "unavailable" | "invalid_input" | "not_found" | "unauthenticated" | "verification_required" | "restricted" | "withdrawn" | "profile_required" | "rate_limited" | "forbidden";
+export type QnaErrorCode = "unavailable" | "invalid_input" | "invalid_evidence" | "not_found" | "unauthenticated" | "verification_required" | "restricted" | "withdrawn" | "profile_required" | "rate_limited" | "forbidden";
 export class QnaError extends Error { constructor(public readonly code: QnaErrorCode) { super(code); } }
 export function attributionLabel(author: PublicIdentity) {
   return `${author.cohort === null ? "미인증" : `${author.cohort}학번`} · ${author.nickname}${author.withdrawn ? " · 탈퇴됨" : ""}`;
