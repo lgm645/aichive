@@ -35,3 +35,4 @@ No destructive down migration and no resetting populated local state. Failed SQL
 ## Changes to approach
 
 - Initial canonical reading expands the minimal example with required category and all three D-08 answer types/evidence. The create/read slice remains independently complete; interactions/revisions/moderation are separate contracts. No new product policy or architecture choice outside the approved modular monolith is introduced.
+- M7 observed the existing exact login return-path allowlist omitted Q&A. Extended it only with list/new/UUID detail and tested hostile external/encoded/nested/query paths; actual rebuilt browser/HTTP passed. Scratch recovery compares explicit effective grant fields because generated database catalog names differ. Failed attempts and completed actual results are in Evidence.

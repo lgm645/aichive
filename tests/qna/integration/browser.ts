@@ -31,7 +31,7 @@ async function run() {
   const f = await qnaFixtures(), { sql, target, users: [userA, userB, userU], tag } = f;
   const profile = await mkdtemp(path.join(tmpdir(), "aichive-issue13-browser-"));
   const child = spawn(executable, ["--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--remote-debugging-port=0", `--user-data-dir=${profile}`], { stdio: "ignore", windowsHide: true });
-  let rpc: Awaited<ReturnType<typeof protocol>> | undefined, groups = 0;
+  let rpc: Awaited<ReturnType<typeof protocol>> | undefined, groups = 0, stage = "startup";
   const pass = (name: string) => { groups++; console.log("PASS actual Q&A browser: " + name); };
   try {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[userA.account_id, userB.account_id]}::uuid[])`;
@@ -47,7 +47,11 @@ async function run() {
         const r = await connection.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId);
         if (r.exceptionDetails) throw new Error("Q&A browser DOM action failed"); return r.result.value;
       };
-      const wait = async (expression: string) => { for (let n = 0; n < 150; n++) { try { if (await evaluate(expression)) return; } catch { /* Navigation can retire the old execution context. */ } await delay(100); } throw new Error("Q&A browser expected state timed out"); };
+      const wait = async (expression: string) => {
+        for (let n = 0; n < 150; n++) { try { if (await evaluate(expression)) return; } catch { /* Navigation can retire the old execution context. */ } await delay(100); }
+        const state = await evaluate("({path:location.pathname,ready:document.readyState,operations:[...document.querySelectorAll('[name=operation]')].map(x=>x.value),unavailable:document.body.innerText.includes('Q&A를 불러올 수 없습니다'),verification:document.body.innerText.includes('회원 인증이 필요합니다')})").catch(() => null);
+        console.error(JSON.stringify({ stage, state })); throw new Error("Q&A browser expected state timed out");
+      };
       const loaded = async (before: number) => { for (let n = 0; n < 200 && (connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) <= before; n++) await delay(100); assert.ok((connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) > before); await wait("document.readyState==='complete'"); };
       const navigate = async (url: string) => { const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0; await connection.call("Page.navigate", { url }, sessionId); await loaded(before); };
       const choose = async (name: string, value: string) => { await evaluate(`(() => {const x=document.querySelector('[name=${JSON.stringify(name)}]'); x.value=${JSON.stringify(value)}; x.dispatchEvent(new Event('change',{bubbles:true})); return true;})()`); };
@@ -61,14 +65,14 @@ async function run() {
     };
     const a = await context(), b = await context(), unverified = await context(), guest = await context();
     const login = async (ctx: Awaited<ReturnType<typeof context>>, user: typeof userA, next = "/qna") => { await ctx.navigate(`${target.origin}/login`); await ctx.submit("login", { email: user.email, password: f.password, next }); await ctx.wait(`location.pathname===${JSON.stringify(next)}`); };
-    await guest.navigate(`${target.origin}/qna`); await guest.wait("document.body.innerText.includes('Q&A 지식 아카이브')");
+    stage = "guest list"; await guest.navigate(`${target.origin}/qna`); await guest.wait("document.body.innerText.includes('Q&A 지식 아카이브')");
     assert.equal(await guest.evaluate("!!document.querySelector('a[href=\"/qna/new\"]')"), false);
-    await login(unverified, userU); await unverified.wait("document.body.innerText.includes('회원 인증이 필요합니다')");
+    stage = "unverified login and eligibility"; await login(unverified, userU); await unverified.wait("document.body.innerText.includes('회원 인증이 필요합니다')");
     assert.equal(await unverified.evaluate("!!document.querySelector('a[href=\"/account/verification\"]')"), true);
     await unverified.navigate(`${target.origin}/qna/new`); assert.equal(await unverified.evaluate("!!document.querySelector('[name=title]')"), false);
     pass("guest read/login prompt and unverified login/read/verification CTA with no write form");
 
-    await login(a, userA); await a.wait("!!document.querySelector('a[href=\"/qna/new\"]')"); await a.navigate(`${target.origin}/qna/new`);
+    stage = "verified A question/self-answer"; await login(a, userA); await a.wait("!!document.querySelector('a[href=\"/qna/new\"]')"); await a.navigate(`${target.origin}/qna/new`);
     const malicious = `<script>window.__qna_xss=1</script>\n<img src=x onerror="window.__qna_xss=2">\n<broken <b\njavascript:alert(1)\n[link](javascript:alert(1))\n![img](x\" onerror=alert(1))\n한글 👨‍👩‍👧‍👦 ${tag}`;
     await a.submit("question", { title: `공개 질문 ${tag} <img src=x onerror=alert(1)>`, body: malicious, category: "courses" });
     await a.wait("location.search.includes('question_created') && document.body.innerText.includes('내가 작성함')");
@@ -85,7 +89,7 @@ async function run() {
     assert.equal(await guest.evaluate("!!document.querySelector('form[aria-label=\"답변 작성\"]')"), false);
     pass("verified A actual question/self-answer forms, own marker, logout; guest detail and stored script/event/malformed HTML/URL/Markdown/Unicode text remain inert without private identity leaks");
 
-    await login(b, userB, `/qna/${qid}`); await b.choose("answer_type", "experience"); await b.wait("!!document.querySelector('[name=experience_period]')");
+    stage = "verified B typed answers and image"; await login(b, userB, `/qna/${qid}`); await b.choose("answer_type", "experience"); await b.wait("!!document.querySelector('[name=experience_period]')");
     await b.submit("answer", { body: `B의 경험 답변 ${tag}`, experience_period: "2026-2학기" }); await b.wait("location.search.includes('answer_created')");
     await b.choose("answer_type", "official"); await b.wait("!!document.querySelector('[name=evidence]')");
     await b.evaluate(`(() => {const bytes=Uint8Array.from(atob(${JSON.stringify(Buffer.from(png).toString("base64"))}),c=>c.charCodeAt(0)); const dt=new DataTransfer(); dt.items.add(new File([bytes],'synthetic.png',{type:'image/png'})); const input=document.querySelector('[name=evidence]'); input.files=dt.files; input.dispatchEvent(new Event('change',{bubbles:true})); return true;})()`);
@@ -96,7 +100,7 @@ async function run() {
     await guest.wait("document.querySelector('img[alt=\"답변의 공식자료 근거 이미지\"]').naturalWidth>0"); await checkXss(guest);
     pass("verified B multiple experience/official answers, actual native multipart PNG preview/upload and public decoded image; A/B's three contributions remain visible");
 
-    await sql`insert into qna_private.questions(author_account_id,author_nickname,author_cohort,title,body,category,created_at)
+    stage = "guest Korean search and pagination"; await sql`insert into qna_private.questions(author_account_id,author_nickname,author_cohort,title,body,category,created_at)
       select ${userA.account_id},${userA.nickname},26,'기숙사 검색 '||n,${`한글 ${tag}`},'campus','2026-10-08Z'::timestamptz from generate_series(1,23)n`;
     await guest.navigate(`${target.origin}/qna`); await guest.submitForm('form[aria-label="질문 검색"]', { q: `기숙 ${tag}`, category: "campus" });
     await guest.wait("document.querySelectorAll('div[aria-label=\"질문 목록\"] article').length===20");
@@ -106,7 +110,7 @@ async function run() {
     await unverified.navigate(`${target.origin}/qna/${qid}`); assert.equal(await unverified.evaluate("!!document.querySelector('form[aria-label=\"답변 작성\"]')"), false);
     pass("guest real Korean search/category native form and 20/3 pagination with no results; unverified detail remains readable with backend-gated forms");
 
-    const application = randomUUID(); await sql`insert into auth_private.account_capabilities values(${userU.account_id},'verification_reviewer')`;
+    stage = "revoke/withdrawal"; const application = randomUUID(); await sql`insert into auth_private.account_capabilities values(${userU.account_id},'verification_reviewer')`;
     await sql`insert into auth_private.verification_applications(application_id,account_id,eligibility,state,submitted_at,expires_at,decided_at,reviewer_account_id,reason)
       values(${application},${userA.account_id},'current_student','approved',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '29 days',clock_timestamp(),${userU.account_id},'eligible')`;
     assert.equal((await userU.client.rpc("revoke_verification", { p_application_id: application, p_reason: "wrong_approval" })).error, null);

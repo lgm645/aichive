@@ -7,7 +7,7 @@
 - Outcome: Guests and members can search/read a durable public archive; active verified unrestricted members can create categorized questions and multiple typed answers through trusted server/DB identity. Withdrawal/revocation preserves published content and creation-time public attribution.
 - Base commit: 60e5dfbf5143f7485a9e694db704214319904f94
 - Dependencies: merged Issue #9 stable account/Auth foundation and Issue #11 member verification; existing local Supabase/Docker and Node pins.
-- Allowed modification areas: new `src/qna/` and `src/platform/qna/`; Q&A Next routes/components/styles/navigation/proxy composition; narrow Auth public identity/archive-reservation integration; forward `supabase/migrations/` after 013; focused tests/runners/hash manifest/package scripts; Supabase runbook; this Task/Evidence/ExecPlan.
+- Allowed modification areas: new `src/qna/` and `src/platform/qna/`; Q&A Next routes/components/styles/navigation/proxy composition; narrow Auth public identity/archive-reservation and Q&A return-path integration; forward `supabase/migrations/` after 013; focused tests/runners/hash manifest/package scripts; Supabase runbook; this Task/Evidence/ExecPlan.
 - Forbidden modification areas: `docs/product/SPEC.md`; migrations 001-013; notice schema/persistence/scrapers/feed/RSS/redirect/cooldown contracts; production credentials/data/infrastructure; dependency upgrades; unrelated Auth/verification policy or proof retention changes.
 - Non-goals: this slice does not complete every first-launch feature. No edit/revision, user delete endpoint/RPC, private/anonymous Q&A, changed tags/ratings, acceptance/helpful, reports/moderation, subscriptions, notifications, AI, embeddings, vector DB, timetable, PR, merge, Issue closure or deployment. No arbitrary attachments; D-08's required official evidence image is the sole attachment scope.
 - Product invariants: category required; each answer has exactly one of the three canonical types; official answers require an image and source description, experience answers require a period; same-author/self answers allowed; no question auto-close; all content plain text; immutable public IDs; one question per answer; author references stable `account_id` with RESTRICT, never provider-only or cascade.
@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: 4cedf272f8dda4ab9d55b1f31c199174c9c15e4d (M5 confirmed).
-- Last verified commit SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (merged baseline equality/cleanliness and exact main quality CI; not a new local verification run).
-- Last completed milestone: M6 public list/search/category/page/detail, verified question/typed-answer forms, official preview/read route, eligibility UX, static navigation and scoped proxy; typecheck/harness/production build PASS.
-- Next exact action: Complete M7 actual production-browser/HTTP/XSS/Korean fixtures and scratch 014 failure/recovery, then existing Auth/verification regressions and full candidate verification.
+- Last remote checkpoint SHA: b5e91c6057dd4553df66231afd587c6f6969bb88 (M6 confirmed; current M7 commit records its preceding confirmed checkpoint).
+- Last verified commit SHA: b5e91c6057dd4553df66231afd587c6f6969bb88 plus explicit pending M7 diff in Evidence (actual production browser/HTTP/recovery and Auth/verification regressions; final whole verification still required).
+- Last completed milestone: M7 actual production Edge browser six groups, Q&A HTTP four, scratch migration/recovery nine, existing Auth provider/HTTP/browser and Member Verification thirteen groups; observed login return-path failure repaired and reverified.
+- Next exact action: Complete M8 required clean install/audits/harness/typecheck/all tests/build, full-range executor security inspection, then exact code HEAD and final metadata HEAD CI and clean remote candidate.
 - Blockers: none.
-- Checks still required: M7-M8 actual production browser/XSS/HTTP and scratch recovery, existing Auth/verification regressions, full required ordinary checks and exact final-head CI.
+- Checks still required: M8 full required ordinary checks, complete-range executor security inspection, exact code/final-head CI and final cleanliness. Fresh-context independent review is the authorized next action after this executor stops.
 
 ## Implementation discoveries
 

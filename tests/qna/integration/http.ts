@@ -23,7 +23,10 @@ async function run() {
   const message = (response: Response) => new URL(response.headers.get("location")!, target.origin).searchParams.get("message");
   try {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[userA.account_id, userB.account_id]}::uuid[])`;
-    for (const [ctx, user] of [[a, userA], [b, userB], [u, userU]] as const) assert.equal((await ctx.request("/auth/actions", form({ operation: "login", email: user.email, password: f.password, next: "/qna" }))).status, 303);
+    for (const [ctx, user] of [[a, userA], [b, userB], [u, userU]] as const) {
+      const login=await ctx.request("/auth/actions",form({operation:"login",email:user.email,password:f.password,next:"/qna"}));
+      assert.equal(login.status,303);assert.equal(new URL(login.headers.get('location')!).pathname,'/qna');
+    }
     const question = { operation: "question", title: `HTTP 질문 ${f.tag}`, body: "한글 본문", category: "academic" };
     assert.equal(message(await guest.request("/qna/actions", form(question))), "unauthenticated");
     assert.equal(message(await u.request("/qna/actions", form(question))), "verification_required");
