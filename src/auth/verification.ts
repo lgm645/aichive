@@ -1,0 +1,45 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { requireAccount } from './account';
+import { AuthError } from './public';
+
+// Adjustable security defaults, not eligibility/product policy.
+export const proofPolicy = { bucket: 'verification-proofs', maxBytes: 10 * 1024 * 1024,
+  mimeTypes: ['image/jpeg','image/png','application/pdf'] as readonly string[], signedSeconds: 60 };
+export type ApplicationState='pending'|'approved'|'rejected'|'expired'|'applicant-cancelled';
+export interface ApplicationDTO { application_id:string; eligibility:'current_student'|'incoming_student'; state:ApplicationState;
+  submitted_at:string; expires_at:string; decided_at:string|null; reason:string|null; proof_uploaded:boolean; }
+const states=['pending','approved','rejected','expired','applicant-cancelled'];
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function applicationId(value:unknown):string {
+  if(typeof value!=='string'||!uuid.test(value)) throw new AuthError('invalid_input'); return value;
+}
+export function applicantDTO(value:unknown):ApplicationDTO {
+  if(!value||typeof value!=='object') throw new AuthError('unavailable');
+  const r=value as Record<string,unknown>;
+  if(!uuid.test(String(r.application_id))||!states.includes(String(r.state))||!['current_student','incoming_student'].includes(String(r.eligibility))
+    ||typeof r.proof_uploaded!=='boolean'||typeof r.submitted_at!=='string'||typeof r.expires_at!=='string'
+    ||!(r.decided_at===null||typeof r.decided_at==='string')||!(r.reason===null||typeof r.reason==='string')) throw new AuthError('unavailable');
+  return {application_id:r.application_id as string,eligibility:r.eligibility as ApplicationDTO['eligibility'],state:r.state as ApplicationState,
+    submitted_at:r.submitted_at,expires_at:r.expires_at,decided_at:r.decided_at,reason:r.reason,proof_uploaded:r.proof_uploaded};
+}
+export async function verificationRPC(client:Pick<SupabaseClient,'rpc'>,name:string,args?:Record<string,unknown>) {
+  const {data,error}=await client.rpc(name,args);
+  if(error) throw new AuthError(error.code==='42501'?'forbidden':error.code==='23505'?'invalid_input':'unavailable');
+  return data as unknown;
+}
+export async function applications(client:SupabaseClient) {
+  await requireAccount(client); const rows=await verificationRPC(client,'my_verification_applications');
+  if(!Array.isArray(rows)) throw new AuthError('unavailable'); return rows.map(applicantDTO);
+}
+export async function beginApplication(client:SupabaseClient,eligibility:unknown,mimeType:unknown,byteSize:unknown) {
+  const account=await requireAccount(client);
+  if(account.member_verification!=='unverified') throw new AuthError('forbidden');
+  if(!['current_student','incoming_student'].includes(String(eligibility))||!proofPolicy.mimeTypes.includes(String(mimeType))
+    ||typeof byteSize!=='number'||!Number.isInteger(byteSize)||byteSize<1||byteSize>proofPolicy.maxBytes) throw new AuthError('invalid_input');
+  const data=await verificationRPC(client,'create_my_verification',{p_eligibility:eligibility,p_mime_type:mimeType,p_byte_size:byteSize}) as Record<string,unknown>;
+  if(!data||!uuid.test(String(data.application_id))||!uuid.test(String(data.object_name))) throw new AuthError('unavailable');
+  return {application_id:applicationId(data.application_id),object_name:applicationId(data.object_name)};
+}
+export async function cancelApplication(client:SupabaseClient,id:unknown) {
+  await requireAccount(client); await verificationRPC(client,'cancel_my_verification',{p_application_id:applicationId(id)});
+}

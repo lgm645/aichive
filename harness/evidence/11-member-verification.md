@@ -39,3 +39,19 @@ limitations: Synthetic auth/PGlite model only; not live Supabase or implemented 
 ```
 
 M0 harness PASS: 6 contracts and 52 deterministic boundary fixtures. npm ci --no-audit --no-fund PASS (79 packages); Node/npm pins matched. Docker Linux 29.8.2 observed healthy after startup.
+
+## M2 applications
+
+```yaml
+recorded_at: 2026-10-08T11:03:07.1309010+09:00
+subject_commit: 182282662763fb764fccedd7311c3cddede4aedf plus uncommitted 009/service/lifecycle-test diff
+check: applicant lifecycle, expiry, authorization and DTO
+command: node --import tsx --test --test-concurrency=1 tests/auth/verification-applications.test.ts tests/auth/verification-model.test.ts; npm run typecheck
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-4, AC-6]
+observed: 4 focused tests passed, 0 failed/skipped; create/duplicate/cancel/new application, guest/unconfirmed/wrong/withdrawn/verified/revoked denial, minimal DTO and idempotent operator expiry. Typecheck passed.
+limitations: Model only; upload/finalize/reviewer UI/live integration not yet verified.
+```
+
+Dedicated local Supabase start including Storage exit 0; generated values suppressed. Actual workflow integration remains NOT_RUN.
