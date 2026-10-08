@@ -55,3 +55,21 @@ limitations: Model only; upload/finalize/reviewer UI/live integration not yet ve
 ```
 
 Dedicated local Supabase start including Storage exit 0; generated values suppressed. Actual workflow integration remains NOT_RUN.
+
+## M3 private Storage
+
+```yaml
+recorded_at: 2026-10-08T11:06:49.7473882+09:00
+subject_commit: 4024ae32aa81c14754df20e0e38833692e29140b plus uncommitted 010/Storage-adapter/fixture diff
+check: Storage policy and migration regression
+command: node --import tsx --test --test-concurrency=1 tests/auth/verification-storage.test.ts tests/auth/verification-applications.test.ts tests/auth/migration.test.ts; npm run typecheck; git diff --check
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-6, AC-7]
+observed: 6 tests passed, 0 failed/skipped; private bucket, own reservation insert, no direct SELECT/UPDATE/DELETE for any caller including reviewer; capability-authorized server path only. Restrictive gates survive synthetic unrelated permissive policy; rejected/cancelled proof authorization denied; typecheck/diff check passed.
+limitations: Synthetic Storage metadata model; actual signed HTTP access and Storage service still require M7.
+```
+
+An initial focused run failed one old expiry fixture because its proof deadline exceeded the already-aged application by milliseconds; fixture now uses the application's actual deadline. No product invariant was relaxed.
+
+Technical defaults: 10 MiB, JPEG/PNG/PDF, 10-minute upload reservation, 60-second signed view. Limits live in platform config and bucket/SQL constraints; altering them requires a forward migration, never SPEC edits. Direct user Storage SELECT is denied even to reviewers to prevent arbitrary SDK-chosen signed lifetimes; reviewer reads go through the capability-checked server signer. Random UUID object names contain no user PII. Public responses never persist signed URLs. Unfinished reservation proof becomes due after 10 minutes.

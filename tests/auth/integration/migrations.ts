@@ -62,6 +62,7 @@ async function run() {
       create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
       create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
       grant usage on schema auth to anon,authenticated,service_role;`);
+    await db.unsafe(await readFile("tests/auth/storage-fixture.sql", "utf8"));
     await db.unsafe(await readFile("db/schema.sql", "utf8"));
     await db`insert into notices(id,source_id,source_name,category,title,url,author,published_at,published_date,has_attachment,is_fixed,views,summary,external_id,scraped_at,first_seen_at)
       values ('synthetic:issue9-restore','synthetic','Synthetic source','academic','Preserved notice','https://example.invalid/restore','Synthetic author','2026-01-02T00:00:00+09:00','2026-01-02',true,true,19,'Synthetic summary','issue9-restore','2026-01-04T03:00:00Z','2026-01-03T02:00:00Z')`;

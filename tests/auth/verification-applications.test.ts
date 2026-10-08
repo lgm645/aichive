@@ -34,7 +34,7 @@ test('Scheduled 30-day expiry is deterministic, idempotent, enqueues deletion an
     await f.asUser(userA,tx=>tx.query('select public.ensure_my_account()'));
     const id=(await f.db.query<{account_id:string}>('select account_id from auth_private.accounts')).rows[0].account_id;
     const a=(await f.db.query<{application_id:string}>("insert into auth_private.verification_applications(account_id,eligibility,submitted_at,expires_at) values($1,'current_student',now()-interval '30 days',now()) returning application_id",[id])).rows[0].application_id;
-    await f.db.query("insert into auth_private.verification_proofs(application_id,mime_type,byte_size,delete_by) values($1,'application/pdf',8,now())",[a]);
+    await f.db.query("insert into auth_private.verification_proofs(application_id,mime_type,byte_size,delete_by) select application_id,'application/pdf',8,expires_at from auth_private.verification_applications where application_id=$1",[a]);
     await assert.rejects(f.asUser(userA,tx=>tx.query('select public.expire_verification_applications()')),/permission denied/);
     assert.equal((await f.db.query<{n:number}>('select public.expire_verification_applications() n')).rows[0].n,1);
     assert.equal((await f.db.query<{n:number}>('select public.expire_verification_applications() n')).rows[0].n,0);

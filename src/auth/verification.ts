@@ -1,10 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireAccount } from './account';
 import { AuthError } from './public';
+import { proofPolicy } from '../platform/auth/verification-config';
+export { proofPolicy } from '../platform/auth/verification-config';
 
-// Adjustable security defaults, not eligibility/product policy.
-export const proofPolicy = { bucket: 'verification-proofs', maxBytes: 10 * 1024 * 1024,
-  mimeTypes: ['image/jpeg','image/png','application/pdf'] as readonly string[], signedSeconds: 60 };
 export type ApplicationState='pending'|'approved'|'rejected'|'expired'|'applicant-cancelled';
 export interface ApplicationDTO { application_id:string; eligibility:'current_student'|'incoming_student'; state:ApplicationState;
   submitted_at:string; expires_at:string; decided_at:string|null; reason:string|null; proof_uploaded:boolean; }
@@ -42,4 +41,14 @@ export async function beginApplication(client:SupabaseClient,eligibility:unknown
 }
 export async function cancelApplication(client:SupabaseClient,id:unknown) {
   await requireAccount(client); await verificationRPC(client,'cancel_my_verification',{p_application_id:applicationId(id)});
+}
+export async function finishUpload(client:SupabaseClient,id:unknown) {
+  await requireAccount(client); await verificationRPC(client,'finalize_my_verification',{p_application_id:applicationId(id)});
+}
+export async function reviewerProof(client:SupabaseClient,id:unknown,sign:(objectName:string)=>Promise<string>) {
+  await requireAccount(client);
+  const data=await verificationRPC(client,'authorize_verification_proof',{p_application_id:applicationId(id)}) as Record<string,unknown>;
+  if(!data||!uuid.test(String(data.object_name))||!proofPolicy.mimeTypes.includes(String(data.mime_type))) throw new AuthError('unavailable');
+  const signed_url=await sign(data.object_name as string);
+  return {signed_url,mime_type:data.mime_type as string,expires_in:proofPolicy.signedSeconds};
 }
