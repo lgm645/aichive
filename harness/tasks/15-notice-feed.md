@@ -39,15 +39,19 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: 3e60681ccd277f3a25c66659dd8bdb766a8d4a2d
-- Last verified commit SHA: 3e60681ccd277f3a25c66659dd8bdb766a8d4a2d (production app/provider/HTTP/browser/recovery/regressions; two integration-test refinements explicitly recorded in Evidence).
-- Last completed milestone: M7 actual Supabase/provider/fixture ingestion/concurrency (5 groups), production HTTP (3 groups), Edge (5 groups), scratch rollback/backup/restore-forward and repeat through 024 PASS; Auth provider 7 groups, verification 13 checks, Q&A provider 7/HTTP 5/browser 7 groups PASS. Opaque-ID and safeupdate failures repaired; no temporary diagnostics remain.
-- Partial milestone: none; M8 final full verification and exact code/final metadata CI remain.
-- Next exact action: Stop only the owned localhost:3100 production test server, run the locked safe full verification/audits and full-range security/scope review, push the code candidate and verify its exact CI; then final Task/Evidence metadata, exact final CI and fresh-context independent review handoff.
+- Last remote checkpoint SHA: f03473a7214794238ce865020b250279d84a0311
+- Last verified commit SHA: f03473a7214794238ce865020b250279d84a0311 (full local verification/security/scope review and exact code CI SUCCESS; actual provider/browser/recovery/baseline observations in Evidence).
+- Last completed milestone: M0-M8 implementation and code-candidate verification. Locked install, both zero-finding audits, typecheck, 105 tests over 33 files, production build, harness eight contracts/52 fixtures and full-range review PASS. Actual Supabase/ingestion/HTTP/Edge/recovery/Auth/verification/Q&A PASS; exact code CI SUCCESS at https://github.com/lgm645/aichive/actions/runs/37834105601.
+- Partial milestone: none in implementation. This separate final metadata snapshot is subject to its own exact-head CI gate before executor stop.
+- Next exact action: fresh-context independent review of Personalized Notice Feed Issue
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: M8 locked install, both audits, full typecheck/tests/build/harness/52 fixtures and full-range security/scope review; exact code/final metadata HEAD CI and final clean remote-state confirmation.
+- Checks still required: fresh-context independent review. The executor must confirm this metadata snapshot's resulting exact HEAD CI SUCCESS, local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked before stopping; the resulting SHA and run are recorded in GitHub Issue #15 and the final report, not invented inside this self-referential commit.
+
+## Review handoff
+
+Start from the authoritative remote branch head and Issue #15's final candidate/CI links. Compare the immutable base above to that head; read the contract, canonical policy, implementation and Evidence independently of implementation chat. Reproduce important acceptance/security checks and record findings. This is an implementation-complete candidate for review, not merged/released work. No PR was created, and Issue #15 stays open. The final metadata commit changes only this Task and Evidence; the exact final GitHub quality run must match its resulting full SHA. Owned test server/Supabase are stopped, with local DB backup retained. Follow the notice runbook to independently provision the isolated test environment.
 
 ## Implementation discoveries
 

@@ -73,3 +73,39 @@ M2 recorded 2026-10-09T03:13:27+09:00; subject 7bb0f86a4ca29f300511a2bf3de4099b2
 M0 contract/plan/evidence diff: `npm run check:harness` PASS, eight contracts and 52 deterministic boundary fixtures. Initial Markdown Evidence field failed the checker; corrected to its required relative-path format and recheck PASS. `npm ci --no-audit --no-fund` PASS, 80 locked packages installed under Node 24.11.1/npm 11.6.2. No dependency/lockfile change.
 
 M8 full verification/security review/exact code and final CI: NOT_RUN at this M7 checkpoint. No implementation-complete claim.
+
+## M8 final local verification
+
+```yaml
+recorded_at: 2026-10-09T04:47:12+09:00
+subject_commit: f03473a7214794238ce865020b250279d84a0311
+environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1; test concurrency 1
+check: locked full verification and full-range scope/security implementation review
+command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run typecheck; npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures; git diff --check origin/main...HEAD; frozen-file/hash and added-content scan; guarded actual security-catalog assertions
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12]
+observed: Locked install adds 80 packages with no dependency/lockfile change. Both full and production audits report total 0, all five severity categories 0. Typecheck PASS. All 33 discovered test files run: 105 PASS, 0 FAIL/cancelled/skipped/todo; seventeen new notice cases cover model/reads/feeds/catalog/requests/subscriptions/ingestion/route IDs. Production Next build PASS; all notice routes dynamic SSR. Both harness modes PASS eight contracts and all 52 named deterministic fixtures. Entire origin/main...HEAD diff check PASS; 58 scoped files, seven added forward migrations, 17 frozen main migrations/checksums unchanged, SPEC/PROJECT_STATE/workflows/lockfile untouched. Added-content credential-pattern scan PASS; no secrets/debug/raw logs staged. Reviewed every new notice production module/UI/SQL and minimal Auth/proxy/legacy ingestion/rendering diff: account-derived private RPCs, narrow DTOs, bounded SQL joins, state/withdrawal locks, no shared personal cache, no arbitrary network target/raw HTML, safe original links and exact KNU redirect retained. Final actual security catalog recheck PASS eleven RLS tables, zero anon/auth raw grants, zero nonempty definer search paths and zero client private-helper EXECUTE grants.
+evidence: Concise observed summaries; actual local/tracking/remote code SHA matches subject; fetched main and actual remote remain immutable d065f7a83572e24ea024159d10ab7da2e972d7cd
+limitations: Implementation review is not fresh-context independent review or production-scale load testing. Exact code CI and final metadata CI are separately required below. Inherited public refresh/runtime-DDL/robots limitations remain the canonical security-rule follow-up scope.
+```
+
+Owned production localhost:3100 server stopped before install/build, with process identity checked. Dedicated local Supabase stopped after fixture cleanup; its database backup volume is verified retained. Scratch databases/disposable Edge profiles were removed by guarded runners. No production access, upstream scraping, dependency update, PR, merge, Issue closure or deployment occurred.
+
+## Exact code CI and final metadata gate
+
+```yaml
+recorded_at: 2026-10-09T04:50:29+09:00
+subject_commit: f03473a7214794238ce865020b250279d84a0311
+environment: GitHub Actions ubuntu-latest; repository Node/npm pin; explicit memory DB; no production secrets/services/scraping
+check: exact code HEAD Harness quality
+command: GitHub workflow_dispatch of .github/workflows/ci.yml from feat/15-notice-feed; inspect run and full commit link
+result: PASS
+exit_code: null
+acceptance_criteria: [AC-12]
+observed: Harness quality run 38 reports Status Success; Harness, types, tests, build job succeeded in 2m 41s. The run's full commit link is exactly the subject SHA and branch is feat/15-notice-feed. Locked install/harness/typecheck/all tests/build are the unchanged quality workflow; operational collection workflow was not run. Local/tracking/actual remote match subject, ahead/behind 0/0 and worktree/index/untracked were clean before this final metadata-only diff.
+evidence: https://github.com/lgm645/aichive/actions/runs/37834105601
+limitations: GitHub provider status is observed; there is no locally measured CI shell exit code. Actual Supabase/browser/recovery evidence is local and separate from memory-only CI. Ubuntu runner image migration notice is informational.
+```
+
+This final record changes only Task/Evidence after the verified code SHA. It cannot contain its own resulting SHA or a future CI result. Before stopping, the executor pushes it, verifies its exact full HEAD CI SUCCESS and rechecks local/tracking/actual remote equality, clean worktree/empty index/untracked and ahead/behind 0/0. The actual final SHA and successful run are published in the open Issue #15 and executor final report, supplying durable shared-state confirmation without creating another unverified evidence commit. Next exact action is fresh-context independent review of Personalized Notice Feed Issue. No required implementation check is deferred; independent review/PR/merge/release are separate states.
