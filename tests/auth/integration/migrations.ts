@@ -105,7 +105,21 @@ async function run() {
     console.log("PASS real migration: pg_dump/pg_restore and forward recovery preserve every notice field, stable identity, reservation and RLS");
     // Later forward migrations remain ordered after the original 006 failure/retry
     // exercise; never stage 007 before an absent 006 in CLI migration tracking.
-    for (const file of files.filter(n => n > forward)) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile(`supabase/migrations/${file}`));
+    for (const file of files.filter(n => n > forward)) {
+      const canonical=await readFile(`supabase/migrations/${file}`,"utf8");
+      if(file==='202610080008_verification_model.sql'){
+        const versions=await db`select version from supabase_migrations.schema_migrations order by version`;
+        await writeFile(path.join(scratch,"supabase","migrations",file),canonical.replace(/commit;\s*$/,"select 1/0; commit;"));
+        migrate(names[0],false);
+        assert.deepEqual(await db`select version from supabase_migrations.schema_migrations order by version`,versions);
+        assert.equal((await db`select to_regclass('auth_private.verification_applications') table_id`)[0].table_id,null);
+        assert.deepEqual(await db`select * from notices`,noticeBefore);
+        assert.deepEqual(await db`select account_id,auth_user_id,lifecycle from auth_private.accounts order by account_id`,accountsBefore);
+        console.log("PASS real verification migration: deliberate 008 failure rolls back schema/version and preserves existing notices/account identity");
+      }
+      await writeFile(path.join(scratch,"supabase","migrations",file),canonical);
+      migrate(names[0]);
+    }
     migrate(names[0]); migrate(names[1]);
     assert.equal((await db`select version from supabase_migrations.schema_migrations`).length, files.length);
     assert.deepEqual(await restored`select * from notices`, noticeBefore);

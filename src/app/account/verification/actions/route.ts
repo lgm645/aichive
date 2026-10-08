@@ -4,7 +4,7 @@ import {sameOriginMutation} from '../../../../auth/validation';
 import {requireAccount} from '../../../../auth/account';
 import {AuthError} from '../../../../auth/public';
 import {verificationForm,validProofHeader} from '../../../../auth/verification-request';
-import {beginApplication,cancelApplication,finishUpload,decideApplication,revokeVerification,proofPolicy} from '../../../../auth/verification';
+import {beginApplication,cancelApplication,finishUpload,decideApplication,revokeVerification,proofPolicy,applicationId} from '../../../../auth/verification';
 
 export async function POST(request:NextRequest){
   const response=new NextResponse(null,{status:303});response.headers.set('Cache-Control','private, no-store, max-age=0');
@@ -30,7 +30,7 @@ export async function POST(request:NextRequest){
       const id=form.get('application_id');
       if(operation==='revoke') await revokeVerification(client,id,form.get('reason'));
       else await decideApplication(client,id,operation==='approve'?'approved':'rejected',operation==='approve'?'eligible':form.get('reason'),form.get('cohort'));
-      destination='/account/verification/reviewer?message=decided';
+      destination=`/account/verification/reviewer/${applicationId(id)}?message=decided`;
     }
   }catch(error){destination+='?message='+(error instanceof AuthError?error.code:'unavailable');}
   response.headers.set('Location',new URL(destination,origin).href);return response;

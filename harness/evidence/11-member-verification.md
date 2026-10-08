@@ -137,3 +137,23 @@ limitations: Compilation/model evidence only; actual new Next/Storage behavior i
 Initial full run: 56/58 passed, two old Unicode test assumptions failed (Windows CRLF embedded data comparison; assuming 007 remains newest forever). Normalized only the test comparison and selected exact 007 plus preceding versions; no old migration rewrite. Full rerun passed 58/58, including all original auth/notice tests.
 
 Server mutations verify current provider identity/current account and exact origin; bound actual streamed body before FormData parsing; reject unknown/duplicate/privilege fields; verify allowed MIME/magic header. Applicant upload uses user JWT and no upsert/cache retention; failure cancels reservation when possible. Preview uses local object URLs with cleanup. Reviewer proof frame is sandboxed with no-referrer and server rechecks capability/application before bounded signing. Existing account proxy covers every new route; no notice caching behavior changed.
+
+## M7 partial actual integration checkpoint
+
+```yaml
+recorded_at: 2026-10-08T11:37:50.7161701+09:00
+subject_commit: 9b06b79fa2547d05c29a1a735a1246bf03d8f116 plus uncommitted actual verification runner
+check: actual Auth/Next/PostgREST/PostgreSQL/Storage workflow
+command: npm run test:verification:local
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+observed: 13 actual groups passed: multipart user-JWT upload/finalize/status; duplicate/wrong/forged/origin denial; Storage ownership/read/update/delete/public/sign bypass denials; actual bucket size/DB MIME denial; reviewer SSR/sandbox and fixed <=60s sign; actual private-table grants; two concurrent HTTP reviews exactly one terminal event; Next reject/reapply/approve/revoke; Storage deletion/metadata/idempotent absent remove; aged expiry/pending withdrawal/stale JWT denial; decided withdrawal and 90-day applicant/actor unlink with archive preserved; concurrent claims/lease fencing/SKIP LOCKED; actual elapsed signed URL expiry.
+limitations: Synthetic random local fixtures only. Transient failure injected before actual remove, not a measured network outage. Aged 30/90-day DB fixtures verify thresholds, not elapsed 30/90-day wall time. Later 013/UI refinements require candidate rerun; browser UI still pending.
+```
+
+Initial new live suite passed eight groups then its aged proof fixture failed because separate requests made its deletion deadline slightly exceed the application; now uses the actual application expiry. Full corrected suite passed all 13. Initial old provider rerun failed while new 013 existed in files but was not yet applied; after observed local 013 apply, all seven provider groups passed. No keys/raw proof/URLs were logged.
+
+Actual `npm run test:auth:local -- migrations` PASS: PostgreSQL 17.11 pg_dump/pg_restore; CLI initial apply, failed 006 rollback/retry/repeat, backup/restore notice/account/reservation/RLS preservation, new deliberate 008 failure rollback of table/version preserving old notices/accounts, ordered 007-013 forwards, independent fair claims/expired lease/SKIP LOCKED and idempotent archive cleanup. Scratch DBs removed by guarded runner; populated stack never reset/restored. Existing provider suite PASS: seven actual Auth/mail/PKCE/login/PostgREST/RLS/recovery/withdrawal groups after 013 apply.
+
+Own inspection found late expiry/cancel trigger should preserve already-due deletion deadline rather than moving it to worker time. Corrected using additive 013 (008-012 remain immutable), with terminal deadline/upload immutability regression. Six focused tests, typecheck and revised production build passed. Decisions now redirect to application detail so approval's revoke foundation remains accessible, and detail labels current verification separately from historical application state.

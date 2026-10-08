@@ -28,10 +28,10 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: b2f2a439453cd4102fbafd3800e64cd5d747cbe1
+- Last remote checkpoint SHA: 9b06b79fa2547d05c29a1a735a1246bf03d8f116
 - Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
 - Last completed milestone: M6 applicant/reviewer UI and server routes; 58 tests across 19 files, typecheck/harness/build passed.
-- Next exact action: M7 actual local verification integration, recovery/concurrency/security and UI smoke; then M8 final checks.
+- Next exact action: Finish M7 browser/013 candidate integration rerun; M8 full checks, exact-head CI and clean review candidate.
 - Blockers: none; Storage-enabled dedicated local Supabase startup exit 0.
 - Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
 
@@ -43,3 +43,5 @@
 - 2026-10-08: Connected GitHub tool returned 404 for private repository; existing Git credential-backed REST access works. No credential values were printed or persisted. Default shell sandbox fails before execution with ACL helper error; authorized scoped commands run through escalation.
 
 Use the [workflow](../../docs/development/WORKFLOW.md).
+
+- 2026-10-08: M7 partial: actual workflow suite 13 groups passed on M6 implementation; real 008 failure/rollback/retry and existing Auth/provider regressions passed. Added forward 013 after own full-range inspection to preserve past expiry/cancel deadlines and enforce terminal proof immutability. Browser UI and final 013 workflow rerun outstanding.

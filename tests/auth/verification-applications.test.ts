@@ -39,6 +39,8 @@ test('Scheduled 30-day expiry is deterministic, idempotent, enqueues deletion an
     assert.equal((await f.db.query<{n:number}>('select public.expire_verification_applications() n')).rows[0].n,1);
     assert.equal((await f.db.query<{n:number}>('select public.expire_verification_applications() n')).rows[0].n,0);
     assert.equal((await f.db.query<{state:string}>('select state from auth_private.verification_applications')).rows[0].state,'expired');
+    assert.equal((await f.db.query<{ok:boolean}>('select p.delete_by<=a.expires_at ok from auth_private.verification_proofs p join auth_private.verification_applications a using(application_id)')).rows[0].ok,true);
+    await assert.rejects(f.db.query("update auth_private.verification_proofs set delete_by=now()+interval '1 day' where application_id=$1",[a]),/cannot be extended/);
     assert.equal((await f.db.query<{state:string}>('select state from auth_private.member_verifications')).rows[0].state,'unverified');
     await f.asUser(userA,tx=>tx.query("select public.create_my_verification('current_student','image/png',10)"));
   }finally{await f.db.close();}

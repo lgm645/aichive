@@ -10,5 +10,6 @@
   "202610080009_verification_applications.sql": "1d4689b19ce2c75b51136d4449ed96f656b87ff3d3a79fa513e3914306ff4133",
   "202610080010_verification_storage.sql": "81b9de5214882b188b2d3f72eaf6497e33bab040de3ff01fffa5d8d762993dad",
   "202610080011_verification_review.sql": "af7f21c75030dd7b16fde264bd627d2a82f79d0c9f9a0bd9fd67d92cda288c31",
-  "202610080012_verification_maintenance.sql": "6d5af50353b30e9424e1191b31b480906de97a4bbc40b788e963a753deb0abd7"
+  "202610080012_verification_maintenance.sql": "6d5af50353b30e9424e1191b31b480906de97a4bbc40b788e963a753deb0abd7",
+  "202610080013_verification_deadline_guards.sql": "48c41beedea985299aa60dd3732c56b0bd922c44713530dda615bbdfc98258e5"
 }

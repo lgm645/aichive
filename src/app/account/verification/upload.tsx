@@ -7,7 +7,7 @@ export function ProofUpload(){
   return <form action='/account/verification/actions' method='post' encType='multipart/form-data'>
     <input type='hidden' name='operation' value='submit'/>
     <label>구성원 유형<select name='eligibility' required><option value='current_student'>현재 인공지능전공 재학생</option><option value='incoming_student'>입학·등록이 확인된 인공지능전공 신입생</option></select></label>
-    <p>본인과 인공지능전공 소속, 재학 또는 입학·등록 사실을 확인할 수 있는 자료를 제출해 주세요. 신입생은 학생증이 없어도 신청할 수 있습니다. 불필요한 실명 외 정보·전체 학번·주소 등은 가려 주세요.</p>
+    <p>본인과 인공지능전공 소속, 재학 또는 입학·등록 사실을 확인할 수 있는 자료를 제출해 주세요. 신입생은 학생증이 없어도 신청할 수 있습니다. 심사에 불필요한 개인정보·전체 학번·주소 등은 가려 주세요.</p>
     <label>증빙 파일<input type='file' name='proof' accept={proofPolicy.mimeTypes.join(',')} required onChange={e=>setFile(e.target.files?.[0]??null)}/></label>
     <small>JPEG·PNG·PDF, 최대 10 MiB. 제출 후 원본은 다시 다운로드할 수 없습니다. 지정 검토자만 심사하며 정해진 기한에 삭제됩니다.</small>
     {preview&&file?.type.startsWith('image/')&&<img src={preview} alt='제출 전 증빙 미리보기' style={{maxWidth:'100%',maxHeight:320,objectFit:'contain'}}/>}
