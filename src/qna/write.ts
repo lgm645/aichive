@@ -2,6 +2,7 @@ import { communityAccess, type CommunityClient } from "../auth/community";
 import { QnaError } from "./public";
 import { qnaRPC, type QnaClient } from "./read";
 import { categoryValue, normalizedText, publicId } from "./validation";
+import { validEvidenceBytes, type EvidenceImage, type EvidenceStorage } from "./evidence";
 
 export interface QnaLimits { title_max: number; body_max: number; }
 export async function qnaLimits(client: QnaClient): Promise<QnaLimits> {
@@ -28,4 +29,33 @@ export async function createQuestion(client: CommunityClient, input: unknown): P
   const id = await qnaRPC(client, "create_qna_question", { p_title: normalizedText(value.title, limits.title_max, true),
     p_body: normalizedText(value.body, limits.body_max), p_category: categoryValue(value.category) });
   return publicId(id);
+}
+
+export async function createAnswer(client: CommunityClient, input: unknown, image?: EvidenceImage, storage?: EvidenceStorage): Promise<string> {
+  await requireWriter(client);
+  const value = payload(input, ["question_id", "body", "answer_type", "source_description", "experience_period"]), limits = await qnaLimits(client);
+  const p_question_id = publicId(value.question_id), p_body = normalizedText(value.body, limits.body_max);
+  if (typeof value.answer_type !== "string" || !["official", "experience", "opinion"].includes(value.answer_type)) throw new QnaError("invalid_input");
+  const optional = (v: unknown, max: number) => v === undefined || v === null || v === "" ? null : normalizedText(v, max, true);
+  const p_source_description = optional(value.source_description, 300), p_experience_period = optional(value.experience_period, 80);
+  const p_answer_type = value.answer_type;
+  if ((p_answer_type === "official" && (!p_source_description || p_experience_period || !image || !validEvidenceBytes(image.bytes, image.mimeType)))
+    || (p_answer_type === "experience" && (!p_experience_period || p_source_description || image))
+    || (p_answer_type === "opinion" && (p_source_description || p_experience_period || image))) throw new QnaError("invalid_input");
+  let slot: string | null = null;
+  try {
+    if (image) {
+      if (!storage) throw new QnaError("unavailable");
+      slot = publicId(await qnaRPC(client, "begin_qna_evidence", { p_question_id, p_mime_type: image.mimeType, p_byte_size: image.bytes.byteLength }));
+      await storage.put(slot, image);
+    }
+    return publicId(await qnaRPC(client, "create_qna_answer", { p_question_id, p_body, p_answer_type, p_source_description, p_experience_period, p_evidence_upload_id: slot }));
+  } catch (error) {
+    // Locking abandonment races safely with attachment; attached objects survive.
+    if (slot && storage) {
+      const abandoned = await qnaRPC(client, "abandon_qna_evidence", { p_upload_id: slot }).catch(() => false);
+      if (abandoned === true) await storage.removeUnpublished(slot).catch(() => undefined);
+    }
+    throw error;
+  }
 }

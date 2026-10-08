@@ -1,4 +1,5 @@
 import { QnaError } from "./public";
+import { evidencePolicy } from "./evidence";
 
 export const formMaxBytes = 256 * 1024;
 export async function boundedBody(request: Request, maximum: number): Promise<Uint8Array> {
@@ -20,15 +21,26 @@ export async function boundedBody(request: Request, maximum: number): Promise<Ui
   return bytes;
 }
 export async function qnaForm(request: Request) {
-  if (request.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/x-www-form-urlencoded") throw new QnaError("invalid_input");
-  let form: URLSearchParams;
+  const contentType = request.headers.get("content-type") ?? "", mime = contentType.split(";", 1)[0].trim();
+  let form: URLSearchParams | FormData;
   try {
-    const raw = new TextDecoder("utf-8", { fatal: true }).decode(await boundedBody(request, formMaxBytes));
-    // URLSearchParams alone silently repairs malformed percent-encoded UTF-8.
-    decodeURIComponent(raw.replace(/\+/g, " "));
-    form = new URLSearchParams(raw);
+    if (mime === "application/x-www-form-urlencoded") {
+      const raw = new TextDecoder("utf-8", { fatal: true }).decode(await boundedBody(request, formMaxBytes));
+      // URLSearchParams alone silently repairs malformed percent-encoded UTF-8.
+      decodeURIComponent(raw.replace(/\+/g, " "));
+      form = new URLSearchParams(raw);
+    } else if (mime === "multipart/form-data") {
+      const bytes = await boundedBody(request, evidencePolicy.maxBytes + formMaxBytes);
+      form = await new Response(bytes as BodyInit, { headers: { "content-type": contentType } }).formData();
+    } else throw new QnaError("invalid_input");
   } catch { throw new QnaError("invalid_input"); }
-  if (form.get("operation") !== "question") throw new QnaError("invalid_input");
-  for (const field of form.keys()) if (!["operation", "title", "body", "category"].includes(field) || form.getAll(field).length !== 1) throw new QnaError("invalid_input");
+  const operation = form.get("operation"), fields = operation === "question" ? ["operation", "title", "body", "category"]
+    : operation === "answer" ? ["operation", "question_id", "body", "answer_type", "source_description", "experience_period", "evidence"] : null;
+  if (!fields) throw new QnaError("invalid_input");
+  const required = operation === "question" ? ["title", "body", "category"] : ["question_id", "body", "answer_type"];
+  if (required.some(field => !form.has(field))) throw new QnaError("invalid_input");
+  for (const field of form.keys()) {
+    if (!fields.includes(field) || form.getAll(field).length !== 1 || (field !== "evidence" && typeof form.get(field) !== "string")) throw new QnaError("invalid_input");
+  }
   return form;
 }

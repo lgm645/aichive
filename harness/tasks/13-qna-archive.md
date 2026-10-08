@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: e9c179814518a32e74d0f23a63f8c1a0e867b5a5 (M2 confirmed).
+- Last remote checkpoint SHA: 4a412416fd9b71d24c7304a1dadc0f1202e675d3 (M3 confirmed).
 - Last verified commit SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (merged baseline equality/cleanliness and exact main quality CI; not a new local verification run).
-- Last completed milestone: M3 Auth public community gate, configurable text limits, trusted question service/RPC, atomic direct-RPC rate protection and bounded strict form parsing; three focused writer/request tests PASS.
-- Next exact action: Implement M4 typed multi-answer RPC/service and D-08 official evidence upload/read boundary; test same-author/self answers and Storage/identity bypass denial.
+- Last completed milestone: M4 all three typed answers, multiple/self answers, D-08 official image/source workflow, private unpublished evidence/public linked image reads and denied raw Storage mutation; six focused answer/question/request tests PASS.
+- Next exact action: Verify M5 publication-triggered archive retention, historical nickname reservation and provider cleanup/withdrawal/revocation preservation; add focused regression.
 - Blockers: none.
-- Checks still required: M4-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
+- Checks still required: M5-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
 
 ## Implementation discoveries
 

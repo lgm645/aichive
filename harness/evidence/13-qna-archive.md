@@ -50,3 +50,13 @@ check: actual memory DB writer matrix, strict service/current identity and bound
 command: node --import tsx --test tests/qna/write.test.ts
 observed: Three tests passed, exit 0. Guest/unconfirmed/unverified/revoked/restricted/withdrawn and unverified admin denied by DB. Verified normalized create succeeds, wrong/oversized/empty/control/category inputs deny, extra identity overload absent, rate window denied fourth rapid question and allowed after aged local window. Service checked provider getUser and current backend access; client Auth metadata never authorizes; unknown author/cohort/time fields rejected. Bounded decoder rejects duplicates/unknown fields/invalid percent UTF-8/JSON/oversize; composed Korean/emoji safe plain text preserved.
 limitations: Service/DB foundation only; actual Next route/UI/provider/browser acceptance remains M6/M7. Technical limits configurable in protected settings; not account restrictions or content count limits.
+
+## M4 typed multi-answer/evidence foundation
+
+recorded_at: 2026-10-08T21:04:09+09:00
+subject_commit: 4a412416fd9b71d24c7304a1dadc0f1202e675d3 plus pending 017/answer service/evidence adapter/form/tests/hash diff
+result: PASS
+check: multi-answer and official evidence model/security boundary
+command: node --import tsx --test --test-concurrency=1 tests/qna/answers.test.ts tests/qna/write.test.ts; focused schema/read/migration regression; npm run typecheck
+observed: Six answer/question/request tests passed, exit 0. Multiple same-user/self answers and experience period accepted. Wrong parent/type/missing or other-user evidence denied. Unpublished random image slot unreadable; attached official evidence readable as guest, while direct upload/update/delete denied. Attached slot cannot be abandoned/reused. Server validates PNG/JPEG MIME/magic/5 MiB and never accepts client path/author; compensation deletes only a successfully abandoned unpublished slot, preserving a racing attachment. Required source description/experience period enforced in DB and service. Platform adapter depends only on platform policy/config; feature imports flow toward platform.
+limitations: Magic/type/size checks are not a full image parser. Actual decoded browser image and live Storage/RPC concurrency remain M7; no arbitrary PDF/SVG/HTML attachments.
