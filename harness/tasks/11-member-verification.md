@@ -21,6 +21,7 @@
   - AC-8: Full required checks, actual test/fixture counts, exact-head CI, concise commit-specific evidence, clean local/tracking/actual remote checkpoint. Next action is fresh-context independent review.
 - Required verification: Node 24.11.1/npm 11.6.2; npm ci --no-audit --no-fund; npm audit --json and npm audit --omit=dev --json; npm run typecheck; npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures; git diff --check origin/main...HEAD; dedicated loopback local Supabase integration. Ordinary checks use DB_DRIVER=pglite/PGLITE_DATA=memory://, unset DATABASE_URL and NEXT_TELEMETRY_DISABLED=1; no scraping.
 - Approval boundaries: actual eligibility/product-right ambiguity, scope/architecture expansion, production access; required ambiguity resolved above. Technical security defaults are adjustable implementation decisions, not new SPEC policy.
+- Explicit human exceptions 2026-10-08: update Next.js 16.3.6 to exactly 16.3.8 and its matching bundled dependencies for security only; remove only the final blank line from this Issue's pushed 008 and update its checksum. SQL content and 001-007 remain immutable.
 - ExecPlan: [plan](../../docs/exec-plans/11-member-verification.md)
 - Evidence: ../evidence/11-member-verification.md
 
@@ -28,12 +29,12 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: 9b06b79fa2547d05c29a1a735a1246bf03d8f116
-- Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
-- Last completed milestone: M6 applicant/reviewer UI and server routes; 58 tests across 19 files, typecheck/harness/build passed.
-- Next exact action: Finish M7 browser/013 candidate integration rerun; M8 full checks, exact-head CI and clean review candidate.
-- Blockers: none; Storage-enabled dedicated local Supabase startup exit 0.
-- Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
+- Last remote checkpoint SHA: 398a488c908a0edc8165321a6263f00d77d34b25
+- Last verified commit SHA: 398a488c908a0edc8165321a6263f00d77d34b25 (behavior/model tests; approved audit/whitespace fixes and final browser repair are in the pending diff)
+- Last completed milestone: M7 actual Supabase/Storage/concurrency/cleanup and browser workflows; M8 local full checks passed on approved repair diff.
+- Next exact action: M8 confirm pushed implementation SHA CI, record result, create final documentation checkpoint and confirm its exact HEAD CI.
+- Blockers: none; all required local checks and actual integration passed.
+- Checks still required: exact pushed-head Harness quality CI and final clean local/tracking/actual remote checkpoint; independent review is the subsequent action.
 
 ## Implementation discoveries
 
@@ -45,3 +46,4 @@
 Use the [workflow](../../docs/development/WORKFLOW.md).
 
 - 2026-10-08: M7 partial: actual workflow suite 13 groups passed on M6 implementation; real 008 failure/rollback/retry and existing Auth/provider regressions passed. Added forward 013 after own full-range inspection to preserve past expiry/cancel deadlines and enforce terminal proof immutability. Browser UI and final 013 workflow rerun outstanding.
+- 2026-10-08: M7 completed after 013 and approved Next.js patch. Final live verification 13 groups, provider 7, HTTP 4 and browser 8 passed; all 58 model/unit tests and 52 harness fixtures passed. Browser failure was separate-renderer instrumentation, corrected without sandbox relaxation. See Evidence for failures/approvals and exact observations.

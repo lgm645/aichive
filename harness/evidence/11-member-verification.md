@@ -157,3 +157,41 @@ Initial new live suite passed eight groups then its aged proof fixture failed be
 Actual `npm run test:auth:local -- migrations` PASS: PostgreSQL 17.11 pg_dump/pg_restore; CLI initial apply, failed 006 rollback/retry/repeat, backup/restore notice/account/reservation/RLS preservation, new deliberate 008 failure rollback of table/version preserving old notices/accounts, ordered 007-013 forwards, independent fair claims/expired lease/SKIP LOCKED and idempotent archive cleanup. Scratch DBs removed by guarded runner; populated stack never reset/restored. Existing provider suite PASS: seven actual Auth/mail/PKCE/login/PostgREST/RLS/recovery/withdrawal groups after 013 apply.
 
 Own inspection found late expiry/cancel trigger should preserve already-due deletion deadline rather than moving it to worker time. Corrected using additive 013 (008-012 remain immutable), with terminal deadline/upload immutability regression. Six focused tests, typecheck and revised production build passed. Decisions now redirect to application detail so approval's revoke foundation remains accessible, and detail labels current verification separately from historical application state.
+
+## M7/M8 failures and authorized repairs
+
+On candidate 398a488c908a0edc8165321a6263f00d77d34b25, both full/production audits returned FAIL (exit 1): Next.js 16.3.6 had one high dependency result containing six advisories of mixed severity. The complete range whitespace check returned FAIL (exit 2) solely for 008's extra final empty line. Human explicitly approved only Next.js 16.3.8 security patch and deletion of that one empty line plus its checksum. Next.js is now exact 16.3.8; lockfile changes are only Next and matching env/SWC bundles. SQL semantics and original 001-007 are unchanged; no pushed commit was amended/rebased.
+
+Initial real browser verification reached local preview, native upload, pending UI and reviewer detail, then returned FAIL (exit 1) because the parent frame tree contained no signed frame. A second attempt with same-origin sandbox permission still failed. A synthetic diagnostic observed parent child-frame count 0, isolated iframe count 1, signed Storage frame present, and no parent error frame. The actual frame was isolated in Chromium's separate renderer; the test now follows that renderer and asserts decoded image dimensions. Restored the complete original sandbox; no permission relaxation remains. Diagnostic source/profile and generated users/proofs were removed, and no URLs/tokens/raw proof were logged.
+
+```yaml
+recorded_at: 2026-10-08T15:16:39+09:00
+subject_commit: 398a488c908a0edc8165321a6263f00d77d34b25 plus uncommitted approved Next/008 fixes and browser test repair
+environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; TEST_CONCURRENCY=1; Next.js 16.3.8
+check: clean installation, dependency audits and whole ordinary verification
+command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run verify; npm run check:harness -- --fixtures; git diff --check origin/main
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-7, AC-8]
+observed: Clean install added 80 packages. Both audits returned 0 vulnerabilities. Harness passed 6 task contracts and 52 fixtures; typecheck passed; all 58 tests in 19 files passed, 0 failed/skipped; production build passed on 16.3.8. Whitespace check includes the complete feature range and working diff. Immutable SPEC and 001-007 have no diff. After restoring the complete original iframe sandbox, affected typecheck/build were rerun and passed.
+limitations: The full ordinary run preceded the final browser instrumentation repair; model tests were unchanged. Exact final pushed-head Linux CI remains separately required. This does not establish production scheduling/deployment.
+```
+
+Actual provider regression rerun PASS (7 groups) with 16.3.8; actual CLI repeat PASS (exit 0), ledger unchanged and equal to all 13 canonical versions, 0 newly applied versions. Earlier full scratch rollback/restore/concurrency evidence remains applicable: the only SQL edit since then is the explicitly approved trailing empty line in 008.
+
+## M7 complete actual integration
+
+```yaml
+recorded_at: 2026-10-08T06:19:23Z
+subject_commit: 398a488c908a0edc8165321a6263f00d77d34b25 plus uncommitted approved Next/008 patch and corrected isolated-renderer browser test
+environment: dedicated loopback Supabase 2.120.0; Docker Linux 29.8.2; actual PostgreSQL 17.11/Auth/PostgREST/private Storage/Mailpit; production Next.js 16.3.8; disposable Edge 154.0.4258.62
+check: actual final candidate workflows and regression
+command: npm run test:verification:local; npm run test:auth:local -- browser; npm run test:auth:local -- http; npm run test:auth:local -- provider; guarded pinnedCli migration up --local with ledger comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+observed: Verification 13 groups, browser 8 groups (including new verification workflow), HTTP 4 groups and provider 7 groups passed. Full original sandbox image actually decoded in the isolated renderer. Browser verified preview/native multipart/pending/reviewer queue/proof/approve/revoke and revoked no-reapply UI; stale-cookie withdrawal and other user access remain correct. Real server-issued 60-second signed URL expired and was denied after elapsed time. CLI repeat ledger exactly equals canonical 13 versions with 0 new versions; synthetic users/proofs/contexts removed by runners.
+limitations: Only synthetic local fixtures; browser proof-rendering case uses PNG. Thirty/ninety-day thresholds use aged DB fixtures; transient failure is injected before actual Storage remove. Hosted deployment/scheduling and fresh-context independent review are NOT_RUN by explicit scope and next-action instruction.
+```
+
+Own complete-range review: acceptance criteria map to the model/live evidence above; only scoped auth/UI/platform/new SQL/tests/scripts/runbook/task/evidence/plan/dependency patches changed. Existing SPEC, migrations 001-007, notice schema/scrapers/feed/cooldown and production remain unchanged. No raw proof, generated key, permanent signed URL or full raw log is tracked. This is executor inspection; independent review is still required.

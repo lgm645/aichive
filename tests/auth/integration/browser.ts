@@ -177,7 +177,30 @@ async function run() {
     await b.navigate(`${target.origin}/account/verification/reviewer`);await b.wait(`document.body.innerText.includes(${JSON.stringify(nickname)})`);
     await b.navigate(`${target.origin}/account/verification/reviewer/${application}`);
     assert.equal(await b.evaluate("document.querySelector('iframe').getAttribute('sandbox')"),'');
-    for(let n=0;n<80;n++){const frames=await connection.call('Page.getFrameTree',{},b.sessionId);if(JSON.stringify(frames).includes('/storage/v1/object/sign/'))break;await delay(100);if(n===79)throw Error('Signed proof frame not loaded');}
+    const proofName=(await sql`select object_name from auth_private.verification_proofs where application_id=${application}`)[0].object_name;
+    const expectedProof=(url:string)=>{try{const value=new URL(url);return value.origin===target.url&&value.pathname===`/storage/v1/object/sign/verification-proofs/${proofName}`;}catch{return false;}};
+    let rendered=false;
+    for(let n=0;n<80;n++){
+      const frames=await connection.call('Page.getFrameTree',{},b.sessionId);
+      const findFrame=(tree:any):any=>expectedProof(tree.frame.url)?tree.frame:(tree.childFrames??[]).map(findFrame).find(Boolean);
+      const frame=findFrame(frames.frameTree);
+      let proofSession=b.sessionId,contextId:number|undefined;
+      if(frame){
+        contextId=(await connection.call('Page.createIsolatedWorld',{frameId:frame.id,worldName:'verification-proof-check'},b.sessionId)).executionContextId;
+      }else{
+        // Chromium can isolate cross-site frames in their own renderer targets;
+        // these are absent from the parent's Page.getFrameTree response.
+        const targets=await connection.call('Target.getTargets');
+        const child=targets.targetInfos.find((t:any)=>t.browserContextId===b.browserContextId&&t.type==='iframe'&&expectedProof(t.url));
+        if(!child){await delay(100);continue;}
+        proofSession=(await connection.call('Target.attachToTarget',{targetId:child.targetId,flatten:true})).sessionId;
+      }
+      const result=await connection.call('Runtime.evaluate',{expression:"document.contentType==='image/png' && document.images.length===1 && document.images[0].naturalWidth>0",returnByValue:true,...(contextId?{contextId}: {})},proofSession);
+      if(proofSession!==b.sessionId)await connection.call('Target.detachFromTarget',{sessionId:proofSession});
+      if(result.result?.value===true){rendered=true;break;}
+      await delay(100);
+    }
+    assert.ok(rendered,'Signed synthetic proof image must actually render');
     await b.submit('approve',{cohort:'26'});await b.wait("!!document.querySelector('[value=revoke]')");
     await a.navigate(`${target.origin}/account/verification`);await a.wait("document.body.innerText.includes('현재 회원 인증: 인증됨')");
     await b.submit('revoke',{reason:'wrong_approval'});await b.wait("document.body.innerText.includes('현재 회원 인증 취소됨')");

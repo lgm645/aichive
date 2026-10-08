@@ -72,7 +72,7 @@ async function run(){
     for(const b of [ordinary,u,guest])assert.equal((await b.request('/account/verification/proof/'+a.application_id)).status,403);
     await assert.rejects(reviewerApplications(ordinary.sdk));await assert.rejects(decideApplication(ordinary.sdk,a.application_id,'approved','eligible',26));
     const queue=await (await r.request('/account/verification/reviewer')).text();assert.match(queue,new RegExp(`v0_${tag}`));
-    const detail=await (await r.request('/account/verification/reviewer/'+a.application_id)).text();assert.match(detail,/sandbox=""/);assert.doesNotMatch(detail,/token=|storage\/v1\/object\/sign|service_role/);
+    const detail=await (await r.request('/account/verification/reviewer/'+a.application_id)).text();assert.match(detail,/sandbox=""/);assert.doesNotMatch(detail,/allow-scripts|token=|storage\/v1\/object\/sign|service_role/);
     const own=await (await u.request('/account/verification')).text();assert.doesNotMatch(own,new RegExp(a.object_name));
     const access=await r.request('/account/verification/proof/'+a.application_id);assert.equal(access.status,302);const signed=access.headers.get('location')!;
     const viewed=await fetch(signed);assert.equal(viewed.status,200);assert.deepEqual(Buffer.from(await viewed.arrayBuffer()),png);const issuedAt=Date.now();

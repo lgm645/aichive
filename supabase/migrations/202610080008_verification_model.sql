@@ -100,4 +100,3 @@ create trigger verification_application_transition before update on auth_private
 revoke all on function auth_private.verification_immutable_transition() from public,anon,authenticated;
 
 commit;
-

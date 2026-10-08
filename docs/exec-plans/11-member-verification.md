@@ -29,3 +29,9 @@ Each milestone uses relevant observed tests, scoped commit/push and remote SHA c
 ## Recovery and boundaries
 
 SQL versions are additive and transactional where appropriate. Failure aborts without silent collision cleanup; CLI skips recorded versions on retry. Disable feature routes or forward-fix after deployment; no destructive down migration. Preserve existing Auth/notices and stable identity. Local scratch restore targets randomly generated fixture DBs only. No production access/deployment/scheduler configuration in scope. Required human revoked-reapplication choice is recorded in Task; other actual policy ambiguities stop dependent work. Technical implementation can proceed without additional approvals within the approved scope.
+
+## Implementation discoveries
+
+Actual PostgreSQL deferred triggers execute after the RPC's definer context has returned; the approved-state consistency trigger therefore uses its own narrow definer context and empty search path. Late expiry/cancellation preserves earlier deletion deadlines through additive 013. Withdrawn reviewer linkage is purged as well as applicant linkage; failing proof jobs retain only random references after the 90-day history boundary.
+
+Real browser testing exposed that Chromium isolates the cross-site proof frame in a separate renderer target, absent from the parent's frame tree. The integration test must inspect that target and verify the synthetic image actually renders; frame markup alone does not prove viewing. Keep the complete iframe sandbox. Human-approved exceptions are limited to Next.js 16.3.8 security patch and one trailing empty line in 008; record results in Evidence and preserve all prior SQL semantics.
