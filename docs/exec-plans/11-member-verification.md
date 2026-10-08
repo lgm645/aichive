@@ -1,0 +1,31 @@
+# Member Verification execution plan
+
+Purpose: implement [Task #11](../../harness/tasks/11-member-verification.md) on the independently confirmed merged Auth baseline. The Task owns acceptance and checkpoint; [Evidence](../../harness/evidence/11-member-verification.md) owns observed checks.
+
+## Verified map and approach
+
+`src/auth/account.ts` provides verifiedUser/requireAccount; Next pageAuth/routeAuth composes user JWT clients. Private accounts/member_verifications/account_capabilities and existing cleanup jobs live under auth_private. 001-007 are immutable. Auth withdrawal locks the stable account and denies access before provider cleanup. Fair claims in 006 prioritize never/least recently attempted jobs and SKIP LOCKED. Reuse these boundaries within auth rather than inventing a new global role or DB driver.
+
+Add normalized private applications, proof reference/cleanup state and minimal events. RPCs return explicit minimal JSON DTOs instead of exposing private tables. Lock the account before the application for applicant/reviewer/withdrawal operations; state changes and member verification/deadlines/audit commit together. A partial unique index forbids concurrent pending applications. State/immutable-link/deadline checks are in PostgreSQL. Existing restricted state is independent, without new automatic restrictions.
+
+Upload reservations precede object writes, expire quickly, and provide only random identifiers required for upload. Storage INSERT checks current ownership/reservation and prohibits overwrites; no applicant SELECT. Submitted proof viewing passes verified server identity and a current capability RPC before a narrow server-only signing adapter. Deny direct authenticated SELECT/signing so callers cannot choose arbitrarily long signed lifetimes. Actual reviewer reads use bounded signed access. Do not store signed URLs. MIME/size/sign TTL/retry/batch are documented adjustable technical defaults.
+
+Unfinished reservations also receive cleanup deadlines; handle upload/cleanup races so late writes cannot orphan proof. Storage absence is safe idempotent success; durable claim tokens prevent stale worker acknowledgement. Due-time/backoff plus least-attempted ordering and SKIP LOCKED prevent failed jobs hiding new work. Expiry, proof cleanup and withdrawn history de-identification run from an operator-invoked worker, independently of UI visits. Preserve decided deadlines on withdrawal. Audit cleanup covers both applicant and actor linkage; never cascade-delete archive account/profile attribution.
+
+## Ordered milestones
+
+1. M0: actual GitHub merge/Issue/main CI/tree preflight; actual Issue and branch; Task/Evidence/plan; harness check; commit/push/remote confirmation.
+2. M1: transactional forward model/capability/RLS/grants and constraints. Model migration failure/retry and immutable 001-007 checksum verification.
+3. M2: create/minimal status/cancel/expiry RPCs, application transition tests and revoked reapplication denial.
+4. M3: private reproducible bucket, controlled upload slots, MIME/size checks, bounded reviewer access and DTO privacy tests.
+5. M4: reviewer queue/detail/approve/reject, competing decision guards and actual independent HTTP concurrency.
+6. M5: claim/retry/complete maintenance, withdrawal hook, revoke and <=90-day de-identification. Regression for starvation, absent object, crash and existing decision deadline preservation.
+7. M6: scoped applicant/reviewer UI and same-origin server mutation routes. Proxy private/no-store and current-account gates apply to the new routes.
+8. M7: dedicated local PostgreSQL/Auth/PostgREST plus actual Storage enabled; synthetic users/capabilities only. Test actual upload/read/overwrite/delete/sign expiry, concurrent review, expiry/deletion/withdrawal/revoke, migration repeat/recovery. Clean only generated fixtures.
+9. M8: full Task verification commands and dependency audits; evidence/counts; review own complete range; clean final remote checkpoint and exact HEAD CI. Stop with next action fresh-context independent review; no PR.
+
+Each milestone uses relevant observed tests, scoped commit/push and remote SHA confirmation; checkpoint is not handoff. Ordinary full checks use safe memory notice DB. Real integration opts into the guarded repository local stack; administrative keys stay in memory and never in browser or tracked files.
+
+## Recovery and boundaries
+
+SQL versions are additive and transactional where appropriate. Failure aborts without silent collision cleanup; CLI skips recorded versions on retry. Disable feature routes or forward-fix after deployment; no destructive down migration. Preserve existing Auth/notices and stable identity. Local scratch restore targets randomly generated fixture DBs only. No production access/deployment/scheduler configuration in scope. Required human revoked-reapplication choice is recorded in Task; other actual policy ambiguities stop dependent work. Technical implementation can proceed without additional approvals within the approved scope.

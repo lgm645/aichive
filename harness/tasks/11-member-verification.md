@@ -1,0 +1,46 @@
+# Task #11: Member Verification workflow
+
+## Contract
+
+- Issue: https://github.com/lgm645/aichive/issues/11
+- Product requirement/decision: [SPEC](../../docs/product/SPEC.md) D-04/D-05/D-06/D-17; human implementation request. Human decision 2026-10-08: revoked members cannot reapply in MVP; revoke does not automatically restrict other account activity. SPEC is immutable in this task.
+- Outcome: Eligible members submit private temporary proof; designated human reviewers decide atomically; scheduled cleanup enforces expiry/privacy without destroying archive identity.
+- Base commit: afa896ad81ea1d5a2fe9af5e7e892a7f25618467
+- Dependencies: merged Issue #9 / PR #10; existing Supabase Auth/SSR, stable account and capability model.
+- Allowed modification areas: src/auth, src/platform/auth, scoped src/app verification routes/UI/navigation and proxy; supabase forward migrations/config/runbook; tests/auth fixtures and verification tests/integration; package scripts only when necessary; this Task/Evidence/ExecPlan.
+- Forbidden modification areas: docs/product/SPEC.md; existing pushed migrations 001-007; notice schemas/scrapers/feed behavior; production/notice_all infrastructure or credentials; unrelated dependencies/design.
+- Non-goals: Q&A/subscriptions/timetable, general admin management, OCR/AI decisions, production scheduler/deployment; PR creation/merge/deploy expressly prohibited for this session.
+- Acceptance criteria:
+  - AC-1: Separate current verification/application/restriction/capability/lifecycle axes; immutable ownership; one pending application; eligible unverified applicants only, revoked reapplication denied; cancellation/expiry/rejected reapplication work.
+  - AC-2: Reproducible private bucket and random paths; applicant insert without raw read/update/delete; cross-user/anonymous/admin/bypass denied; only active reviewer obtains short-lived proof access; safe configurable type/size limits.
+  - AC-3: Reviewer-only queue/detail/decisions; atomic approve plus verified state and reject plus notice/deadline; exactly one concurrent decision; wrong/stale/forged identities denied by server and DB.
+  - AC-4: Pending expires after 30 days; decided proof deleted within 7 days; cancel/pending withdrawal immediate target; decided withdrawal preserves deadline. Fair idempotent retry/crash recovery and observable runnable maintenance worker independent of visits.
+  - AC-5: Reviewer revoke changes verification only; withdrawal prevents review and preserves archive/nickname attribution. Minimum audit has no proof/PII/permanent URL; withdrawal-linked verification history deleted or de-identified within 90 days, including withdrawn reviewer linkage.
+  - AC-6: Minimal applicant/reviewer/public responses and authenticated applicant/reviewer UI; current-account/server identity gate reused; no client-controlled privilege or stored signed URL.
+  - AC-7: Forward migrations preserve existing data, constraints/RLS/grants and safe rollback/recovery; actual local Auth/PostgREST/PostgreSQL/Storage/concurrency/cleanup negative tests observed.
+  - AC-8: Full required checks, actual test/fixture counts, exact-head CI, concise commit-specific evidence, clean local/tracking/actual remote checkpoint. Next action is fresh-context independent review.
+- Required verification: Node 24.11.1/npm 11.6.2; npm ci --no-audit --no-fund; npm audit --json and npm audit --omit=dev --json; npm run typecheck; npm test; npm run build; npm run check:harness; npm run check:harness -- --fixtures; git diff --check origin/main...HEAD; dedicated loopback local Supabase integration. Ordinary checks use DB_DRIVER=pglite/PGLITE_DATA=memory://, unset DATABASE_URL and NEXT_TELEMETRY_DISABLED=1; no scraping.
+- Approval boundaries: actual eligibility/product-right ambiguity, scope/architecture expansion, production access; required ambiguity resolved above. Technical security defaults are adjustable implementation decisions, not new SPEC policy.
+- ExecPlan: [plan](../../docs/exec-plans/11-member-verification.md)
+- Evidence: ../evidence/11-member-verification.md
+
+## Checkpoint
+
+- State: implementing
+- Branch: feat/11-member-verification
+- Last remote checkpoint SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467
+- Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
+- Last completed milestone: M0 preflight, actual Issue, branch, Task and ExecPlan.
+- Next exact action: M1 additive private application/proof/audit schema, capability helpers and constraints with isolated model checks.
+- Blockers: none; Docker Desktop startup requested after initial stopped-daemon observation.
+- Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
+
+## Implementation discoveries
+
+- 2026-10-08: PR #10 merged via squash to base SHA; Issue #9 closed completed. Local main/origin/main/actual GitHub main equal; tree equal to old local feat/9-auth-account-profile ca6b0e8bf3d3dfc0a3a201f0195dfed50da087ba. Old remote feature branch absent. No commit-ancestry merge inference used.
+- 2026-10-08: Existing docs/PROJECT_STATE.md still lists Auth as not implemented, while actual merged code/ADR/migrations establish it. Code is authoritative; do not store feature progress there.
+- 2026-10-08: Existing capability table uses text values; use verification_reviewer explicitly, without treating admin as equivalent. Applicant operation identity comes from auth.uid()/verified server identity.
+- 2026-10-08: Connected GitHub tool returned 404 for private repository; existing Git credential-backed REST access works. No credential values were printed or persisted. Default shell sandbox fails before execution with ACL helper error; authorized scoped commands run through escalation.
+
+Use the [workflow](../../docs/development/WORKFLOW.md).
+
