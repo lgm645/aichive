@@ -6,6 +6,7 @@ export interface Notice { notice_id: string; source: NoticeSource; title: string
 export interface Pagination { page: number; page_size: number; has_more: boolean; }
 export interface SourcePage extends Pagination { sources: NoticeSource[]; }
 export interface NoticePage extends Pagination { notices: Notice[]; }
+export interface PersonalNoticePage extends NoticePage { has_subscriptions: boolean; }
 export interface SubscriptionSource extends NoticeSource { subscribed: boolean; }
 export interface SubscriptionPage extends Pagination { sources: SubscriptionSource[]; }
 export type NoticeErrorCode = "invalid_input" | "not_found" | "unauthenticated" | "withdrawn" | "verification_required" | "restricted" | "forbidden" | "rate_limited" | "unavailable" | "duplicate_request";

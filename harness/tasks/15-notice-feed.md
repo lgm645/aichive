@@ -41,12 +41,12 @@
 
 - State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: bb44ec6cd86ac9a50f5f9a782453668113dbbcae
-- Last verified commit SHA: bb44ec6cd86ac9a50f5f9a782453668113dbbcae (M2 tests; M3 uncommitted-diff verification explicitly recorded in Evidence).
-- Last completed milestone: M3 current-account private subscriptions/list/detail, idempotent mutation with no-op-free rate budget and strict bounded form/service ownership gates; focused cases/typecheck/harness PASS.
-- Next exact action: Implement M4 private personalized feed RPC over the shared joined read query; test A/C versus B, unsubscribe/resubscribe, empty state, filters and page ties, then continue M5-M8.
+- Last remote checkpoint SHA: d7d0fce1be41830def8c1cf3530305e814fd3b05
+- Last verified commit SHA: d7d0fce1be41830def8c1cf3530305e814fd3b05 (M3 tests; M4 uncommitted-diff verification explicitly recorded in Evidence).
+- Last completed milestone: M4 SQL personalized feed with caller-derived identity, bounded pages/filters/stable order and explicit no-subscription state; A/C versus B/changes/history tests, typecheck and harness PASS.
+- Next exact action: Implement M5 existing collector-state integration/fixture ingestion regression plus canonical metadata-only requests/capability review/default-set administration; checkpoint and continue to UI/actual integration.
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: M4-M8 acceptance implementation and full current verification; exact code/final CI and actual feature workflows still required.
+- Checks still required: M5-M8 acceptance implementation and full current verification; exact code/final CI and actual feature workflows still required.
 
 ## Implementation discoveries
 
