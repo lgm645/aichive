@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: dbdbd8ad16f5705676292417041e13f6e61cff2a
+- Last remote checkpoint SHA: 02c9aceb299bf5f15c68285c3d0b3abc834860df
 - Last verified commit SHA: dbdbd8ad16f5705676292417041e13f6e61cff2a (previous candidate CI; independent review FAIL for PDF viewing only)
-- Last completed milestone: PDF baseline failure reproduced in real production Edge; minimal native-view/preview implementation compiled and focused tests passed. Full actual viewer/security matrix remains in progress; finding NOT_RESOLVED.
-- Next exact action: Finish native Edge content assertion and actual PDF/PNG/JPEG/security matrix, then relevant Supabase/full regression and exact new HEAD CI.
-- Blockers: none; review-target preflight local/tracking/actual remote match, ahead/behind 0/0, worktree/index/untracked clean.
-- Checks still required: AC-9 actual production browser and relevant Supabase regression, full required checks, new code and final metadata exact-head CI, clean remote checkpoint and fresh-context re-review.
+- Last completed milestone: PDF MAJOR RESOLVED by actual native production Edge rendering. Final proof-browser 8 groups, relevant Supabase 13 groups and Auth HTTP 4 groups PASS; full local checks PASS with 60 tests/19 files, 52 harness fixtures and both audits 0. Evidence identifies the tested pending diff separately from the prior CI-verified commit.
+- Next exact action: Commit/push final PDF repair code/tests, confirm exact code-head CI, then Task/Evidence-only final checkpoint and exact final-head CI.
+- Blockers: none; all required local repair checks passed. No schema/migration/policy/dependency change in this repair.
+- Checks still required: new code and final metadata exact-head CI, clean remote checkpoint and fresh-context re-review of Issue #11.
 
 ## Implementation discoveries
 

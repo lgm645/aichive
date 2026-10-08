@@ -1,6 +1,8 @@
 // Synthetic one-page PDF; no parser, personal data or external fixture download.
 export function syntheticPdf() {
-  const content = 'BT /F1 20 Tf 72 700 Td (AICHIVE PDF PROOF TEST) Tj ET\n';
+  const content = 'BT /F1 20 Tf 72 700 Td (AICHIVE PDF PROOF TEST) Tj ET\n'
+    + 'q 0.125 0.75 0.25 rg 72 600 120 60 re f Q\n'
+    + 'q 1 0.25 0.5 rg 232 600 120 60 re f Q\n';
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',

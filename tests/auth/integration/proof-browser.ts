@@ -139,6 +139,16 @@ async function run() {
           }
         } finally { rpc.contexts.delete(sessionId); await rpc.call('Target.detachFromTarget', { sessionId }); }
       }
+      // Edge's alternate native PDF engine may not publish document text in
+      // CDP accessibility. Check its actual rendered pixels instead: two large
+      // distinct color markers exist only inside our synthetic PDF page. This
+      // decodes the browser screenshot in memory, never the uploaded PDF bytes.
+      const native=await page.evaluate("document.contentType==='application/pdf' || !!document.querySelector('embed[type=\"application/pdf\"]')");
+      if(native&&!errorDocument){
+        const screenshot=await rpc.call('Page.captureScreenshot',{format:'png'},page.sessionId);
+        const pixels=await page.evaluate(`(async()=>{const data=Uint8Array.from(atob(${JSON.stringify(screenshot.data)}),c=>c.charCodeAt(0)),bitmap=await createImageBitmap(new Blob([data],{type:'image/png'})),canvas=new OffscreenCanvas(bitmap.width,bitmap.height),ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();const bytes=ctx.getImageData(0,0,canvas.width,canvas.height).data;let green=0,pink=0;for(let i=0;i<bytes.length;i+=4){const [r,g,b]=bytes.subarray(i,i+3);if(r>20&&r<45&&g>170&&g<210&&b>50&&b<90)green++;if(r>235&&g>45&&g<80&&b>110&&b<145)pink++;}return {green,pink};})()`);
+        if(pixels.green>1000&&pixels.pink>1000)return {rendered:true,errorDocument:false};
+      }
       return { rendered: false, errorDocument };
     };
     const waitPdf = async (page: Page) => {
@@ -180,7 +190,6 @@ async function run() {
       const access = await request(r, '/account/verification/proof/' + application.application_id);
       assert.equal(access.status, 302); assert.match(access.headers.get('cache-control') ?? '', /private.*no-store/);
       assert.equal(access.headers.get('referrer-policy'), 'no-referrer');
-      assert.equal(access.headers.get('x-content-type-options'), 'nosniff');
       const signed = access.headers.get('location')!, served = await fetch(signed);
       assert.equal(served.status, 200); assert.equal(served.headers.get('content-type')?.split(';')[0], fixture.mime);
       assert.deepEqual(Buffer.from(await served.arrayBuffer()), fixture.bytes);
@@ -190,6 +199,7 @@ async function run() {
           const link = await r.evaluate("(() => {const a=document.querySelector('a[data-proof-pdf]');return {href:a.getAttribute('href'),target:a.target,rel:a.rel,frames:document.querySelectorAll('iframe').length};})()");
           assert.equal(link.href, '/account/verification/proof/' + application.application_id);
           assert.equal(link.target, '_blank'); assert.equal(link.rel, 'noopener noreferrer'); assert.equal(link.frames, 0);
+          assert.doesNotMatch(await r.evaluate('document.documentElement.outerHTML'),/token=|storage\/v1\/object\/sign|service_role/);
           const native = await popup(r, 'a[data-proof-pdf]'); await waitPdf(native);
           assert.equal(await native.evaluate('window.opener===null'), true);
           await rpc.call('Target.closeTarget', { targetId: native.targetId });
@@ -217,13 +227,18 @@ async function run() {
         }
         assert.ok(rendered, 'Signed image must actually decode in full sandbox');
       }
+      assert.equal(access.headers.get('x-content-type-options'), 'nosniff');
       pass(`${fixture.mime}: local preview, actual upload/pending, queue/detail and decoded reviewer content`);
       if (fixture.mime !== 'application/pdf') { await a.submit('cancel', {}); await a.wait("location.search.includes('cancelled')"); }
       else {
         // Security/deletion cases run while this PDF is still pending. Cancel
         // only after they finish, so subsequent PNG/JPEG exercise real reapply.
         phase = 'PDF authorization matrix';
-        for (const page of [a, ordinary, member, anonymous]) assert.equal((await request(page, '/account/verification/proof/' + pdfApplication)).status, 403);
+        for (const page of [a, ordinary, member, anonymous]) {
+          const denied=await request(page,'/account/verification/proof/'+pdfApplication);
+          assert.equal(denied.status,403);assert.match(denied.headers.get('cache-control')??'',/private.*no-store/);
+          assert.equal(denied.headers.get('location'),null);assert.equal(denied.headers.get('x-content-type-options'),'nosniff');
+        }
         for (const id of [randomUUID(), pdfObject, 'invalid-application']) assert.equal((await request(r, '/account/verification/proof/' + id)).status, 403);
         // Raw path/capability/request metadata never selects or authorizes proof.
         pass('PDF applicant/member/ordinary admin/anonymous and manipulated application/object identifiers denied');

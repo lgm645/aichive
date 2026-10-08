@@ -8,7 +8,7 @@ export default async function Detail({params}:{params:Promise<{id:string}>}){
   try{const {id}=await params,client=await pageAuth(),[a]=await reviewerApplications(client,id);if(!a) throw Error('unavailable');
     const proofType=a.state==='pending'&&a.proof_uploaded?await reviewerProofType(client,id):null;
     return <AuthFrame title='인증 신청 심사'><p>{a.nickname??'프로필 미설정'} · {a.eligibility==='incoming_student'?'입학·등록 확인 대상':'현재 재학생'} · 신청 {stateLabel[a.state]} · 현재 회원 {stateLabel[a.member_verification]}</p>
-      {a.state==='pending'&&a.proof_uploaded&&<><p>증빙 열람 링크는 60초 동안 유효합니다. 필요하면 이 페이지를 새로고침하세요. 증빙을 저장하거나 공유하지 마세요.</p>
+      {a.state==='pending'&&a.proof_uploaded&&<><p>증빙 열람이 만료되면 PDF를 다시 열거나 이 페이지를 새로고침하세요. 증빙을 저장하거나 공유하지 마세요.</p>
         {proofType==='application/pdf'
           ? <a href={`/account/verification/proof/${a.application_id}`} data-proof-pdf target='_blank' rel='noopener noreferrer'>PDF 증빙 새 탭에서 열기</a>
           : <iframe src={`/account/verification/proof/${a.application_id}`} title='임시 인증 증빙' sandbox='' referrerPolicy='no-referrer' style={{width:'100%',height:480}}/>}

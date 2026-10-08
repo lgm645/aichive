@@ -236,3 +236,46 @@ limitations: Baseline run stops on PDF failure; later image/security cases remai
 Chosen fix reuses the existing authorized proof RPC to obtain only a trusted MIME for server-side detail rendering. Images keep the full original sandbox; PDF detail renders only a stable protected app link with noopener/noreferrer. Every click independently rechecks current provider identity/account/capability and intended application through the unchanged RPC, then redirects to a new 60-second signed Storage URL for browser-native PDF viewing. Signed URL/path is never placed in detail HTML or stored in audit. Pre-submit PDF link is a local blob URL with lifetime cleanup, not a Storage read. Redirect and denial retain private/no-store/no-referrer and add nosniff; provider returns actual application/pdf. No streaming, parser, filename-derived headers, migration, policy, retention or dependency change. Finding remains NOT_RESOLVED pending actual repaired viewer results.
 
 Focused repair checks PASS: 4 tests (MIME/magic/current-identity/capability/type privacy and unchanged Storage model), typecheck/build/harness. Both current audits PASS, 0 vulnerabilities. Early repaired local-preview probe returned FAIL because Edge's native UI does not expose Chromium's pdf-viewer element. Synthetic diagnostic screenshot visually confirms the actual single-page local PDF text AICHIVE PDF PROOF TEST with native page toolbar and no error; the test now additionally checks text decoded into the native accessibility tree. This is preview evidence only; reviewer/security/image matrix is still pending at this checkpoint. Diagnostic image is ignored, synthetic and removed after inspection.
+
+```yaml
+recorded_at: 2026-10-08T19:17:24.000+09:00
+subject_commit: 02c9aceb299bf5f15c68285c3d0b3abc834860df plus final native PDF visual fixture/assertion diff
+environment: actual local Supabase Auth/Storage; production Next.js 16.3.8; Edge 154.0.4258.62; disposable profile and native PDF viewer
+check: repaired PDF actual browser and PNG/JPEG/security matrix
+command: npm run test:auth:local -- proof-browser
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-6, AC-9]
+observed: All 8 groups passed: PDF local preview and native reviewer rendering, native multipart upload/pending/queue/detail; applicant/member/ordinary admin/anonymous and nonexistent/object-as-application/malformed ID denial; capability removal after detail load denied a new actual browser request; actual 60-second PDF signed expiry; deleted PDF denied signing/browser access; PNG and JPEG each local preview/upload/full-sandbox decoded reviewer render; MIME spoof/invalid magic/active MIME/oversize rejection before any pending row.
+limitations: Synthetic local PDF/images only. Edge's alternate PDF engine exposes neither upstream pdf-viewer load state nor decoded content via CDP accessibility; native PDF-type document plus actual screenshot pixel markers prove its page rendered. The screenshot with readable fixture text was also visually inspected; routine screenshots are processed only in memory. The final extra no-URL/header assertions require the final run below; full/relevant regression and CI remain pending.
+```
+
+MAJOR allowed PDF reviewer rendering failure disposition: RESOLVED by actual production browser native rendering; overall candidate still requires full checks and fresh-context re-review. No sandbox flag relaxation, public bucket, direct Storage grant, persistent URL or privileged app document execution introduced.
+
+```yaml
+recorded_at: 2026-10-08T10:26:50Z
+subject_commit: 02c9aceb299bf5f15c68285c3d0b3abc834860df plus final proof-fixture/pixel/assertion diff and reviewer expiry-message clarification
+environment: Windows; Node 24.11.1; npm 11.6.2; explicit PGlite memory notice DB; TEST_CONCURRENCY=1; no scraping/production access
+check: full required local regression after PDF repair
+command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run verify (check:harness, typecheck, npm test, build); npm run check:harness -- --fixtures; git diff --check origin/main...HEAD and working diff
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-8, AC-9]
+observed: Clean locked install added 80 packages; full and production audits each report 0 vulnerabilities. All 60 tests in 19 files passed, 0 failed/skipped; typecheck and production Next.js 16.3.8 build passed. Harness passed 6 contracts and all 52 fixtures. Complete currently committed branch range and final working diff passed whitespace checks. Two new meaningful unit cases cover MIME/bytes and trusted MIME/current identity/capability without path leakage. Frozen migration/config/dependency/SPEC/notice paths have no diff against reviewed dbdbd8a.
+limitations: Local evidence applies to the explicit pending code/test diff; exact new code/final metadata HEAD CI and final remote cleanliness are still required below. Git range check is repeated after final pushes.
+```
+
+```yaml
+recorded_at: 2026-10-08T10:26:50Z
+subject_commit: 02c9aceb299bf5f15c68285c3d0b3abc834860df plus final proof-fixture/pixel/assertion diff and reviewer expiry-message clarification; runtime auth/Storage/retention implementation unchanged from 02c9ace
+environment: dedicated loopback Supabase 2.120.0; Docker Linux 29.8.2; PostgreSQL 17.11/Auth/PostgREST/private Storage; production Next.js 16.3.8; disposable Edge 154.0.4258.62
+check: relevant actual Supabase regression and final repaired PDF/image browser matrix
+command: npm run test:verification:local; npm run test:auth:local -- http; rebuild production safely; npm run test:auth:local -- serve; npm run test:auth:local -- proof-browser
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9]
+observed: Verification 13 groups and Auth HTTP 4 groups passed. Actual private Storage/applicant/cross-account/anonymous/ordinary admin/reviewer SDK direct read/sign/overwrite/delete/public bypass denied; trusted reviewer access, competing approval/rejection, expiry/reapply/revoke/withdrawal, actual deletion/retry/idempotence and fair fenced claims passed. Final proof-browser 8 groups passed on the freshly rebuilt production app: native PDF local preview and reviewer decoded page, PNG/JPEG preview/upload/full-sandbox decode, denied identities/manipulated IDs, capability removal after page load, elapsed >=62-second signed denial, deleted-object denial and invalid MIME/magic/active MIME/size rejection. Stable PDF route HTML contains no signed token/Storage URL/service-role credential; successful redirect and denied responses are private/no-store/nosniff, with no signed Location on denial; new tabs have null opener. Source MIME matches actual Storage application/pdf. Test runners exited 0 and removed their synthetic fixtures/profiles.
+limitations: Synthetic local fixtures only; no production access. Long 30/90-day thresholds use aged DB fixtures and transient deletion failure is injected before the real provider call. PDF validation remains existing MIME/magic/size validation, not a new full PDF parser or arbitrary embedded-content classifier. The rendered-pixel assertion decodes an in-memory browser screenshot, not proof bytes; readable synthetic PDF text was visually inspected during preview diagnosis. Fresh-context re-review and hosted scheduling/deployment remain NOT_RUN.
+```
+
+Executor complete repair-range inspection: only the four auth/viewer/preview/response production files, focused tests/fixtures/runner, scoped Supabase runbook and Task/Evidence/ExecPlan changed. Existing migrations 001-013, Storage/config policies, dependency files, SPEC, PROJECT_STATE, state/retention/revoke model and notice behavior are unchanged against the independent-review target. MAJOR disposition remains RESOLVED; exact-head CI and final remote checkpoint are next.
