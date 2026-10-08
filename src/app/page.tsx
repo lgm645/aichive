@@ -3,6 +3,7 @@ import { loadFeed } from "../lib/loadFeed";
 import RefreshButton from "./components/RefreshButton";
 import NewSinceController from "./components/NewSinceController";
 import { SOURCES } from "../sources/config";
+import { safeNoticeUrl } from "../notices/validation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -297,7 +298,7 @@ export default async function Page({
                         <div className="dt-title-wrap">
                           <a
                             className="dt-title"
-                            href={n.url}
+                            href={safeNoticeUrl(n.url, String(n.source_id)) ?? undefined}
                             target="_blank"
                             rel="noopener noreferrer"
                           >

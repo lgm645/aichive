@@ -24,3 +24,11 @@ export async function mySource(client: AccountClient, id: unknown): Promise<Subs
   if (data === null) throw new NoticeError("not_found");
   return subscriptionDTO(data);
 }
+export async function myCatalog(client: AccountClient, input: { page?: unknown; view?: unknown } = {}): Promise<SubscriptionPage> {
+  await requireAccount(client);
+  const view = input.view ?? "active";
+  if (!["active", "all", "subscribed"].includes(String(view))) throw new NoticeError("invalid_input");
+  const data = row(await noticeRPC(client, "list_my_notice_source_catalog", { p_page: pageNumber(input.page), p_limit: pageSize, p_view: view }));
+  if (!Array.isArray(data.sources) || data.sources.length > pageSize) throw new NoticeError("unavailable");
+  return { sources: data.sources.map(subscriptionDTO), ...pagination(data) };
+}

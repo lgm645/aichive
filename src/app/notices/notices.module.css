@@ -1,0 +1,20 @@
+.shell { max-width: 1000px; margin: 0 auto; padding: 1.5rem; font-family: "Gothic A1", sans-serif; line-height: 1.7; }
+.shell h1 { font-size: 1.8rem; margin: 1rem 0 .25rem; }
+.shell h2 { font-size: 1.12rem; line-height: 1.55; margin: .65rem 0; overflow-wrap: anywhere; }
+.nav, .meta { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
+.nav { padding: .75rem 0; }
+.meta, .muted { color: var(--muted); font-size: .88rem; }
+.card, .panel { border: 1px solid var(--line); background: var(--card); padding: 1.1rem; margin: .8rem 0; border-radius: 10px; overflow-wrap: anywhere; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.grid .card { margin: 0; }
+.shell form { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; }
+.shell label { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; font-size: .9rem; }
+.shell input, .shell select, .shell textarea { min-width: 0; width: 100%; border: 1px solid var(--line); border-radius: 6px; padding: .55rem; background: var(--bg); color: var(--text); font: inherit; box-sizing: border-box; }
+.shell textarea { min-height: 100px; resize: vertical; }
+.shell button { border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: white; padding: .6rem 1rem; font: inherit; cursor: pointer; }
+.shell form[aria-busy="true"] button { opacity: .6; pointer-events: none; }
+.shell a { color: var(--accent); }
+.message { border-left: 3px solid var(--accent); padding: .65rem 1rem; background: var(--accent-soft); }
+.empty { padding: 2rem; border: 1px dashed var(--line); margin: 1rem 0; }
+.plain { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 650px) { .shell { padding: 1rem; } .grid { grid-template-columns: 1fr; } .shell h1 { font-size: 1.5rem; } }

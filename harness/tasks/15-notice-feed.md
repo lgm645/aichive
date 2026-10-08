@@ -41,12 +41,12 @@
 
 - State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: 0087ddbb932df999b7d32c43a2c529920171f80b
-- Last verified commit SHA: 0087ddbb932df999b7d32c43a2c529920171f80b (M4 tests; M5 uncommitted-diff verification explicitly recorded in Evidence).
-- Last completed milestone: M5 collector-state intersection, metadata-only source requests, explicit source-manager review/metadata/defaults and withdrawal unlinking; focused four tests/typecheck/harness PASS.
-- Next exact action: Implement M6 per-request private my/all/source/detail/subscription UI, verified source requests and capability management; add safe Auth returns/navigation/proxy scope; checkpoint then run M7 actual integration.
+- Last remote checkpoint SHA: 9f24f322ec3099c453100f000c732ee2898f398f
+- Last verified commit SHA: 9f24f322ec3099c453100f000c732ee2898f398f (M5 tests; M6 uncommitted-diff verification explicitly recorded in Evidence).
+- Last completed milestone: M6 my/all/source/detail/subscription/request/management UI, native authoritative forms/pending and safe login returns/private proxy; catalog-before-pagination, five focused tests, typecheck/harness/production build PASS.
+- Next exact action: Apply/repeat all forward migrations in existing isolated Supabase; implement/run M7 actual PostgREST/provider/concurrency/fixture ingestion/query plan, scratch rollback/backup restore-forward and production Edge workflows, then affected Auth/verification/Q&A regressions.
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: M6-M8 UI and full current verification; actual provider/ingestion/browser/recovery/regressions and exact code/final CI still required.
+- Checks still required: M7-M8 actual provider/ingestion/browser/recovery/regressions and full current verification; exact code/final CI still required.
 
 ## Implementation discoveries
 

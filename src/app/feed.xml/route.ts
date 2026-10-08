@@ -1,4 +1,5 @@
 import { getNoticesCached as getNotices } from "../../lib/queries";
+import { safeNoticeUrl } from "../../notices/validation";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -50,7 +51,8 @@ export async function GET(req: Request) {
       .map((n) => {
         const pub = new Date(Number(n.pub_ms) || Date.now()).toUTCString();
         // 내부 리다이렉트 경로(/go/...)는 절대 URL 로 변환
-        const link = typeof n.url === "string" && n.url.startsWith("/") ? origin + n.url : n.url;
+        const safe = safeNoticeUrl(n.url, String(n.source_id));
+        const link = safe?.startsWith("/") ? origin + safe : safe ?? "";
         return (
           `<item>\n` +
           `<title>${xmlEscape(n.title)}</title>\n` +
