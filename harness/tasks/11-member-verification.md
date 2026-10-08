@@ -28,11 +28,11 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467
+- Last remote checkpoint SHA: 7954908befdce8331548c8b45d6041ded06d1640
 - Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
-- Last completed milestone: M0 preflight, actual Issue, branch, Task and ExecPlan.
-- Next exact action: M1 additive private application/proof/audit schema, capability helpers and constraints with isolated model checks.
-- Blockers: none; Docker Desktop startup requested after initial stopped-daemon observation.
+- Last completed milestone: M1 private normalized application/proof/event model, reviewer capability and DB/RLS constraints; five focused model/migration tests passed.
+- Next exact action: M2 create/status/cancel/deterministic expiry and lifecycle tests.
+- Blockers: none; Linux Docker 29.8.2 healthy; Storage-enabled Supabase startup running.
 - Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
 
 ## Implementation discoveries
@@ -43,4 +43,5 @@
 - 2026-10-08: Connected GitHub tool returned 404 for private repository; existing Git credential-backed REST access works. No credential values were printed or persisted. Default shell sandbox fails before execution with ACL helper error; authorized scoped commands run through escalation.
 
 Use the [workflow](../../docs/development/WORKFLOW.md).
+
 

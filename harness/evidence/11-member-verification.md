@@ -23,3 +23,19 @@ Initial Docker Linux daemon probe failed (missing named pipe); `docker desktop s
 - Human 2026-10-08: revoked members may not reapply in MVP. Record in Task, preserve SPEC and independent restriction/lifecycle axes.
 - All implementation/live/full-check results after M0 are NOT_RUN until individually observed. Model tests are never counted as actual Supabase evidence.
 
+
+## M1 model
+
+```yaml
+recorded_at: 2026-10-08T11:00:13.6604783+09:00
+subject_commit: 7954908befdce8331548c8b45d6041ded06d1640 plus uncommitted 008/model-test/checksum diff
+check: private model and migration recovery
+command: node --import tsx --test --test-concurrency=1 tests/auth/verification-model.test.ts tests/auth/migration.test.ts
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-3, AC-7]
+observed: 5 tests passed; 0 failed/skipped. Private reads denied for anon/member/reviewer, admin capability insufficient, explicit reviewer accepted, duplicate pending and identity/reopening rejected; failed migration atomic and retryable; existing account/notice preservation/checksums verified.
+limitations: Synthetic auth/PGlite model only; not live Supabase or implemented applicant/reviewer workflow.
+```
+
+M0 harness PASS: 6 contracts and 52 deterministic boundary fixtures. npm ci --no-audit --no-fund PASS (79 packages); Node/npm pins matched. Docker Linux 29.8.2 observed healthy after startup.
