@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: f824fa69c8b287c8b266b87287762285d4a478f5 (M1 confirmed).
+- Last remote checkpoint SHA: e9c179814518a32e74d0f23a63f8c1a0e867b5a5 (M2 confirmed).
 - Last verified commit SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (merged baseline equality/cleanliness and exact main quality CI; not a new local verification run).
-- Last completed milestone: M2 safe public list/detail/answer DTOs, Korean word-prefix/AND GIN search, category filter, bounded deterministic pagination and request-specific ownership; two new read/DTO tests PASS.
-- Next exact action: Implement M3 current Auth write-access contract, configurable limits, question RPC/service and strict bounded form parsing; verify full writer denial/forgery/rate matrix.
+- Last completed milestone: M3 Auth public community gate, configurable text limits, trusted question service/RPC, atomic direct-RPC rate protection and bounded strict form parsing; three focused writer/request tests PASS.
+- Next exact action: Implement M4 typed multi-answer RPC/service and D-08 official evidence upload/read boundary; test same-author/self answers and Storage/identity bypass denial.
 - Blockers: none.
-- Checks still required: M3-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
+- Checks still required: M4-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
 
 ## Implementation discoveries
 

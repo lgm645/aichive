@@ -13,5 +13,6 @@
   "202610080012_verification_maintenance.sql": "6d5af50353b30e9424e1191b31b480906de97a4bbc40b788e963a753deb0abd7",
   "202610080013_verification_deadline_guards.sql": "48c41beedea985299aa60dd3732c56b0bd922c44713530dda615bbdfc98258e5",
   "202610080014_qna_archive_model.sql": "e4b444508c79600c6ba52a3c40dbcc83156e8f2787fc47e9396fe3a4103ceb65",
-  "202610080015_qna_public_reads.sql": "dd05a847e3cad54d6cbbda9794dc3423f745bd82be7fbaa56d984f81f46015e9"
+  "202610080015_qna_public_reads.sql": "dd05a847e3cad54d6cbbda9794dc3423f745bd82be7fbaa56d984f81f46015e9",
+  "202610080016_qna_question_writes.sql": "d5a6972bab5a3690d04c2f16b74876f8f897ca6f7ab50c4bc92b3df99c963703"
 }

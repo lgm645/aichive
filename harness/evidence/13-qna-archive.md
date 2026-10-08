@@ -40,3 +40,13 @@ check: explicit DTO boundary and database search/pagination
 command: node --import tsx --test tests/qna/read.test.ts
 observed: Two tests passed, exit 0. Actual memory PostgreSQL queries returned 43 Korean fixtures as 20/20/3 disjoint deterministic tied-timestamp pages; category+search page returned the expected one remaining row. Korean composed/decomposed word-prefix/AND search passed; punctuation/injection-like/no-result inputs returned none. Detail answer page bounded 20 of 21, ownership boolean derived, no private IDs/PII returned, withdrawal/revoke preserve creation-time attribution. Public DTO strips extra mocked fields. GIN simple-config search and category/latest/FK indexes exist.
 limitations: Prefix matching of PostgreSQL simple tokens, not Korean morphology/arbitrary substring/semantic search. Live provider/browser still NOT_RUN.
+
+## M3 verified question creation
+
+recorded_at: 2026-10-08T20:56:52+09:00
+subject_commit: e9c179814518a32e74d0f23a63f8c1a0e867b5a5 plus pending 016/Auth community/question service/request/tests/hash diff
+result: PASS
+check: actual memory DB writer matrix, strict service/current identity and bounded request validation
+command: node --import tsx --test tests/qna/write.test.ts
+observed: Three tests passed, exit 0. Guest/unconfirmed/unverified/revoked/restricted/withdrawn and unverified admin denied by DB. Verified normalized create succeeds, wrong/oversized/empty/control/category inputs deny, extra identity overload absent, rate window denied fourth rapid question and allowed after aged local window. Service checked provider getUser and current backend access; client Auth metadata never authorizes; unknown author/cohort/time fields rejected. Bounded decoder rejects duplicates/unknown fields/invalid percent UTF-8/JSON/oversize; composed Korean/emoji safe plain text preserved.
+limitations: Service/DB foundation only; actual Next route/UI/provider/browser acceptance remains M6/M7. Technical limits configurable in protected settings; not account restrictions or content count limits.
