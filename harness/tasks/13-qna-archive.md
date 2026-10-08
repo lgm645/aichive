@@ -28,14 +28,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: 85aa9f1ae16b211c4f94c8805d23112ee7a407dd (reviewed HEAD; repair preflight local/tracking/actual remote equality and clean state confirmed).
-- Last verified commit SHA: 85aa9f1ae16b211c4f94c8805d23112ee7a407dd (historical exact final CI SUCCESS; independent review FAIL supersedes implementation readiness).
-- Last completed milestone: Mandatory decode MAJOR repaired and actual Supabase/production Edge confirmed: provider seven, HTTP five, browser seven groups PASS; all 88 tests/26 files, audit zero, typecheck/build/harness seven contracts/52 fixtures PASS. NOTE 1 remains non-blocking/unresolved; independent re-review still required.
-- Next exact action: Commit/push scoped repair, confirm exact repair code HEAD CI, then metadata-only checkpoint/exact final CI/clean remote; next executor action fresh-context re-review of Issue #13.
+- Last remote checkpoint SHA: ff513239313496815fc37facd9b7f1744702bd08 (scoped remediation code pushed; local/tracking/actual remote equal, ahead/behind 0/0 and clean state confirmed).
+- Last verified commit SHA: ff513239313496815fc37facd9b7f1744702bd08 (exact remediation code Harness quality CI run 37792885947 SUCCESS, every job/step successful; full local and actual integration evidence below).
+- Last completed milestone: Mandatory decode MAJOR repaired and actual Supabase/production Edge confirmed: provider seven, HTTP five, browser seven groups PASS; all 88 tests/26 files, audits zero, typecheck/build/harness seven contracts/52 fixtures PASS. Exact code CI and complete diff/security inspection PASS. NOTE 1 remains non-blocking/unresolved; independent re-review still required.
+- Next exact action: fresh-context re-review of Issue #13.
 - Blockers: none.
-- Checks still required: final complete/staged diff security inspection and exact repair code/final metadata HEAD CI, clean remote confirmation, then fresh-context re-review of Issue #13. No PR, merge, Issue closure or deployment is authorized.
+- Checks still required: fresh-context re-review of Issue #13. This Task/Evidence/ExecPlan-only checkpoint's own final metadata HEAD CI and clean local/tracking/actual remote must be confirmed before executor stop and recorded in the Issue #13 final checkpoint comment/Actions (the resulting SHA cannot be recorded inside itself). No PR, merge, Issue closure or deployment is authorized.
 
 ## Mandatory review remediation
 
