@@ -28,10 +28,10 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: 4024ae32aa81c14754df20e0e38833692e29140b
+- Last remote checkpoint SHA: 631cd065fa804243decb300b18ff3dc3e51dfc18
 - Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
-- Last completed milestone: M3 private bucket, reserved insert-only Storage policies, finalize and reviewer-only proof authorization; six focused tests/typecheck passed.
-- Next exact action: M4 reviewer queue/detail and atomic approve/reject with concurrent decision guards.
+- Last completed milestone: M4 reviewer-only queue/detail, atomic decisions and deferred approval consistency; five focused tests/typecheck passed.
+- Next exact action: M5 durable fair proof cleanup, withdrawal hook, revoke and 90-day audit unlinking.
 - Blockers: none; Storage-enabled dedicated local Supabase startup exit 0.
 - Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
 

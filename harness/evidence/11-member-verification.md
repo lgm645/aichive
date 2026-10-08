@@ -73,3 +73,19 @@ limitations: Synthetic Storage metadata model; actual signed HTTP access and Sto
 An initial focused run failed one old expiry fixture because its proof deadline exceeded the already-aged application by milliseconds; fixture now uses the application's actual deadline. No product invariant was relaxed.
 
 Technical defaults: 10 MiB, JPEG/PNG/PDF, 10-minute upload reservation, 60-second signed view. Limits live in platform config and bucket/SQL constraints; altering them requires a forward migration, never SPEC edits. Direct user Storage SELECT is denied even to reviewers to prevent arbitrary SDK-chosen signed lifetimes; reviewer reads go through the capability-checked server signer. Random UUID object names contain no user PII. Public responses never persist signed URLs. Unfinished reservation proof becomes due after 10 minutes.
+
+## M4 reviewer decisions
+
+```yaml
+recorded_at: 2026-10-08T11:09:48.8428118+09:00
+subject_commit: 631cd065fa804243decb300b18ff3dc3e51dfc18 plus uncommitted 011/reviewer-service/tests diff
+check: reviewer capability and atomic decisions
+command: node --import tsx --test --test-concurrency=1 tests/auth/verification-review.test.ts tests/auth/verification-applications.test.ts tests/auth/verification-storage.test.ts; npm run typecheck
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-3, AC-6]
+observed: 5 tests passed, 0 failed/skipped; admin/member decision/queue denied, explicit reviewer allowed; approval commits verified cohort/decision/7-day deadline; rejection retains unverified/restricted axes and reapplication; repeat decisions rejected and audit has one terminal event; typecheck passed.
+limitations: Actual independent concurrent connections remain M7; model does not establish concurrent HTTP behavior.
+```
+
+Initial M4 run failed because a deferred consistency trigger executes after SECURITY DEFINER RPC return under caller role. Corrected the new unpushed trigger to narrow SECURITY DEFINER with empty search_path and revoked direct EXECUTE; no private-table client grants added. Rejection notice is the durable result in applicant status, available atomically at rejection commit; no new notification channel or hidden notice delay.

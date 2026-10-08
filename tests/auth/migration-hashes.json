@@ -8,5 +8,6 @@
   "202610070007_pinned_nickname_canonicalization.sql": "e7ca20918152f84c3e15fc450d4e9c51d0af272a3fd4442cb2a567b9464bbf28",
   "202610080008_verification_model.sql": "77ceb8bfceda3205f18a738ebbc8e9cb7fe4ac788261c82ccc4ee086c5034bbc",
   "202610080009_verification_applications.sql": "1d4689b19ce2c75b51136d4449ed96f656b87ff3d3a79fa513e3914306ff4133",
-  "202610080010_verification_storage.sql": "81b9de5214882b188b2d3f72eaf6497e33bab040de3ff01fffa5d8d762993dad"
+  "202610080010_verification_storage.sql": "81b9de5214882b188b2d3f72eaf6497e33bab040de3ff01fffa5d8d762993dad",
+  "202610080011_verification_review.sql": "af7f21c75030dd7b16fde264bd627d2a82f79d0c9f9a0bd9fd67d92cda288c31"
 }

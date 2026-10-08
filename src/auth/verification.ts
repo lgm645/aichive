@@ -52,3 +52,25 @@ export async function reviewerProof(client:SupabaseClient,id:unknown,sign:(objec
   const signed_url=await sign(data.object_name as string);
   return {signed_url,mime_type:data.mime_type as string,expires_in:proofPolicy.signedSeconds};
 }
+export interface ReviewerDTO extends ApplicationDTO { nickname:string|null; member_verification:'unverified'|'verified'|'revoked'; }
+export async function requireReviewer(client:SupabaseClient) {
+  await requireAccount(client);
+  if(await verificationRPC(client,'has_verification_reviewer')!==true) throw new AuthError('forbidden');
+}
+export async function reviewerApplications(client:SupabaseClient,id?:unknown):Promise<ReviewerDTO[]> {
+  await requireReviewer(client);
+  const rows=await verificationRPC(client,'reviewer_verifications',{p_application_id:id===undefined?null:applicationId(id)});
+  if(!Array.isArray(rows)) throw new AuthError('unavailable');
+  return rows.map(row=>{
+    const r=row as Record<string,unknown>,dto=applicantDTO(row);
+    if(!(r.nickname===null||typeof r.nickname==='string')||!['unverified','verified','revoked'].includes(String(r.member_verification))) throw new AuthError('unavailable');
+    return {...dto,nickname:r.nickname,member_verification:r.member_verification as ReviewerDTO['member_verification']};
+  });
+}
+export async function decideApplication(client:SupabaseClient,id:unknown,decision:unknown,reason:unknown,cohort:unknown) {
+  await requireReviewer(client);
+  if(!['approved','rejected'].includes(String(decision))) throw new AuthError('invalid_input');
+  const value=decision==='approved'?Number(cohort):null;
+  if(decision==='approved'&&(!Number.isInteger(value)||value===null||value<=0)) throw new AuthError('invalid_input');
+  await verificationRPC(client,'decide_verification',{p_application_id:applicationId(id),p_decision:decision,p_reason:reason,p_cohort:value});
+}
