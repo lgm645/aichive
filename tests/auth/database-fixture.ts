@@ -21,6 +21,7 @@ export async function databaseFixture({ applyMigrations = true } = {}) {
     grant usage on schema auth to anon, authenticated, service_role;
   `);
   await db.query("insert into auth.users values ($1, now()), ($2, now()), ($3, null)", [userA, userB, unconfirmed]);
+  await db.exec(await readFile("tests/auth/storage-fixture.sql", "utf8"));
   await db.exec(await readFile("db/schema.sql", "utf8"));
   const migrations = await Promise.all((await readdir("supabase/migrations")).filter(f => f.endsWith(".sql")).sort().map(async name => ({ name, sql: await readFile(`supabase/migrations/${name}`, "utf8") })));
   if (applyMigrations) for (const entry of migrations) await db.exec(entry.sql);

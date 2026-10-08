@@ -21,7 +21,7 @@ test('Pinned Unicode 16 complete official NFKC conformance, runtime drift and ge
   assert.equal(createHash('sha256').update(data.replace(/\r\n/g,'\n')).digest('hex'),'e2b53b5f84b7c0c737f91b608e5ca34a1a446ef55dd4a803c7f77a66c53fca05');
   const template=await readFile('tests/auth/unicode/migration-007.template.sql','utf8');
   const sql=await readFile('supabase/migrations/202610070007_pinned_nickname_canonicalization.sql','utf8');
-  assert.equal(sql.replace(/\r\n/g,'\n'),template.replace(/\r\n/g,'\n').replace('@@DATA@@',data.trim().replaceAll("'","''")));
+  assert.equal(sql.replace(/\r\n/g,'\n'),template.replace(/\r\n/g,'\n').replace('@@DATA@@',data.replace(/\r\n/g,'\n').trim().replaceAll("'","''")));
 });
 
 test('Pinned accepted characters, fold keys and normalization behavior preserve approved validation', () => {
@@ -55,8 +55,8 @@ test('Memory pinned DB canonicalizer blocks outlined duplicate and preserves los
 test('Forward 007 canonical collision atomically aborts with profiles/reservations/functions unchanged', async () => {
   const {db,asUser,migrations}=await databaseFixture({applyMigrations:false});
   try {
-    const forward=migrations.at(-1)!;assert.match(forward.name,/007_/);
-    for(const m of migrations.slice(0,-1))await db.exec(m.sql);
+    const forward=migrations.find(m=>m.name==='202610070007_pinned_nickname_canonicalization.sql')!;
+    for(const m of migrations.filter(m=>m.name<forward.name))await db.exec(m.sql);
     for(const [user,name]of [[userA,'00'],[userB,'\u{1ccf0}\u{1ccf0}']]) {
       await asUser(user,tx=>tx.query('select public.ensure_my_account()'));await asUser(user,tx=>tx.query('select public.set_my_nickname($1)',[name]));
     }

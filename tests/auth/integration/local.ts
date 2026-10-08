@@ -3,9 +3,9 @@ import path from "node:path";
 import { localStackEnvironment } from "./local-stack";
 
 const mode = process.argv[2];
-const files: Record<string, string> = { provider: "run.ts", http: "http.ts", migrations: "migrations.ts", browser: "browser.ts", normalization: "normalization.ts" };
+const files: Record<string, string> = { provider: "run.ts", http: "http.ts", migrations: "migrations.ts", browser: "browser.ts", 'proof-browser': "proof-browser.ts", normalization: "normalization.ts" };
 try {
-  if (mode !== "serve" && !Object.hasOwn(files, mode ?? "")) throw new Error("Choose provider/http/migrations/browser/normalization/serve");
+  if (mode !== "serve" && !Object.hasOwn(files, mode ?? "")) throw new Error("Choose provider/http/migrations/browser/proof-browser/normalization/serve");
   const env = localStackEnvironment();
   const args = mode === "serve" ? ["node_modules/next/dist/bin/next", "start", "--hostname", "localhost", "--port", "3100"]
     : ["--import", "tsx", path.join("tests/auth/integration", files[mode!])];

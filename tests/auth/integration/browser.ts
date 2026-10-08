@@ -93,7 +93,7 @@ async function run() {
         assert.ok((connection.events.get(key)??0)>before);
         await wait("document.readyState === 'complete'");
       };
-      return { browserContextId, evaluate, wait, navigate, submit };
+      return { browserContextId, sessionId, evaluate, wait, navigate, submit };
     };
     const a = await context(), b = await context(), tag = randomBytes(6).toString("hex");
     const email = `issue9-browser-${tag}@example.invalid`, password = randomBytes(24).toString("base64url"), changedPassword = randomBytes(24).toString("base64url");
@@ -166,6 +166,46 @@ async function run() {
     await a.navigate(expiredEmail); await a.wait("location.pathname==='/login' && location.search.includes('invalid_recovery')");
     console.log("PASS actual browser: elapsed provider email-link expiry safely denied (at least 62 seconds)");
     await a.navigate(`${target.origin}/login`); await a.submit("login", { email, password: changedPassword, next: "/account/profile" }); await a.wait("location.pathname==='/account/profile'");
+    // Actual Member Verification UI, local client preview and sandboxed proof
+    // viewing. Grant only the explicit fixture reviewer's capability.
+    await sql`insert into auth_private.account_capabilities values(${accounts[1]},'verification_reviewer')`;
+    await a.navigate(`${target.origin}/account/verification`);
+    await a.evaluate(`(() => {const data=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jV1EAAAAASUVORK5CYII='),c=>c.charCodeAt(0));const dt=new DataTransfer();dt.items.add(new File([data],'synthetic.png',{type:'image/png'}));const input=document.querySelector('input[name=proof]');input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
+    await a.wait("!!document.querySelector('img[alt=\"제출 전 증빙 미리보기\"]') && document.querySelector('img').naturalWidth>0");
+    await a.submit('submit',{eligibility:'incoming_student'});await a.wait("location.search.includes('submitted') && !!document.querySelector('[value=cancel]')");
+    const application=(await sql`select application_id from auth_private.verification_applications where account_id=${accounts[0]} and state='pending'`)[0].application_id;
+    await b.navigate(`${target.origin}/account/verification/reviewer`);await b.wait(`document.body.innerText.includes(${JSON.stringify(nickname)})`);
+    await b.navigate(`${target.origin}/account/verification/reviewer/${application}`);
+    assert.equal(await b.evaluate("document.querySelector('iframe').getAttribute('sandbox')"),'');
+    const proofName=(await sql`select object_name from auth_private.verification_proofs where application_id=${application}`)[0].object_name;
+    const expectedProof=(url:string)=>{try{const value=new URL(url);return value.origin===target.url&&value.pathname===`/storage/v1/object/sign/verification-proofs/${proofName}`;}catch{return false;}};
+    let rendered=false;
+    for(let n=0;n<80;n++){
+      const frames=await connection.call('Page.getFrameTree',{},b.sessionId);
+      const findFrame=(tree:any):any=>expectedProof(tree.frame.url)?tree.frame:(tree.childFrames??[]).map(findFrame).find(Boolean);
+      const frame=findFrame(frames.frameTree);
+      let proofSession=b.sessionId,contextId:number|undefined;
+      if(frame){
+        contextId=(await connection.call('Page.createIsolatedWorld',{frameId:frame.id,worldName:'verification-proof-check'},b.sessionId)).executionContextId;
+      }else{
+        // Chromium can isolate cross-site frames in their own renderer targets;
+        // these are absent from the parent's Page.getFrameTree response.
+        const targets=await connection.call('Target.getTargets');
+        const child=targets.targetInfos.find((t:any)=>t.browserContextId===b.browserContextId&&t.type==='iframe'&&expectedProof(t.url));
+        if(!child){await delay(100);continue;}
+        proofSession=(await connection.call('Target.attachToTarget',{targetId:child.targetId,flatten:true})).sessionId;
+      }
+      const result=await connection.call('Runtime.evaluate',{expression:"document.contentType==='image/png' && document.images.length===1 && document.images[0].naturalWidth>0",returnByValue:true,...(contextId?{contextId}: {})},proofSession);
+      if(proofSession!==b.sessionId)await connection.call('Target.detachFromTarget',{sessionId:proofSession});
+      if(result.result?.value===true){rendered=true;break;}
+      await delay(100);
+    }
+    assert.ok(rendered,'Signed synthetic proof image must actually render');
+    await b.submit('approve',{cohort:'26'});await b.wait("!!document.querySelector('[value=revoke]')");
+    await a.navigate(`${target.origin}/account/verification`);await a.wait("document.body.innerText.includes('현재 회원 인증: 인증됨')");
+    await b.submit('revoke',{reason:'wrong_approval'});await b.wait("document.body.innerText.includes('현재 회원 인증 취소됨')");
+    await a.navigate(`${target.origin}/account/verification`);assert.equal(await a.evaluate("!!document.querySelector('[value=submit]')"),false);await a.wait("document.body.innerText.includes('MVP에서는 다시 인증을 신청할 수 없습니다')");
+    console.log('PASS actual browser verification: local image preview/native multipart submission, pending UI, reviewer queue/sandbox signed frame, approve and revoke; revoked reapplication unavailable');
     const stale = await context();
     const oldCookies = (await connection.call("Storage.getCookies", { browserContextId: a.browserContextId })).cookies;
     await connection.call("Storage.setCookies", { browserContextId: stale.browserContextId, cookies: oldCookies });
@@ -178,6 +218,11 @@ async function run() {
     if (ids.length) for (const row of await sql`select account_id from auth_private.accounts where auth_user_id=any(${ids}::uuid[])`) if (!accounts.includes(row.account_id)) accounts.push(row.account_id);
     for (const id of ids) await admin.auth.admin.deleteUser(id);
     if (accounts.length) await sql.begin(async tx => {
+      const objects=await tx`select p.object_name from auth_private.verification_proofs p join auth_private.verification_applications a using(application_id) where a.account_id=any(${accounts}::uuid[])`;
+      if(objects.length){const removed=await admin.storage.from('verification-proofs').remove(objects.map(o=>o.object_name));assert.equal(removed.error,null);}
+      await tx`delete from auth_private.verification_events where subject_account_id=any(${accounts}::uuid[]) or actor_account_id=any(${accounts}::uuid[])`;
+      await tx`delete from auth_private.verification_proofs where application_id in(select application_id from auth_private.verification_applications where account_id=any(${accounts}::uuid[]))`;
+      await tx`delete from auth_private.verification_applications where account_id=any(${accounts}::uuid[])`;
       for (const table of ["password_recoveries", "cleanup_jobs", "nickname_claims", "account_profiles", "archive_identity", "account_capabilities", "operational_restrictions", "member_verifications"]) await tx.unsafe(`delete from ${table === "account_profiles" ? "public" : "auth_private"}.${table} where account_id=any($1::uuid[])`, [accounts]);
       await tx`delete from auth_private.accounts where account_id=any(${accounts}::uuid[])`;
     });

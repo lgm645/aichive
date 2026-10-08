@@ -1,0 +1,3 @@
+export const stateLabel:Record<string,string>={pending:'심사 중',approved:'승인됨',rejected:'거절됨',expired:'만료됨','applicant-cancelled':'신청자 취소됨',unverified:'미인증',verified:'인증됨',revoked:'인증 취소됨'};
+export const reasonLabel:Record<string,string>={eligible:'구성원 자격 확인',insufficient_evidence:'증빙 보완 필요',ineligible:'인증 대상 기준 미충족',fraud:'허위 인증 확인',wrong_approval:'잘못된 승인 확인'};
+export const messages:Record<string,string>={submitted:'신청을 제출했습니다.',cancelled:'신청을 취소했습니다.',decided:'심사 결과를 저장했습니다.',forbidden:'이 작업을 수행할 권한이 없습니다.',invalid_input:'입력값·증빙 파일 또는 이미 진행 중인 신청을 확인해 주세요.',unavailable:'처리하지 못했습니다. 상태를 확인한 뒤 다시 시도해 주세요.',withdrawn:'탈퇴한 계정은 사용할 수 없습니다.',unauthenticated:'로그인이 필요합니다.'};
