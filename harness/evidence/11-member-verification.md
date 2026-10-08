@@ -279,3 +279,21 @@ limitations: Synthetic local fixtures only; no production access. Long 30/90-day
 ```
 
 Executor complete repair-range inspection: only the four auth/viewer/preview/response production files, focused tests/fixtures/runner, scoped Supabase runbook and Task/Evidence/ExecPlan changed. Existing migrations 001-013, Storage/config policies, dependency files, SPEC, PROJECT_STATE, state/retention/revoke model and notice behavior are unchanged against the independent-review target. MAJOR disposition remains RESOLVED; exact-head CI and final remote checkpoint are next.
+
+```yaml
+recorded_at: 2026-10-08T10:32:33Z
+subject_commit: 7295b2526f40a7d77d3de6639c8a9938a0ff3fbb
+environment: Linux GitHub Actions; .node-version runtime; explicit memory notice DB; no production secrets or scraping
+check: exact repaired code-head CI and remote checkpoint
+command: existing Harness quality workflow_dispatch; GitHub run/jobs REST; git fetch origin --prune; rev-parse HEAD/upstream; ls-remote branch/main; rev-list --left-right --count; status --porcelain; diff --cached --quiet; git diff --check origin/main...HEAD
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-8, AC-9]
+observed: Run 37763803522 completed success with head_sha exactly equal to subject. Checkout/runtime/npm ci/harness/typecheck/test/build steps each completed success. Local/tracking/actual remote all equal subject; ahead/behind 0/0; clean worktree, empty index and no untracked; complete-range whitespace check passed. Actual main remains immutable afa896ad81ea1d5a2fe9af5e7e892a7f25618467.
+evidence: https://github.com/lgm645/aichive/actions/runs/37763803522
+limitations: The following Task/Evidence-only commit changes no runtime/tests. Its own resulting SHA and CI cannot be written into itself; exact final HEAD CI/remote results are confirmed externally in Issue #11 and branch Actions after push. Fresh-context re-review remains required; CI is not that review.
+```
+
+Cleanup PASS on the repaired code: guarded local read found verification applications/proofs/events/Storage proof objects all 0. Owned port-3100 production server stopped; dedicated pinned CLI stop itself exited 0 with no no-backup/reset option. Initial wrapper reported FAIL solely because it expected the literal words 'backed up', absent in this CLI output. Separate Docker metadata inspection exited 0, found no dedicated project containers and preserved project DB/Storage/runtime volumes; CLI help confirms no-backup is the option that deletes those volumes. No cleanup failure or data-volume deletion occurred.
+
+Final repair disposition: MAJOR allowed PDF reviewer rendering failure RESOLVED. Actual production PDF viewing and image regressions, authorization/privacy, full local checks and actual relevant Supabase checks all PASS. The exact new code-head CI succeeded; final metadata-only CI/remote confirmation is required before stopping and belongs to the external Issue checkpoint. Next exact action: fresh-context re-review of Issue #11. No PR, merge or deploy; other independent-review PASS areas stay frozen. Re-review and production hosting/scheduling remain NOT_RUN by explicit scope.
