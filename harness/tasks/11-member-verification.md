@@ -28,10 +28,10 @@
 
 - State: implementing
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: 8e0e78e4bf08358a3ba6b3116496263a16d19c42
+- Last remote checkpoint SHA: b2f2a439453cd4102fbafd3800e64cd5d747cbe1
 - Last verified commit SHA: afa896ad81ea1d5a2fe9af5e7e892a7f25618467 (merged baseline/tree and main Harness CI only)
-- Last completed milestone: M5 fair fenced cleanup/withdrawal/revoke/90-day unlinking; six focused tests/typecheck passed; actual migrations apply/repeat and maintenance connection observed.
-- Next exact action: M6 applicant/reviewer UI, strict same-origin server routes and scoped navigation.
+- Last completed milestone: M6 applicant/reviewer UI and server routes; 58 tests across 19 files, typecheck/harness/build passed.
+- Next exact action: M7 actual local verification integration, recovery/concurrency/security and UI smoke; then M8 final checks.
 - Blockers: none; Storage-enabled dedicated local Supabase startup exit 0.
 - Checks still required: M1-M8 behavior, actual Storage integration, all final checks and exact-head CI.
 

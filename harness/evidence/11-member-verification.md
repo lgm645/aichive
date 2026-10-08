@@ -118,3 +118,22 @@ limitations: Empty worker invocation proves connection/grants only; no actual pr
 ```
 
 Initial M5 model run exposed a PL/pgSQL variable/table alias collision in the new unpushed unlink guard; renamed source alias and reran successfully. Added only server-only@0.0.1 because standalone worker execution cannot use Next's compiler-only alias; no existing dependency upgrade. Worker is runnable with react-server condition and environment-only secrets. Scheduling every minute/draining full batches/monitoring overdue work is specified in Supabase runbook; production scheduling is deliberately undeployed.
+
+## M6 UI/server authorization
+
+```yaml
+recorded_at: 2026-10-08T11:25:36.6392560+09:00
+subject_commit: b2f2a439453cd4102fbafd3800e64cd5d747cbe1 plus uncommitted verification UI/routes/form-regression diff
+environment: Windows; pinned runtime; explicit memory notice DB; TEST_CONCURRENCY=1
+check: whole unit/model regression and UI compilation
+command: node --import tsx --test tests/auth/verification-request.test.ts; npm run typecheck; npm run check:harness; npm run build; npm test
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-8]
+observed: Request security test passed; all 58 tests across 19 discovered files passed, 0 failed/skipped. Typecheck and harness (52 fixtures) passed. Production build includes dynamic applicant/action/proof/reviewer routes under existing account proxy matcher.
+limitations: Compilation/model evidence only; actual new Next/Storage behavior is being tested separately in M7.
+```
+
+Initial full run: 56/58 passed, two old Unicode test assumptions failed (Windows CRLF embedded data comparison; assuming 007 remains newest forever). Normalized only the test comparison and selected exact 007 plus preceding versions; no old migration rewrite. Full rerun passed 58/58, including all original auth/notice tests.
+
+Server mutations verify current provider identity/current account and exact origin; bound actual streamed body before FormData parsing; reject unknown/duplicate/privilege fields; verify allowed MIME/magic header. Applicant upload uses user JWT and no upsert/cache retention; failure cancels reservation when possible. Preview uses local object URLs with cleanup. Reviewer proof frame is sandboxed with no-referrer and server rechecks capability/application before bounded signing. Existing account proxy covers every new route; no notice caching behavior changed.
