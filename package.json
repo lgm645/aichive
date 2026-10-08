@@ -21,7 +21,8 @@
     "test:auth:integration": "node --import tsx tests/auth/integration/run.ts",
     "test:auth:http": "node --import tsx tests/auth/integration/http.ts",
     "test:auth:migrations": "node --import tsx tests/auth/integration/migrations.ts",
-    "test:auth:local": "node --import tsx tests/auth/integration/local.ts"
+    "test:auth:local": "node --import tsx tests/auth/integration/local.ts",
+    "verification:maintenance": "node --conditions=react-server --import tsx scripts/verification-maintenance.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",
@@ -36,7 +37,8 @@
     "next": "^16.3.6",
     "postgres": "^3.4.5",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",

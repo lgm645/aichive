@@ -6,7 +6,7 @@ The repository pins Supabase CLI 2.120.0 as a devDependency. Run npm ci, then us
 
 ```text
 npm test
-npx --no-install supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+npx --no-install supabase start --exclude realtime,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 npx --no-install supabase migration up --local
 npx --no-install supabase migration up --local
 ```
@@ -87,7 +87,7 @@ A hosted development project is not a fallback for these loopback-only runners. 
 
 ## Repository-local execution (MAJOR-2)
 
-Run npm ci --no-audit --no-fund and confirm npx --no-install supabase --version is 2.120.0. If Docker Desktop was installed after the current shell started, use its confirmed executable directory in this process PATH; do not change system settings. The wrapper also checks the standard machine/user Docker executable locations and requires a healthy Linux daemon. Only the five necessary services run: PostgreSQL, Auth, PostgREST, gateway and Mailpit. Excluded optional services are not needed for this slice's acceptance.
+Run npm ci --no-audit --no-fund and confirm npx --no-install supabase --version is 2.120.0. If Docker Desktop was installed after the current shell started, use its confirmed executable directory in this process PATH; do not change system settings. The wrapper also checks the standard machine/user Docker executable locations and requires a healthy Linux daemon. The verification-enabled local stack runs PostgreSQL, Auth, PostgREST, gateway, Mailpit and private Storage. Excluded optional services are not needed for this slice's acceptance.
 
 Port 3000 can be reserved by Docker/WSL on Windows; this repository's isolated config and wrapper use http://localhost:3100 consistently. Callback allowlist includes exact /auth/confirm and /auth/confirm?intent=recovery. Local email OTP expiry is 60 seconds for observed synthetic expiry testing; the app's recovery grant/cookie still lasts 15 minutes. These are isolated test settings, not a hosted Auth policy change.
 
@@ -112,3 +112,21 @@ On hosts running Docker and PGlite together, set TEST_CONCURRENCY=1 for npm test
 ## Pinned nickname canonicalization (007)
 
 Unicode semantics are pinned to complete Unicode 16 data and UAX15 revision56; [generation/provenance](../tests/auth/unicode/README.md) documents deterministic offline artifacts. Node/PostgreSQL builtin NFKC is only a test oracle for the old drift, never the new authority. Run npm run test:auth:local -- normalization on the guarded stack. This creates a generated scratch DB, proves CLI 007 collision rollback with active/reserved legacy rows, tears down that entire fixture DB without resolving collisions, then applies/repeats canonical 007 on the dedicated local project. A real populated conflict causes safe abort and requires separate human data review; do not delete/rename existing owners. The runner compares broad accepted compatibility/conformance inputs against actual DB display/key and executes every input through authenticated-role mutation, then checks genuine direct JWT bypass denial, independent concurrent claims, losing previous name, reservation and stale RLS denial. Re-run provider/http/browser and migration suites as applicable, then full ordinary safe verification. Normal profile operations still use user JWT/RLS; no key parameter, extra client write grant or service/admin profile CRUD.
+
+## Member Verification (Issue #11)
+
+008-012 add private applications, proof references, minimal audit, user/reviewer RPCs and maintenance. The private verification-proofs bucket is reproducible in 010. Existing 001-007 are unchanged. Reviewer capability is verification_reviewer; admin alone does not authorize proof or decisions. Test fixtures explicitly assign capability, never editable Auth metadata.
+
+Technical defaults (not new product policy): JPEG/PNG/PDF, 10 MiB, ten-minute upload slot, 60-second signed access, 100-job batch, five-minute lease, bounded exponential retry (one minute to one hour). Constants live in src/platform/auth/verification-config.ts; bucket/DB limits change only through a forward migration. Authenticated Storage SELECT/signing is denied, even for reviewer users; the server verifies current identity/capability/application and mints a fixed-duration link. No signed URL or raw proof text is persisted. Client previews precede storage. Proof UI uses sandboxed viewing; active HTML/SVG MIME types are rejected.
+
+Operator command, with separately provisioned AICHIVE-only Supabase configuration/secret in process environment:
+
+```text
+npm run verification:maintenance
+```
+
+The worker independently expires pending applications, claims due proof deletions, removes through Storage API, fences acknowledgements and unlinks withdrawn audit/history. Output contains counts only. An absent object is safe success; timeouts retry. Unknown/failed old work does not hide new eligible work. Failed deletes can retain an unlinked random object job after withdrawn history reaches 90 days; stable archive/nickname identity is preserved. Withdrawal changes pending applications to applicant-cancelled with withdrawal reason, an immediate deletion target, and no later approval. Approved/rejected deadlines remain untouched. Revocation is reviewer-only and leaves lifecycle/restrictions/archive untouched. Human Issue #11 choice denies revoked reapplication in MVP.
+
+Operational scheduling is a separate, undeployed step: run every minute and immediately drain another batch when any expired/claimed/purged count is 100. Monitor worker failures and overdue deletion/history backlog; restore service promptly rather than treating an outage as extended retention. Pending proof access and approval are denied at the 30-day deadline even before the next worker invocation. Decisions schedule deletion within seven days, cancellation/pending withdrawal as soon as the worker runs. Schedule continuously, independently of UI visits. This implementation does not configure or access production. Hosted scheduling/configuration requires its own operational authorization.
+
+Use the existing loopback guard and repository-generated local status values in memory for actual integration. Storage must be enabled: the start command above no longer excludes storage-api. Do not reset/restore the populated local stack. Scratch migration suites bootstrap synthetic Storage metadata solely for SQL recovery; that fixture is not Storage service evidence. Actual Storage/RLS/signed access must be observed through the separate verification integration suite.

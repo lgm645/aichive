@@ -74,3 +74,8 @@ export async function decideApplication(client:SupabaseClient,id:unknown,decisio
   if(decision==='approved'&&(!Number.isInteger(value)||value===null||value<=0)) throw new AuthError('invalid_input');
   await verificationRPC(client,'decide_verification',{p_application_id:applicationId(id),p_decision:decision,p_reason:reason,p_cohort:value});
 }
+export async function revokeVerification(client:SupabaseClient,id:unknown,reason:unknown){
+  await requireReviewer(client);
+  if(!['fraud','wrong_approval'].includes(String(reason))) throw new AuthError('invalid_input');
+  await verificationRPC(client,'revoke_verification',{p_application_id:applicationId(id),p_reason:reason});
+}

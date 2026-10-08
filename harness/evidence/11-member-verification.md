@@ -89,3 +89,32 @@ limitations: Actual independent concurrent connections remain M7; model does not
 ```
 
 Initial M4 run failed because a deferred consistency trigger executes after SECURITY DEFINER RPC return under caller role. Corrected the new unpushed trigger to narrow SECURITY DEFINER with empty search_path and revoked direct EXECUTE; no private-table client grants added. Rejection notice is the durable result in applicant status, available atomically at rejection commit; no new notification channel or hidden notice delay.
+
+## M5 retention/withdrawal/revoke
+
+```yaml
+recorded_at: 2026-10-08T11:16:20.7380058+09:00
+subject_commit: 8e0e78e4bf08358a3ba6b3116496263a16d19c42 plus uncommitted 012/maintenance/withdrawal-tests diff
+environment: Windows; Node 24.11.1; npm 11.6.2; PGlite model and separate guarded local Supabase PostgreSQL 17/Storage; Docker Linux 29.8.2
+check: retention and cleanup regressions
+command: node --import tsx --test --test-concurrency=1 tests/auth/verification-maintenance.test.ts tests/auth/verification-review.test.ts; npm run typecheck
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-3, AC-4, AC-5]
+observed: 6 tests passed, 0 failed/skipped; pending withdrawal prevents approval and makes proof due; decided withdrawal retains exact deadline; revoke changes no restriction/lifecycle; failed job 101 not starved; lease token fences stale/repeated acknowledgement; withdrawn applicant and reviewer links removed after 90 days even while deletion job incomplete; archive identity survives.
+limitations: Model timeout injected; actual Storage deletion/provider concurrency remain M7.
+```
+
+```yaml
+recorded_at: 2026-10-08T11:16:20.7380058+09:00
+subject_commit: 8e0e78e4bf08358a3ba6b3116496263a16d19c42 plus uncommitted 012 diff (008-011 already remotely checkpointed)
+check: actual local migration apply/repeat and worker connection
+command: guarded pinnedCli migration up --local twice; localStackEnvironment plus verificationMaintenanceAdapter/maintainVerification
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-4, AC-7]
+observed: First apply listed actual 008,009,010,011,012; second applied none and exited 0. Storage container healthy. Actual worker RPCs succeeded with all six counters zero on empty fixture queue.
+limitations: Empty worker invocation proves connection/grants only; no actual proof deletion yet. Scratch recovery remains required.
+```
+
+Initial M5 model run exposed a PL/pgSQL variable/table alias collision in the new unpushed unlink guard; renamed source alias and reran successfully. Added only server-only@0.0.1 because standalone worker execution cannot use Next's compiler-only alias; no existing dependency upgrade. Worker is runnable with react-server condition and environment-only secrets. Scheduling every minute/draining full batches/monitoring overdue work is specified in Supabase runbook; production scheduling is deliberately undeployed.
