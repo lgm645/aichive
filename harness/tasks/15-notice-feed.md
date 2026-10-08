@@ -41,10 +41,11 @@
 
 - State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: 9f24f322ec3099c453100f000c732ee2898f398f
-- Last verified commit SHA: 9f24f322ec3099c453100f000c732ee2898f398f (M5 tests; M6 uncommitted-diff verification explicitly recorded in Evidence).
+- Last remote checkpoint SHA: ced33547a50a83b16db6b55d389a8b33b15cc38d
+- Last verified commit SHA: ced33547a50a83b16db6b55d389a8b33b15cc38d (M6 checks; M7 uncommitted-diff observations/repairs explicitly recorded in Evidence).
 - Last completed milestone: M6 my/all/source/detail/subscription/request/management UI, native authoritative forms/pending and safe login returns/private proxy; catalog-before-pagination, five focused tests, typecheck/harness/production build PASS.
-- Next exact action: Apply/repeat all forward migrations in existing isolated Supabase; implement/run M7 actual PostgREST/provider/concurrency/fixture ingestion/query plan, scratch rollback/backup restore-forward and production Edge workflows, then affected Auth/verification/Q&A regressions.
+- Partial milestone: M7 actual provider/fixture ingestion/concurrency (5 groups), production HTTP (3 groups), real 018 rollback and 017 backup/restore-forward through 024 PASS. First Edge run found encoded opaque-ID detail mismatch; route-boundary decode repair and 3 focused cases PASS, temporary diagnostics removed. 024 repairs actual Supabase safeupdate default-set rejection without rewriting 022. Browser and affected regressions remain.
+- Next exact action: Rebuild safe production app after the opaque-ID repair, restart only the owned localhost:3100 server, rerun actual Edge suite; fix observed failures, run affected Auth/verification/Q&A regressions, then M8 full checks/code CI/final metadata CI.
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
 - Checks still required: M7-M8 actual provider/ingestion/browser/recovery/regressions and full current verification; exact code/final CI still required.
 

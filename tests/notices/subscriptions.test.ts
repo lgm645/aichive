@@ -65,5 +65,7 @@ test("Service and bounded form gates reject forged owner/role/URL fields, duplic
   assert.equal((await form("operation=subscribe&source_id=cse")).get("source_id"), "cse");
   for (const body of ["operation=subscribe&source_id=cse&account_id=x", "operation=subscribe&source_id=cse&source_id=see", "operation=subscribe&url=http://127.0.0.1/", "operation=subscribe&url=http://169.254.169.254/", "operation=fetch&url=file:///etc/passwd", "operation=subscribe&url=ftp://x/", "operation=subscribe&source_id=" + "x".repeat(32769)]) await assert.rejects(form(body), /invalid_input/);
   await assert.rejects(form("{}", "application/json"), /invalid_input/);
+  await assert.rejects(form("operation=subscribe&source_id=%C0%AF"), /invalid_input/);
+  await assert.rejects(form("operation=subscribe&source_id=%ZZ"), /invalid_input/);
   assert.equal(calls.length, 1);
 });

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { NoticeError, pageSize, sourceStates, type Notice, type NoticePage, type NoticeSource, type SourcePage } from "./public";
-import { pageNumber, safeHttpUrl, safeNoticeUrl, text } from "./validation";
+import { opaqueId, pageNumber, safeHttpUrl, safeNoticeUrl, text } from "./validation";
 
 export type NoticeClient = Pick<SupabaseClient, "rpc">;
 export function row(input: unknown): Record<string, unknown> {
@@ -39,13 +39,13 @@ export async function listSources(client: NoticeClient, input: { page?: unknown;
   return { sources: data.sources.map(sourceDTO), ...pagination(data) };
 }
 export async function sourceDetail(client: NoticeClient, id: unknown): Promise<NoticeSource> {
-  const data = await noticeRPC(client, "get_notice_source", { p_source_id: text(id, 128) });
+  const data = await noticeRPC(client, "get_notice_source", { p_source_id: opaqueId(id, 128) });
   if (data === null) throw new NoticeError("not_found");
   return sourceDTO(data);
 }
 export interface FeedInput { source?: unknown; category?: unknown; q?: unknown; page?: unknown; }
 export function feedArgs(input: FeedInput) {
-  return { p_source_id: input.source === undefined || input.source === "" ? null : text(input.source, 128),
+  return { p_source_id: input.source === undefined || input.source === "" ? null : opaqueId(input.source, 128),
     p_category: input.category === undefined || input.category === "" ? null : text(input.category, 80),
     p_query: text(input.q ?? "", 100, false), p_page: pageNumber(input.page), p_limit: pageSize };
 }
@@ -58,7 +58,7 @@ export async function publicFeed(client: NoticeClient, input: FeedInput = {}): P
   return feedDTO(await noticeRPC(client, "list_public_notice_feed", feedArgs(input)));
 }
 export async function noticeDetail(client: NoticeClient, id: unknown): Promise<Notice> {
-  const data = await noticeRPC(client, "get_public_notice", { p_notice_id: text(id, 256) });
+  const data = await noticeRPC(client, "get_public_notice", { p_notice_id: opaqueId(id, 256) });
   if (data === null) throw new NoticeError("not_found");
   return noticeDTO(data);
 }

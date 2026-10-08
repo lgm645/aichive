@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { noticeFixtures } from "./fixture";
+import { myFeed } from "../../../src/notices/feed";
+import { publicFeed, listSources, noticeDetail } from "../../../src/notices/read";
+import { myCatalog, setSubscription } from "../../../src/notices/subscriptions";
+import { createRequest, cancelRequest, sourceRequests } from "../../../src/notices/requests";
+import { reviewRequest, manageSource, setDefaults } from "../../../src/notices/management";
+
+async function run() {
+  const f = await noticeFixtures(), { users: [a, b, u, w], sql, anon, tag } = f;
+  let groups = 0, touches = 0;
+  const server = createServer((_, response) => { touches++; response.end("unexpected fetch"); });
+  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address(); assert.ok(address && typeof address !== "string");
+  const candidate = `http://127.0.0.1:${address.port}/private-${tag}`;
+  const pass = (name: string) => { groups++; console.log("PASS actual notice provider: " + name); };
+  try {
+    assert.equal((await listSources(anon)).sources.length, 11);
+    for (const user of [a, b, u, w]) assert.equal((await myCatalog(user.client, { view: "subscribed" })).sources.length, 4);
+    for (const user of [a, b]) for (const source of ["knu-main", "knu-haksa", "see", "seeai"]) await setSubscription(user.client, { source_id: source, subscribed: false });
+    await setSubscription(a.client, { source_id: "see", subscribed: true }); await setSubscription(a.client, { source_id: "seeai", subscribed: true }); await setSubscription(b.client, { source_id: "cse", subscribed: true });
+    const first = await f.seed(); assert.equal(first.totalNew, 93);
+    const before = await sql`select id,url,first_seen_at from notices where id=any(${[...f.noticeIds]}::text[]) order by id`;
+    assert.equal((await f.seed(31, true)).totalNew, 0);
+    assert.deepEqual(await sql`select id,url,first_seen_at from notices where id=any(${[...f.noticeIds]}::text[]) order by id`, before);
+    const failed = await f.seed(31, true, true); assert.ok(failed.results.find(r => r.source === "cse")!.error);
+    assert.equal((await sql`select count(*)::int n from notices where id=any(${[...f.noticeIds]}::text[])`)[0].n, 93);
+    pass("actual legacy driver/adapters ingest 93 Korean fixture rows over three sources, batch dedup/re-crawl/title update preserve every ID/link/first_seen and parser failure preserves stored rows; no upstream requests");
+
+    const a1 = await myFeed(a.client), a2 = await myFeed(a.client, { page: 2 }), bf = await myFeed(b.client);
+    assert.equal(a1.notices.length, 50); assert.equal(a2.notices.length, 12); assert.equal(new Set([...a1.notices, ...a2.notices].map(n => n.notice_id)).size, 62);
+    assert.ok([...a1.notices, ...a2.notices].every(n => ["see", "seeai"].includes(n.source.source_id))); assert.ok(bf.notices.every(n => n.source.source_id === "cse")); assert.equal(bf.notices.length, 31);
+    assert.equal((await myFeed(a.client, { source: "cse" })).notices.length, 0);
+    assert.equal((await myFeed(a.client, { source: "see", category: "학사", q: "한국어 장학 " + tag, page: 1 })).notices.length, 30);
+    assert.equal((await publicFeed(anon, { q: "한국어 장학 " + tag })).notices.length, 50);
+    const missing = [...a1.notices, ...a2.notices].find(n => !n.published_at)!; assert.ok(missing); assert.equal(missing.display_at, missing.first_seen_at);
+    const payload = JSON.stringify(a1); for (const user of f.users) for (const value of [user.id, user.account_id, user.email, user.nickname]) assert.equal(payload.includes(value), false);
+    pass("actual caller A/C versus B SQL filtering, 50/12 disjoint stable pages, NFC literal Korean search/source/category and observation fallback; public all feed and explicit DTO privacy");
+
+    const repeated = await Promise.all(Array.from({ length: 12 }, () => a.client.rpc("set_my_notice_subscription", { p_source_id: "cse", p_subscribed: true }))); assert.ok(repeated.every(r => !r.error));
+    assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${a.account_id} and source_id='cse'`)[0].n, 1);
+    const mixed = await Promise.all(Array.from({ length: 12 }, (_, i) => a.client.rpc("set_my_notice_subscription", { p_source_id: "cse", p_subscribed: i % 2 === 0 }))); assert.ok(mixed.every(r => !r.error));
+    await setSubscription(a.client, { source_id: "cse", subscribed: true }); await setSubscription(a.client, { source_id: "see", subscribed: false });
+    assert.deepEqual([...new Set((await myFeed(a.client)).notices.map(n => n.source.source_id))].sort(), ["cse", "seeai"]);
+    for (const source of ["cse", "seeai"]) { await setSubscription(a.client, { source_id: source, subscribed: false }); await setSubscription(a.client, { source_id: source, subscribed: false }); }
+    assert.equal((await myFeed(a.client)).has_subscriptions, false); assert.equal((await myFeed(b.client)).notices.length, 31);
+    for (const client of [anon, a.client, b.client]) {
+      for (const table of ["notice_sources", "notices", "app_meta"]) assert.ok((await client.from(table).select("*")).error);
+      assert.ok((await client.schema("notice_private").from("subscriptions").select("*")).error);
+      assert.ok((await client.rpc("set_my_notice_subscription", { p_source_id: "cse", p_subscribed: true, p_account_id: b.account_id })).error);
+    }
+    await assert.rejects(myFeed(anon), /unauthenticated/);
+    await assert.rejects(setSubscription(a.client, { source_id: "cse", subscribed: true, account_id: b.account_id }), /invalid_input/);
+    pass("12 independent duplicate and 12 mixed RPC races converge with one unique row and no ordinary error; repeated unsubscribe/empty state; raw PostgREST/private-schema/forged account bypass deny");
+
+    await assert.rejects(createRequest(u.client, { name: "x", url: candidate, reason: "need" }), /verification_required/);
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${a.account_id}`;
+    await sql`insert into auth_private.account_capabilities values(${u.account_id},'notice_source_manager')`;
+    const r = await createRequest(a.client, { name: `새 공지 ${tag}`, url: candidate, reason: "추가 이유\n한국어", notes: "참고" }); f.requestIds.add(r.request_id);
+    const metadata = await createRequest(a.client, { name: `참고 ${tag}`, url: `http://169.254.169.254/latest/${tag}`, reason: "참고 후보" }); f.requestIds.add(metadata.request_id);
+    for (const url of ["file:///etc/passwd", "ftp://example.invalid/a"]) await assert.rejects(createRequest(a.client, { name: "x", url, reason: "need" }), /invalid_input/);
+    await assert.rejects(createRequest(a.client, { name: "duplicate", url: candidate + "#x", reason: "need" }), /duplicate_request/);
+    await assert.rejects(reviewRequest(b.client, { request_id: r.request_id, state: "planned", public_reason: "plan" }), /forbidden/);
+    await reviewRequest(u.client, { request_id: r.request_id, state: "planned", public_reason: `검토 ${tag}` }); await cancelRequest(a.client, { request_id: r.request_id });
+    assert.equal((await sourceRequests(u.client, 1, true)).requests.find(item => item.request_id === r.request_id)!.state, "planned");
+    await reviewRequest(u.client, { request_id: r.request_id, state: "supported", source_id: "cse", public_reason: `등록 ${tag}` });
+    assert.equal((await myCatalog(a.client, { view: "subscribed" })).sources.length, 0);
+    await reviewRequest(u.client, { request_id: metadata.request_id, state: "rejected", public_reason: `접근 검토 반려 ${tag}` });
+    await manageSource(u.client, { source_id: "cse", display_name: `한국어 <img src=x onerror="window.__notice_xss=3"> ${tag}`, public_url: candidate, description: "<script>window.__notice_xss=4</script>", category: "학사", state: "paused", reason: `정비 ${tag}` });
+    await assert.rejects(setSubscription(a.client, { source_id: "cse", subscribed: true }), /invalid_input/);
+    assert.equal((await myFeed(b.client)).notices[0].source.state, "paused");
+    await setDefaults(u.client, { source_ids: ["seeai"], reason: `신규 세트 ${tag}` }); assert.equal((await myCatalog(w.client, { view: "subscribed" })).sources.length, 4);
+    assert.equal(touches, 0);
+    pass("actual verified metadata-only requests, capability review/rejection/support, planned cancellation, no auto-subscribe, private identity, paused history/default preservation and zero loopback sentinel fetches; file/FTP deny");
+
+    const plan = (await sql.unsafe("explain (analyze,buffers,format json) select n.id from notices n join notice_sources s using(source_id) join notice_private.subscriptions sub on sub.source_id=n.source_id and sub.account_id=$1 where strpos(lower(normalize(n.title,NFC)),lower(normalize($2,NFC)))>0 order by coalesce(n.published_at,n.first_seen_at) desc,n.id desc limit 51", [b.account_id, tag]))[0]["QUERY PLAN"][0];
+    assert.equal(plan.Plan["Node Type"], "Limit"); assert.ok(plan.Plan["Actual Rows"] <= 51);
+    const indexes = await sql`select indexname from pg_indexes where indexname in ('subscriptions_pkey','notice_subscriptions_source_account','notices_feed_order','notices_source_feed_order','notices_source_idx')`; assert.equal(indexes.length, 5);
+    console.log(`PASS actual feed query plan: bounded Limit, ${plan.Plan["Actual Rows"]} returned fixture rows, five FK/unique/order indexes present; no per-notice lookup`);
+    const publicBefore = (await publicFeed(anon, { q: tag })).notices;
+    await sql`update auth_private.member_verifications set state='revoked' where account_id=${w.account_id}`;
+    await sql`update auth_private.operational_restrictions set restricted=true where account_id=${w.account_id}`;
+    await sql`update notice_sources set state='active' where source_id='startup'`;
+    await setSubscription(w.client, { source_id: "startup", subscribed: true }); // May collect later, subscriptions need neither verification nor nickname policy.
+    assert.equal((await w.client.rpc("withdraw_my_account")).error, null);
+    await assert.rejects(setSubscription(w.client, { source_id: "see", subscribed: true }), /withdrawn/); await assert.rejects(myFeed(w.client), /withdrawn/);
+    for (const table of ["subscriptions", "subscription_initializations", "write_windows"]) assert.equal((await sql.unsafe(`select count(*)::int n from notice_private.${table} where account_id=$1`, [w.account_id]))[0].n, 0);
+    assert.deepEqual((await publicFeed(anon, { q: tag })).notices, publicBefore);
+    assert.equal((await w.client.rpc("list_my_notice_feed")).error?.code, "P0002");
+    pass("actual revoked/restricted account can subscribe; withdrawal denies stale RPCs, deletes all private preference state and leaves public notices unchanged");
+    console.log(`PASS actual isolated notice provider/ingestion suite: ${groups} groups`);
+  } finally { await new Promise<void>(resolve => server.close(() => resolve())); await f.cleanup(); }
+}
+run().catch((error: unknown) => { const e = error as Error & { code?: string }; console.error(JSON.stringify({ result: "FAIL actual notice provider", errorClass: e.name, code: e.code, source: e.stack?.match(/provider\.ts:\d+:\d+/)?.[0], sensitiveDetailsSuppressed: true })); process.exitCode = 1; });

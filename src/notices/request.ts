@@ -19,6 +19,9 @@ export async function noticeForm(request: Request): Promise<URLSearchParams> {
   for (const chunk of chunks) { buffer.set(chunk, offset); offset += chunk.length; }
   let body: string;
   try { body = new TextDecoder("utf-8", { fatal: true }).decode(buffer); } catch { throw new NoticeError("invalid_input"); }
+  // URLSearchParams replaces malformed percent-encoded UTF-8 silently. Reject
+  // it before parsing rather than storing a repaired, different user input.
+  try { for (const part of body.split("&")) decodeURIComponent(part.replace(/\+/g, " ")); } catch { throw new NoticeError("invalid_input"); }
   const form = new URLSearchParams(body), operation = form.get("operation");
   if (!operation || !Object.hasOwn(fields, operation)) throw new NoticeError("invalid_input");
   for (const key of form.keys()) if (key !== "operation" && !fields[operation].includes(key) || form.getAll(key).length !== 1) throw new NoticeError("invalid_input");

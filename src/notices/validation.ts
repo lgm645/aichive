@@ -17,6 +17,15 @@ export function publicId(input: unknown): string {
   if (typeof input !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input)) throw new NoticeError("invalid_input");
   return input;
 }
+// Source/notice keys are opaque stored identities, not human search text.
+export function opaqueId(input: unknown, max = 256): string {
+  if (typeof input !== "string" || !input || Array.from(input).length > max || /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\p{Cs}]/u.test(input)) throw new NoticeError("invalid_input");
+  return input;
+}
+export function routeIdentifier(input: unknown, max = 256): string {
+  if (typeof input !== "string" || input.length > max * 12) throw new NoticeError("invalid_input");
+  try { return opaqueId(decodeURIComponent(input), max); } catch { throw new NoticeError("invalid_input"); }
+}
 export function pageNumber(input: unknown): number {
   if (input === undefined) return 1;
   if (!(typeof input === "number" || typeof input === "string" && /^[1-9][0-9]{0,4}$/.test(input))) throw new NoticeError("invalid_input");

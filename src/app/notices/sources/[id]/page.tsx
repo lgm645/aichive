@@ -3,15 +3,16 @@ import { publicFeed, sourceDetail } from "../../../../notices/read";
 import { mySource } from "../../../../notices/subscriptions";
 import { noticeAccess } from "../../../../notices/requests";
 import { sourceStates } from "../../../../notices/public";
-import { text } from "../../../../notices/validation";
+import { routeIdentifier, text } from "../../../../notices/validation";
 import { noticePageContext } from "../../context";
 import { Message, NoticeList, Pagination, SubscriptionControl, messageCode, sourcePath, type Search } from "../../shared";
 import { PendingForm } from "../../pending-form";
 import styles from "../../notices.module.css";
 
 export default async function Source({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
-  const { id } = await params, sp = await searchParams;
+  const raw = await params, sp = await searchParams;
   try {
+    const id = routeIdentifier(raw.id, 128);
     const { client, state } = await noticePageContext(), q = text(sp.q ?? "", 100, false);
     const [source, feed] = await Promise.all([state === "active" ? mySource(client, id) : sourceDetail(client, id), publicFeed(client, { source: id, q, page: sp.page })]);
     const manager = state === "active" && (await noticeAccess(client)).can_manage;

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { NoticeError } from "../../notices/public";
-import { text } from "../../notices/validation";
+import { opaqueId, text } from "../../notices/validation";
 import { listSources, publicFeed } from "../../notices/read";
 import { myFeed } from "../../notices/feed";
 import { noticePageContext } from "./context";
@@ -12,7 +12,7 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
   try {
     const { client, state } = await noticePageContext();
     if (personal && state !== "active") return <><h1>{title}</h1><Message code={params.message} /><AccountPrompt state={state} /></>;
-    const source = text(params.source ?? "", 128, false), category = text(params.category ?? "", 80, false), q = text(params.q ?? "", 100, false);
+    const source = params.source === undefined || params.source === "" ? "" : opaqueId(params.source, 128), category = text(params.category ?? "", 80, false), q = text(params.q ?? "", 100, false);
     const [data, catalog] = await Promise.all([personal ? myFeed(client, { source, category, q, page: params.page }) : publicFeed(client, { source, category, q, page: params.page }), listSources(client, { activeOnly: false })]);
     return <><h1>{title}</h1><p>{personal ? "내가 구독한 출처의 공지만 최신순으로 모았습니다." : "지원 출처의 공지를 누구나 탐색할 수 있습니다."}</p><Message code={params.message} />
       {!personal && state === "guest" && <AccountPrompt state={state} next="/notices" />}

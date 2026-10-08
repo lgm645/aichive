@@ -1,0 +1,133 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, realpath, rm, mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createServer } from "node:http";
+import { noticeFixtures } from "./fixture";
+
+const delay = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
+async function protocol(url: string) {
+  const socket = new WebSocket(url), pending = new Map<number, { resolve: (r: any) => void; reject: (e: Error) => void }>(), events = new Map<string, number>(); let sequence = 0;
+  await new Promise<void>((resolve, reject) => { socket.onopen = () => resolve(); socket.onerror = () => reject(new Error("Browser unavailable")); });
+  socket.onmessage = event => {
+    const reply = JSON.parse(String(event.data));
+    if (!reply.id) { if (reply.method) { const key = `${reply.sessionId}:${reply.method}`; events.set(key, (events.get(key) ?? 0) + 1); } return; }
+    const waiter = pending.get(reply.id); if (!waiter) return; pending.delete(reply.id);
+    if (reply.error) waiter.reject(new Error("Browser command failed")); else waiter.resolve(reply.result);
+  };
+  return { socket, events, call: (method: string, params: Record<string, unknown> = {}, sessionId?: string): Promise<any> => {
+    const id = ++sequence; return new Promise((resolve, reject) => { pending.set(id, { resolve, reject }); socket.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
+  } };
+}
+async function run() {
+  const executable = process.env.AUTH_TEST_BROWSER_EXECUTABLE ?? ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe"].find(existsSync);
+  if (!executable || !existsSync(executable)) { console.log("BLOCKED notice browser: installed Edge/Chromium required"); process.exitCode = 2; return; }
+  const f = await noticeFixtures(), { sql, target, users: [userA, userB, userU], tag } = f;
+  let touches = 0; const sentinel = createServer((_, r) => { touches++; r.end("unexpected"); }); await new Promise<void>(resolve => sentinel.listen(0, "127.0.0.1", resolve));
+  const address = sentinel.address(); assert.ok(address && typeof address !== "string"); const candidate = `http://127.0.0.1:${address.port}/candidate-${tag}`;
+  const profile = await mkdtemp(path.join(tmpdir(), "aichive-issue15-browser-"));
+  const child = spawn(executable, ["--headless=new", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--remote-debugging-port=0", `--user-data-dir=${profile}`], { stdio: "ignore", windowsHide: true });
+  let rpc: Awaited<ReturnType<typeof protocol>> | undefined, groups = 0, stage = "startup";
+  const pass = (name: string) => { groups++; console.log("PASS actual notice browser: " + name); };
+  try {
+    await f.seed();
+    await sql`update notice_sources set display_name=${'한국어 전자 <img src=x onerror="window.__notice_xss=3">'},description=${'<script>window.__notice_xss=4</script> & <broken <b'},public_url=${candidate} where source_id='see'`;
+    const unsafe = `cse:unsafe-${tag}`, internal = `knu-main:internal-${tag}`; f.noticeIds.add(unsafe); f.noticeIds.add(internal);
+    await sql`insert into notices(id,source_id,source_name,category,title,url,external_id) values(${unsafe},'cse','fixture','학사','위험 링크 fixture','javascript:window.__notice_xss=5',${'unsafe-' + tag}),(${internal},'knu-main','fixture','학사','내부 이동 fixture','/go/knu-main?doc_no=1101&note_div=row',${'internal-' + tag})`;
+    let active = ""; for (let n = 0; n < 100; n++) { try { active = await readFile(path.join(profile, "DevToolsActivePort"), "utf8"); break; } catch { await delay(100); } }
+    const [port, endpoint] = active.trim().split(/\r?\n/); assert.match(port, /^\d+$/); assert.match(endpoint, /^\/devtools\/browser\//);
+    rpc = await protocol(`ws://127.0.0.1:${port}${endpoint}`); const connection = rpc;
+    console.log("Actual notice browser: " + (await connection.call("Browser.getVersion")).product);
+    const context = async () => {
+      const { browserContextId } = await connection.call("Target.createBrowserContext", { disposeOnDetach: true });
+      const { targetId } = await connection.call("Target.createTarget", { url: "about:blank", browserContextId });
+      const { sessionId } = await connection.call("Target.attachToTarget", { targetId, flatten: true }); await connection.call("Page.enable", {}, sessionId);
+      const evaluate = async (expression: string) => { const r = await connection.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (r.exceptionDetails) throw new Error("Notice DOM action failed"); return r.result.value; };
+      const wait = async (expression: string) => {
+        for (let n = 0; n < 150; n++) { try { if (await evaluate(expression)) return; } catch { /* Navigation retires the prior context. */ } await delay(100); }
+        console.error(JSON.stringify({ stage, expectedStateUnavailable: true })); throw new Error("Notice browser state timed out");
+      };
+      const loaded = async (before: number) => { for (let n = 0; n < 200 && (connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) <= before; n++) await delay(100); assert.ok((connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) > before); await wait("document.readyState==='complete'"); };
+      const navigate = async (url: string) => { const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0; await connection.call("Page.navigate", { url }, sessionId); await loaded(before); };
+      const submitForm = async (selector: string, fields: Record<string, string>) => {
+        await wait(`!!document.querySelector(${JSON.stringify(selector)})`); const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0;
+        await evaluate(`(() => {const form=document.querySelector(${JSON.stringify(selector)}); for(const [name,value] of Object.entries(${JSON.stringify(fields)})){const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(input.type==='checkbox')input.checked=true;else input.value=value;}form.requestSubmit();return true;})()`); await loaded(before);
+      };
+      const submit = (operation: string, fields: Record<string, string>) => submitForm(`form:has([name=operation][value=${operation}])`, fields);
+      return { browserContextId, sessionId, evaluate, wait, navigate, submit, submitForm };
+    };
+    const a = await context(), b = await context(), manager = await context(), guest = await context();
+    const login = async (ctx: typeof a, user: typeof userA) => { await ctx.navigate(target.origin + "/login?next=%2Fnotices"); await ctx.submit("login", { email: user.email, password: f.password, next: "/notices" }); await ctx.wait("location.pathname==='/notices'"); };
+    const count = (ctx: typeof a) => ctx.evaluate("document.querySelectorAll('[data-notice]').length");
+    const sources = (ctx: typeof a) => ctx.evaluate("[...new Set([...document.querySelectorAll('[data-notice]')].map(x=>x.dataset.notice.split(':')[0]))].sort()");
+    const subscribe = async (ctx: typeof a, source: string, flag: boolean) => { await ctx.navigate(target.origin + "/notices/sources/" + source); await ctx.submit(flag ? "subscribe" : "unsubscribe", {}); await ctx.wait(`location.search.includes(${JSON.stringify(flag ? "subscribed" : "unsubscribed")})`); };
+    const xss = async (ctx: typeof a) => { assert.equal(await ctx.evaluate("window.__notice_xss===undefined"), true); assert.equal(await ctx.evaluate("!!document.querySelector('[onerror],a[href^=\"javascript:\"],a[href^=\"data:\"],a[href^=\"file:\"],a[href^=\"ftp:\"]')"), false); };
+
+    stage = "guest"; await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 50); await xss(guest);
+    assert.equal(await guest.evaluate("[...document.querySelectorAll('a[target=\"_blank\"]')].every(a=>a.rel.includes('noopener')&&a.rel.includes('noreferrer'))"), true);
+    await guest.navigate(target.origin + "/notices/sources"); assert.equal(await guest.evaluate("document.querySelectorAll('form[action=\"/notices/actions\"]').length"), 0); assert.equal(await guest.evaluate("document.body.innerText.includes('로그인하고 구독하기')"), true); await xss(guest);
+    await guest.navigate(target.origin + "/notices"); assert.equal(await count(guest), 0); assert.equal(await guest.evaluate("document.body.innerText.includes('전체 공지 보기')"), true);
+    await guest.navigate(target.origin + "/notices/detail/" + encodeURIComponent(unsafe)); assert.equal(await guest.evaluate("document.body.innerText.includes('원문 링크를 표시할 수 없습니다')"), true); await xss(guest);
+    await guest.navigate(target.origin + "/notices/detail/" + encodeURIComponent(internal)); assert.equal(await guest.evaluate("!!document.querySelector('a[href=\"/go/knu-main?doc_no=1101&note_div=row\"]')"), true);
+    pass("guest public/all/source/detail and login CTA, no private feed/mutation controls; safe external rel/scheme omission and exact KNU internal link preserved");
+
+    stage = "A unverified subscriptions"; await login(a, userA);
+    for (const source of ["knu-main", "knu-haksa", "see", "seeai"]) await subscribe(a, source, false);
+    await a.navigate(target.origin + "/notices"); assert.equal(await a.evaluate("document.body.innerText.includes('구독한 출처가 없습니다')"), true);
+    await subscribe(a, "see", true); await subscribe(a, "seeai", true); await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 50); assert.deepEqual(await sources(a), ["see", "seeai"]); await xss(a);
+    await a.evaluate("[...document.querySelectorAll('nav[aria-label=\"페이지 이동\"] a')].find(x=>x.textContent==='다음').click()"); await a.wait("location.search.includes('page=2') && document.querySelectorAll('[data-notice]').length===12");
+    await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 50); assert.deepEqual(await sources(a), ["see", "seeai"]);
+    await a.submitForm('form[aria-label="공지 검색"]', { q: `한국어 장학 ${tag}`.normalize("NFD"), source: "see", category: "학사" }); await a.wait("document.querySelectorAll('[data-notice]').length===30"); assert.deepEqual(await sources(a), ["see"]);
+    await a.submitForm('form[aria-label="공지 검색"]', { q: "없는조건 " + tag, source: "see", category: "학사" }); assert.equal(await a.evaluate("document.body.innerText.includes('조건에 맞는 공지가 없습니다')"), true);
+    pass("unverified A native subscriptions, empty state, only A/C 50+12 pages, actual next-link/reload persistence and Korean NFC literal search/source/category/no-match");
+
+    stage = "B and preference changes"; await login(b, userB); for (const source of ["knu-main", "knu-haksa", "see", "seeai"]) await subscribe(b, source, false);
+    await subscribe(b, "cse", true); await b.navigate(target.origin + "/notices"); assert.deepEqual(await sources(b), ["cse"]); assert.equal(await count(b), 32); await xss(b);
+    await subscribe(a, "see", false); await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["seeai"]); assert.equal(await count(a), 31);
+    await subscribe(a, "cse", true); await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["cse", "seeai"]);
+    await subscribe(a, "cse", false); await subscribe(a, "seeai", false); await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 0); assert.equal(await a.evaluate("!!document.querySelector('a[href=\"/notices/sources\"]')"), true);
+    await b.navigate(target.origin + "/notices"); assert.deepEqual(await sources(b), ["cse"]);
+    pass("unverified B sees B only including inert unsafe-link row; A unsubscribe A/subscribe B yields B/C, zero subscriptions stays empty, B preferences unaffected");
+
+    stage = "requests and management"; await a.navigate(target.origin + "/notices/requests"); assert.equal(await a.evaluate("!!document.querySelector('form[aria-label=\"새 출처 요청\"]')"), false);
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[userA.account_id, userB.account_id]}::uuid[])`;
+    await sql`insert into auth_private.account_capabilities values(${userU.account_id},'notice_source_manager')`;
+    await a.navigate(target.origin + "/notices/requests"); await a.submit("request", { name: `한국어 요청 <img onerror="window.__notice_xss=8"> ${tag}`, url: candidate, reason: "필요한 공지\n한국어", notes: "참고" }); await a.wait("location.search.includes('request_created')"); await xss(a);
+    const r = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id}`)[0]; f.requestIds.add(r.request_id);
+    await b.navigate(target.origin + "/notices/requests"); assert.equal(await b.evaluate("document.body.innerText.includes('내 요청')"), false);
+    for (const user of f.users) for (const value of [user.id, user.account_id, user.email, user.nickname]) assert.equal(await b.evaluate(`document.documentElement.innerHTML.includes(${JSON.stringify(value)})`), false);
+    await login(manager, userU); await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "planned", public_reason: "검토 예정 " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
+    await a.navigate(target.origin + "/notices/requests"); await a.submit("cancel_request", { request_id: r.request_id }); assert.equal(await a.evaluate("document.body.innerText.includes('지원 예정') && document.body.innerText.includes('요청자 취소')"), true);
+    await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "supported", public_reason: "등록 확인 " + tag, source_id: "cse" });
+    assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
+    await manager.submit("defaults", { source_ids: "cse", reason: "신규 세트 " + tag }); await manager.wait("location.search.includes('saved')");
+    await subscribe(a, "see", true); await subscribe(a, "seeai", true);
+    await manager.navigate(target.origin + "/notices/sources/see"); await manager.submit("source", { display_name: '한국어 전자 <img src=x onerror="window.__notice_xss=3">', public_url: candidate, description: '<script>window.__notice_xss=4</script>', category: "학사", state: "paused", reason: "정비 " + tag });
+    await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["see", "seeai"]); assert.equal(await a.evaluate("document.body.innerText.includes('일시 중단')"), true); await xss(a);
+    await b.navigate(target.origin + "/notices/sources/see"); assert.equal(await b.evaluate("!!document.querySelector('[name=operation][value=subscribe]')"), false);
+    assert.equal(touches, 0);
+    pass("verified request/native capability review/default/metadata forms, status and requester cancellation, identity absent to other member, no auto-subscribe, paused subscribed history/new-subscribe denial and zero candidate fetches; stored scraped/source/request XSS inert");
+
+    stage = "screens and withdrawal"; await mkdir(path.resolve(".recon"), { recursive: true });
+    await a.navigate(target.origin + "/notices"); const desktop = await connection.call("Page.captureScreenshot", { format: "png" }, a.sessionId); await writeFile(path.resolve(".recon/issue15-my-feed.png"), Buffer.from(desktop.data, "base64"));
+    await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, guest.sessionId); await guest.navigate(target.origin + "/notices/sources?view=all"); assert.equal(await guest.evaluate("document.documentElement.scrollWidth<=window.innerWidth"), true);
+    const mobile = await connection.call("Page.captureScreenshot", { format: "png" }, guest.sessionId); await writeFile(path.resolve(".recon/issue15-sources-mobile.png"), Buffer.from(mobile.data, "base64"));
+    const stale = await context(), cookies = (await connection.call("Storage.getCookies", { browserContextId: a.browserContextId })).cookies; await connection.call("Storage.setCookies", { browserContextId: stale.browserContextId, cookies });
+    await a.navigate(target.origin + "/account/withdraw"); await a.submit("withdraw", { confirm: "withdraw" }); await a.wait("location.search.includes('withdrawn_done')");
+    await stale.navigate(target.origin + "/notices"); assert.equal(await count(stale), 0); assert.equal(await stale.evaluate("document.body.innerText.includes('탈퇴한 계정') || document.body.innerText.includes('로그인하면')"), true);
+    const denied = await stale.evaluate("(async()=>{const r=await fetch('/notices/actions',{method:'POST',body:new URLSearchParams({operation:'subscribe',source_id:'cse'})});return new URL(r.url).searchParams.get('message');})()"); assert.ok(["withdrawn", "unauthenticated"].includes(denied));
+    assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
+    assert.equal((await sql`select requester_id from notice_private.source_requests where request_id=${r.request_id}`)[0].requester_id, null);
+    await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 50); await xss(guest);
+    pass("desktop/mobile screenshots captured, 390px no overflow; native withdrawal and stale-cookie UI/POST denial delete preferences/unlink requests while public notices remain");
+    console.log(`PASS actual production notice browser suite: ${groups} groups`);
+  } finally {
+    if (rpc) { await rpc.call("Browser.close").catch(() => undefined); rpc.socket.close(); }
+    if (child.exitCode === null) child.kill(); await delay(500);
+    await new Promise<void>(resolve => sentinel.close(() => resolve())); await f.cleanup();
+    const resolved = await realpath(profile), root = await realpath(tmpdir()); assert.ok(resolved.startsWith(root + path.sep) && path.basename(resolved).startsWith("aichive-issue15-browser-")); await rm(resolved, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+  }
+}
+run().catch((error: unknown) => { const e = error as Error & { code?: string }; console.error(JSON.stringify({ result: "FAIL actual notice browser", errorClass: e.name, code: e.code, source: e.stack?.match(/browser\.ts:\d+:\d+/)?.[0], sensitiveDetailsSuppressed: true })); process.exitCode = 1; });

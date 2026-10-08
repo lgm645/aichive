@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { databaseFixture, userA, userB } from "../auth/database-fixture";
 import { returnPath } from "../../src/auth/validation";
+import { opaqueId, routeIdentifier } from "../../src/notices/validation";
 
 test("Catalog filters active/all/owned subscriptions in SQL before pagination, preserving paused history without leaking another account", async () => {
   const f = await databaseFixture();
@@ -22,4 +23,9 @@ test("Catalog filters active/all/owned subscriptions in SQL before pagination, p
 test("Notice login returns are fixed local routes; queries/traversal/schemes/encoded delimiters cannot become a redirect", () => {
   for (const path of ["/notices", "/notices/all", "/notices/sources", "/notices/requests", "/notices/manage", "/notices/sources/knu-main"]) assert.equal(returnPath(path), path);
   for (const path of ["//evil.invalid/notices", "https://evil.invalid", "/notices/../account", "/notices/sources/%2f%2fevil", "/notices/sources/see?next=//evil", "/notices/sources/see#x", "/notices/sources/see\\evil"]) assert.equal(returnPath(path), "/account/profile");
+});
+
+test("Route notice/source IDs decode once and retain opaque stored bytes, including colon, literal percent and decomposed Unicode", () => {
+  for (const id of ["cse:123", "source:literal%2F", "source:a/b+c=", "과거:가"]) { assert.equal(routeIdentifier(encodeURIComponent(id)), id); assert.equal(opaqueId(id), id); }
+  for (const id of ["%ZZ", "%C0%AF", "%00", "x".repeat(3073)]) assert.throws(() => routeIdentifier(id), /invalid_input/);
 });
