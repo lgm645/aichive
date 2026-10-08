@@ -23,7 +23,8 @@
     "test:auth:migrations": "node --import tsx tests/auth/integration/migrations.ts",
     "test:auth:local": "node --import tsx tests/auth/integration/local.ts",
     "verification:maintenance": "node --conditions=react-server --import tsx scripts/verification-maintenance.ts",
-    "test:verification:local": "node --conditions=react-server --import tsx tests/auth/integration/verification.ts"
+    "test:verification:local": "node --conditions=react-server --import tsx tests/auth/integration/verification.ts",
+    "test:qna:provider": "node --conditions=react-server --import tsx tests/qna/integration/provider.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",
