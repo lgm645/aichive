@@ -26,4 +26,4 @@ export async function proxy(request: NextRequest) {
 }
 
 // Public notice/RSS/refresh routes keep their existing behavior and cache contracts.
-export const config = { matcher: ["/account/:path*", "/auth/:path*", "/login", "/signup", "/forgot-password"] };
+export const config = { matcher: ["/account/:path*", "/auth/:path*", "/qna/:path*", "/login", "/signup", "/forgot-password"] };

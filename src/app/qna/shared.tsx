@@ -1,0 +1,42 @@
+import Link from "next/link";
+import type { CommunityAccess } from "../../auth/community";
+import type { PublicIdentity } from "../../auth/public";
+import { attributionLabel } from "../../qna/public";
+import styles from "./qna.module.css";
+
+export const messages: Record<string, string> = {
+  question_created: "질문이 등록되었습니다.", answer_created: "답변이 등록되었습니다.",
+  invalid_input: "입력 내용을 확인해주세요. 필수 항목, 글자 수와 자료 형식을 확인할 수 있습니다.",
+  invalid_evidence: "정상적으로 열리는 유효한 PNG 또는 JPEG 이미지를 첨부해주세요.",
+  unauthenticated: "로그인이 필요합니다.", verification_required: "질문과 답변 작성에는 회원 인증이 필요합니다.",
+  restricted: "현재 Q&A 작성 기능이 제한되어 있습니다.", withdrawn: "탈퇴한 계정으로는 작성할 수 없습니다.",
+  profile_required: "닉네임을 먼저 설정해주세요.", rate_limited: "짧은 시간에 여러 번 등록했습니다. 잠시 후 다시 시도해주세요.",
+  forbidden: "현재 계정 상태로는 이 내용을 등록할 수 없습니다. 회원 인증과 활동 제한 상태를 확인해주세요.",
+  unavailable: "Q&A를 불러올 수 없습니다. 잠시 후 다시 시도해주세요.", not_found: "질문을 찾을 수 없습니다.",
+};
+export function Message({ code }: { code: unknown }) {
+  if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;
+  return <p className={styles.message} role={code.endsWith("_created") ? "status" : "alert"}>{messages[code]}</p>;
+}
+export function Eligibility({ access, next = "/qna", writeLink = false }: { access: CommunityAccess | "unavailable"; next?: string; writeLink?: boolean }) {
+  if (access === "eligible") return writeLink ? <div className={styles.actions}><Link className={styles.button} href="/qna/new">질문 작성</Link></div> : null;
+  return <aside className={styles.panel} aria-label="작성 안내">
+    {access === "guest" ? <><p>공개 질문과 답변은 누구나 읽을 수 있습니다. 작성은 회원 인증을 마친 계정으로 이용해주세요.</p><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link></>
+      : access === "unverified" ? <><p>읽기는 계속 가능합니다. 질문과 답변을 작성하려면 회원 인증이 필요합니다.</p><Link href="/account/verification">회원 인증하기</Link></>
+      : access === "revoked" ? <><p>회원 인증이 취소되어 현재 작성할 수 없습니다. 기존 질문과 답변은 계속 읽을 수 있습니다.</p><Link href="/account/verification">인증 상태 확인</Link></>
+      : access === "restricted" ? <p>{messages.restricted} 공개 질문과 답변은 계속 읽을 수 있습니다.</p>
+      : access === "profile_required" ? <><p>{messages.profile_required}</p><Link href="/account/profile">닉네임 설정</Link></>
+      : <p>{access === "withdrawn" ? messages.withdrawn : "계정 상태를 확인할 수 없어 작성 기능을 잠시 사용할 수 없습니다."}</p>}
+  </aside>;
+}
+const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
+export function AuthorTime({ author, created_at, is_mine }: { author: PublicIdentity; created_at: string; is_mine: boolean }) {
+  return <div className={styles.meta}><span>{attributionLabel(author)}</span><time dateTime={created_at}>{dateFormat.format(new Date(created_at))}</time>{is_mine && <span className={styles.mine}>내가 작성함</span>}</div>;
+}
+export function urlWith(path: string, values: Record<string, string | number | undefined>) {
+  const params = new URLSearchParams(); for (const [key, value] of Object.entries(values)) if (value !== undefined && value !== "") params.set(key, String(value));
+  return `${path}${params.size ? `?${params}` : ""}`;
+}
+export function Pagination({ path, page, has_more, field = "page", filters = {} }: { path: string; page: number; has_more: boolean; field?: string; filters?: Record<string, string | undefined> }) {
+  return <nav className={styles.pagination} aria-label="페이지 이동">{page > 1 && <Link href={urlWith(path, { ...filters, [field]: page - 1 })}>이전</Link>}<span>{page} 페이지</span>{has_more && page < 10000 && <Link href={urlWith(path, { ...filters, [field]: page + 1 })}>다음</Link>}</nav>;
+}
