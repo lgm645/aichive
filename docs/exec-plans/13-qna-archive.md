@@ -36,3 +36,7 @@ No destructive down migration and no resetting populated local state. Failed SQL
 
 - Initial canonical reading expands the minimal example with required category and all three D-08 answer types/evidence. The create/read slice remains independently complete; interactions/revisions/moderation are separate contracts. No new product policy or architecture choice outside the approved modular monolith is introduced.
 - M7 observed the existing exact login return-path allowlist omitted Q&A. Extended it only with list/new/UUID detail and tested hostile external/encoded/nested/query paths; actual rebuilt browser/HTTP passed. Scratch recovery compares explicit effective grant fields because generated database catalog names differ. Failed attempts and completed actual results are in Evidence.
+
+## Executor stopping checkpoint
+
+All ordered code milestones and actual integration/ordinary/security checks passed on ce0021a1c3253145ae4c01a61129234df1266250, including exact code-head Harness quality run 37780065873. Owned runtime services were stopped with local data backups preserved. Task/Evidence own the result counts and documented limitations. Only final metadata-head CI and clean remote confirmation follow this record; their resulting SHA/run are recorded in Issue #13 before the executor stops. The next executor action is the user's required fresh-context independent review, with no PR, merge, Issue closure or deployment here.

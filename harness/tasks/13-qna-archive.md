@@ -28,14 +28,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: b5e91c6057dd4553df66231afd587c6f6969bb88 (M6 confirmed; current M7 commit records its preceding confirmed checkpoint).
-- Last verified commit SHA: b5e91c6057dd4553df66231afd587c6f6969bb88 plus explicit pending M7 diff in Evidence (actual production browser/HTTP/recovery and Auth/verification regressions; final whole verification still required).
-- Last completed milestone: M7 actual production Edge browser six groups, Q&A HTTP four, scratch migration/recovery nine, existing Auth provider/HTTP/browser and Member Verification thirteen groups; observed login return-path failure repaired and reverified.
-- Next exact action: Complete M8 required clean install/audits/harness/typecheck/all tests/build, full-range executor security inspection, then exact code HEAD and final metadata HEAD CI and clean remote candidate.
+- Last remote checkpoint SHA: ce0021a1c3253145ae4c01a61129234df1266250 (M7 exact code candidate confirmed).
+- Last verified commit SHA: ce0021a1c3253145ae4c01a61129234df1266250 (all required local checks/executor security inspection PASS; exact code-head Harness quality CI SUCCESS).
+- Last completed milestone: M0-M8 code implementation, actual provider/production Edge/HTTP/security/Korean/recovery and existing regressions; 74 tests/25 files, audits zero, typecheck/build/harness/full-range checks and exact code-head CI PASS. Final metadata-head confirmation is recorded externally after this self-referential record is committed.
+- Next exact action: fresh-context independent review of Q&A Knowledge Archive Issue
 - Blockers: none.
-- Checks still required: M8 full required ordinary checks, complete-range executor security inspection, exact code/final-head CI and final cleanliness. Fresh-context independent review is the authorized next action after this executor stops.
+- Checks still required: fresh-context independent review. Before this executor stops, final Task/Evidence/ExecPlan-only HEAD must have exact CI SUCCESS, local/tracking/actual remote equality, ahead/behind 0/0 and clean index/worktree/untracked; record those post-commit results in Issue #13 and branch Actions because this record cannot contain its own resulting SHA. No PR, merge, Issue closure or deployment is authorized.
 
 ## Implementation discoveries
 
