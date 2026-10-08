@@ -195,3 +195,21 @@ limitations: Only synthetic local fixtures; browser proof-rendering case uses PN
 ```
 
 Own complete-range review: acceptance criteria map to the model/live evidence above; only scoped auth/UI/platform/new SQL/tests/scripts/runbook/task/evidence/plan/dependency patches changed. Existing SPEC, migrations 001-007, notice schema/scrapers/feed/cooldown and production remain unchanged. No raw proof, generated key, permanent signed URL or full raw log is tracked. This is executor inspection; independent review is still required.
+
+## M8 implementation-complete checkpoint
+
+```yaml
+recorded_at: 2026-10-08T06:23:52Z
+subject_commit: 2b4c3fde0f602db4336602cc1f08b52cb040be2c
+environment: Linux GitHub Actions; .node-version runtime; explicit memory notice DB; no production secrets/scraping
+check: exact implementation-head CI and remote completion
+command: existing Harness quality workflow_dispatch on feat/11-member-verification; GitHub run/jobs REST; git fetch origin --prune; rev-parse HEAD/upstream; rev-list --left-right --count; ls-remote; status; diff --cached --quiet; git diff --check origin/main...HEAD
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-8]
+observed: Run completed success with head_sha exactly equal to subject. Actual checkout/setup/npm ci/harness/typecheck/test/build steps all succeeded. Local/tracking/actual remote equal subject; ahead/behind 0/0; clean worktree, empty index, no untracked; complete-range whitespace check passed; actual main remains immutable base.
+evidence: https://github.com/lgm645/aichive/actions/runs/37737034976
+limitations: Independent review, production deployment and operational scheduler are NOT_RUN per explicit scope. The final Task/Evidence-only commit has a different SHA; its required exact-head CI and remote confirmations are recorded in Issue #11 / branch Actions after push without a self-referential evidence commit.
+```
+
+Local fixture cleanup observed applications/proof jobs/events/Storage proof objects all 0. Owned loopback Next server stopped; dedicated Supabase stop exited 0 with backup confirmation and no volume-reset option. No generated credentials or raw proof were retained by tests. Implementation candidate is ready for the exact next action: fresh-context independent review of Member Verification Issue. No PR/merge/deploy performed.

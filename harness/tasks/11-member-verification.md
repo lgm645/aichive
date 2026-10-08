@@ -27,14 +27,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/11-member-verification
-- Last remote checkpoint SHA: 398a488c908a0edc8165321a6263f00d77d34b25
-- Last verified commit SHA: 398a488c908a0edc8165321a6263f00d77d34b25 (behavior/model tests; approved audit/whitespace fixes and final browser repair are in the pending diff)
-- Last completed milestone: M7 actual Supabase/Storage/concurrency/cleanup and browser workflows; M8 local full checks passed on approved repair diff.
-- Next exact action: M8 confirm pushed implementation SHA CI, record result, create final documentation checkpoint and confirm its exact HEAD CI.
+- Last remote checkpoint SHA: 2b4c3fde0f602db4336602cc1f08b52cb040be2c
+- Last verified commit SHA: 2b4c3fde0f602db4336602cc1f08b52cb040be2c (complete local verification/live integration plus successful exact-SHA Linux Harness quality CI)
+- Last completed milestone: M0-M8 implementation-complete candidate; full local/live verification, own range inspection, exact implementation-SHA CI and clean remote checkpoint observed. This record is the final evidence-only update.
+- Next exact action: fresh-context independent review of Member Verification Issue
 - Blockers: none; all required local checks and actual integration passed.
-- Checks still required: exact pushed-head Harness quality CI and final clean local/tracking/actual remote checkpoint; independent review is the subsequent action.
+- Checks still required: fresh-context independent review. Final evidence-only HEAD CI and remote cleanliness are confirmed on the linked Issue/branch Actions before session completion; SHA fields above intentionally reference confirmations known before this metadata commit.
 
 ## Implementation discoveries
 
