@@ -1,0 +1,31 @@
+# Notice feed and source operations
+
+Policy: [SPEC](../product/SPEC.md) D-12/D-13/D-17. Implementation contract/evidence: [Task #15](../../harness/tasks/15-notice-feed.md). Use the isolated AICHIVE database and [safe workflow](WORKFLOW.md); never notice_all production.
+
+## Data and account behavior
+
+`public.notice_sources` contains public names, description, category, link and active/paused/retired state. IDs remain repository source namespaces. `public.notices` is the existing ingestion table, with the same `{source_id}:{external_id}` IDs, original links and first_seen_at. Source deletion is restricted; archived notices and subscriptions survive state changes. Active sources allow new subscriptions. React renders untrusted text as text; unsafe links are absent from DTOs, with the exact existing knu-main internal redirect allowed only for that source.
+
+Private subscriptions use the stable Auth account key, never email/nickname/cohort/provider ID. Active confirmed accounts may subscribe even when unverified, revoked or community-restricted. Four defaults initialize once for newly created accounts: knu-main, knu-haksa, see, seeai. Pre-feature accounts are initialized empty. Later default-set, nickname or source changes never rewrite existing choices. Withdrawal deletes subscriptions/initialization/rate counters immediately; requests and action history remain with requester/actor linkage removed. No read/unread, bookmark, subscriber count/list or cross-source semantic dedup is introduced.
+
+My feed joins subscriptions in SQL, with publication time falling back to explicitly labeled observation time and deterministic descending ID ties. The UI uses 50-row pages, source/category filters and NFC literal title substring search. Private responses use per-request Auth clients and private no-store caching; they never reuse a public/global user cache. Raw notice/source/preferences/request/audit tables are denied to client roles. Narrow empty-search_path RPCs return explicit DTOs. Technical bounds are 60 actual subscription changes/minute and 3 requests/minute per account; idempotent subscription repeats consume no budget. These are abuse bounds, not product policy.
+
+## Trusted collection and registration
+
+`src/sources/config.ts` and adapters are the sole network target/parser authority. `notice_private.collectors` attests trusted repository registration. On a normalized DB, collection intersects that attestation and active DB state with repository targets before fetch, including explicit source and dry preview invocations. DB errors fail closed. A legacy bootstrap without the normalized table retains its existing registry behavior. Metadata URL edits do not change crawler URLs. A paused or retired source retains its historical notices; reactivation resumes future collection without restoring unsubscribed preferences. Adapters, upsert, RSS, KST date handling and refresh cooldown remain shared legacy contracts.
+
+For a new source: review access/robots/terms and parser reliability; add a stable namespace and trusted list/options in repository config with deterministic parser fixtures; apply a reviewed forward migration inserting public metadata and the matching private collector attestation. Apply/verify those changes in isolated development first. Then a capability-scoped manager may link the registered active source to a planned request and mark it supported. There is no public URL-registration or fetch endpoint. Do not edit migrations 001-022 after they are pushed; repair forward, never reset a populated stack. Production migration/collection/deployment is a separate authorized operation.
+
+## Requests and management
+
+Verified unrestricted active members submit name (120 characters), HTTP(S) candidate URL (2048), reason (1000) and optional notes (1000). URLs are stored references only, including loopback/metadata candidates; submission/review never dereferences them. File/FTP/script schemes and credential URLs are rejected. Exact normalized candidate URLs already registered or in reviewing/planned/supported requests reject duplicate creation; similar names are not merged.
+
+Verified members may see request status/name/time/public decision reason without requester nickname/cohort/account identity. Only an owner or source manager receives the candidate/reason/notes. Public noncancelled statuses are reviewing, planned, supported and rejected; rejection requires a public reason. A requester may cancel reviewing requests; cancellation after planned records requester cancellation while retaining the operational plan. Withdrawal does not cancel a request. Supporting a source never automatically subscribes the requester.
+
+Only explicit `notice_source_manager` can review requests, edit existing source metadata/state and change future-account defaults. Ordinary admin, verification_reviewer and verified membership confer none of these powers. Capability provisioning/revocation requires separately trusted operations; no client can grant it. Every management action records actor, time, subject, reason and before/after public state in a private audit table. Capability revocation immediately denies later actions; history remains. Source metadata cannot activate an unregistered collector or manufacture a new source namespace.
+
+## Configuration and recovery
+
+Auth provider and SQL notice data must refer to the same isolated AICHIVE Supabase project for personalized views. Server-only PostgreSQL ingestion uses DATABASE_URL; browser/SSR Auth uses the existing public provider URL/key contract. Never expose a database URL or elevated key through NEXT_PUBLIC values or DTOs. A PGlite-only legacy installation can serve the original public page/RSS; account-backed notice routes need configured Auth plus forward migrations.
+
+Forward migrations bootstrap notices/app_meta only if absent, backfill unknown historical namespaces as retired, and preserve existing rows/values. Test apply/repeat, injected transaction rollback/retry and scratch pre-feature backup/restore-forward before rollout. If routes cannot be enabled, retain data and disable the new entry points; use a reviewed forward repair. There is no destructive down migration. Verification uses generated synthetic accounts and fixture HTML with loopback guards, no production data or real scraping.

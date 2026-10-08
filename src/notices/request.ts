@@ -4,8 +4,8 @@ const fields: Record<string, string[]> = {
   subscribe: ["source_id"], unsubscribe: ["source_id"],
   request: ["name", "url", "reason", "notes"], cancel_request: ["request_id"],
   review_request: ["request_id", "state", "public_reason", "source_id"],
-  source: ["source_id", "display_name", "public_url", "description", "category", "state"],
-  defaults: ["source_ids"],
+  source: ["source_id", "display_name", "public_url", "description", "category", "state", "reason"],
+  defaults: ["source_ids", "reason"],
 };
 export async function noticeForm(request: Request): Promise<URLSearchParams> {
   if (request.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/x-www-form-urlencoded" || Number(request.headers.get("content-length")) > 32768) throw new NoticeError("invalid_input");

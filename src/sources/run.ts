@@ -1,6 +1,6 @@
 import { getAdapter } from "./registry";
 import { SOURCES } from "./config";
-import { repairFuturePublishedDates, touchLastRefresh, upsertNotices } from "../lib/db";
+import { activeCollectorIds, repairFuturePublishedDates, touchLastRefresh, upsertNotices } from "../lib/db";
 import { fetchHtml } from "../lib/http";
 import type { FetchContext, NoticeItem, SourceConfig } from "../lib/types";
 
@@ -73,6 +73,8 @@ export interface RunOpts {
 export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) => void) {
   let targets = SOURCES.filter((s) => s.enabled);
   if (opts.sourceId) targets = SOURCES.filter((s) => s.id === opts.sourceId);
+  const active = await activeCollectorIds();
+  if (active) targets = targets.filter(s => active.has(s.id));
 
   let results: RunResult[];
   if (opts.concurrent) {
