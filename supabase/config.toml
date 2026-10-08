@@ -1,0 +1,41 @@
+project_id = "aichive-auth-development"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3100"
+additional_redirect_urls = ["http://localhost:3100/auth/confirm", "http://localhost:3100/auth/confirm?intent=recovery"]
+enable_signup = true
+enable_anonymous_sign_ins = false
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true
+# Short delay for synthetic local Mailpit checks only; never a hosted Auth policy.
+max_frequency = "1s"
+# Short, observed email-link expiry for this isolated synthetic test stack only.
+otp_expiry = 60
+
+[analytics]
+enabled = false

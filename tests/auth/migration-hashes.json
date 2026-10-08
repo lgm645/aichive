@@ -1,0 +1,9 @@
+{
+  "202610070001_auth_account_profile.sql": "b7f2f19150e30c114a3cc67b0d8a5be428ce2f34c158796200d2c1ec2f820e61",
+  "202610070002_password_recovery.sql": "b9ee060272c4b223d350df82bb686105f723f61bceedc9ae4ddc366d553fe46f",
+  "202610070003_cleanup_recovery_hashes.sql": "7fc611f343acd2f1a7671e0d8fa91457795dca62eac8dd07d62582a59dcc290c",
+  "202610070004_confirmed_identity_guards.sql": "f1fe409a49882862bfd7288831e6967c46195e03a6353a4371154649d97669af",
+  "202610070005_unicode_nickname_keys.sql": "842b9db6a1e26ddea87dda9fffc12850e4f7ecca18bcb7ea33a9f54421ecb7a6",
+  "202610070006_fair_cleanup_claims.sql": "b4c05baa005a29cedd04e568ab2172f97ec6aa965c0ff4fb9c26b0e04c99a5f3",
+  "202610070007_pinned_nickname_canonicalization.sql": "e7ca20918152f84c3e15fc450d4e9c51d0af272a3fd4442cb2a567b9464bbf28"
+}

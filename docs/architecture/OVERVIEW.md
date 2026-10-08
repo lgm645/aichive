@@ -41,3 +41,7 @@ Only rules already compatible with current code are checked:
 Existing exception: the server `src/app/api/refresh/route.ts` calls source orchestration. It is explicitly allowed; no refactor is required by the harness. The checker is a simple direct-import guard, not transitive dependency analysis or a general linter.
 
 New architectural decisions need approval and an ADR. See [database rules](../database/RULES.md), [security rules](../security/RULES.md), and [harness decision](../decisions/0001-project-harness.md).
+
+## Approved Auth foundation
+
+[ADR 0002](../decisions/0002-auth-account-profile-foundation.md) records Issue #9's approved Supabase Auth/SSR and stable account identity direction. `src/auth` owns identity/profile/lifecycle policy; `src/platform/auth` owns provider clients/configuration. Next routes/proxy compose those interfaces. Auth uses a separate user-scoped Supabase data path rather than the notice driver's global connection/cache. New versioned SQL lives only under `supabase/migrations`; private state is not exposed with profile fields. Branch progress and check results belong to Task/Evidence, not this overview or PROJECT_STATE.

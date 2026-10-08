@@ -1,0 +1,19 @@
+import { AuthError } from "../../auth/public";
+
+export const messages: Record<string, string> = {
+  unavailable: "현재 계정 기능을 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+  unauthenticated: "이메일 확인을 완료한 계정으로 로그인해 주세요. 이메일과 비밀번호도 확인해 주세요.",
+  withdrawn: "탈퇴한 계정은 이용할 수 없습니다.",
+  invalid_input: "입력 내용을 확인해 주세요.",
+  nickname_taken: "이미 사용 중이거나 보존 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.",
+  invalid_recovery: "이 링크를 사용할 수 없습니다. 비밀번호 재설정 이메일을 다시 요청해 주세요.",
+  forbidden: "요청을 처리할 수 없습니다. 페이지를 새로 열어 다시 시도해 주세요.",
+  signup_sent: "가입 가능한 주소라면 확인 이메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
+  recovery_sent: "등록된 주소라면 재설정 이메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
+  password_updated: "비밀번호를 변경했습니다. 새 비밀번호로 로그인해 주세요.",
+  profile_saved: "닉네임을 저장했습니다.",
+  withdrawn_done: "탈퇴 처리되었습니다. 계정 이용이 중단되었습니다.",
+};
+export function errorMessageCode(error: unknown): string {
+  return error instanceof AuthError ? error.code : "unavailable";
+}
