@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (branch creation confirmed).
+- Last remote checkpoint SHA: 388d7631ca46fa5323d330e542126b2e31a5d341 (M0 confirmed).
 - Last verified commit SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (merged baseline equality/cleanliness and exact main quality CI; not a new local verification run).
-- Last completed milestone: M0 preflight, Issue discovery/creation, branch and implementation records.
-- Next exact action: Implement M1 forward archive schema/authorization/attribution and focused memory tests; validate local runtime and install locked dependencies.
+- Last completed milestone: M1 append-only normalized schema, protected limits, RLS/no raw grants, Auth-owned current writer gate and historical nickname reservation; three new focused model tests PASS, locked install PASS.
+- Next exact action: Implement M2 explicit public DTO RPCs, Korean word-prefix search/category filter and bounded deterministic pagination; add model and service DTO tests.
 - Blockers: none.
-- Checks still required: M1-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
+- Checks still required: M2-M8 including actual Supabase/browser/recovery, all required ordinary checks and exact final-head CI.
 
 ## Implementation discoveries
 

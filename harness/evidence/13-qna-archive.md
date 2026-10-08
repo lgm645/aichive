@@ -19,3 +19,14 @@ limitations: Connector access returned 404/422; existing Git credential accessed
 ```
 
 M1-M8 checks remain NOT_RUN until recorded below. Independent review and production deployment are outside this executor's authorized stopping point.
+
+## M1 archive foundation
+
+recorded_at: 2026-10-08T20:46:03+09:00
+subject_commit: 388d7631ca46fa5323d330e542126b2e31a5d341 plus pending 014/schema test/hash manifest diff
+result: PASS
+check: pinned clean install and archive schema/model checks
+command: npm ci --no-audit --no-fund; node --import tsx --test tests/qna/schema.test.ts; focused Auth migration/authorization/withdrawal regression
+observed: npm ci installed 80 locked packages, exit 0. Three new schema tests passed: stable FK/provider-unlink preservation, zero raw client grants and accidental-grant RLS denial, normalized plain text/control denial, historical nickname reservation. Existing focused regression results recorded after completion. No schema/runtime migration executes in a request; 001-013 unchanged.
+limitations: Memory model uses synthetic Auth/Storage; actual Supabase/CLI/browser still NOT_RUN at this milestone.
+Focused Auth regression: PASS, 10 tests/3 files, 0 failed/skipped, exit 0; initial harness format failure fixed before M0 checkpoint and 7 contracts/52 fixtures passed.
