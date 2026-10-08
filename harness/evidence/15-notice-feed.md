@@ -20,8 +20,24 @@ limitations: Main quality CI is not new feature verification; no production oper
 
 Initial sandbox Git FETCH_HEAD write and Docker named-pipe read were denied; authorized scoped escalated Git fetch/pull/push and Docker version subsequently PASS. Docker reports healthy Linux server; runtime pin matches. Connected GitHub app returns repository 404/issue-search 422; GitHub CLI absent. Automatic approval review rejected extracting Git credentials for REST as credential probing/unauthorized reuse; that command did not run and no credentials were read/output/stored. Existing authenticated GitHub browser safely supplies actual status and Issue creation; no outstanding environment blocker.
 
+## M1 foundation
+
+```yaml
+recorded_at: 2026-10-09T03:10:00+09:00
+subject_commit: a6b876004774c91740f3aa593469d6ee1ee04fee plus uncommitted 018 migration, model.test.ts and checksum-manifest additions
+environment: Windows; Node 24.11.1; npm 11.6.2; PGlite memory; dedicated loopback Supabase/Docker Linux
+check: source/subscription/default/withdrawal model and actual migration preservation
+command: node --import tsx --test --test-concurrency=1 tests/notices/model.test.ts tests/auth/migration.test.ts; npm run check:harness; pinnedCli start (excluded ancillary services); pinnedCli migration up --local twice; local postgres in-memory before/after table comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-4, AC-8, AC-9, AC-11]
+observed: Six focused tests pass, zero failures/skips. Full legacy row/account preservation, unknown historical source backfill as retired, injected 018 transaction rollback/retry, source FK, canonical defaults once, no preference reset after nickname/ensure/settings, withdrawal preferences removal, raw role/helper denial and accidental-grant RLS denial pass. All reviewed old migration checksums pass. Harness eight contracts/52 fixtures pass. Actual local stack start succeeds; 018 applies and repeat skips recorded versions; ledger contains 18 versions through 202610090018; seven pre-existing Auth/profile/verification/Q&A tables compare exactly unchanged. Existing local stack had no legacy notices/app_meta table; new empty notices/bootstrap is established, while populated-notice preservation is proven in memory and remains required in actual scratch recovery.
+evidence: concise observed runner summaries; no raw DB rows, keys, provider diagnostics or logs saved
+limitations: Actual subscription/feed/PostgREST/browser behavior not yet implemented or established; real concurrency/plan/recovery remain M7.
+```
+
 ## Outstanding feature verification
 
 M0 contract/plan/evidence diff: `npm run check:harness` PASS, eight contracts and 52 deterministic boundary fixtures. Initial Markdown Evidence field failed the checker; corrected to its required relative-path format and recheck PASS. `npm ci --no-audit --no-fund` PASS, 80 locked packages installed under Node 24.11.1/npm 11.6.2. No dependency/lockfile change.
 
-M1-M8 unit/model, actual isolated provider/ingestion/browser/migration recovery, security/regressions, full verification and exact candidate/final CI: NOT_RUN at this preflight checkpoint. No feature completion claim.
+M2-M8 unit/model, actual isolated provider/ingestion/browser/migration recovery, security/regressions, full verification and exact candidate/final CI: NOT_RUN at this foundation checkpoint. No feature completion claim.
