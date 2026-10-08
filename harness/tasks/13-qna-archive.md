@@ -30,12 +30,12 @@
 
 - State: implementing
 - Branch: feat/13-qna-archive
-- Last remote checkpoint SHA: f985b9551bfcddb215b5f788ad9f326573caf1ac (M4 confirmed).
+- Last remote checkpoint SHA: 4cedf272f8dda4ab9d55b1f31c199174c9c15e4d (M5 confirmed).
 - Last verified commit SHA: 60e5dfbf5143f7485a9e694db704214319904f94 (merged baseline equality/cleanliness and exact main quality CI; not a new local verification run).
-- Last completed milestone: M5 archive/provider cleanup/revoke/no-delete/historical nickname regression; two new model tests and actual local Supabase provider suite 7 groups PASS; canonical 17-version apply/repeat PASS.
-- Next exact action: Implement M6 Q&A list/new/detail/forms and image route, current eligibility UX, static navigation and scoped cookie proxy; validate production build.
+- Last completed milestone: M6 public list/search/category/page/detail, verified question/typed-answer forms, official preview/read route, eligibility UX, static navigation and scoped proxy; typecheck/harness/production build PASS.
+- Next exact action: Complete M7 actual production-browser/HTTP/XSS/Korean fixtures and scratch 014 failure/recovery, then existing Auth/verification regressions and full candidate verification.
 - Blockers: none.
-- Checks still required: M6-M8 including actual production browser/XSS and scratch recovery, full required ordinary checks and exact final-head CI.
+- Checks still required: M7-M8 actual production browser/XSS/HTTP and scratch recovery, existing Auth/verification regressions, full required ordinary checks and exact final-head CI.
 
 ## Implementation discoveries
 
