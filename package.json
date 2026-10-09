@@ -26,7 +26,8 @@
     "test:verification:local": "node --conditions=react-server --import tsx tests/auth/integration/verification.ts",
     "test:qna:provider": "node --conditions=react-server --import tsx tests/qna/integration/provider.ts",
     "test:qna:browser": "node --import tsx tests/qna/integration/browser.ts",
-    "test:qna:http": "node --import tsx tests/qna/integration/http.ts"
+    "test:qna:http": "node --import tsx tests/qna/integration/http.ts",
+    "test:notices:local": "node --import tsx tests/notices/integration/local.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",

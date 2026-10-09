@@ -74,6 +74,17 @@ export async function endDb(): Promise<void> {
   }
 }
 
+// Public source metadata never supplies a fetch URL. A normalized installation
+// may collect only active, repository-registered sources; legacy bootstrap keeps
+// its existing registry behavior. A DB error fails closed before any fetch.
+export async function activeCollectorIds(): Promise<Set<string> | null> {
+  const d = await driver();
+  const exists = await d.query("select to_regclass('public.notice_sources') is not null as present");
+  if (!exists[0]?.present) return null;
+  const rows = await d.query("select s.source_id from public.notice_sources s join notice_private.collectors c using(source_id) where s.state='active'");
+  return new Set(rows.map(row => String(row.source_id)));
+}
+
 // ── 쓰기: 멱등 upsert ─────────────────────────────────────────────
 const COLS = [
   "id", "source_id", "source_name", "category", "title", "url", "author",
