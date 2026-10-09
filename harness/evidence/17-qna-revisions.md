@@ -129,3 +129,24 @@ limitations: these checks cover the explicitly identified candidate diff; exact 
 - Retained regression repair: first Notice provider attempt FAIL at provider.ts:154 because it froze the total ledger at 24. It now compares every canonical migration version with the actual ledger, preserving frozen historical hashes. Rerun provider 10 groups and HTTP 7 groups PASS; production Notice behavior was unchanged.
 - Historical image/privacy limitation: previously public content/evidence remains public in revision history. Author confirmation cannot objectively guarantee topic preservation. Reporting/moderation remains a follow-up Issue; no automatic semantic classifier or vote-reset rules were added.
 - Existing operational limitation retained: an interrupted or failed upload compensation may leave private unpublished artifacts without an automatic cleanup worker. Normal compensation, detached-slot retry and attached-asset protection are covered; no worker/scheduler was added.
+
+## Verified code checkpoint and review preparation
+
+```yaml
+recorded_at: 2026-10-10T00:06:06+09:00
+subject_commit: 7fdcfc60e88ef9288726d8f2867424cc91fdbe7c
+environment: GitHub Actions Ubuntu/pinned Node/memory DB; local Windows and dedicated loopback verification observations above
+check: exact code CI, complete branch scope/security, remote equality and owned cleanup
+command: scoped commit/push; git rev-parse HEAD; git ls-remote origin refs/heads/main refs/heads/feat/17-qna-revisions; git rev-list --left-right --count HEAD...origin/feat/17-qna-revisions; existing ci.yml workflow_dispatch; fetch_workflow_run_jobs(37948626557); git diff --check origin/main...HEAD; full changed-content seven-pattern scan; frozen-area comparisons; guarded local cleanup count query; owned server stop; pinnedCli stop
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
+observed: exact subject code run SUCCESS; every checkout/setup/install/harness/typecheck/test/build/post/complete step SUCCESS. Code is identical to the candidate diff observed above (128/128 local tests). Local/tracking/actual feature SHA equal with 0/0 ahead/behind and clean worktree; actual main remains the base. Complete 34-file range permitted; seven credential/private-key/personal-path patterns found zero matches. Historical 001–024, already-applied 025/026, Product Spec/PROJECT_STATE, Auth/Verification/Notice implementation, workflow and lockfile unchanged. Only related integration ledger/count assertions changed outside Q&A implementation.
+evidence: https://github.com/lgm645/aichive/actions/runs/37948626557
+limitations: independent review NOT_RUN; the following metadata-only head requires its own observed CI/remote confirmation before STOP, reported externally because self-referential Git metadata is impossible.
+```
+
+- Observed owned fixture cleanup counts: questions, answers, both revision tables, evidence slots/images, historical nickname reservations and generated Issue 17 scratch databases each zero. Generated Edge profiles cleaned; owned production server terminated and dedicated Supabase stopped with default backups preserved (exit 0). No reset or existing-data deletion.
+- Acceptance evidence mapping: AC-1/2 provider/HTTP/Edge author states, attestation and real competing lock tests; AC-3 memory/provider/HTTP/Edge snapshots/no-op/conflicts/paging; AC-4 decoder/replacement/type/history bytes/storage/compensation tests; AC-5 public allowlists, raw denial, withdrawal and deletion attribution; AC-6 populated scratch failure/retry/ledger/recovery; AC-7 production HTTP/Edge/mobile plus existing regressions; AC-8 locked install/audits/all checks/scoped diff/exact code CI and final metadata confirmation.
+- Four remotely verified non-rewritten checkpoints: Task/plan 2314eb994b1cc282e9a31581f58407c5b7b94c9d; foundation 29baea124436cb9d0439af5ce1ccbe13bd32c03c; UI/live suites 2315be26962b63d079e3b8ae135ecc7cc17ebd93; final code 7fdcfc60e88ef9288726d8f2867424cc91fdbe7c. Independent-review input is in the Task.
+- PR creation, merge, Issue closure, deployment, production/notice_all access and real scraping: NOT_RUN as explicitly forbidden. No independent reviewer was invoked; user requested preparation and STOP.

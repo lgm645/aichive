@@ -26,14 +26,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/17-qna-revisions
-- Last remote checkpoint SHA: 2315be26962b63d079e3b8ae135ecc7cc17ebd93
-- Last verified commit SHA: 2315be26962b63d079e3b8ae135ecc7cc17ebd93
-- Last completed milestone: new 027 deletion attribution/current-answer paging corrections; revisions provider 8/HTTP 4/Edge 6 groups, existing Q&A Edge 7 and Notice provider 10/HTTP 7 groups PASS. Final memory regression 128/128, types/build/harness/52 fixtures and both zero-vulnerability audits PASS on the recorded diff.
-- Next exact action: push final code checkpoint, confirm exact code-head Harness quality CI, then prepare independent-review handoff and metadata-only checkpoint with its own CI.
+- Last remote checkpoint SHA: 7fdcfc60e88ef9288726d8f2867424cc91fdbe7c
+- Last verified commit SHA: 7fdcfc60e88ef9288726d8f2867424cc91fdbe7c
+- Last completed milestone: implementation and live acceptance candidate verified; exact code Harness quality CI SUCCESS (37948626557), all 128 local tests and 52 harness fixtures PASS, both audits zero, provider/HTTP/Edge/recovery and related regressions PASS; complete diff/security and owned fixture cleanup observed.
+- Next exact action: use the independent-review input below to review the complete base-to-final-remote range and reproduce critical authorization/concurrency/evidence cases in a fresh context. Do not create a PR, merge, close the Issue or deploy.
 - Blockers: none; human approved the existing isolated headless Edge integration convention.
-- Checks still required: complete diff/security inspection, exact code/final metadata CI and clean actual remote equality; fresh-context independent review remains separate.
+- Checks still required: fresh-context independent review and findings disposition. Before executor STOP, confirm this metadata-only head CI and actual remote equality externally as described below.
 
 ## Implementation discoveries
 
@@ -47,3 +47,16 @@
 - 2026-10-09: newest-first answers retain creation order after edits. Current-answer links/redirects must compute their bounded page so an answer older than twenty remains visible after editing/history navigation.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA fields describe confirmations known before this metadata commit.
+
+## Independent review input
+
+- Repository/Issue: `lgm645/aichive`, https://github.com/lgm645/aichive/issues/17 (still open).
+- Base: b4a204ad6495f96bcf607742660812763b119788. Verified implementation: 7fdcfc60e88ef9288726d8f2867424cc91fdbe7c. Review the whole `origin/main...origin/feat/17-qna-revisions` range, including final Task/Evidence/ExecPlan metadata.
+- Authority: [AGENTS](../../AGENTS.md), [workflow](../../docs/development/WORKFLOW.md), [SPEC D-01/D-07/D-08/D-09/D-10/D-11](../../docs/product/SPEC.md), [database rules](../../docs/database/RULES.md), [security rules](../../docs/security/RULES.md), this contract, linked ExecPlan/Evidence. Prior AI conversations are unnecessary.
+- Focus: account/resource lock ordering and both first-answer/delete orders; expected UUID/no-op/atomic snapshots; immutable historical evidence and compensation; safe bounded DTOs/withdrawal/attribution; forward migration preservation/recovery; native HTTP/Edge ownership, confirmation and paging behavior.
+- Accepted question policy: title/body editing after answers uses explicit guidance plus mandatory UI/server/RPC author confirmation. This is not objective topic proof; no AI/similarity rule or Moderation is implemented.
+- Remaining limitations: previously published content/images remain public history; failed compensation can leave private unpublished artifacts without an automatic cleanup worker. Future adoption/helpful/currentness/reporting/moderation remains out of scope.
+- Reproduction: ordinary checks use workflow memory settings. Actual runners require the dedicated local stack, pinned CLI and production server on guarded loopback `localhost:3100`; `tests/auth/integration/local-stack.ts` and `tests/notices/integration/local.ts serve` supply the local environment without disclosing keys. Apply forward migrations without reset; use the scoped `test:qna:revisions*` commands and related regression commands in Evidence. The browser runner requires installed Edge and uses generated disposable profiles.
+- Independent review is NOT_RUN. Implementation candidate readiness does not imply review acceptance, merge or release.
+
+Finalization: only these three task records follow the verified code SHA. This record cannot contain its own resulting SHA. Confirm the final remote head and its Harness quality run on [branch Actions](https://github.com/lgm645/aichive/actions/workflows/ci.yml?query=branch%3Afeat%2F17-qna-revisions) before STOP; the executor's final report supplies the exact final SHA/run. No code changes are permitted during that metadata confirmation without re-verification.
