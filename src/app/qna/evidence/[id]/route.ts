@@ -8,7 +8,9 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   response.headers.set("X-Content-Type-Options", "nosniff"); response.headers.set("Referrer-Policy", "no-referrer");
   response.headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
   try {
-    const { client } = routeAuth(request, response), image = await publicEvidence(client, (await params).id);
+    const { client } = routeAuth(request, response), revisions = request.nextUrl.searchParams.getAll("revision");
+    if (revisions.length > 1) throw new QnaError("invalid_input");
+    const image = await publicEvidence(client, (await params).id, revisions[0]);
     response.headers.set("Content-Type", image.mimeType); response.headers.set("Content-Disposition", "inline");
     return new NextResponse(image.bytes as BodyInit, { headers: response.headers });
   } catch (error) {

@@ -22,5 +22,8 @@
   "202610090021_notice_personal_feed.sql": "00569227be432923e90954874940405a5cab8246c314f9e39072ce9435ba4c17",
   "202610090022_notice_source_requests.sql": "9820052c60efe458b363c22aae30c96b4b1bae1cd76847653a8f5503d1309d7f",
   "202610090023_notice_source_catalog.sql": "6aa5a3f8d3ba3b19aa7085947e9b6fcab0eecdba09a07cd4ce3b7317cf374023",
-  "202610090024_notice_defaults_safeupdate.sql": "680fe4f8101c0f3befcf6c0f6f35fe00edaf16c912dc60d3ae61f310fc72b0cd"
+  "202610090024_notice_defaults_safeupdate.sql": "680fe4f8101c0f3befcf6c0f6f35fe00edaf16c912dc60d3ae61f310fc72b0cd",
+  "202610090025_qna_revision_model.sql": "2969ccce5344fc1cc861029f2b61dc43fca879393246593d7a41b043004a3335",
+  "202610090026_qna_revision_actions.sql": "1676cc1605618f6618e0ff34e1f9cf647d7f3fa3ca8d8e12816a6ab1ee83f51d",
+  "202610090027_qna_revision_navigation_retention.sql": "3bce5a42db35156f0defe39459eae93c2c7082816fb7be228b07da628444813e"
 }

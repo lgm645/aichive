@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { noticeFixtures } from "./fixture";
 import { myFeed } from "../../../src/notices/feed";
@@ -151,8 +152,9 @@ async function run() {
     const helpers = await sql`select p.oid from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='notice_private'`;
     for (const helper of helpers) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_function_privilege(${role},${helper.oid}::oid,'EXECUTE') allowed`)[0].allowed, false);
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
-    assert.equal(ledger.length, 24); assert.equal(ledger.at(-1)!.version, "202610090024");
-    pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and frozen 24-migration ledger");
+    const versions = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort().map(n => n.split("_")[0]);
+    assert.deepEqual(ledger.map(r => r.version), versions);
+    pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and canonical forward-migration ledger");
 
     const catalog = await f.seedCatalog(), sourceStates = await sql`select source_id,state from notice_sources`;
     const accountIds = f.users.map(user => user.account_id);

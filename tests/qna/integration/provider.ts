@@ -74,7 +74,7 @@ async function run() {
     }
     assert.equal((await sql`select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='qna_private' and c.relkind='r' and not c.relrowsecurity`)[0].n, 0);
     assert.equal((await sql`select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','auth_private') and p.prosecdef and p.proname like '%qna%' and not coalesce(p.proconfig,'{}') @> array['search_path=""']`)[0].n, 0);
-    pass("actual PostgREST/raw SQL privileges, RLS/SECURITY DEFINER path and absent edit/delete RPCs; explicit public DTO contains no provider/account/private identity fields");
+    pass("actual PostgREST/raw SQL privileges, RLS/SECURITY DEFINER path and invalid/unsupported edit/delete payload denial; explicit public DTO contains no provider/account/private identity fields");
 
     const malicious = `<script>window.__qna_xss=1</script><img src=x onerror="window.__qna_xss=2">javascript:alert(1) <broken ${tag}`;
     const xss = await createQuestion(a.client, { title: `보안 텍스트 ${tag}`, body: malicious, category: "other" });

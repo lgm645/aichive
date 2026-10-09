@@ -6,6 +6,10 @@ import styles from "./qna.module.css";
 
 export const messages: Record<string, string> = {
   question_created: "질문이 등록되었습니다.", answer_created: "답변이 등록되었습니다.",
+  question_updated: "질문이 저장되었습니다.", answer_updated: "답변이 저장되었습니다.", question_deleted: "답변이 없는 질문을 삭제했습니다.",
+  conflict: "다른 수정이 먼저 저장되었습니다. 현재 내용을 다시 확인한 뒤 수정해주세요.",
+  topic_confirmation_required: "답변이 등록된 질문입니다. 기존 답변의 맥락을 유지한다는 확인이 필요합니다.",
+  has_answers: "첫 답변이 등록된 질문은 삭제할 수 없습니다. 수정 화면에서 내용을 보완할 수 있습니다.",
   invalid_input: "입력 내용을 확인해주세요. 필수 항목, 글자 수와 자료 형식을 확인할 수 있습니다.",
   invalid_evidence: "정상적으로 열리는 유효한 PNG 또는 JPEG 이미지를 첨부해주세요.",
   unauthenticated: "로그인이 필요합니다.", verification_required: "질문과 답변 작성에는 회원 인증이 필요합니다.",
@@ -16,7 +20,7 @@ export const messages: Record<string, string> = {
 };
 export function Message({ code }: { code: unknown }) {
   if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;
-  return <p className={styles.message} role={code.endsWith("_created") ? "status" : "alert"}>{messages[code]}</p>;
+  return <p className={styles.message} role={/_(created|updated|deleted)$/.test(code) ? "status" : "alert"}>{messages[code]}</p>;
 }
 export function Eligibility({ access, next = "/qna", writeLink = false }: { access: CommunityAccess | "unavailable"; next?: string; writeLink?: boolean }) {
   if (access === "eligible") return writeLink ? <div className={styles.actions}><Link className={styles.button} href="/qna/new">질문 작성</Link></div> : null;
@@ -30,8 +34,12 @@ export function Eligibility({ access, next = "/qna", writeLink = false }: { acce
   </aside>;
 }
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
-export function AuthorTime({ author, created_at, is_mine }: { author: PublicIdentity; created_at: string; is_mine: boolean }) {
-  return <div className={styles.meta}><span>{attributionLabel(author)}</span><time dateTime={created_at}>{dateFormat.format(new Date(created_at))}</time>{is_mine && <span className={styles.mine}>내가 작성함</span>}</div>;
+export function AuthorTime({ author, created_at, is_mine, edited_at }: { author: PublicIdentity; created_at: string; is_mine: boolean; edited_at?: string | null }) {
+  return <div className={styles.meta}><span>{attributionLabel(author)}</span><time dateTime={created_at}>{dateFormat.format(new Date(created_at))}</time>{is_mine && <span className={styles.mine}>내가 작성함</span>}
+    {edited_at && <span>수정됨 · <time dateTime={edited_at}>{dateFormat.format(new Date(edited_at))}</time></span>}</div>;
+}
+export function RevisionHeading({ revision_number, revision_at, is_current }: { revision_number: number; revision_at: string; is_current: boolean }) {
+  return <div className={styles.meta}><strong>버전 {revision_number}{is_current ? " · 현재 버전" : ""}</strong><span>{revision_number === 1 ? "최초 게시" : "수정"} · <time dateTime={revision_at}>{dateFormat.format(new Date(revision_at))}</time></span></div>;
 }
 export function urlWith(path: string, values: Record<string, string | number | undefined>) {
   const params = new URLSearchParams(); for (const [key, value] of Object.entries(values)) if (value !== undefined && value !== "") params.set(key, String(value));
