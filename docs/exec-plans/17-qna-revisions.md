@@ -32,3 +32,4 @@ Lock ordering is account -> question -> answer/upload. First-answer creation alr
 ## Changes to approach
 
 - 2026-10-09: human approved title/body editing after replies with topic guidance and mandatory confirmation checked in UI/server/RPC. Check existing answers after the question lock, so a reply arriving after the edit form was opened still requires confirmation. This attestation is not semantic proof; preserve history and leave reporting/moderation to its own Issue.
+- 2026-10-09: migrations 025/026 have been applied and remotely checkpointed. Any subsequent persistence correction uses a new forward migration. Real provider, production HTTP and populated scratch recovery checks now supplement the memory tests; no existing local database was reset.

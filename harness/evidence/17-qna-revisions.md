@@ -69,5 +69,40 @@ limitations: memory tests do not establish real concurrency or provider/storage/
 
 - Main CI access discovery: combined legacy statuses empty; unauthenticated REST 404; credential-helper extraction rejected by automatic approval review and never executed. Browser + connector then established main CI PASS above.
 - Full memory regression: PASS, 126/126 tests in 37 files, 0 failed/skipped, TEST_CONCURRENCY=2; includes Auth, Verification, Q&A and Notices. Harness plus all 52 fixtures PASS after checkpoint-field formatting repair. Observed at 2026-10-09T14:02:47.000Z on 2314eb994b1cc282e9a31581f58407c5b7b94c9d plus the foundation diff described above.
-- Remaining live acceptance, production build, exact feature CI and independent review: NOT_RUN; implementation continues.
+- Exact feature CI and independent review: NOT_RUN; implementation continues.
 - Topic-preservation method: human approved guidance plus mandatory UI/server/RPC confirmation; no semantic classification or blanket edit restriction. Confirmation cannot objectively guarantee topic preservation.
+
+## UI and actual local verification checkpoint
+
+```yaml
+recorded_at: 2026-10-09T23:28:16+09:00
+subject_commit: 29baea124436cb9d0439af5ce1ccbe13bd32c03c plus edit/delete/history UI and scoped integration suites
+environment: Windows; Node 24.11.1; npm 11.6.2; isolated Supabase PostgreSQL/PostgREST/Auth/Storage and production Next HTTP on loopback
+check: actual revision/provider/HTTP behavior and related regressions
+command: npm run build; npm run test:qna:revisions; npm run test:qna:provider; npm run test:qna:revisions:http; npm run test:qna:http; npm run test:auth:local -- provider; npm run test:auth:local -- http; npm run test:verification:local
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-7, AC-8]
+observed: production build passed; revisions provider 7 groups, revisions HTTP 4 groups, existing Q&A provider 7 groups/HTTP 5 groups, Auth provider 7 groups/HTTP 4 groups and Verification 13 checks passed. Real independent edit/edit and both first-answer/delete lock orders serialize correctly; historical PNG/JPEG bytes persist; role/storage bypasses deny; safe DTOs and withdrawal attribution persist; bounded public history, server confirmation, Unicode/XSS and native form errors observed.
+evidence: concise PASS group observations; synthetic fixture cleanup completed
+limitations: Edge/mobile and final feature-head CI pending; this is the explicitly described uncommitted UI/test diff.
+```
+
+```yaml
+recorded_at: 2026-10-09T23:28:16+09:00
+subject_commit: 29baea124436cb9d0439af5ce1ccbe13bd32c03c plus tests/qna/integration/revision-migrations.ts
+environment: isolated loopback PostgreSQL; two generated disposable scratch databases; pinned Supabase CLI 2.120.0
+check: populated forward migrations and backup recovery
+command: pinnedCli migration up --local (twice); npm run test:qna:revisions:migrations
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-3, AC-4, AC-5, AC-6]
+observed: local ledger applied 025/026 and repeated without reapplication. Scratch baseline 001–024 contained Auth, Verification, Notice/subscription and Q&A official-evidence fixtures. Deliberate failure of each forward migration rolled back schema/RPC/ledger; canonical retry/repeat and pre-feature pg_dump/pg_restore recovery preserved all 19 prior table snapshots, publication/first-seen times and exact initial backfill; new RLS/grants enforced. Generated scratch databases/files cleaned, repository local data retained.
+evidence: PASS real revision migrations; PASS real revision recovery; PASS generated revision scratch databases/files cleaned
+limitations: backup is synthetic and isolated; production restore/deployment was neither attempted nor authorized.
+```
+
+- Retained environment repair: ordinary sandbox production build FAIL on Windows Turbopack junction creation (access denied); the same safe-memory build with authorized elevated execution PASS.
+- Retained test repairs: the first revision HTTP run expected adjacent React HTML text despite comment separators; display assertions now strip only HTML comments. A second run assumed withdrawn cookies always retain a JWT; it now accepts the observed withdrawn or unauthenticated denial after provider global logout. Both fixes were fixture expectations, with final 4 groups PASS.
+- Retained recovery-fixture repairs: scratch fixture used a nonexistent subscription RPC, then omitted the rejected-application notice timestamp; corrected to the existing RPC and required notice timestamp. Final complete migration/recovery suite PASS.
+- Edge: BLOCKED pending explicit permission for an isolated headless Edge alternative. Connected browser tool returned `Browser is not available: edge`; Chrome remains available for authenticated GitHub CI inspection.

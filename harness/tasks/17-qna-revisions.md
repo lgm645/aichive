@@ -28,12 +28,12 @@
 
 - State: implementing
 - Branch: feat/17-qna-revisions
-- Last remote checkpoint SHA: 2314eb994b1cc282e9a31581f58407c5b7b94c9d
-- Last verified commit SHA: b4a204ad6495f96bcf607742660812763b119788
-- Last completed milestone: forward revision schema/RPCs and service/forms/evidence boundary implemented; seven focused revision checks PASS; exact main CI SUCCESS; locked install and isolated stack startup PASS.
-- Next exact action: finish full memory regression and harness, push schema/service checkpoint, then implement edit/delete/history screens and live local verification.
-- Blockers: none.
-- Checks still required: all implementation acceptance checks and fresh-context independent review.
+- Last remote checkpoint SHA: 29baea124436cb9d0439af5ce1ccbe13bd32c03c
+- Last verified commit SHA: 29baea124436cb9d0439af5ce1ccbe13bd32c03c
+- Last completed milestone: edit/delete/history screens implemented; actual revision provider (7 groups), production HTTP (4 groups), populated forward migration/backup recovery, Q&A provider/HTTP and Auth/Verification regressions PASS. Foundation memory regression 126/126 PASS.
+- Next exact action: finish Notice regression, inspect complete implementation diff and repair any acceptance gaps, then run approved Edge verification and exact feature-head checks/CI.
+- Blockers: explicit permission for the alternative isolated headless Edge runner is pending; connected browser tooling exposes Chrome only.
+- Checks still required: Edge/mobile behavior, final code type/test/build/harness/audit and exact feature/final metadata CI; fresh-context independent review.
 
 ## Implementation discoveries
 

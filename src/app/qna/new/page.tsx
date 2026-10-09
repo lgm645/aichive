@@ -15,7 +15,7 @@ export default async function NewQuestion({ searchParams }: { searchParams: Prom
         <label>카테고리<select name="category" required defaultValue=""><option value="" disabled>선택해주세요</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>제목<input name="title" required maxLength={limits.title_max} placeholder="무엇이 궁금한가요?" /><small className={styles.muted}>최대 {limits.title_max}자</small></label>
         <label>본문<textarea name="body" required maxLength={limits.body_max} rows={12} /><small className={styles.muted}>최대 {limits.body_max}자. 입력한 글은 일반 텍스트로 표시됩니다.</small></label>
-        <p className={styles.muted}>질문과 답변은 공개 기록으로 보존됩니다. 이 화면에서는 등록 후 수정·삭제할 수 없습니다. 개인정보를 적지 않도록 확인해주세요.</p><button type="submit">질문 등록</button>
+        <p className={styles.muted}>질문과 수정 전 내용은 공개 기록으로 보존됩니다. 첫 답변이 등록되면 질문을 직접 삭제할 수 없습니다. 개인정보를 적지 않도록 확인해주세요.</p><button type="submit">질문 등록</button>
       </form></>;
   } catch { return <><h1>질문 작성</h1><Message code="unavailable" /></>; }
 }

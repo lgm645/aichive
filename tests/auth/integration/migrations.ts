@@ -187,7 +187,7 @@ async function run() {
       assert.equal((await connection`select count(*)::int n from qna_private.answers`)[0].n,0);
       const tables=await connection`select c.oid,c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace
         where c.relkind='r' and (n.nspname='qna_private' or (n.nspname='auth_private' and c.relname='archive_nickname_reservations'))`;
-      assert.equal(tables.length,6);assert.ok(tables.every(t=>t.relrowsecurity));
+      assert.equal(tables.length,8);assert.ok(tables.every(t=>t.relrowsecurity));
       for(const table of tables)for(const role of ['anon','authenticated'])for(const privilege of ['SELECT','INSERT','UPDATE','DELETE'])
         assert.equal((await connection`select has_table_privilege(${role},${table.oid}::oid,${privilege}) allowed`)[0].allowed,false);
       assert.equal((await connection`select public from storage.buckets where id='qna-evidence'`)[0].public,false);
