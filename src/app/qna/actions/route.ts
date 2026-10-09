@@ -6,6 +6,7 @@ import { QnaError } from "../../../qna/public";
 import { qnaForm } from "../../../qna/request";
 import { createQuestion, createAnswer, requireWriter } from "../../../qna/write";
 import { editQuestion, editAnswer, deleteQuestion } from "../../../qna/revisions";
+import { setAcceptance } from "../../../qna/acceptance";
 import { answerDetail } from "../../../qna/read";
 import { evidenceFile } from "../../../qna/evidence";
 import { publicId } from "../../../qna/validation";
@@ -22,6 +23,11 @@ export async function POST(request: NextRequest) {
       destination = "/qna/new";
       const id = await createQuestion(client, { title: form.get("title"), body: form.get("body"), category: form.get("category") });
       destination = `/qna/${id}?message=question_created`;
+    } else if (form.get("operation") === "accept_answer" || form.get("operation") === "cancel_acceptance") {
+      const question_id = publicId(form.get("question_id")); destination = `/qna/${question_id}`;
+      const answer_id = form.get("operation") === "accept_answer" ? publicId(form.get("answer_id")) : null;
+      await setAcceptance(client, { question_id, answer_id, expected_event_id: form.get("expected_event_id") === "" ? null : form.get("expected_event_id") });
+      destination += answer_id ? `?message=acceptance_updated#answer-${answer_id}` : "?message=acceptance_cancelled";
     } else if (form.get("operation") === "edit_question" || form.get("operation") === "delete_question") {
       const question_id = publicId(form.get("question_id")), expected_revision_id = publicId(form.get("expected_revision_id"));
       if (form.get("operation") === "delete_question") {

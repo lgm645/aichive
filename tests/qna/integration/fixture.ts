@@ -25,6 +25,18 @@ export async function qnaFixtures() {
           const foreign = await tx`select a.answer_id from qna_private.answers a join qna_private.questions q using(question_id)
             where q.author_account_id=any(${accounts}::uuid[]) and not a.author_account_id=any(${accounts}::uuid[])`;
           assert.equal(foreign.length, 0, "Preserve non-fixture contributions rather than deleting them");
+          const history = await tx`select e.event_id from qna_private.acceptance_events e join qna_private.questions q using(question_id)
+            where q.author_account_id=any(${accounts}::uuid[])`;
+          if (history.length) {
+            // Superuser-only synthetic cleanup, on the guarded loopback stack.
+            // ALTER takes an exclusive lock; transactional re-enable/rollback
+            // prevents any ordinary concurrent mutation bypass. Runtime RPCs
+            // have no such privilege or trigger-bypass input.
+            await tx`delete from qna_private.acceptance_state where question_id in (select question_id from qna_private.questions where author_account_id=any(${accounts}::uuid[]))`;
+            await tx.unsafe("alter table qna_private.acceptance_events disable trigger qna_acceptance_event_guard");
+            await tx`delete from qna_private.acceptance_events where event_id=any(${history.map(e => e.event_id)}::uuid[])`;
+            await tx.unsafe("alter table qna_private.acceptance_events enable trigger qna_acceptance_event_guard");
+          }
           await tx`delete from qna_private.answers where author_account_id=any(${accounts}::uuid[])`;
           await tx`delete from qna_private.evidence_uploads where author_account_id=any(${accounts}::uuid[])`;
           await tx`delete from qna_private.questions where author_account_id=any(${accounts}::uuid[])`;

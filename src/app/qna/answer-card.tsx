@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { answerTypes, type Answer, type AcceptedAnswer } from "../../qna/public";
+import { AuthorTime } from "./shared";
+import styles from "./qna.module.css";
+
+export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAccepted }: {
+  answer: Answer; accepted?: AcceptedAnswer; canAccept: boolean; canEdit: boolean; token: string | null; hasAccepted: boolean;
+}) {
+  return <article className={styles.answer} id={`answer-${answer.answer_id}`} data-accepted={accepted ? "true" : undefined}>
+    {accepted && <div className={styles.acceptance}><strong>질문자 채택</strong><span>질문 작성자가 가장 도움이 되었다고 선택한 답변입니다.</span>
+      <span>채택 시점: <time dateTime={accepted.accepted_at}>{new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }).format(new Date(accepted.accepted_at))}</time></span>
+      {accepted.changed_since_acceptance && <span>채택 이후 내용이 변경되었습니다.</span>}
+      <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/revisions/${accepted.accepted_revision_id}`}>채택 당시 내용 보기</Link></div>}
+    <span className={styles.badge}>{answerTypes[answer.answer_type]}</span><AuthorTime {...answer} />
+    {answer.experience_period && <p className={styles.muted}>경험 시점: {answer.experience_period}</p>}{answer.source_description && <p className={styles.muted}>출처: {answer.source_description}</p>}
+    <div className={styles.body}>{answer.body}</div>{answer.has_evidence && <img className={styles.image} src={`/qna/evidence/${answer.answer_id}`} alt="답변의 공식자료 근거 이미지" loading="lazy" />}
+    <div className={styles.actions}><Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history`}>답변 수정 이력</Link>
+      {canEdit && answer.is_mine && <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/edit`}>답변 수정</Link>}
+      {canAccept && <form action="/qna/actions" method="post"><input type="hidden" name="operation" value={accepted ? "cancel_acceptance" : "accept_answer"} />
+        <input type="hidden" name="question_id" value={answer.question_id} /><input type="hidden" name="expected_event_id" value={token ?? ""} />
+        {!accepted && <input type="hidden" name="answer_id" value={answer.answer_id} />}
+        <button type="submit" aria-label={accepted ? "질문자 채택 취소" : "이 답변을 질문자 채택"}>{accepted ? "채택 취소" : hasAccepted ? "이 답변으로 채택 변경" : "이 답변 채택"}</button></form>}
+    </div>
+  </article>;
+}

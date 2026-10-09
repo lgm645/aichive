@@ -2,15 +2,15 @@
 
 ## Contract
 
-- Issue: https://github.com/lgm645/aichive/issues/19 (OPEN at preflight)
+- Issue: https://github.com/lgm645/aichive/issues/19
 - Product requirement/decision: [SPEC](../../docs/product/SPEC.md) D-01, D-06, D-07, D-08, D-10; preserve D-09/D-11 independence and D-17 privacy.
 - Outcome: an eligible question author selects, changes or cancels one accepted answer; public readers see `질문자 채택`, its preserved revision and later changes.
-- Base commit: `5df7a3f0ed05688608af07b9244c3fc18a203e82` (verified local/fetched/remote main; PR #18 MERGED, Issue #17 CLOSED)
+- Base commit: 5df7a3f0ed05688608af07b9244c3fc18a203e82
 - Dependencies: merged Q&A immutable revisions (025–027), existing Supabase Auth/SSR and writer identity lock.
 - Allowed modification areas: `src/qna`, `src/app/qna`, new `supabase/migrations/028+`, focused `tests/qna` and migration hash inventory, integration fixture cleanup where needed, npm scripts for these checks, `supabase/README.md`, this Task/Evidence/ExecPlan.
 - Forbidden modification areas: migrations 001–027; unrelated Auth/Verification/Notice behavior, scraper/feeds/cooldowns, production/notice_all, credentials, main state progress records, CI security model or dependencies.
 - Non-goals: D-09/D-11 voting, moderation/reporting/reputation/AI/notifications/timetable, production access, deployment, PR creation/merge/Issue closure/branch deletion.
-- Acceptance criteria (Issue #19 is authoritative):
+- Acceptance criteria:
   - AC-1: Only active confirmed verified unrestricted question owner can accept/change/cancel, including their own answer. All other actors denied in server and direct RPC; public read allowed.
   - AC-2: Zero/one acceptance per question; reject invalid/cross-question/unpublished references; atomic transitions under concurrency; later answers remain allowed.
   - AC-3: Immutable private transition history records derived actor/time/previous and new answer/revision. No-op requests do not invent events. Exact accepted snapshot persists through revisions; public DTO has no private identity/audit fields.
@@ -21,16 +21,16 @@
 - Required verification: repository [safe workflow](../../docs/development/WORKFLOW.md); `npm ci`, `npm test`, `npm run typecheck`, `npm run build`, harness/fixtures, audits; guarded local Supabase suites and production localhost/Edge checks; migration hashes/recovery; exact pushed SHAs and workflow_dispatch CI on code and metadata HEAD.
 - Approval boundaries: stop for material unapproved policy/architecture/scope or production access. Independent review is a separate fresh-context session after implementation. Explicit user instruction overrides Draft PR workflow; no PR is created.
 - ExecPlan: [19 plan](../../docs/exec-plans/19-qna-acceptance.md)
-- Evidence: [19 evidence](../evidence/19-qna-acceptance.md)
+- Evidence: ../evidence/19-qna-acceptance.md
 
 ## Checkpoint
 
 - State: implementing
-- Branch: `feat/19-qna-acceptance`
-- Last remote checkpoint SHA: none (feature branch not pushed yet)
-- Last verified commit SHA: `5df7a3f0ed05688608af07b9244c3fc18a203e82` (remote baseline CI SUCCESS)
-- Last completed milestone: read-only preflight passed; branch created from exact main.
-- Next exact action: implement forward acceptance schema/RPC/DTO and focused tests, then checkpoint.
+- Branch: feat/19-qna-acceptance
+- Last remote checkpoint SHA: 580bfe024a29ba9d97d585fcc2ae29b61965b9de
+- Last verified commit SHA: 5df7a3f0ed05688608af07b9244c3fc18a203e82 (remote baseline CI SUCCESS)
+- Last completed milestone: acceptance schema/RPC/DTO/forms/UI implemented; 133 memory/regression tests and 8 actual local provider groups PASS on working diff; locked install and both audits PASS.
+- Next exact action: complete production HTTP/Edge and populated migration recovery verification, then final code checkpoint.
 - Blockers: none
 - Checks still required: all feature verification, code/final metadata CI, fresh independent review.
 

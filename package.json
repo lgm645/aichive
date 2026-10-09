@@ -31,6 +31,8 @@
     "test:qna:revisions:http": "node --import tsx tests/qna/integration/revisions-http.ts",
     "test:qna:revisions:browser": "node --import tsx tests/qna/integration/revisions-browser.ts",
     "test:qna:revisions:migrations": "node --import tsx tests/qna/integration/revision-migrations.ts",
+    "test:qna:acceptance": "node --conditions=react-server --import tsx tests/qna/integration/acceptance.ts",
+    "test:qna:acceptance:migrations": "node --import tsx tests/qna/integration/acceptance-migrations.ts",
     "test:notices:local": "node --import tsx tests/notices/integration/local.ts"
   },
   "dependencies": {
