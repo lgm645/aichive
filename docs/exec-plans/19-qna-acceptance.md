@@ -26,4 +26,6 @@ All migrations are transactional/additive; failed application leaves ledger unch
 
 ## Approach changes
 
-- None yet. Update this section when evidence changes the implementation approach.
+- Implementation through 56a6a4b completed the planned schema/RPC/services/UI and provider/recovery suites. Account usage exhaustion interrupted the remaining verification; read-only recovery found clean local/remote 56a6a4b and unchanged main. Continuation added HTTP/Edge runners and operations documentation without rewriting application or schema source.
+- Native browser tests must follow current pagination after cancellation: an old pinned answer returns to a later ordinary page. Keyboard simulation activates the correct disposable target and sends standard Enter text. These runner corrections did not change acceptance semantics.
+- Local acceptance provider/HTTP/Edge and revision regressions now pass, including visual inspection at 390px/320px. Finish the sequential affected regressions and recovery recheck, then exact code and metadata CI. Fresh independent review remains explicitly separate from implementation verification.

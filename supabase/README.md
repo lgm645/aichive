@@ -159,3 +159,26 @@ npm run test:auth:local -- browser
 ```
 
 Q&A runners obtain only this repository's loopback stack values in memory, create random synthetic accounts/content/evidence and remove only their own fixtures. The production browser suite uses installed Edge/Chromium with a generated disposable profile and independent guest/A/B/unverified contexts. It verifies stored malicious text is inert, native forms, corrupt signature-only PNG refusal without answer/slot/object, valid PNG/JPEG preview/public image decode() and naturalWidth>0, Korean search/pagination, revoke and withdrawal. HTTP regressions compare answer/evidence/slot/object counts around corrupt/truncated/MIME-mismatched submissions and compare accepted public bytes against exact original fixtures. Migration recovery uses generated scratch databases, a meaningful notice/account/profile/nickname/application/audit/proof-retry fixture, deliberate 014 rollback, and a 013 pg_dump/pg_restore followed by 014-017/repeat. It never restores over the populated project. Keep the existing Auth/verification suites sequential with other fixture suites. Stop the owned Next server before rebuilding, and stop Supabase with backups preserved after checks. These commands do not scrape or access production.
+
+## Question-author acceptance (Issue #19)
+
+028 adds private `acceptance_events` and one `acceptance_state` pointer per question over the existing 025–027 immutable revisions. 029 exposes the explicit public composition and a direct public revision snapshot. Migrations 001–027 remain unchanged; no migration modifies existing content, IDs, snapshots, evidence or account/notice data. Apply through the pinned local CLI and repeat against the same ledger; never reset a populated stack.
+
+`set_qna_acceptance` is authenticated-only and derives the currently confirmed, active, verified, unrestricted question owner in the database. Answer ownership adds no authority; self-authored answers are allowed. The expected event UUID is an optimistic concurrency token. Initial state uses null; cancellation retains a new token, so an earlier null/token cannot overwrite a later selection. Identical immediate replays/no-ops create no event. Parent NO KEY UPDATE plus target answer SHARE locks serialize changes and exact revision selection with existing editing without the parent KEY SHARE inversion. Withdrawal/revocation/restriction remain serialized by Auth's existing locks.
+
+Each actual transition stores actor/time and prior/current answer and revision in a private append-only audit. History is retained with stable archive identity after provider unlink; ordinary users have no direct table grants or public audit RPC. Restrictive historical FKs protect accepted content/revisions from hard deletion. Future approved moderation must hide content and filter all public current/history/evidence reads while retaining events; this feature introduces no moderation or administrator acceptance authority.
+
+The UI labels selection `질문자 채택`, explains the question author's choice, preserves later answer editing and new contributions, and provides a direct link to the selected revision. A later normalized content/type/evidence revision keeps acceptance and adds a neutral changed-after-selection note; no semantic correctness classifier is introduced. Every rendered answer page contains at most one pinned selected answer plus up to 20 regular answers ordered by original creation time and UUID. Regular pages exclude the selected ID, totals include it, and current-answer navigation uses the same exclusion. Cancellation restores normal creation-order paging, so an old previously pinned answer can return to a later page. Offset pages are deterministic for an unchanged archive, not a frozen multi-request view during new contributions or selection changes.
+
+After the safe production build, use `npm run test:notices:local -- serve` for the guarded localhost production server (the Notice driver targets this same local DB). Run the following sequentially:
+
+```text
+npm run test:qna:acceptance
+npm run test:qna:acceptance:http
+npm run test:qna:acceptance:browser
+npm run test:qna:acceptance:migrations
+```
+
+These suites verify DB/RPC eligibility and bypass denial, immediate replay/ABA, independent accept/change/cancel/edit/restriction/withdrawal races, accepted evidence/type revisions, 0/1/20/21/41 paging, real cookie HTTP and disposable headless Edge including keyboard feedback and 390px/320px layouts. Synthetic screenshots under ignored `.recon` support visual inspection and contain no credentials. The migration suite uses three generated scratch databases to prove populated 027 forward failure/rollback/ledger/retry/repeat and both pre-feature and post-history dump/restore-forward. It preserves the repository stack and backups. Synthetic fixture cleanup alone uses transactional superuser trigger disable/re-enable after verifying fixture ownership; no runtime RPC or user grant can bypass history immutability.
+
+Preserve the existing private unpublished-evidence compensation limitation; no orphan cleanup worker or production deployment is configured. Stop only the owned production server before rebuilding and stop Supabase without `--no-backup` after verification.

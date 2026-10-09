@@ -27,16 +27,17 @@
 
 - State: implementing
 - Branch: feat/19-qna-acceptance
-- Last remote checkpoint SHA: 580bfe024a29ba9d97d585fcc2ae29b61965b9de
-- Last verified commit SHA: 5df7a3f0ed05688608af07b9244c3fc18a203e82 (remote baseline CI SUCCESS)
-- Last completed milestone: acceptance schema/RPC/DTO/forms/UI implemented; 133 memory/regression tests and 8 actual local provider groups PASS on working diff; locked install and both audits PASS.
-- Next exact action: complete production HTTP/Edge and populated migration recovery verification, then final code checkpoint.
+- Last remote checkpoint SHA: 56a6a4b50d315fca03e55541aeb4bf91cdd9994d
+- Last verified commit SHA: 56a6a4b50d315fca03e55541aeb4bf91cdd9994d (application/migration source locally verified; added integration runners still uncommitted; feature CI pending)
+- Last completed milestone: read-only recovery confirmed clean local/remote 56a6a4b and unchanged verified main; locked install, 133 tests, types/build/harness/52 fixtures and both audits PASS; actual acceptance provider 8, production HTTP 4 and Edge 6 groups PASS including 390px/320px visual inspection; existing revision provider/HTTP/Edge regressions PASS.
+- Next exact action: finish sequential Q&A/Auth/Verification/Notice and migration recovery regressions; push scoped final code checkpoint and dispatch its exact-SHA CI.
 - Blockers: none
-- Checks still required: all feature verification, code/final metadata CI, fresh independent review.
+- Checks still required: remaining live regressions/recovery, final code and metadata CI, final clean local/remote confirmation; fresh independent review is a separate session.
 
 ## Implementation discoveries
 
 - 2026-10-10: `auth_private.qna_writer_identity()` locks account and verification/restriction rows; reuse it to serialize eligibility changes. Answer editing takes parent KEY SHARE before answer UPDATE; acceptance will take parent NO KEY UPDATE then answer SHARE, avoiding a parent-key/answer lock inversion.
 - 2026-10-10: `get_public_qna` currently pages every answer at 20 and `get_public_qna_answer` computes creation-order page. New composition pins accepted content separately on each page and pages only remaining answers (20 each); navigation must use the same exclusion. Across regular pages each answer appears once; pinned content has exactly one card per rendered page.
+- 2026-10-10: Resumed the existing branch after account usage exhaustion. Local/remote HEAD was 56a6a4b, index and worktree were clean, and no untracked files needed recovery. No checkout/reset, dependency update or application/schema rewrite was necessary. New HTTP/Edge runners cover the existing implementation; cancellation returns an old selected answer to its ordinary later page.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA records describe confirmations known when written; final branch HEAD is authoritative.
