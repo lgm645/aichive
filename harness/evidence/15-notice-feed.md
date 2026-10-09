@@ -209,3 +209,49 @@ This final remediation metadata snapshot changes only Task/Evidence, carrying th
 - acceptance_criteria: [AC-12, R-6]
 - observed: locked install adds 80 packages without dependency/lock changes. Both audits have zero vulnerabilities at every severity. Typecheck PASS; 111 tests / 35 files, 111 PASS, 0 fail/cancel/skip/todo. Harness has 8 contracts and all 52 deterministic fixtures PASS.
 - limitations: corrected production build, actual integration and exact new code/final CI remain NOT_RUN at this recoverable checkpoint. Historical M1/M2 independent resolution is retained; no new independent-review PASS claimed.
+
+
+## Exact N1/N2 code verification and final metadata gate
+
+- recorded_at: 2026-10-09T16:50:00+09:00
+- subject_commit: 2bdd7fe405b6ae7a8174f1d2ba8ac9411a1ca721
+- environment: Windows, pinned Node/npm; guarded loopback Supabase CLI 2.120.0/PostgreSQL, production Next 16.3.8, actual Edg/154.0.4258.62. No upstream scrape or production target.
+- check: production build and actual isolated provider
+- command: npm run build; npm run test:notices:local -- provider
+- result: PASS
+- exit_code: 0 (each)
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-12, R-4, R-5, R-6]
+- observed: optimized production build PASS. Provider eight groups PASS: exact ASCII/comma-only/multiple/NFC-NFD/78-point emoji/literal-percent/empty defaults write DTO/read/reason-only DB cycles; four newly initialized accounts receive the exact saved set with one initialization, repeated ensure is unchanged, existing four accounts keep exact source/subscribed_at sets. Duplicate/unknown/inactive/unregistered/over-limit/invalid/count denial preserves stored defaults. Guest/member direct default RPCs deny. Eleven tables have RLS and zero anon/authenticated raw grants; all notice definers retain empty search_path and private helpers have zero client EXECUTE. Twenty-four migrations remain through 202610090024. Historical M1 distinct rows/own reads/subscriptions/unsubscribe/manager/defaults/request link and cross-account isolation PASS. Existing fixture ingestion/dedup/first_seen/feeds/races/privacy/withdrawal PASS; sentinel fetches zero.
+
+- check: production HTTP defaults round trips and denials
+- command: npm run test:notices:local -- http
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-2, AC-3, AC-7, AC-8, AC-9, AC-10, R-4, R-5, R-6]
+- observed: six groups PASS. Each accepted selection is configured, read/rendered from management GET, posted unchanged, inspected in DB/read DTO and re-rendered; a second reason-only POST returns 303 saved with exact selections. Comma singleton stays one source with neither fragment substituted; ASCII+comma stays two; ASCII, NFC/NFD pair, emoji, literal-percent and no selections remain exact. Emoji response/GET succeeds and form never disappears. Two new accounts initialized from the resulting comma-only/multiple HTTP settings match exactly; old accounts never backfill. Duplicate/malformed-array/unknown/inactive/unregistered/over-limit/excess/invalid-ID/encoding/forged account-role-capability/reason/JSON/origin cases safely deny and leave DB unchanged; guest unauthenticated/non-manager forbidden. A saved source absent from active catalog remains selected and its unchanged invalid save is denied instead of silently clearing it. Historical M1 URL/POST/manager/request-link identity, privacy, refresh-cookie/RSS and withdrawal regressions PASS.
+
+- check: actual Edge native forms and M1/M2 responsive regressions
+- command: npm run test:notices:local -- browser
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-10, R-4, R-5, R-6]
+- observed: eight groups PASS. Native multiple select -> save -> reload -> reason-only native save -> reload retains comma singleton, ASCII+comma, emoji (78 points/143 units), ASCII, NFC/NFD pair, literal-percent and empty defaults; form stays present and existing subscriptions unchanged. Original source-ID distinction/subscriptions/unsubscribe/manager/request-link/privacy/stored-XSS/withdrawal checks PASS. Complete unbroken 120-character source headings wrap for guest/member/manager at 390px and 320px: all three roles measure scrollWidth/clientWidth 390/390 and 320/320. ASCII and NFC/NFD source pages plus management long h2 and defaults form also fit. No CSS change. Disposable profile and generated fixtures cleaned.
+
+- check: exact remediation code CI and scoped final audit
+- command: normal git commit/push/ls-remote; Harness quality workflow_dispatch on feat/15-notice-feed; git diff --check origin/main...HEAD; git diff --check 913df3b9eb9b6b9f541bcb976026363fc88b4e22...HEAD; node .recon/issue15-n1n2-audit.mjs
+- result: PASS
+- exit_code: 0 (local checks); null (browser CI observation)
+- acceptance_criteria: [AC-12, R-6]
+- observed: exact code HEAD local/tracking/actual remote equals 2bdd7fe405b6ae7a8174f1d2ba8ac9411a1ca721 with clean 0/0. CI page exposes that full commit link, assigned branch and Status Success. Eleven scoped files comprise four production notice files, five tests/fixture files and two records; no migration 001-024, SPEC, CSS, schema/RPC/RLS, dependencies/lock or unrelated Auth/Verification/Q&A changes relative to latest reviewed HEAD. No tracked .recon/screenshot/debug files, credential-shaped added content or personal absolute paths in records. Full main range includes the earlier approved implementation unchanged.
+- evidence: https://github.com/lgm645/aichive/actions/runs/37900719892
+- limitations: temporary GitHub DNS/offline page recovered without credential extraction; no independent-review PASS claimed and no operational scraping workflow run.
+
+- check: fixture and owned-service cleanup
+- result: PASS
+- observed: final guarded DB inspection has eleven canonical source rows, zero generated notice-default/q13 provider accounts, original four default sources restored and unchanged 24-entry ledger. Owned production Next and local Supabase are stopped; Supabase DB backup volume retained. Raw credentials, logs and screenshots remain untracked/ignored.
+
+- check: finding dispositions and separate final metadata gate
+- result: PASS (implementation dispositions); NOT_RUN (future metadata HEAD CI at record authoring)
+- observed: N1 RESOLVED and N2 RESOLVED only after actual provider/HTTP/Edge PASS. Previous independent M1/M2 RESOLVED retained and affected regressions PASS. Original first-review FAIL, second-review FAIL (two new MINOR), pre-edit reproductions and old-code failing tests are preserved above. Only Task/Evidence are changed in this final metadata snapshot; production/test code remains exactly the verified code SHA above.
+- limitations: resulting metadata SHA does not exist when this record is authored and is not self-referenced. After pushing, confirm exact resulting full HEAD CI SUCCESS and final local/tracking/actual remote 0/0/clean; record the actual final SHA/run in the open Issue and final report. Latest review remains FAIL pending focused fresh-context independent re-review of Issue #15 N1/N2 remediation. No PR, merge, Issue close or deployment.
+- next_exact_action: focused fresh-context independent re-review of Issue #15 N1/N2 remediation.
