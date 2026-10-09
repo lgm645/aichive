@@ -1,5 +1,6 @@
 .shell { max-width: 1000px; margin: 0 auto; padding: 1.5rem; font-family: "Gothic A1", sans-serif; line-height: 1.7; }
 .shell h1 { font-size: 1.8rem; margin: 1rem 0 .25rem; }
+.sourceTitle { overflow-wrap: anywhere; word-break: break-word; }
 .shell h2 { font-size: 1.12rem; line-height: 1.55; margin: .65rem 0; overflow-wrap: anywhere; }
 .nav, .meta { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; }
 .nav { padding: .75rem 0; }

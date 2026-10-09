@@ -1,7 +1,7 @@
 import { requireAccount, type AccountClient } from "../auth/account";
 import { NoticeError, pageSize, type SubscriptionPage, type SubscriptionSource } from "./public";
 import { boolean, noticeRPC, pagination, row, sourceDTO } from "./read";
-import { pageNumber, payload, text } from "./validation";
+import { opaqueId, pageNumber, payload } from "./validation";
 
 export function subscriptionDTO(input: unknown): SubscriptionSource {
   return { ...sourceDTO(input), subscribed: boolean(row(input).subscribed) };
@@ -10,7 +10,7 @@ export async function setSubscription(client: AccountClient, input: unknown): Pr
   await requireAccount(client);
   const value = payload(input, ["source_id", "subscribed"]);
   if (typeof value.subscribed !== "boolean") throw new NoticeError("invalid_input");
-  return boolean(await noticeRPC(client, "set_my_notice_subscription", { p_source_id: text(value.source_id, 128), p_subscribed: value.subscribed }));
+  return boolean(await noticeRPC(client, "set_my_notice_subscription", { p_source_id: opaqueId(value.source_id, 128), p_subscribed: value.subscribed }));
 }
 export async function mySources(client: AccountClient, input: { page?: unknown; subscribedOnly?: boolean } = {}): Promise<SubscriptionPage> {
   await requireAccount(client);
@@ -20,7 +20,7 @@ export async function mySources(client: AccountClient, input: { page?: unknown; 
 }
 export async function mySource(client: AccountClient, id: unknown): Promise<SubscriptionSource> {
   await requireAccount(client);
-  const data = await noticeRPC(client, "get_my_notice_source", { p_source_id: text(id, 128) });
+  const data = await noticeRPC(client, "get_my_notice_source", { p_source_id: opaqueId(id, 128) });
   if (data === null) throw new NoticeError("not_found");
   return subscriptionDTO(data);
 }

@@ -16,7 +16,7 @@ export default async function Source({ params, searchParams }: { params: Promise
     const { client, state } = await noticePageContext(), q = text(sp.q ?? "", 100, false);
     const [source, feed] = await Promise.all([state === "active" ? mySource(client, id) : sourceDetail(client, id), publicFeed(client, { source: id, q, page: sp.page })]);
     const manager = state === "active" && (await noticeAccess(client)).can_manage;
-    return <><h1>{source.display_name}</h1><div className={styles.meta}>{source.category} · {sourceStates[source.state]}</div><p className={styles.plain}>{source.description}</p><Message code={sp.message} />
+    return <><h1 className={styles.sourceTitle}>{source.display_name}</h1><div className={styles.meta}>{source.category} · {sourceStates[source.state]}</div><p className={styles.plain}>{source.description}</p><Message code={sp.message} />
       {source.public_url && <p><a href={source.public_url} target="_blank" rel="noopener noreferrer">출처 홈페이지 ↗</a></p>}<SubscriptionControl source={source} state={state} />
       {source.state !== "active" && <p>기존 공지는 계속 볼 수 있습니다. 신규 구독과 수집은 중단되어 있습니다.</p>}
       <h2>최근 공지</h2><form method="get" action={sourcePath(id)} aria-label="출처 공지 검색"><label>제목 검색<input type="search" name="q" maxLength={100} defaultValue={q} /></label><button type="submit">검색</button></form>

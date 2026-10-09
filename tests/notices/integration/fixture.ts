@@ -19,6 +19,7 @@ export async function noticeFixtures() {
         await tx`delete from notice_private.source_audit where actor_id=any(${f.users.map(u => u.account_id)}::uuid[]) or subject=any(${[...requestIds]}::text[]) or reason like ${"%" + tag + "%"}`;
         await tx`delete from notice_private.source_requests where request_id=any(${[...requestIds]}::uuid[]) or requester_id=any(${f.users.map(u => u.account_id)}::uuid[])`;
         await tx`delete from notices where id=any(${[...noticeIds]}::text[])`;
+        await tx`delete from notice_private.subscriptions where account_id=any(${f.users.map(u => u.account_id)}::uuid[]) and source_id=any(${[...newSources]}::text[])`;
         await tx`delete from notice_private.default_sources`;
         for (const row of defaults) await tx`insert into notice_private.default_sources values(${row.source_id})`;
         for (const row of sources) await tx`update notice_sources set display_name=${row.display_name},public_url=${row.public_url},description=${row.description},category=${row.category},state=${row.state},display_order=${row.display_order} where source_id=${row.source_id}`;
@@ -57,5 +58,21 @@ export async function noticeFixtures() {
     try { const result = await runScrape({ concurrent: true, delayMs: 0 }); assert.equal(result.targets, 3); assert.equal(fetched, 3); return result; }
     finally { globalThis.fetch = originalFetch; }
   };
-  return { ...f, seed, noticeIds, requestIds, newSources, cleanup };
+  const seedIdentifiers = async () => {
+    const prefix = `opaque-${tag}`, nfc = `${prefix}-가`, nfd = `${prefix}-가`, long = `${prefix}-long`;
+    const entries = [[nfc, "NFC exact source"], [nfd, "NFD exact source"], [long, "LongNoticeSource".repeat(8)],
+      [`${prefix}:colon`, "Colon source"], [`${prefix}:literal%`, "Percent source"], [`${prefix}:literal%2F`, "Percent representation source"], [`${prefix}:a/b`, "Slash source"]]
+      .map(([id, name], i) => ({ id, name, noticeId: `${id}:fixture`, title: `Opaque notice ${i} ${tag}` }));
+    for (const [i, entry] of entries.entries()) {
+      assert.equal((await sql`select source_id from notice_sources where source_id=${entry.id}`).length, 0);
+      await sql`insert into notice_sources(source_id,display_name,category,state,display_order) values(${entry.id},${entry.name},'학사',${i < 3 ? "active" : "retired"},${-100 + i})`;
+      newSources.add(entry.id);
+      // Test-only attestation for synthetic RPC fixtures; never a crawler config/target.
+      if (i < 3) await sql`insert into notice_private.collectors(source_id) values(${entry.id})`;
+      await sql`insert into notices(id,source_id,source_name,category,title,url,external_id) values(${entry.noticeId},${entry.id},'fixture','학사',${entry.title},'https://example.invalid/opaque',${entry.noticeId})`;
+      noticeIds.add(entry.noticeId);
+    }
+    return { nfc, nfd, long, entries };
+  };
+  return { ...f, seed, seedIdentifiers, noticeIds, requestIds, newSources, cleanup };
 }

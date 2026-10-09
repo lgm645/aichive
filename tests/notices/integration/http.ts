@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createServerClient } from "@supabase/ssr";
+import { load } from "cheerio";
 import { noticeFixtures } from "./fixture";
 
 async function run() {
@@ -57,6 +58,48 @@ async function run() {
     assert.equal(message(await u.request("/notices/actions", form({ operation: "defaults", source_ids: "seeai", reason: "새 기본 " + f.tag }))), "saved");
     assert.equal(touches, 0);
     pass("rendered HTML lacks provider/account/email identifiers; public guest CTA and normal management denial; actual candidate URL POST has zero sentinel fetches, schemes reject and source-capability review/defaults persist");
+
+    const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
+    const sourcePath = (id: string) => "/notices/sources/" + encodeURIComponent(id);
+    const own = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${userA.account_id} and source_id=any(${pair}::text[]) order by source_id`).map(r => r.source_id).sort();
+    for (const entry of ids.entries) {
+      for (const ctx of [guest, a]) assert.equal(load(await (await ctx.request(sourcePath(entry.id))).text())("h1").first().text(), entry.name);
+      const route = "/notices/detail/" + encodeURIComponent(entry.noticeId);
+      assert.equal(load(await (await guest.request(route)).text())("h1").first().text(), entry.title);
+      const representation = route.replace(/%[0-9A-F]{2}/g, value => value.toLowerCase());
+      assert.equal(load(await (await guest.request(representation)).text())("h1").first().text(), entry.title);
+      assert.notEqual(load(await (await guest.request("/notices/detail/" + encodeURIComponent(encodeURIComponent(entry.noticeId)))).text())("h1").first().text(), entry.title);
+      if (encodeURIComponent(entry.id) !== entry.id) assert.notEqual(load(await (await guest.request(sourcePath(encodeURIComponent(entry.id)))).text())("h1").first().text(), entry.name);
+    }
+    for (const id of pair) {
+      const result = await a.request("/notices/actions", form({ operation: "subscribe", source_id: id }));
+      assert.equal(message(result), "subscribed"); assert.equal(new URL(result.headers.get("location")!).pathname, sourcePath(id));
+      assert.deepEqual(await own(), [id]);
+      assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: id }))), "unsubscribed"); assert.deepEqual(await own(), []);
+    }
+    for (const id of pair) assert.equal(message(await a.request("/notices/actions", form({ operation: "subscribe", source_id: id }))), "subscribed");
+    assert.deepEqual(await own(), [...pair].sort());
+    for (const id of pair) {
+      const html = load(await (await a.request("/notices?source=" + encodeURIComponent(id))).text());
+      assert.deepEqual(html("[data-notice]").map((_, el) => html(el).attr("data-notice")).get(), [`${id}:fixture`]);
+    }
+    assert.equal(load(await (await b.request("/notices?source=" + encodeURIComponent(ids.nfd))).text())("[data-notice]").length, 0);
+    assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: ids.nfd }))), "unsubscribed"); assert.deepEqual(await own(), [ids.nfc]);
+    assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: ids.nfc }))), "unsubscribed");
+    const nfcBefore = (await sql`select * from notice_sources where source_id=${ids.nfc}`)[0];
+    const management = { operation: "source", source_id: ids.nfd, display_name: "NFD HTTP source", public_url: "", description: "", category: "학사", state: "paused", reason: "exact HTTP " + f.tag };
+    assert.equal(message(await u.request("/notices/actions", form(management))), "saved");
+    assert.equal((await sql`select state from notice_sources where source_id=${ids.nfd}`)[0].state, "paused");
+    assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
+    assert.equal(message(await u.request("/notices/actions", form({ ...management, state: "active" }))), "saved");
+    assert.equal(message(await b.request("/notices/actions", form(management))), "forbidden");
+    assert.equal(message(await u.request("/notices/actions", form({ operation: "defaults", source_ids: pair.join(","), reason: "exact HTTP " + f.tag }))), "saved");
+    assert.deepEqual((await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort(), [...pair].sort());
+    assert.equal(message(await a.request("/notices/actions", form({ ...request, name: "Exact request " + f.tag, url: candidate + "/exact" }))), "request_created");
+    const exact = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id} and candidate_url=${candidate + "/exact"}`)[0]; f.requestIds.add(exact.request_id);
+    for (const [state, source_id] of [["planned", ""], ["supported", ids.nfd]]) assert.equal(message(await u.request("/notices/actions", form({ operation: "review_request", request_id: exact.request_id, state, source_id, public_reason: "exact HTTP " + f.tag }))), "saved");
+    assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exact.request_id}`)[0].source_id, ids.nfd);
+    pass("guest/member NFC/NFD and colon/percent/slash exact source+notice URLs, percent representations and double-encoding non-aliasing; pair subscriptions/feed/unsubscribe, cross-account isolation and NFD manager/defaults/request link persist exactly in DB");
 
     const session = (await a.sdk.auth.getSession()).data.session; assert.ok(session);
     const prefix = `sb-${new URL(target.url).hostname.split(".")[0]}-auth-token`;

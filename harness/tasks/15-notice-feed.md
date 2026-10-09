@@ -28,6 +28,20 @@
 - ExecPlan: [15-notice-feed](../../docs/exec-plans/15-notice-feed.md)
 - Evidence: ../evidence/15-notice-feed.md
 
+## Independent-review remediation contract
+
+- Reviewed HEAD: 23f94af598a594e1c7605f0c34591f16d7c5cdc2 on feat/15-notice-feed. Independent review: REVIEW FAIL, BLOCKER 0 / MAJOR 0 / MINOR 2 / NOTE 0; mandatory fixes YES, PR-ready NO.
+- Current authorized scope overrides the original implementation allowance: fix only M1 opaque source-ID preservation and M2 source-detail heading overflow, with focused notice regressions and this Task/Evidence. Migrations 001-024, schema/RPC/policy definitions, SPEC, dependencies/lockfile and unrelated Auth/verification/Q&A behavior are frozen; no migration 025. Stop before any necessary schema/scope expansion.
+- R-1: Preserve source-ID code points throughout public/own reads, subscription actions, source filters, manager metadata/state/defaults, request links, RPC arguments and dynamic-route decoding. No trim, NFC/NFKC or case fold for IDs; human display/search text keeps its existing normalization. Actual distinct NFC/NFD Supabase rows must remain independently readable, subscribable, removable, filterable and manageable through direct RPC, production HTTP and native browser forms.
+- R-2: Reproduce the reviewed source-title overflow before changing CSS. A scoped heading class must show the entire long title at 390px for guest/member/manager with documentElement.scrollWidth <= documentElement.clientWidth. Check normal ASCII source routes and the existing management heading without global wrapping changes.
+- R-3: Preserve REVIEW FAIL history; mark M1/M2 RESOLVED only after actual Supabase, HTTP and Edge checks PASS. Re-run required locked local verification and audit the remediation range for frozen files/unsafe artifacts. Obtain CI SUCCESS on the exact remediation code SHA and exact final metadata HEAD; preserve history through scoped commits/pushes. No PR, merge, Issue close or deployment. Final next action: fresh-context re-review of Issue #15.
+
+## Review finding disposition
+
+- M1 (MINOR), RESOLVED after observed isolated provider/HTTP/Edge PASS: mySource and other source-ID mutation paths incorrectly used text(), which applies NFC and trim. All affected subscription/manager/form/default-list arguments now use the existing opaqueId(); correct public/filter/route paths were audited and retained. Distinct NFC/NFD rows, direct RPC, independent and coexisting subscriptions, selective unsubscribe, source filters, manager state/defaults/request linkage and cross-account denial pass. Human text validation and SQL/schema remain unchanged.
+- M2 (MINOR), RESOLVED after observed production Edge PASS: source detail h1 lacked the scoped wrapping already available to cards/h2. The reviewed build reproduced clientWidth 390 / scrollWidth 429 for guest and manager. A sourceTitle class now wraps that h1 only; 120-character unbroken titles at 390px show complete text with scrollWidth/clientWidth 390/390 for guest/member/manager. Existing management h2 and normal cse source routes also fit without additional CSS changes.
+- These are implementation remediation dispositions, not a new independent-review PASS or PR-ready approval. Original REVIEW FAIL and all historical evidence remain retained.
+
 ## Product and security decisions
 
 - D-12 requires four defaults for new accounts, general authenticated eligibility, independent my/all/source views and retention of paused/retired history. Existing pre-feature accounts are checkpointed empty to avoid retroactively changing preferences; creation trigger initializes later new accounts atomically.
@@ -39,19 +53,19 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: f03473a7214794238ce865020b250279d84a0311
-- Last verified commit SHA: f03473a7214794238ce865020b250279d84a0311 (full local verification/security/scope review and exact code CI SUCCESS; actual provider/browser/recovery/baseline observations in Evidence).
-- Last completed milestone: M0-M8 implementation and code-candidate verification. Locked install, both zero-finding audits, typecheck, 105 tests over 33 files, production build, harness eight contracts/52 fixtures and full-range review PASS. Actual Supabase/ingestion/HTTP/Edge/recovery/Auth/verification/Q&A PASS; exact code CI SUCCESS at https://github.com/lgm645/aichive/actions/runs/37834105601.
-- Partial milestone: none in implementation. This separate final metadata snapshot is subject to its own exact-head CI gate before executor stop.
-- Next exact action: fresh-context independent review of Personalized Notice Feed Issue
+- Last remote checkpoint SHA: 23f94af598a594e1c7605f0c34591f16d7c5cdc2
+- Last verified commit SHA: 23f94af598a594e1c7605f0c34591f16d7c5cdc2 (historical exact metadata CI SUCCESS; independent review subsequently FAIL with M1/M2, both repaired in the current uncommitted diff).
+- Last completed milestone: M1/M2 remediation and observed local checks: provider six groups, production HTTP four groups, Edge seven groups; 106 tests across 34 files; both audits zero; typecheck/build and harness eight contracts/52 fixtures PASS. See Evidence for reviewed failures and repaired behavior.
+- Partial milestone: remediation code checkpoint/exact code CI and final metadata/exact final CI are pending. The reviewed HEAD's earlier CI is not remediation CI evidence.
+- Next exact action: audit and push the scoped remediation code checkpoint, then obtain its exact HEAD Harness quality CI SUCCESS
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: fresh-context independent review. The executor must confirm this metadata snapshot's resulting exact HEAD CI SUCCESS, local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked before stopping; the resulting SHA and run are recorded in GitHub Issue #15 and the final report, not invented inside this self-referential commit.
+- Checks still required: scoped remediation diff/artifact audit; exact code CI; separate final metadata and exact final CI; final local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked; fresh-context re-review of Issue #15. Final self-referential SHA/run belongs in the open Issue and executor report after actual confirmation.
 
 ## Review handoff
 
-Start from the authoritative remote branch head and Issue #15's final candidate/CI links. Compare the immutable base above to that head; read the contract, canonical policy, implementation and Evidence independently of implementation chat. Reproduce important acceptance/security checks and record findings. This is an implementation-complete candidate for review, not merged/released work. No PR was created, and Issue #15 stays open. The final metadata commit changes only this Task and Evidence; the exact final GitHub quality run must match its resulting full SHA. Owned test server/Supabase are stopped, with local DB backup retained. Follow the notice runbook to independently provision the isolated test environment.
+Start from the authoritative remote branch head and Issue #15's remediation candidate/CI links. Compare both the immutable main base and the reviewed HEAD above to that head; read the contract, canonical policy and Evidence independently of implementation chat. Reproduce M1/M2 and affected acceptance/security checks. Review remains FAIL until fresh-context re-review decides otherwise; executor RESOLVED dispositions do not grant PR-ready status. No PR was created, and Issue #15 stays open. The final metadata commit changes only Task/Evidence and requires its own exact full-SHA quality run. Follow the notice runbook to independently provision the isolated test environment.
 
 ## Implementation discoveries
 

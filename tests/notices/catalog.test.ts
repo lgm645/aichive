@@ -26,6 +26,7 @@ test("Notice login returns are fixed local routes; queries/traversal/schemes/enc
 });
 
 test("Route notice/source IDs decode once and retain opaque stored bytes, including colon, literal percent and decomposed Unicode", () => {
-  for (const id of ["cse:123", "source:literal%2F", "source:a/b+c=", "과거:가"]) { assert.equal(routeIdentifier(encodeURIComponent(id)), id); assert.equal(opaqueId(id), id); }
+  for (const id of ["cse:123", "source:literal%", "source:literal%2F", "source:a/b+c=", "과거:가", "과거:가", " Source ", "ＳOURCE"]) { assert.equal(routeIdentifier(encodeURIComponent(id)), id); assert.equal(opaqueId(id), id); }
+  assert.equal(routeIdentifier(encodeURIComponent(encodeURIComponent("source:a/b"))), encodeURIComponent("source:a/b"), "Double encoding never aliases a decoded ID");
   for (const id of ["%ZZ", "%C0%AF", "%00", "x".repeat(3073)]) assert.throws(() => routeIdentifier(id), /invalid_input/);
 });

@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { noticeFixtures } from "./fixture";
 import { myFeed } from "../../../src/notices/feed";
-import { publicFeed, listSources, noticeDetail } from "../../../src/notices/read";
-import { myCatalog, setSubscription } from "../../../src/notices/subscriptions";
+import { publicFeed, listSources, noticeDetail, sourceDetail } from "../../../src/notices/read";
+import { myCatalog, mySource, setSubscription } from "../../../src/notices/subscriptions";
 import { createRequest, cancelRequest, sourceRequests } from "../../../src/notices/requests";
 import { reviewRequest, manageSource, setDefaults } from "../../../src/notices/management";
 
@@ -74,6 +74,42 @@ async function run() {
     await setDefaults(u.client, { source_ids: ["seeai"], reason: `신규 세트 ${tag}` }); assert.equal((await myCatalog(w.client, { view: "subscribed" })).sources.length, 4);
     assert.equal(touches, 0);
     pass("actual verified metadata-only requests, capability review/rejection/support, planned cancellation, no auto-subscribe, private identity, paused history/default preservation and zero loopback sentinel fetches; file/FTP deny");
+
+    const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
+    const direct = async (client: typeof a.client, name: string, args: Record<string, unknown>) => {
+      const result = await client.rpc(name, args); assert.equal(result.error, null); return result.data;
+    };
+    const owned = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${a.account_id} and source_id=any(${pair}::text[]) order by source_id`).map(r => r.source_id).sort();
+    for (const id of pair) {
+      assert.equal((await sourceDetail(anon, id)).source_id, id); assert.equal((await mySource(a.client, id)).source_id, id);
+      assert.equal((await direct(anon, "get_notice_source", { p_source_id: id })).source_id, id);
+      assert.equal((await direct(a.client, "get_my_notice_source", { p_source_id: id })).source_id, id);
+      await direct(a.client, "set_my_notice_subscription", { p_source_id: id, p_subscribed: true }); assert.deepEqual(await owned(), [id]);
+      assert.deepEqual((await myFeed(a.client, { source: id })).notices.map(n => n.source.source_id), [id]);
+      await direct(a.client, "set_my_notice_subscription", { p_source_id: id, p_subscribed: false }); assert.deepEqual(await owned(), []);
+      await setSubscription(a.client, { source_id: id, subscribed: true }); assert.deepEqual(await owned(), [id]);
+      await setSubscription(a.client, { source_id: id, subscribed: false });
+    }
+    for (const id of pair) await setSubscription(a.client, { source_id: id, subscribed: true });
+    assert.deepEqual(await owned(), [...pair].sort());
+    for (const id of pair) assert.deepEqual((await direct(a.client, "list_my_notice_feed", { p_source_id: id })).notices.map((n: any) => n.source.source_id), [id]);
+    assert.equal((await myFeed(b.client, { source: ids.nfd })).notices.length, 0);
+    await setSubscription(a.client, { source_id: ids.nfd, subscribed: false }); assert.deepEqual(await owned(), [ids.nfc]);
+    await setSubscription(a.client, { source_id: ids.nfc, subscribed: false });
+    const nfcBefore = (await sql`select * from notice_sources where source_id=${ids.nfc}`)[0];
+    const manageArgs = { p_source_id: ids.nfd, p_display_name: "NFD direct RPC source", p_public_url: null, p_description: "", p_category: "학사", p_state: "paused", p_reason: `exact ${tag}` };
+    assert.equal((await direct(u.client, "manage_notice_source", manageArgs)).source_id, ids.nfd);
+    assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
+    assert.equal((await manageSource(u.client, { source_id: ids.nfd, display_name: "NFD service source", public_url: null, description: "", category: "학사", state: "active", reason: `exact ${tag}` })).source_id, ids.nfd);
+    assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
+    assert.deepEqual((await direct(u.client, "set_notice_default_sources", { p_source_ids: pair, p_reason: `exact ${tag}` })).sort(), [...pair].sort());
+    assert.deepEqual((await setDefaults(u.client, { source_ids: pair, reason: `exact ${tag}` })).sort(), [...pair].sort());
+    const exactRequest = await createRequest(a.client, { name: `Exact source ${tag}`, url: candidate + "/exact", reason: "exact link" }); f.requestIds.add(exactRequest.request_id);
+    await reviewRequest(u.client, { request_id: exactRequest.request_id, state: "planned", public_reason: `exact ${tag}` });
+    const linked = await reviewRequest(u.client, { request_id: exactRequest.request_id, state: "supported", source_id: ids.nfd, public_reason: `exact ${tag}` });
+    assert.equal(linked.source_id, ids.nfd); assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exactRequest.request_id}`)[0].source_id, ids.nfd);
+    await assert.rejects(manageSource(b.client, { source_id: ids.nfd }), /forbidden/);
+    pass("distinct NFC/NFD source reads/subscriptions/unsubscribe/SQL feed filters via direct PostgREST RPC and services; DB rows coexist, other account denied, NFD manager state/defaults/request link preserve NFC exactly");
 
     const plan = (await sql.unsafe("explain (analyze,buffers,format json) select n.id from notices n join notice_sources s using(source_id) join notice_private.subscriptions sub on sub.source_id=n.source_id and sub.account_id=$1 where strpos(lower(normalize(n.title,NFC)),lower(normalize($2,NFC)))>0 order by coalesce(n.published_at,n.first_seen_at) desc,n.id desc limit 51", [b.account_id, tag]))[0]["QUERY PLAN"][0];
     assert.equal(plan.Plan["Node Type"], "Limit"); assert.ok(plan.Plan["Actual Rows"] <= 51);

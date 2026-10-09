@@ -62,7 +62,7 @@ async function run() {
     const login = async (ctx: typeof a, user: typeof userA) => { await ctx.navigate(target.origin + "/login?next=%2Fnotices"); await ctx.submit("login", { email: user.email, password: f.password, next: "/notices" }); await ctx.wait("location.pathname==='/notices'"); };
     const count = (ctx: typeof a) => ctx.evaluate("document.querySelectorAll('[data-notice]').length");
     const sources = (ctx: typeof a) => ctx.evaluate("[...new Set([...document.querySelectorAll('[data-notice]')].map(x=>x.dataset.notice.split(':')[0]))].sort()");
-    const subscribe = async (ctx: typeof a, source: string, flag: boolean) => { await ctx.navigate(target.origin + "/notices/sources/" + source); await ctx.submit(flag ? "subscribe" : "unsubscribe", {}); await ctx.wait(`location.search.includes(${JSON.stringify(flag ? "subscribed" : "unsubscribed")})`); };
+    const subscribe = async (ctx: typeof a, source: string, flag: boolean) => { await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(source)); await ctx.submit(flag ? "subscribe" : "unsubscribe", {}); await ctx.wait(`location.search.includes(${JSON.stringify(flag ? "subscribed" : "unsubscribed")})`); };
     const xss = async (ctx: typeof a) => { assert.equal(await ctx.evaluate("window.__notice_xss===undefined"), true); assert.equal(await ctx.evaluate("!!document.querySelector('[onerror],a[href^=\"javascript:\"],a[href^=\"data:\"],a[href^=\"file:\"],a[href^=\"ftp:\"]')"), false); };
 
     stage = "guest"; await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 50); await xss(guest);
@@ -110,9 +110,62 @@ async function run() {
     assert.equal(touches, 0);
     pass("verified request/native capability review/default/metadata forms, status and requester cancellation, identity absent to other member, no auto-subscribe, paused subscribed history/new-subscribe denial and zero candidate fetches; stored scraped/source/request XSS inert");
 
+    stage = "opaque source identities";
+    const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
+    const ownedPair = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${userA.account_id} and source_id=any(${pair}::text[]) order by source_id`).map(r => r.source_id).sort();
+    for (const entry of ids.entries) for (const ctx of [guest, a]) {
+      await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(entry.id));
+      assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), entry.name);
+      await ctx.navigate(target.origin + "/notices/detail/" + encodeURIComponent(entry.noticeId));
+      assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), entry.title);
+    }
+    for (const id of pair) { await subscribe(a, id, true); assert.deepEqual(await ownedPair(), [id]); await subscribe(a, id, false); assert.deepEqual(await ownedPair(), []); }
+    for (const id of pair) await subscribe(a, id, true);
+    assert.deepEqual(await ownedPair(), [...pair].sort());
+    for (const id of pair) {
+      await a.navigate(target.origin + "/notices?source=" + encodeURIComponent(id));
+      assert.deepEqual(await a.evaluate("[...document.querySelectorAll('[data-notice]')].map(x=>x.dataset.notice)"), [`${id}:fixture`]);
+    }
+    await b.navigate(target.origin + "/notices?source=" + encodeURIComponent(ids.nfd)); assert.equal(await count(b), 0);
+    await subscribe(a, ids.nfd, false); assert.deepEqual(await ownedPair(), [ids.nfc]); await subscribe(a, ids.nfc, false);
+    const nfcBefore = (await sql`select * from notice_sources where source_id=${ids.nfc}`)[0];
+    await manager.navigate(target.origin + "/notices/sources/" + encodeURIComponent(ids.nfd));
+    await manager.submit("source", { display_name: "NFD Edge source", public_url: "", description: "", category: "학사", state: "paused", reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
+    assert.equal((await sql`select state from notice_sources where source_id=${ids.nfd}`)[0].state, "paused");
+    assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
+    await manager.submit("source", { state: "active", reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
+    await manager.navigate(target.origin + "/notices/manage"); await manager.submit("defaults", { source_ids: pair.join(","), reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
+    assert.deepEqual((await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort(), [...pair].sort());
+    await a.navigate(target.origin + "/notices/requests"); await a.submit("request", { name: "Exact Edge source " + tag, url: candidate + "/exact", reason: "exact", notes: "" }); await a.wait("location.search.includes('request_created')");
+    const exact = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id} and candidate_url=${candidate + "/exact"}`)[0]; f.requestIds.add(exact.request_id);
+    await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: exact.request_id, state: "planned", public_reason: "exact Edge " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
+    await manager.submit("review_request", { request_id: exact.request_id, state: "supported", public_reason: "exact Edge " + tag, source_id: ids.nfd }); await manager.wait("location.search.includes('saved')");
+    assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exact.request_id}`)[0].source_id, ids.nfd);
+    assert.equal(touches, 0);
+    pass("actual guest/member opaque source+notice routes and native NFC/NFD subscription coexistence/unsubscribe/SQL-filtered feeds; B isolated, NFD manager state/defaults/request link leave NFC unchanged");
+
+    stage = "390px source headings"; await mkdir(path.resolve(".recon"), { recursive: true });
+    const longName = ids.entries.find(e => e.id === ids.long)!.name, layouts: Record<string, unknown>[] = [];
+    for (const [label, ctx] of [["guest", guest], ["member", a], ["manager", manager]] as const) {
+      await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, ctx.sessionId);
+      await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(ids.long));
+      const layout = await ctx.evaluate("(()=>{const h=document.querySelector('h1'),r=document.documentElement,s=getComputedStyle(h);return {clientWidth:r.clientWidth,scrollWidth:r.scrollWidth,text:h.textContent,wrapped:h.getBoundingClientRect().height>parseFloat(s.lineHeight)*1.5,headingFits:h.scrollWidth<=h.clientWidth};})()");
+      assert.equal(layout.text, longName); assert.equal(layout.clientWidth, 390); assert.ok(layout.scrollWidth <= layout.clientWidth); assert.equal(layout.wrapped, true); assert.equal(layout.headingFits, true);
+      assert.equal(await ctx.evaluate("!!document.querySelector('[name=operation][value=source]')"), label === "manager");
+      layouts.push({ role: label, clientWidth: layout.clientWidth, scrollWidth: layout.scrollWidth, fullTitleWrapped: layout.wrapped });
+      const shot = await connection.call("Page.captureScreenshot", { format: "png" }, ctx.sessionId); await writeFile(path.resolve(`.recon/issue15-repair-source-${label}-390.png`), Buffer.from(shot.data, "base64"));
+      await ctx.navigate(target.origin + "/notices/sources/cse"); assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), "경북대 컴퓨터학부"); assert.equal(await ctx.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+    }
+    await sql`update notice_private.source_requests set name=${longName} where request_id=${exact.request_id}`;
+    await manager.navigate(target.origin + "/notices/manage"); assert.equal(await manager.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+    assert.equal(await manager.evaluate(`[...document.querySelectorAll('h2')].some(h=>h.textContent===${JSON.stringify(longName)})`), true);
+    console.log(JSON.stringify({ actualProduction390pxSourceLayouts: layouts, normalAsciiSourceRoute: "cse", managementHeadingFits: true }));
+    for (const ctx of [a, manager]) await connection.call("Emulation.clearDeviceMetricsOverride", {}, ctx.sessionId);
+    pass("390px guest/member/manager long source title is complete, wraps and scrollWidth<=clientWidth; normal ASCII source and existing management request h2 also fit, scoped source h1 fix only");
+
     stage = "screens and withdrawal"; await mkdir(path.resolve(".recon"), { recursive: true });
     await a.navigate(target.origin + "/notices"); const desktop = await connection.call("Page.captureScreenshot", { format: "png" }, a.sessionId); await writeFile(path.resolve(".recon/issue15-my-feed.png"), Buffer.from(desktop.data, "base64"));
-    await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, guest.sessionId); await guest.navigate(target.origin + "/notices/sources?view=all"); assert.equal(await guest.evaluate("document.documentElement.scrollWidth<=window.innerWidth"), true);
+    await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, guest.sessionId); await guest.navigate(target.origin + "/notices/sources?view=all"); assert.equal(await guest.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
     const mobile = await connection.call("Page.captureScreenshot", { format: "png" }, guest.sessionId); await writeFile(path.resolve(".recon/issue15-sources-mobile.png"), Buffer.from(mobile.data, "base64"));
     const stale = await context(), cookies = (await connection.call("Storage.getCookies", { browserContextId: a.browserContextId })).cookies; await connection.call("Storage.setCookies", { browserContextId: stale.browserContextId, cookies });
     await a.navigate(target.origin + "/account/withdraw"); await a.submit("withdraw", { confirm: "withdraw" }); await a.wait("location.search.includes('withdrawn_done')");
