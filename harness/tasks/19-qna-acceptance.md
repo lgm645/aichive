@@ -25,14 +25,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/19-qna-acceptance
-- Last remote checkpoint SHA: 56a6a4b50d315fca03e55541aeb4bf91cdd9994d
-- Last verified commit SHA: 56a6a4b50d315fca03e55541aeb4bf91cdd9994d (application/migration source locally verified; added integration runners still uncommitted; feature CI pending)
-- Last completed milestone: read-only recovery confirmed clean local/remote 56a6a4b and unchanged verified main; locked install, 133 tests, types/build/harness/52 fixtures and both audits PASS; actual acceptance provider 8, production HTTP 4 and Edge 6 groups PASS including 390px/320px visual inspection; existing revision provider/HTTP/Edge regressions PASS.
-- Next exact action: finish sequential Q&A/Auth/Verification/Notice and migration recovery regressions; push scoped final code checkpoint and dispatch its exact-SHA CI.
+- Last remote checkpoint SHA: a74b5f3b39125ed130b7a1867a1cf399f887a00a
+- Last verified commit SHA: a74b5f3b39125ed130b7a1867a1cf399f887a00a
+- Last completed milestone: implementation criteria verified; exact code CI SUCCESS (37976429550); 133 tests, types/build/harness/52 fixtures and both zero-vulnerability audits PASS; actual acceptance provider 8/HTTP 4/Edge 6, all affected Q&A/Auth/Verification/Notice regressions and populated migration recovery PASS. Full diff/protected-area checks and own fixture/server/stack cleanup observed.
+- Next exact action: perform fresh-context independent review using the input below, reviewing the whole base-to-final-remote range and reproducing important authorization/concurrency/snapshot/paging cases. Do not create PR, merge, close Issue, delete branch or deploy.
 - Blockers: none
-- Checks still required: remaining live regressions/recovery, final code and metadata CI, final clean local/remote confirmation; fresh independent review is a separate session.
+- Checks still required: fresh-context independent review and findings disposition. Before executor STOP, confirm this metadata-only HEAD CI and clean local/remote equality externally as described below.
 
 ## Implementation discoveries
 
@@ -41,3 +41,16 @@
 - 2026-10-10: Resumed the existing branch after account usage exhaustion. Local/remote HEAD was 56a6a4b, index and worktree were clean, and no untracked files needed recovery. No checkout/reset, dependency update or application/schema rewrite was necessary. New HTTP/Edge runners cover the existing implementation; cancellation returns an old selected answer to its ordinary later page.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA records describe confirmations known when written; final branch HEAD is authoritative.
+
+## Independent review input
+
+- Repository/Issue: `lgm645/aichive`, https://github.com/lgm645/aichive/issues/19 (OPEN at final verification).
+- Base: 5df7a3f0ed05688608af07b9244c3fc18a203e82. Verified code: a74b5f3b39125ed130b7a1867a1cf399f887a00a. Fetch the final `origin/feat/19-qna-acceptance` head and review the complete `5df7a3f0ed05688608af07b9244c3fc18a203e82...origin/feat/19-qna-acceptance` range, including these final records. Prior conversations are unnecessary.
+- Authority: [AGENTS](../../AGENTS.md), [workflow](../../docs/development/WORKFLOW.md), [SPEC D-01/D-06/D-07/D-08/D-09/D-10/D-11/D-17](../../docs/product/SPEC.md), [database rules](../../docs/database/RULES.md), [security rules](../../docs/security/RULES.md), this contract and linked Evidence/ExecPlan.
+- Focus: authenticated RPC derives currently eligible question ownership; no answer/admin privilege; self answers allowed. Review parent/answer/Auth lock order and held race tests, expected-event compare/replay/ABA, append-only private audit, exact accepted revision/evidence retention and withdrawal attribution. Review allowlisted DTOs, same-origin strict native forms, 0/1/20/21/41 pin-plus-regular paging and later-page navigation. Verify 001–027 immutability and populated 028/029 rollback/retry/backup-forward preservation.
+- Semantics: acceptance means the question author's choice, keeps the question open and survives later answer revisions. Any normalized content/type/evidence revision gets a neutral change note. Private events remain indefinitely with stable archive identity; public revision snapshots contain already published content. No helpful/currentness votes, semantic classifier or moderation is introduced.
+- Reproduction: match `.node-version` and npm pin, `npm ci`, then ordinary checks with workflow memory settings. Start only the dedicated local Supabase project via the pinned CLI; apply `migration up --local` without reset and repeat. After a safe production build, `npm run test:notices:local -- serve` provides the guarded localhost:3100 production app. Run `test:qna:acceptance`, `test:qna:acceptance:http`, `test:qna:acceptance:browser` and `test:qna:acceptance:migrations` sequentially; use the relevant existing regression commands recorded in Evidence. Runners obtain generated keys in memory; Edge uses installed executable and disposable profiles. Stop the owned app and preserve Supabase backups afterward.
+- Known limits: offset paging does not freeze an archive across new contributions/selection changes. Existing published content/images remain public snapshots; future moderation must filter all public current/history/evidence reads while retaining events/restrictive FKs. Existing unpublished-evidence compensation has no automatic orphan worker. None of these limits grants production access or deployment authority.
+- Independent review: NOT_RUN, reserved for the user's separate fresh-context session. Candidate readiness does not imply review acceptance, merge or release.
+
+Finalization: only Task/Evidence/ExecPlan follow the verified code SHA. A record cannot contain its own resulting commit SHA. Before STOP, the executor must confirm final remote HEAD equality, clean index/worktree and its exact Harness quality SUCCESS on [branch Actions](https://github.com/lgm645/aichive/actions/workflows/ci.yml?query=branch%3Afeat%2F19-qna-acceptance); the final report supplies that exact SHA/run. Any further code change requires affected re-verification and another code CI.
