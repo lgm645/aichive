@@ -98,6 +98,10 @@ async function run() {
     assert.equal(answerConcurrent.filter(r => !r.error).length, 1); assert.equal(answerConcurrent.filter(r => r.error?.code === "40001").length, 1);
     const latestAnswer = await answerDetail(b.client, aid), ah = await answerHistory(anon, aid, qid);
     assert.equal(latestAnswer.revision_number, targetAnswer.revision_number + 1); assert.equal(latestAnswer.body, ah.revisions[0].body);
+    await sql`insert into qna_private.answers(question_id,author_account_id,author_nickname,author_cohort,body,answer_type)
+      select ${qid},${b.account_id},${b.nickname},26,'페이지 답변 '||n,'opinion' from generate_series(1,21)n`;
+    assert.equal((await answerDetail(anon, aid)).answer_page, 2);
+    assert.ok((await questionDetail(anon, qid, 2)).answers.some(a => a.answer_id === aid));
     pass("real decoded PNG/JPEG replace/retain/type transitions, original exact historical bytes, attached assets cannot abandon/overwrite/delete, unpublished read/sign denied; answer edit/edit atomic conflict");
 
     for (const who of [null, a.id, b.id]) for (const table of ["question_revisions", "answer_revisions"]) await assert.rejects(sql.begin(async tx => {
@@ -125,6 +129,7 @@ async function run() {
     assert.equal((await b.client.rpc("abandon_qna_evidence", { p_upload_id: detachedSlot })).data, true); await storage.removeUnpublished(detachedSlot);
     assert.equal((await sql`select state from qna_private.evidence_uploads where upload_id=${detachedSlot}`)[0].state, "abandoned");
     assert.equal((await sql`select question_id from qna_private.evidence_uploads where upload_id=${detachedSlot}`)[0].question_id, null);
+    assert.equal((await sql`select public_attribution from auth_private.archive_identity where account_id=${a.account_id}`)[0].public_attribution, "retained");
     await sql`delete from qna_private.answers where answer_id=${aid}`; // This runner's synthetic answer only.
     assert.equal((await anon.rpc("public_qna_revision_evidence", { p_answer_id: aid, p_revision_id: initial.revision_id })).data, null);
     assert.ok((await anon.storage.from(evidencePolicy.bucket).download(originalDescriptor.object_name)).error);
@@ -150,6 +155,23 @@ async function run() {
     assert.equal((await sql`select revision_id from qna_private.questions where question_id=${qid}`)[0].revision_id, rev);
     assert.ok((await u.client.rpc("set_my_nickname", { p_nickname: a.nickname })).error);
     pass("actual revoke/restriction/withdrawn stale JWT edit/delete denials; provider cleanup retains historical nickname/cohort, revision identities and withdrawn public attribution");
+
+    const w = f.users[3];
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${w.account_id}`;
+    const only = await createQuestion(w.client, { title: `유일 질문 ${tag}`, body: "삭제 예정", category: "other" });
+    const onlyVersion = (await questionDetail(w.client, only)).question.revision_id;
+    const newNickname = `new_${tag}`;
+    assert.equal((await w.client.rpc("set_my_nickname", { p_nickname: newNickname })).error, null);
+    await deleteQuestion(w.client, { question_id: only, expected_revision_id: onlyVersion });
+    assert.equal((await sql`select public_attribution from auth_private.archive_identity where account_id=${w.account_id}`)[0].public_attribution, "none");
+    assert.equal((await sql`select count(*)::int n from auth_private.archive_nickname_reservations where account_id=${w.account_id}`)[0].n, 0);
+    assert.equal((await u.client.rpc("set_my_nickname", { p_nickname: w.nickname })).error, null);
+    assert.ok((await u.client.rpc("set_my_nickname", { p_nickname: newNickname })).error);
+    assert.equal((await w.client.rpc("withdraw_my_account")).error, null);
+    assert.equal((await admin.auth.admin.deleteUser(w.id)).error, null);
+    assert.equal((await admin.rpc("finish_account_cleanup", { p_account_id: w.account_id })).data, true);
+    assert.equal((await u.client.rpc("set_my_nickname", { p_nickname: newNickname })).error, null);
+    pass("last unanswered deletion updates existing archive truth, releases absent historical nickname only, preserves active claim until withdrawal cleanup; surviving contributions retain attribution");
     console.log(`PASS actual isolated Q&A revision provider suite: ${groups} groups`);
   } finally { await f.cleanup(); }
 }

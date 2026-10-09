@@ -6,6 +6,7 @@ import { QnaError } from "../../../qna/public";
 import { qnaForm } from "../../../qna/request";
 import { createQuestion, createAnswer, requireWriter } from "../../../qna/write";
 import { editQuestion, editAnswer, deleteQuestion } from "../../../qna/revisions";
+import { answerDetail } from "../../../qna/read";
 import { evidenceFile } from "../../../qna/evidence";
 import { publicId } from "../../../qna/validation";
 import { evidenceStorage } from "../../../platform/qna/evidence-storage";
@@ -42,7 +43,8 @@ export async function POST(request: NextRequest) {
       const storage = image ? evidenceStorage(process.env) : undefined;
       if (editing) {
         await editAnswer(client, { ...input, answer_id, expected_revision_id: form.get("expected_revision_id") }, image, storage);
-        destination = `/qna/${question_id}?message=answer_updated#answer-${answer_id}`;
+        const updated = await answerDetail(client, answer_id, question_id);
+        destination = `/qna/${question_id}?answers=${updated.answer_page}&message=answer_updated#answer-${answer_id}`;
       } else {
         const id = await createAnswer(client, input, image, storage); destination += `?message=answer_created#answer-${id}`;
       }

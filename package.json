@@ -29,6 +29,7 @@
     "test:qna:http": "node --import tsx tests/qna/integration/http.ts",
     "test:qna:revisions": "node --conditions=react-server --import tsx tests/qna/integration/revisions.ts",
     "test:qna:revisions:http": "node --import tsx tests/qna/integration/revisions-http.ts",
+    "test:qna:revisions:browser": "node --import tsx tests/qna/integration/revisions-browser.ts",
     "test:qna:revisions:migrations": "node --import tsx tests/qna/integration/revision-migrations.ts",
     "test:notices:local": "node --import tsx tests/notices/integration/local.ts"
   },

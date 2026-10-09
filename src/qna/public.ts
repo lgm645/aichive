@@ -16,6 +16,7 @@ export interface Answer extends RevisionState {
   source_description: string | null; experience_period: string | null; has_evidence: boolean;
   author: PublicIdentity; created_at: string; is_mine: boolean;
 }
+export interface AnswerDetail extends Answer { answer_page: number; }
 export interface QuestionPage { questions: QuestionSummary[]; has_more: boolean; page: number; page_size: number; }
 export interface DetailPage { question: Question; answers: Answer[]; has_more: boolean; page: number; page_size: number; }
 export interface RevisionSnapshot { revision_id: string; revision_number: number; revision_at: string; is_current: boolean; author: PublicIdentity; }

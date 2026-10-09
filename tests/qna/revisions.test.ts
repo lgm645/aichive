@@ -4,7 +4,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { databaseFixture, userA, userB, unconfirmed } from "../auth/database-fixture";
 import { providerFixture } from "../auth/provider-fixture";
 import { editQuestion, editAnswer } from "../../src/qna/revisions";
-import { questionHistory, answerHistory, type QnaClient } from "../../src/qna/read";
+import { questionHistory, answerHistory, answerDetail, type QnaClient } from "../../src/qna/read";
 import { qnaForm } from "../../src/qna/request";
 import type { CommunityClient } from "../../src/auth/community";
 import type { EvidenceStorage } from "../../src/qna/evidence";
@@ -182,7 +182,7 @@ test("Replacement service denies malformed evidence/ownership before upload and 
     calls.push(name);
     if (name === "my_qna_access") return { data: "eligible", error: null };
     if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
-    if (name === "get_public_qna_answer") return { data: { answer_id: aid, question_id: userA, revision_id: userA, revision_number: 1, edited_at: null,
+    if (name === "get_public_qna_answer") return { data: { answer_id: aid, question_id: userA, answer_page: 1, revision_id: userA, revision_number: 1, edited_at: null,
       body: "기존", answer_type: "official", source_description: "기존 출처", experience_period: null, has_evidence: true,
       created_at: "2026-10-09Z", author: { nickname: "원작성자", cohort: 26, withdrawn: false }, is_mine: mine }, error: null };
     if (name === "begin_qna_evidence") return { data: slot, error: null };
@@ -198,6 +198,51 @@ test("Replacement service denies malformed evidence/ownership before upload and 
   assert.deepEqual(calls.slice(-4), ["put", "edit_qna_answer", "abandon_qna_evidence", "remove"]);
   canAbandon = false; calls.length = 0; await assert.rejects(editAnswer(client, input, { bytes: png, mimeType: "image/png" }, storage)); assert.ok(!calls.includes("remove"));
   await assert.rejects(editAnswer(client, { ...input, account_id: userA }), /invalid_input/);
+});
+
+test("Allowed question deletion releases only absent public attribution; active claims and surviving answers stay protected", async () => {
+  const f = await fixture();
+  try {
+    const account = (await f.db.query<{ account_id: string }>("select account_id from auth_private.accounts where auth_user_id=$1", [userA])).rows[0].account_id;
+    await f.query(userA, "select public.set_my_nickname('현재이름') value");
+    const keep = await f.query<string>(userA, "select public.create_qna_question('남은 질문','본문','other') value");
+    await f.query(userA, "select public.delete_qna_question($1,$2) value", [f.qid, await f.current()]);
+    assert.equal((await f.db.query<{ public_attribution: string }>("select public_attribution from auth_private.archive_identity where account_id=$1", [account])).rows[0].public_attribution, "retained");
+    assert.equal((await f.db.query("select * from auth_private.archive_nickname_reservations where account_id=$1", [account])).rows.length, 1);
+    await f.query(userB, "select public.set_my_nickname('원작성자') value");
+    await assert.rejects(f.query(userB, "select public.set_my_nickname('현재이름') value"), /Nickname|duplicate/);
+    const keepVersion = (await f.db.query<{ revision_id: string }>("select revision_id from qna_private.questions where question_id=$1", [keep])).rows[0].revision_id;
+    await f.query(userA, "select public.delete_qna_question($1,$2) value", [keep, keepVersion]);
+    assert.equal((await f.db.query<{ public_attribution: string }>("select public_attribution from auth_private.archive_identity where account_id=$1", [account])).rows[0].public_attribution, "none");
+    await assert.rejects(f.query(userB, "select public.set_my_nickname('현재이름') value"), /Nickname|duplicate/);
+    await f.query(userA, "select public.withdraw_my_account() value");
+    await f.db.query("delete from auth.users where id=$1", [userA]);
+    assert.equal((await f.db.query<{ ok: boolean }>("select public.finish_account_cleanup($1) ok", [account])).rows[0].ok, true);
+    await f.query(userB, "select public.set_my_nickname('현재이름') value");
+  } finally { await f.db.close(); }
+  const g = await fixture();
+  try {
+    const other = await g.query<string>(userB, "select public.create_qna_question('다른 질문','본문','other') value");
+    await g.query(userA, "select public.create_qna_answer($1,'남는 답변','opinion') value", [other]);
+    await g.query(userA, "select public.delete_qna_question($1,$2) value", [g.qid, await g.current()]);
+    await g.query(userA, "select public.set_my_nickname('새현재이름') value");
+    await assert.rejects(g.query(userB, "select public.set_my_nickname('원작성자') value"), /Nickname reserved/);
+    const state = (await g.db.query<{ public_attribution: string }>("select public_attribution from auth_private.archive_identity i join auth_private.accounts a using(account_id) where a.auth_user_id=$1", [userA])).rows[0];
+    assert.equal(state.public_attribution, "retained");
+  } finally { await g.db.close(); }
+});
+
+test("Current answer navigation preserves creation order beyond the first twenty answers", async () => {
+  const f = await fixture();
+  try {
+    const aid = await f.query<string>(userA, "select public.create_qna_answer($1,'오래된 답변','opinion') value", [f.qid]);
+    for (let n = 0; n < 21; n++) await f.query(userB, "select public.create_qna_answer($1,$2,'opinion') value", [f.qid, `새 답변 ${n}`]);
+    const client = { rpc: async (_name: string, args: Record<string, unknown>) => ({ data: await f.query(null, "select public.get_public_qna_answer($1) value", [args.p_answer_id]), error: null }) } as unknown as QnaClient;
+    const before = await answerDetail(client, aid, f.qid); assert.equal(before.answer_page, 2);
+    await f.query(userA, "select public.edit_qna_answer($1,$2,'오래된 답변 수정','opinion') value", [aid, before.revision_id]);
+    const after = await answerDetail(client, aid, f.qid); assert.equal(after.answer_page, 2); assert.equal(after.created_at, before.created_at);
+    assert.equal(after.body, "오래된 답변 수정");
+  } finally { await f.db.close(); }
 });
 
 test("Edit form/version/topic confirmation and server attestation reject forged/duplicate omission bypasses", async () => {

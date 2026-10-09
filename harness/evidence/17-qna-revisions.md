@@ -106,3 +106,26 @@ limitations: backup is synthetic and isolated; production restore/deployment was
 - Retained test repairs: the first revision HTTP run expected adjacent React HTML text despite comment separators; display assertions now strip only HTML comments. A second run assumed withdrawn cookies always retain a JWT; it now accepts the observed withdrawn or unauthenticated denial after provider global logout. Both fixes were fixture expectations, with final 4 groups PASS.
 - Retained recovery-fixture repairs: scratch fixture used a nonexistent subscription RPC, then omitted the rejected-application notice timestamp; corrected to the existing RPC and required notice timestamp. Final complete migration/recovery suite PASS.
 - Edge: BLOCKED pending explicit permission for an isolated headless Edge alternative. Connected browser tool returned `Browser is not available: edge`; Chrome remains available for authenticated GitHub CI inspection.
+
+## Final code candidate observations
+
+```yaml
+recorded_at: 2026-10-09T23:44:04+09:00
+subject_commit: 2315be26962b63d079e3b8ae135ecc7cc17ebd93 plus 027, safe answer-page DTO/navigation, related ledger assertions, expanded revision checks and isolated Edge runner
+environment: Windows; Node 24.11.1/npm 11.6.2; memory PGlite and dedicated loopback PostgreSQL/Supabase; production Next 16.3.8; installed Edg/154.0.4258.62 disposable profiles
+check: final ordinary, actual revision and related Notice/Q&A behavior
+command: pinnedCli migration up --local twice; npm run test:qna:revisions; npm run test:qna:revisions:migrations; npm run test:notices:local -- provider; npm run test:notices:local -- http; npm run check:harness -- --fixtures; npm run typecheck; TEST_CONCURRENCY=2 npm test; npm run build; npm audit --json; npm audit --omit=dev --json; npm run test:qna:revisions:http; npm run test:qna:revisions:browser; npm run test:qna:browser
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
+observed: new 027 application and repeat passed; revisions provider 8 groups/HTTP 4/Edge 6, existing Q&A Edge 7 and Notice provider 10/HTTP 7 groups passed. All 128 tests in 37 files passed, no failures/skips; types/build/harness and all 52 fixtures passed; full/production audits each zero vulnerabilities. Populated failure/retry/repeat/pg_dump-pg_restore recovery passed again for 025–027 with 19 prior table snapshots preserved.
+evidence: concise PASS observations; ignored synthetic screenshot .recon/issue17-edge-history.png visually inspected at 390px
+limitations: these checks cover the explicitly identified candidate diff; exact code/final metadata CI and fresh-context review pending.
+```
+
+- Deletion integration: actual absent public attribution becomes `none`; unreferenced historical reservations release, active claims persist until ordinary withdrawal cleanup, and surviving content remains `retained`. Memory checks also preserve nickname protection when only an answer survives. No Auth privilege axis changed.
+- Navigation: an edited answer older than twenty stays on its original creation-order page; edit redirects and current-answer history links reach page 2 in actual HTTP/Edge.
+- Edge permission resolved: human explicitly approved disposable headless Edge. Native author edit/no-op/conflict, guest/cross-author/unverified denials, answered required checkbox, allowed/forbidden deletion, corrupt-image denial, PNG/JPEG replacement/retention/type changes, real historical `decode()`, public 20/20/5 pages, inert Unicode/XSS, privacy and 390px no overflow observed. Generated profiles and synthetic fixtures cleaned.
+- Retained regression repair: first Notice provider attempt FAIL at provider.ts:154 because it froze the total ledger at 24. It now compares every canonical migration version with the actual ledger, preserving frozen historical hashes. Rerun provider 10 groups and HTTP 7 groups PASS; production Notice behavior was unchanged.
+- Historical image/privacy limitation: previously public content/evidence remains public in revision history. Author confirmation cannot objectively guarantee topic preservation. Reporting/moderation remains a follow-up Issue; no automatic semantic classifier or vote-reset rules were added.
+- Existing operational limitation retained: an interrupted or failed upload compensation may leave private unpublished artifacts without an automatic cleanup worker. Normal compensation, detached-slot retry and attached-asset protection are covered; no worker/scheduler was added.

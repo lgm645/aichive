@@ -15,6 +15,6 @@ export default async function EditAnswer({ params, searchParams }: { params: Pro
     if (access !== "eligible") return <><h1>답변 수정</h1><Eligibility access={access} next={`/qna/${id}`} /></>;
     if (!answer.is_mine) return <><h1>답변 수정</h1><Message code="forbidden" /><Link href={`/qna/${id}`}>질문으로 돌아가기</Link></>;
     const limits = await qnaLimits(client);
-    return <><h1>답변 수정</h1><AuthorTime {...answer} /><Message code={query.message} /><Link href={`/qna/${id}#answer-${answerId}`}>현재 답변 보기</Link><section className={styles.panel}><AnswerForm questionId={id} bodyMax={limits.body_max} answer={answer} /></section></>;
+    return <><h1>답변 수정</h1><AuthorTime {...answer} /><Message code={query.message} /><Link href={`/qna/${id}?answers=${answer.answer_page}#answer-${answerId}`}>현재 답변 보기</Link><section className={styles.panel}><AnswerForm questionId={id} bodyMax={limits.body_max} answer={answer} /></section></>;
   } catch (error) { if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }

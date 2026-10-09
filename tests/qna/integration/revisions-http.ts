@@ -76,6 +76,14 @@ async function run() {
       const image = await guest.request(`/qna/evidence/${aid}?revision=${revision}`); assert.equal(image.status, 200); assert.equal(image.headers.get("content-type"), mime); assert.equal(image.headers.get("x-content-type-options"), "nosniff"); assert.deepEqual(new Uint8Array(await image.arrayBuffer()), bytes);
     }
     assert.equal((await guest.request(`/qna/evidence/${aid}`)).status, 404);
+    await sql`insert into qna_private.answers(question_id,author_account_id,author_nickname,author_cohort,body,answer_type)
+      select ${qid},${userB.account_id},${userB.nickname},26,'새 페이지 답변 '||n,'opinion' from generate_series(1,21)n`;
+    av = version(await (await b.request(`/qna/${qid}/answers/${aid}/edit`)).text());
+    const oldEdit = await b.request("/qna/actions", form({ operation: "edit_answer", question_id: qid, answer_id: aid, expected_revision_id: av, body: "페이지 2 답변 수정", answer_type: "experience", experience_period: "2026-2학기" }));
+    const returnUrl = new URL(oldEdit.headers.get("location")!);
+    assert.equal(returnUrl.searchParams.get("answers"), "2"); assert.equal(returnUrl.hash, `#answer-${aid}`);
+    assert.ok((await (await guest.request(returnUrl.pathname + returnUrl.search)).text()).includes(`id="answer-${aid}"`));
+    assert.ok((await (await guest.request(`/qna/${qid}/answers/${aid}/history`)).text()).includes(`?answers=2#answer-${aid}`));
     assert.equal((await guest.request(`/qna/evidence/${aid}?revision=${initial}`)).status, 404);
     assert.equal((await guest.request(`/qna/evidence/${aid}?revision=${pngRevision}&revision=${jpegRevision}`)).status, 404);
     const answerHistory = await (await guest.request(`/qna/${qid}/answers/${aid}/history`)).text(); assert.ok(answerHistory.includes("개인 의견") && answerHistory.includes("공식자료 기반") && answerHistory.includes("직접 경험") && answerHistory.includes(pngRevision) && answerHistory.includes(jpegRevision));

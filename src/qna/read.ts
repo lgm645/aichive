@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { answerTypes, QnaError, pageSize, type Answer, type DetailPage, type Question, type QuestionPage, type QuestionSummary,
-  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot } from "./public";
+  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail } from "./public";
 import type { PublicIdentity } from "../auth/public";
 import { categoryValue, normalizedText, pageNumber, publicId } from "./validation";
 
@@ -73,12 +73,14 @@ export async function questionDetail(client: QnaClient, id: unknown, page?: unkn
   return { question, answers, ...pagination(data) };
 }
 
-export async function answerDetail(client: QnaClient, id: unknown, questionId?: unknown): Promise<Answer> {
+export async function answerDetail(client: QnaClient, id: unknown, questionId?: unknown): Promise<AnswerDetail> {
   const data = await qnaRPC(client, "get_public_qna_answer", { p_answer_id: publicId(id) });
   if (data === null) throw new QnaError("not_found");
   const answer = answerDTO(data);
   if (questionId !== undefined && answer.question_id !== publicId(questionId)) throw new QnaError("not_found");
-  return answer;
+  const answer_page = integer(row(data).answer_page);
+  if (!answer_page) throw new QnaError("unavailable");
+  return { ...answer, answer_page };
 }
 function snapshot(value: Record<string, unknown>, current: string): RevisionSnapshot {
   const revision_id = publicId(value.revision_id), revision_number = integer(value.revision_number, 2147483647), is_current = boolean(value.is_current);
