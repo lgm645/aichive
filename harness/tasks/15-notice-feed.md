@@ -53,19 +53,19 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: 23f94af598a594e1c7605f0c34591f16d7c5cdc2
-- Last verified commit SHA: 23f94af598a594e1c7605f0c34591f16d7c5cdc2 (historical exact metadata CI SUCCESS; independent review subsequently FAIL with M1/M2, both repaired in the current uncommitted diff).
-- Last completed milestone: M1/M2 remediation and observed local checks: provider six groups, production HTTP four groups, Edge seven groups; 106 tests across 34 files; both audits zero; typecheck/build and harness eight contracts/52 fixtures PASS. See Evidence for reviewed failures and repaired behavior.
-- Partial milestone: remediation code checkpoint/exact code CI and final metadata/exact final CI are pending. The reviewed HEAD's earlier CI is not remediation CI evidence.
-- Next exact action: audit and push the scoped remediation code checkpoint, then obtain its exact HEAD Harness quality CI SUCCESS
+- Last remote checkpoint SHA: 5eb79ea625a33255ae20796ef24a3671082c0d69
+- Last verified commit SHA: 5eb79ea625a33255ae20796ef24a3671082c0d69 (M1/M2 actual regression matrix and required local verification PASS; exact remediation code Harness quality CI SUCCESS).
+- Last completed milestone: M1/M2 remediation, all required local checks and exact code CI SUCCESS at https://github.com/lgm645/aichive/actions/runs/37874280398. Provider six groups, production HTTP four, Edge seven; 106 tests across 34 files; both audits zero; typecheck/build/harness 8/52 PASS; thirteen-file remediation and full main-range diff/security audit PASS. All 24 migrations and frozen areas unchanged from reviewed HEAD. See Evidence for retained REVIEW FAIL and RESOLVED dispositions.
+- Partial milestone: none in implementation. This separate final Task/Evidence metadata checkpoint still requires its resulting exact HEAD CI SUCCESS before executor stop; old 23f94af CI is historical only.
+- Next exact action: fresh-context re-review of Issue #15
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: scoped remediation diff/artifact audit; exact code CI; separate final metadata and exact final CI; final local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked; fresh-context re-review of Issue #15. Final self-referential SHA/run belongs in the open Issue and executor report after actual confirmation.
+- Checks still required: fresh-context re-review of Issue #15. Before stopping, the executor must push this metadata snapshot, confirm its exact full HEAD CI SUCCESS and final local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked. That resulting SHA/run is recorded after actual confirmation in the open Issue and final report, avoiding a self-referential metadata commit.
 
 ## Review handoff
 
-Start from the authoritative remote branch head and Issue #15's remediation candidate/CI links. Compare both the immutable main base and the reviewed HEAD above to that head; read the contract, canonical policy and Evidence independently of implementation chat. Reproduce M1/M2 and affected acceptance/security checks. Review remains FAIL until fresh-context re-review decides otherwise; executor RESOLVED dispositions do not grant PR-ready status. No PR was created, and Issue #15 stays open. The final metadata commit changes only Task/Evidence and requires its own exact full-SHA quality run. Follow the notice runbook to independently provision the isolated test environment.
+Start from the authoritative remote branch head and Issue #15's remediation candidate/CI links. Compare both the immutable main base and the reviewed HEAD above to that head; read the contract, canonical policy and Evidence independently of implementation chat. Reproduce M1/M2 and affected acceptance/security checks. Review remains FAIL until fresh-context re-review decides otherwise; executor RESOLVED dispositions do not grant PR-ready status. No PR was created, and Issue #15 stays open. The final metadata commit changes only Task/Evidence and requires its own exact full-SHA quality run. Owned production test server and Supabase are stopped with the DB backup volume retained; disposable Edge profiles and generated fixture rows/accounts were cleaned. Follow the notice runbook to independently provision the isolated test environment.
 
 ## Implementation discoveries
 
