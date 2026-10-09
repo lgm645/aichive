@@ -47,7 +47,8 @@ async function run() {
       const evaluate = async (expression: string) => { const r = await connection.call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId); if (r.exceptionDetails) throw new Error("Notice DOM action failed"); return r.result.value; };
       const wait = async (expression: string) => {
         for (let n = 0; n < 150; n++) { try { if (await evaluate(expression)) return; } catch { /* Navigation retires the prior context. */ } await delay(100); }
-        console.error(JSON.stringify({ stage, expectedStateUnavailable: true })); throw new Error("Notice browser state timed out");
+        const state = await evaluate("({path:location.pathname,message:new URLSearchParams(location.search).get('message'),operations:[...document.querySelectorAll('[name=operation]')].map(x=>x.value)})").catch(() => null);
+        console.error(JSON.stringify({ stage, expectedStateUnavailable: true, safeState: state })); throw new Error("Notice browser state timed out");
       };
       const loaded = async (before: number) => { for (let n = 0; n < 200 && (connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) <= before; n++) await delay(100); assert.ok((connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) > before); await wait("document.readyState==='complete'"); };
       const navigate = async (url: string) => { const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0; await connection.call("Page.navigate", { url }, sessionId); await loaded(before); };
@@ -57,6 +58,9 @@ async function run() {
       };
       const submitForm = async (selector: string, fields: Record<string, string | string[]>) => {
         if (Array.isArray(fields.source_ids)) {
+          // A fixture's exact replacement must use the same removable list as
+          // a manager; the catalog intentionally retains off-page selections.
+          await evaluate(`(()=>{const ids=${JSON.stringify(fields.source_ids)};for(const button of document.querySelectorAll('[data-default-remove]'))if(!ids.includes(button.dataset.defaultRemove))button.click();return true;})()`);
           await selectDefaults(fields.source_ids);
           await wait(`JSON.stringify([...document.querySelectorAll('input[type=hidden][name=source_ids]')].map(x=>x.value).sort())===${JSON.stringify(JSON.stringify([...fields.source_ids].sort()))}`);
         }
@@ -106,10 +110,12 @@ async function run() {
     const r = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id}`)[0]; f.requestIds.add(r.request_id);
     await b.navigate(target.origin + "/notices/requests"); assert.equal(await b.evaluate("document.body.innerText.includes('내 요청')"), false);
     for (const user of f.users) for (const value of [user.id, user.account_id, user.email, user.nickname]) assert.equal(await b.evaluate(`document.documentElement.innerHTML.includes(${JSON.stringify(value)})`), false);
-    stage = "manager planned review"; await login(manager, userU); await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "planned", public_reason: "검토 예정 " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
+    stage = "manager login"; await login(manager, userU);
+    stage = "manager planned review"; await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "planned", public_reason: "검토 예정 " + tag, source_id: "" }); await manager.wait("location.search.includes('saved')");
     await a.navigate(target.origin + "/notices/requests"); await a.submit("cancel_request", { request_id: r.request_id }); assert.equal(await a.evaluate("document.body.innerText.includes('지원 예정') && document.body.innerText.includes('요청자 취소')"), true);
     await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "supported", public_reason: "등록 확인 " + tag, source_id: "cse" });
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
+    stage = "manager native exact default replacement";
     await manager.submit("defaults", { source_ids: ["cse"], reason: "신규 세트 " + tag }); await manager.wait("location.search.includes('saved')");
     await subscribe(a, "see", true); await subscribe(a, "seeai", true);
     await manager.navigate(target.origin + "/notices/sources/see"); await manager.submit("source", { display_name: '한국어 전자 <img src=x onerror="window.__notice_xss=3">', public_url: candidate, description: '<script>window.__notice_xss=4</script>', category: "학사", state: "paused", reason: "정비 " + tag });

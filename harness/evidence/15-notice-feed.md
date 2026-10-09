@@ -278,3 +278,47 @@ This final remediation metadata snapshot changes only Task/Evidence, carrying th
 - acceptance_criteria: [R-8, R-9, R-10]
 - observed: 119 tests/36 files, zero failures/skips, including eight focused N3 additions; both audits zero vulnerabilities, typecheck PASS, eight task contracts/52 harness fixtures PASS. Fixed 50-row catalog uses the existing RPC; selection is separate and limited to50, with repeated hidden source_ids. Current-page search is explicitly labeled and does not reconstruct selected IDs; removable entries remain independent. No mutation parsing or ID validation change.
 - limitations: build and actual corrected provider/HTTP/Edge NOT_RUN at this record authoring; N3 UNRESOLVED. User subsequently explicitly authorized GitHub browser/login and completed sign-in; Run workflow is available, resolving the CI dispatch blocker without credential extraction.
+
+- recorded_at: 2026-10-09T18:36:31+09:00
+- subject_commit: 11ccd4b38856a2c92dcdeff189f240f15c732301; actual Edge runs include an explicitly uncommitted notice browser-fixture helper correction only, production code unchanged
+- check: scoped first code checkpoint and quality gate
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-10]
+- observed: normal commit/push confirmed local/tracking/actual remote 11ccd4b38856a2c92dcdeff189f240f15c732301, clean and0/0. Memory production build PASS includes dynamic /notices/manage/catalog; full main-range diff check PASS. GitHub Harness quality CI44 SUCCESS on this exact full SHA/assigned branch; this run will remain historical after the browser-fixture checkpoint.
+- evidence: https://github.com/lgm645/aichive/actions/runs/37911597512
+
+- check: actual Edge failure diagnosis and fixture repair
+- result: FAIL (two initial Edge runs); PASS (corrected rerun below)
+- exit_code: 1 (initial); 0 (corrected)
+- observed: the old exact-replacement fixture helper expected choosing cse on the visible page to clear saved paused/off-page defaults. The new UI correctly preserved those off-page choices, so the fixture's selection equality wait failed. Safe diagnostic showed saved management page, with no credential/identity output. Fix only the test helper to click native global removal buttons before exact replacements and dispatch the real select change event; page-specific N3 selection tests still deliberately preserve other pages. Separate stages and safe path/message/operation-only timeout diagnostics make future failures actionable. Production code did not change in this repair.
+
+- check: actual isolated Supabase/provider and underlying DB
+- command: npm run test:notices:local -- provider
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-8, R-9]
+- observed: ten groups PASS. Additional107 registered active fixture rows,0/49/50/51/107 active-count matrix, stable/disjoint50/50/7 pages and empty trailing page; inactive omitted, invalid/duplicate/unknown/forged paging denied. Exact beyond-page-one IDs, two-page coexistence and both selective removals/reason-only DB saves PASS. Fifty eligible IDs accepted; direct manager RPC51 and inactive deny with unchanged DB. Final comma/78-point astral/NFC-NFD set initializes one new account exactly once; existing accounts' subscriptions/timestamps unchanged. Prior M1/N1/N2, private/raw RPC denial, revoked/restricted eligibility, withdrawal, ingestion/feed/link contracts and24-entry ledger retained. No real scraping.
+
+- check: actual production HTTP
+- command: npm run test:notices:local -- http
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-8, R-9]
+- observed: seven groups PASS. Old-code catalog-next assertion now PASS; page1 remains50 and the new manager catalog route exposes page2/partial3 deterministically with only six public metadata fields, private/no-store/nosniff. No duplicate IDs; inactive omitted; invalid/duplicate/forged query fields return400, guest401/member403. Repeated exact two-page form selections, reload, reason-only and both removals persist in DB;50 accepted/51 denied/inactive and unauthorized mutations denied. N1/N2 unchanged/reason-only/DTO/invalid boundaries, M1 opaque routes/mutations, proxy refresh, withdrawal, RSS and refresh-status regressions PASS; zero arbitrary metadata/candidate fetches.
+
+- check: actual production Edge native controls, DB and responsive layouts
+- command: npm run test:notices:local -- browser (corrected fixture)
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-8, R-9]
+- observed: eleven groups PASS, Edg/154.0.4258.62. Native page2 Korean comma-ID choice survives no-results search, return to page1 and adding page1 ID; save/reload/reason-only unchanged exact DB set. Removing page1 while on page2 and page2 while on page1 preserves the other, with all selected entries visible/removable. Fifty native choices remain intact after51st attempt with understandable alert; save exact50 and direct HTTP51 deny without DB changes. Final comma/78-code-point143-UTF16 astral/NFC-NFD choices native-save/reload/reason-only exactly; new account final four defaults once, original accounts/timestamps unchanged. Stored source names inert. Management search/previous/next operate at390px and320px with scroll/client390/390 and320/320; last partial browser page18 rows. Empty active catalog keeps all saved entries removable and page buttons correctly disabled. Earlier source-heading/ASCII/NFC-NFD/mobile/guest/member/manager and withdrawal/privacy flows PASS. Screenshots inspected locally and remain ignored.
+
+- check: scope/security audit and final owned environment cleanup
+- result: PASS
+- exit_code: 0
+- observed:15 scoped files:6 production notice files,6 notice tests/fixtures and3 Task/Evidence/ExecPlan records. Only CSS addition is the new selector's flex/min-width container; existing M2 title rules unchanged. No migration001-024/025, SPEC, dependencies/lock, Auth/Verification/Q&A, scraper/ingestion, RPC/RLS/grants, mutation parser or source-ID validation changes. Added-content audit finds no credential patterns/local paths in records/tracked recon/screenshots; full main-range diff check PASS. Guarded final DB has11 original sources, zero synthetic Auth accounts,4 original defaults and24 ledger entries. Owned Next/Supabase stopped; DB backup volume retained; each suite restored original metadata and removed its exact generated data/profiles.
+
+- check: N3 executor disposition and remaining gates
+- result: PASS (N3 RESOLVED after actual DB/browser); NOT_RUN (future browser-helper code and final metadata SHA CI at authoring)
+- observed: N3 executor RESOLVED; independently resolved M1/M2/N1/N2 remain intact. Latest independent review still FAIL with one MINOR N3 until focused independent verification, mandatory review finding history retained; no new independent PASS or PR-ready claim. Current-page search is deliberately labeled; navigation, not unbounded/global loading, reaches further catalog pages. Code/records checkpoint and its resulting exact CI plus any final metadata exact CI/clean Git are still required before stop. No PR/merge/Issue close/deployment.
