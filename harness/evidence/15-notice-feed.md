@@ -255,3 +255,26 @@ This final remediation metadata snapshot changes only Task/Evidence, carrying th
 - observed: N1 RESOLVED and N2 RESOLVED only after actual provider/HTTP/Edge PASS. Previous independent M1/M2 RESOLVED retained and affected regressions PASS. Original first-review FAIL, second-review FAIL (two new MINOR), pre-edit reproductions and old-code failing tests are preserved above. Only Task/Evidence are changed in this final metadata snapshot; production/test code remains exactly the verified code SHA above.
 - limitations: resulting metadata SHA does not exist when this record is authored and is not self-referenced. After pushing, confirm exact resulting full HEAD CI SUCCESS and final local/tracking/actual remote 0/0/clean; record the actual final SHA/run in the open Issue and final report. Latest review remains FAIL pending focused fresh-context independent re-review of Issue #15 N1/N2 remediation. No PR, merge, Issue close or deployment.
 - next_exact_action: focused fresh-context independent re-review of Issue #15 N1/N2 remediation.
+
+## Third independent review: N3 focused remediation
+
+- commit: 662d188a99eb73a957476dff9a898f7cd1c743b2 (reviewed production code)
+- check: preflight and pre-edit N3 reproduction
+- result: PASS (preflight/fixture isolation); FAIL (old-code N3 regression, expected)
+- exit_code: 1 (old regression); 0 (preflight/cleanup)
+- acceptance_criteria: [R-7]
+- observed: local/tracking/actual Git remote/actual GitHub branch match reviewed HEAD; immutable main matches d065f7a83572e24ea024159d10ab7da2e972d7cd, 0/0 and initially clean; Issue #15 OPEN, no PR. Latest independent review FAIL with zero BLOCKER/MAJOR, one MINOR N3, zero NOTE; mandatory fix YES, PR-ready NO. Previous M1/M2/N1/N2 independently RESOLVED.
+- command: guarded pinned local Supabase start/apply-repeat; reviewed production Next serve; ignored N3 probe with 107 additional active registered synthetic sources and empty defaults
+- observed: first default-select catalog has 50 options; the 51st fixture ID is absent and manage?page=2 returns the same catalog. Trusted repeated-field POST returns 303 saved and underlying default_sources stores that exact comma ID; only then is it appended to the UI. Required catalog-next-control assertion FAILS before production edits. All generated sources/accounts removed and original metadata/defaults restored. Ledger stays 24 with zero migrations newly applied.
+- limitations: corrected provider/HTTP/Edge/ordinary checks and new code/final SHA CI NOT_RUN at this checkpoint. GitHub connector permits repository/run reads; browser login access was rejected by automatic approval review for missing explicit account-access authorization, with user input pending. No credential extraction or bypass attempted. N3 remains UNRESOLVED.
+
+- recorded_at: 2026-10-09T18:25:02+09:00
+- subject_commit: 662d188a99eb73a957476dff9a898f7cd1c743b2 plus explicitly uncommitted N3-only diff
+- environment: Windows; Node 24.11.1, npm 11.6.2; explicit pglite memory for ordinary checks
+- check: bounded selector implementation and ordinary checks
+- command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run typecheck; npm test (TEST_CONCURRENCY=2); npm run check:harness; npm run check:harness -- --fixtures
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-8, R-9, R-10]
+- observed: 119 tests/36 files, zero failures/skips, including eight focused N3 additions; both audits zero vulnerabilities, typecheck PASS, eight task contracts/52 harness fixtures PASS. Fixed 50-row catalog uses the existing RPC; selection is separate and limited to50, with repeated hidden source_ids. Current-page search is explicitly labeled and does not reconstruct selected IDs; removable entries remain independent. No mutation parsing or ID validation change.
+- limitations: build and actual corrected provider/HTTP/Edge NOT_RUN at this record authoring; N3 UNRESOLVED. User subsequently explicitly authorized GitHub browser/login and completed sign-in; Run workflow is available, resolving the CI dispatch blocker without credential extraction.

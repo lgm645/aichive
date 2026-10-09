@@ -69,7 +69,7 @@ async function run() {
       const html = load(await response.text()), form = html('form[aria-label="신규 회원 기본 구독 변경"]'); assert.equal(form.length, 1);
       const select = form.find('select[name="source_ids"]');
       const selected = select.length ? select.find("option[selected]").map((_, el) => html(el).attr("value")!).get()
-        : [form.find('input[name="source_ids"]').attr("value")!];
+        : form.find('input[type="hidden"][name="source_ids"]').map((_, el) => html(el).attr("value")!).get();
       return selected.sort();
     };
     const existingAccounts = f.users.map(user => user.account_id);
@@ -160,6 +160,40 @@ async function run() {
     for (const [state, source_id] of [["planned", ""], ["supported", ids.nfd]]) assert.equal(message(await u.request("/notices/actions", form({ operation: "review_request", request_id: exact.request_id, state, source_id, public_reason: "exact HTTP " + f.tag }))), "saved");
     assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exact.request_id}`)[0].source_id, ids.nfd);
     pass("guest/member NFC/NFD and colon/percent/slash exact source+notice URLs, percent representations and double-encoding non-aliasing; pair subscriptions/feed/unsubscribe, cross-account isolation and NFD manager/defaults/request link persist exactly in DB");
+
+    const catalog = await f.seedCatalog(), firstId = catalog.entries[0].id, outsideId = catalog.entries[50].id;
+    await setDefaults(userU.client, { source_ids: [], reason: `N3 empty ${f.tag}` });
+    const editor = load(await (await u.request("/notices/manage")).text());
+    assert.equal(editor('button[data-catalog-next]').length, 1, "N3 regression: old editor has no catalog navigation");
+    assert.equal(editor('select[data-default-catalog] option').length, 50);
+    assert.equal(editor('select[data-default-catalog] option').map((_, el) => editor(el).attr("value")).get().includes(outsideId), false);
+    const expectedCatalog = (await sql`select source_id from notice_sources where state='active' order by display_order,source_id`).map(r => r.source_id);
+    const seen: string[] = [];
+    for (let page = 1; page <= Math.ceil(expectedCatalog.length / 50); page++) {
+      const response = await u.request(`/notices/manage/catalog?page=${page}`); assert.equal(response.status, 200);
+      assert.equal(response.headers.get("x-content-type-options"), "nosniff"); const data = await response.json();
+      assert.ok(data.sources.length <= 50); assert.equal(data.page_size, 50); assert.equal(data.has_more, expectedCatalog.length > page * 50);
+      assert.deepEqual(data, await (await u.request(`/notices/manage/catalog?page=${page}`)).json());
+      for (const source of data.sources) assert.deepEqual(Object.keys(source).sort(), ["source_id", "display_name", "public_url", "description", "category", "state"].sort());
+      seen.push(...data.sources.map((s: { source_id: string }) => s.source_id));
+    }
+    assert.deepEqual(seen, expectedCatalog); assert.equal(new Set(seen).size, seen.length); assert.ok(seen.includes(outsideId)); assert.equal(seen.includes(catalog.inactive), false);
+    for (const query of ["page=0", "page=-1", "page=01", "page=10001", "page=1&page=2", "q=missing", "limit=500", "role=manager", "account_id=forged", "capability=notice_source_manager", "url=" + encodeURIComponent(candidate)]) assert.equal((await u.request("/notices/manage/catalog?" + query)).status, 400);
+    assert.equal((await guest.request("/notices/manage/catalog?page=2")).status, 401); assert.equal((await b.request("/notices/manage/catalog?page=2")).status, 403);
+    for (const selected of [[outsideId], [firstId, outsideId], [outsideId], [firstId, outsideId], [firstId]]) {
+      const expected = [...selected].sort();
+      assert.equal(message(await u.request("/notices/actions", defaultsForm(selected, `N3 selection ${f.tag}`))), "saved");
+      assert.deepEqual(await storedDefaults(), expected); assert.deepEqual(await renderedDefaults(), expected);
+      assert.equal(message(await u.request("/notices/actions", defaultsForm(await renderedDefaults(), `N3 reason-only ${f.tag}`))), "saved");
+      assert.deepEqual(await storedDefaults(), expected);
+    }
+    const fifty = catalog.entries.slice(0, 50).map(s => s.id);
+    assert.equal(message(await u.request("/notices/actions", defaultsForm(fifty, `N3 fifty ${f.tag}`))), "saved");
+    for (const [ctx, selected, denial] of [[u, [...fifty, outsideId], "invalid_input"], [u, [catalog.inactive], "invalid_input"], [b, [outsideId], "forbidden"]] as const) {
+      assert.equal(message(await ctx.request("/notices/actions", defaultsForm([...selected], `N3 denial ${f.tag}`))), denial); assert.deepEqual(await storedDefaults(), [...fifty].sort());
+    }
+    assert.equal(touches, 0);
+    pass("N3 actual production manager catalog navigation exposes beyond first50 via bounded deterministic public-only pages; invalid/forged queries and guest/member deny; exact two-page defaults/reload/reason-only/selective removal persist in DB, 50 save/51 and inactive deny, no metadata fetch");
 
     const session = (await a.sdk.auth.getSession()).data.session; assert.ok(session);
     const prefix = `sb-${new URL(target.url).hostname.split(".")[0]}-auth-token`;

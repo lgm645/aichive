@@ -7,6 +7,7 @@ import { myCatalog, mySource, setSubscription } from "../../../src/notices/subsc
 import { createRequest, cancelRequest, sourceRequests } from "../../../src/notices/requests";
 import { getDefaults, reviewRequest, manageSource, setDefaults } from "../../../src/notices/management";
 import { requireAccount } from "../../../src/auth/account";
+import { defaultSourceCatalog } from "../../../src/notices/default-catalog";
 
 async function run() {
   const f = await noticeFixtures(), { users: [a, b, u, w], sql, anon, tag } = f;
@@ -152,6 +153,46 @@ async function run() {
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
     assert.equal(ledger.length, 24); assert.equal(ledger.at(-1)!.version, "202610090024");
     pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and frozen 24-migration ledger");
+
+    const catalog = await f.seedCatalog(), sourceStates = await sql`select source_id,state from notice_sources`;
+    const accountIds = f.users.map(user => user.account_id);
+    const beforeCatalog = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${accountIds}::uuid[]) order by account_id,source_id`;
+    try {
+      for (const count of [0, 49, 50, 51, 107]) {
+        const active = catalog.entries.slice(0, count).map(s => s.id);
+        await sql`update notice_sources set state=case when source_id=any(${active}::text[]) then 'active' else 'paused' end`;
+        const seen: string[] = [];
+        for (let page = 1; page <= Math.max(1, Math.ceil(count / 50)); page++) {
+          const query = new URLSearchParams({ page: String(page) }), result = await defaultSourceCatalog(u.client, query);
+          assert.equal(result.sources.length, Math.min(50, Math.max(0, count - (page - 1) * 50))); assert.equal(result.has_more, count > page * 50);
+          assert.deepEqual(await defaultSourceCatalog(u.client, query), result); seen.push(...result.sources.map(s => s.source_id));
+        }
+        assert.deepEqual(seen, active); assert.equal(new Set(seen).size, count);
+        assert.equal((await defaultSourceCatalog(u.client, new URLSearchParams({ page: String(Math.ceil(count / 50) + 1) }))).sources.length, 0);
+      }
+      for (const query of ["page=0", "page=10001", "page=1&page=2", "limit=500", "account_id=forged", "role=manager", "url=http://127.0.0.1"]) await assert.rejects(defaultSourceCatalog(u.client, new URLSearchParams(query)), /invalid_input/);
+      for (const client of [anon, b.client]) await assert.rejects(defaultSourceCatalog(client, new URLSearchParams("page=2")), /unauthenticated|forbidden/);
+      pass("N3 actual registered catalog 0/49/50/51/107 active boundaries, stable disjoint 50/50/7 pages and empty trailing page; inactive omission, Korean/long/opaque names, strict pages/forged authority and management read gates");
+
+      const first = catalog.entries[0].id, second = catalog.entries[50].id;
+      for (const selected of [[], [second], [first, second], [second], [first, second], [first]]) {
+        assert.deepEqual((await setDefaults(u.client, { source_ids: selected, reason: `N3 selection ${tag}` })).sort(), [...selected].sort());
+        assert.deepEqual(await storedDefaults(), [...selected].sort());
+        await setDefaults(u.client, { source_ids: await getDefaults(u.client), reason: `N3 reason-only ${tag}` }); assert.deepEqual(await storedDefaults(), [...selected].sort());
+      }
+      const fifty = catalog.entries.slice(0, 50).map(s => s.id);
+      await setDefaults(u.client, { source_ids: fifty, reason: `N3 fifty ${tag}` }); assert.deepEqual(await storedDefaults(), [...fifty].sort());
+      assert.ok((await u.client.rpc("set_notice_default_sources", { p_source_ids: [...fifty, second], p_reason: `N3 51 ${tag}` })).error);
+      await assert.rejects(setDefaults(u.client, { source_ids: [catalog.inactive], reason: `N3 inactive ${tag}` }), /invalid_input/);
+      assert.deepEqual(await storedDefaults(), [...fifty].sort());
+      const final = [second, catalog.entries[51].id, catalog.entries[53].id, catalog.entries[54].id];
+      await setDefaults(u.client, { source_ids: final, reason: `N3 final ${tag}` });
+      const fresh = await f.newDefaultAccount(); await requireAccount(fresh.client);
+      assert.deepEqual((await sql`select source_id from notice_private.subscriptions where account_id=${fresh.account_id}`).map(r => r.source_id).sort(), [...final].sort());
+      assert.equal((await sql`select count(*)::int n from notice_private.subscription_initializations where account_id=${fresh.account_id}`)[0].n, 1);
+      assert.deepEqual(await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${accountIds}::uuid[]) order by account_id,source_id`, beforeCatalog);
+      pass("N3 underlying DB exact out-of-page comma/emoji/NFC-NFD defaults, two-page coexistence/selective removal/reason-only saves, 50 accepted/direct manager RPC 51 denied/inactive denied; new account exact final defaults once and existing accounts never backfill");
+    } finally { for (const source of sourceStates) await sql`update notice_sources set state=${source.state} where source_id=${source.source_id}`; }
 
     const plan = (await sql.unsafe("explain (analyze,buffers,format json) select n.id from notices n join notice_sources s using(source_id) join notice_private.subscriptions sub on sub.source_id=n.source_id and sub.account_id=$1 where strpos(lower(normalize(n.title,NFC)),lower(normalize($2,NFC)))>0 order by coalesce(n.published_at,n.first_seen_at) desc,n.id desc limit 51", [b.account_id, tag]))[0]["QUERY PLAN"][0];
     assert.equal(plan.Plan["Node Type"], "Limit"); assert.ok(plan.Plan["Actual Rows"] <= 51);

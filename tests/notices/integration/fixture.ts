@@ -103,5 +103,22 @@ export async function noticeFixtures() {
     const user = { id: r.data.user.id, account_id: account.account_id, email, nickname: `new_${tag}`, client };
     f.users.push(user); return user;
   };
-  return { ...f, seed, seedIdentifiers, seedDefaults, newDefaultAccount, noticeIds, requestIds, newSources, cleanup };
+  const seedCatalog = async (count = 107) => {
+    const entries = Array.from({ length: count }, (_, i) => {
+      const id = i === 50 ? `${tag}-catalog,A` : i === 51 ? `${tag}-` + "🐱".repeat(65)
+        : i === 53 ? `${tag}-catalog-가` : i === 54 ? `${tag}-catalog-가` : `${tag}-catalog-${String(i).padStart(3, "0")}`;
+      const name = i === 50 ? "한국어 장학 출처" : i === 51 ? "LongSourceName".repeat(8)
+        : i === 52 ? '<img src=x onerror="window.__notice_xss=9">' : `Catalog fixture ${i}`;
+      return { id, name };
+    });
+    const inactive = `${tag}-catalog-inactive`;
+    for (const [i, entry] of [...entries, { id: inactive, name: "Inactive catalog fixture" }].entries()) {
+      assert.equal((await sql`select source_id from notice_sources where source_id=${entry.id}`).length, 0);
+      await sql`insert into notice_sources(source_id,display_name,category,state,display_order) values(${entry.id},${entry.name},'학사',${entry.id === inactive ? "paused" : "active"},${-1000 + i})`;
+      newSources.add(entry.id);
+      await sql`insert into notice_private.collectors(source_id) values(${entry.id})`;
+    }
+    return { entries, inactive };
+  };
+  return { ...f, seed, seedIdentifiers, seedDefaults, seedCatalog, newDefaultAccount, noticeIds, requestIds, newSources, cleanup };
 }

@@ -51,12 +51,20 @@ async function run() {
       };
       const loaded = async (before: number) => { for (let n = 0; n < 200 && (connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) <= before; n++) await delay(100); assert.ok((connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) > before); await wait("document.readyState==='complete'"); };
       const navigate = async (url: string) => { const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0; await connection.call("Page.navigate", { url }, sessionId); await loaded(before); };
+      const selectDefaults = async (ids: string[]) => {
+        await wait("!!document.querySelector('select[data-default-catalog]')");
+        await evaluate(`(()=>{const select=document.querySelector('select[data-default-catalog]'),ids=${JSON.stringify(ids)};for(const option of select.options)option.selected=ids.includes(option.value);if(select.selectedOptions.length!==ids.length)throw Error('Missing catalog choice');select.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
+      };
       const submitForm = async (selector: string, fields: Record<string, string | string[]>) => {
+        if (Array.isArray(fields.source_ids)) {
+          await selectDefaults(fields.source_ids);
+          await wait(`JSON.stringify([...document.querySelectorAll('input[type=hidden][name=source_ids]')].map(x=>x.value).sort())===${JSON.stringify(JSON.stringify([...fields.source_ids].sort()))}`);
+        }
         await wait(`!!document.querySelector(${JSON.stringify(selector)})`); const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0;
-        await evaluate(`(() => {const form=document.querySelector(${JSON.stringify(selector)}); for(const [name,value] of Object.entries(${JSON.stringify(fields)})){const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(Array.isArray(value)){if(input.tagName!=='SELECT'||!input.multiple)throw Error('Expected native multiple selection');for(const option of input.options)option.selected=value.includes(option.value);if(input.selectedOptions.length!==value.length)throw Error('Missing selection');}else if(input.type==='checkbox')input.checked=true;else input.value=value;}form.requestSubmit();return true;})()`); await loaded(before);
+        await evaluate(`(() => {const form=document.querySelector(${JSON.stringify(selector)}); for(const [name,value] of Object.entries(${JSON.stringify(fields)})){if(Array.isArray(value))continue;const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(input.type==='checkbox')input.checked=true;else input.value=value;}form.requestSubmit();return true;})()`); await loaded(before);
       };
       const submit = (operation: string, fields: Record<string, string | string[]>) => submitForm(`form:has([name=operation][value=${operation}])`, fields);
-      return { browserContextId, sessionId, evaluate, wait, navigate, submit, submitForm };
+      return { browserContextId, sessionId, evaluate, wait, navigate, submit, submitForm, selectDefaults };
     };
     const a = await context(), b = await context(), manager = await context(), guest = await context();
     const login = async (ctx: typeof a, user: typeof userA) => { await ctx.navigate(target.origin + "/login?next=%2Fnotices"); await ctx.submit("login", { email: user.email, password: f.password, next: "/notices" }); await ctx.wait("location.pathname==='/notices'"); };
@@ -148,8 +156,8 @@ async function run() {
     const special = await f.seedDefaults();
     const defaults = async () => (await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort();
     const selectedDefaults = async () => {
-      assert.equal(await manager.evaluate("!!document.querySelector('form[aria-label=\"신규 회원 기본 구독 변경\"] select[name=source_ids][multiple]')"), true);
-      return (await manager.evaluate("[...document.querySelector('select[name=source_ids]').selectedOptions].map(o=>o.value)")).sort();
+      assert.equal(await manager.evaluate("!!document.querySelector('form[aria-label=\"신규 회원 기본 구독 변경\"] select[data-default-catalog][multiple]')"), true);
+      return (await manager.evaluate("[...document.querySelectorAll('input[type=hidden][name=source_ids]')].map(x=>x.value)")).sort();
     };
     const existingAccounts = f.users.map(user => user.account_id);
     const beforeDefaults = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`;
@@ -189,11 +197,104 @@ async function run() {
       await connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, manager.sessionId);
       await manager.navigate(target.origin + "/notices/manage"); assert.equal(await manager.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
       assert.equal(await manager.evaluate(`[...document.querySelectorAll('h2')].some(h=>h.textContent===${JSON.stringify(longName)})`), true);
-      assert.equal(await manager.evaluate("!!document.querySelector('select[name=source_ids][multiple]')"), true);
+      assert.equal(await manager.evaluate("!!document.querySelector('select[data-default-catalog][multiple]')"), true);
     }
     console.log(JSON.stringify({ actualProductionSourceLayouts: layouts, widths: [390, 320], asciiAndNfcNfdRoutesFit: true, managementHeadingAndDefaultsFit: true }));
     for (const ctx of [guest, a, manager]) await connection.call("Emulation.clearDeviceMetricsOverride", {}, ctx.sessionId);
     pass("390px/320px guest/member/manager complete long source h1 wraps with scrollWidth<=clientWidth; ASCII/NFC-NFD source routes and management h2/defaults form fit; CSS unchanged");
+
+    stage = "N3 paged default selection";
+    const catalog = await f.seedCatalog(), firstId = catalog.entries[0].id, outsideId = catalog.entries[50].id;
+    const catalogAccounts = f.users.map(user => user.account_id);
+    const beforeCatalog = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${catalogAccounts}::uuid[]) order by account_id,source_id`;
+    const expectSelection = async (ids: string[]) => {
+      await manager.wait(`JSON.stringify([...document.querySelectorAll('input[type=hidden][name=source_ids]')].map(x=>x.value).sort())===${JSON.stringify(JSON.stringify([...ids].sort()))}`);
+      assert.deepEqual(await selectedDefaults(), [...ids].sort());
+    };
+    const turnPage = async (next: boolean, page: number) => {
+      const selector = next ? "[data-catalog-next]" : "[data-catalog-previous]";
+      assert.equal(await manager.evaluate(`!!document.querySelector(${JSON.stringify(selector)}) && !document.querySelector(${JSON.stringify(selector)}).disabled`), true, "N3 regression: catalog navigation must reach a new choice outside first50");
+      await manager.evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+      await manager.wait(`document.querySelector('[data-catalog-page]').dataset.catalogPage==='${page}' && document.querySelector('[data-catalog-page]').getAttribute('aria-busy')==='false'`);
+    };
+    const searchCatalog = async (value: string) => {
+      await manager.evaluate(`(()=>{const input=document.querySelector('input[type=search]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));return true;})()`);
+    };
+    const removeDefault = async (id: string, retained: string[]) => {
+      await manager.evaluate(`[...document.querySelectorAll('[data-default-remove]')].find(x=>x.dataset.defaultRemove===${JSON.stringify(id)}).click()`); await expectSelection(retained);
+    };
+    const saveDefaults = async (expected: string[], reason: string) => {
+      await manager.submit("defaults", { reason: `${reason} ${tag}` }); await manager.wait("location.search.includes('saved')");
+      assert.deepEqual(await defaults(), [...expected].sort());
+      await manager.navigate(target.origin + "/notices/manage"); await expectSelection(expected);
+      assert.equal(await manager.evaluate("document.querySelectorAll('[data-default-remove]').length"), expected.length);
+    };
+    await manager.navigate(target.origin + "/notices/manage"); await expectSelection([]);
+    assert.equal(await manager.evaluate("document.querySelectorAll('select[data-default-catalog] option').length"), 50);
+    assert.equal(await manager.evaluate(`[...document.querySelector('select[data-default-catalog]').options].some(x=>x.value===${JSON.stringify(outsideId)})`), false);
+    await turnPage(true, 2);
+    assert.equal(await manager.evaluate(`[...document.querySelector('select[data-default-catalog]').options].some(x=>x.value===${JSON.stringify(outsideId)}&&x.textContent.includes('한국어 장학 출처'))`), true);
+    await manager.selectDefaults([outsideId]); await expectSelection([outsideId]);
+    await searchCatalog("없는조건"); await manager.wait("document.querySelector('select[data-default-catalog]').options.length===0");
+    assert.equal(await manager.evaluate("document.body.innerText.includes('현재 페이지에 검색 결과가 없습니다')"), true); await expectSelection([outsideId]);
+    await turnPage(false, 1); await expectSelection([outsideId]);
+    await searchCatalog(""); await manager.wait("document.querySelector('select[data-default-catalog]').options.length===50");
+    await manager.selectDefaults([firstId]); await expectSelection([firstId, outsideId]);
+    await turnPage(true, 2); await expectSelection([firstId, outsideId]);
+    await saveDefaults([firstId, outsideId], "N3 native two pages");
+    await saveDefaults([firstId, outsideId], "N3 native reason-only");
+    await turnPage(true, 2); await removeDefault(firstId, [outsideId]); await saveDefaults([outsideId], "N3 remove page one on page two");
+    await manager.selectDefaults([firstId]); await expectSelection([firstId, outsideId]);
+    await removeDefault(outsideId, [firstId]); await saveDefaults([firstId], "N3 remove page two on page one");
+    pass("N3 actual native page-two Korean/comma choice, no-result search and return to page one retain selections; two-page save/reload/reason-only exact DB PASS, both off-page selective removals preserve the other and selected entries remain removable");
+
+    stage = "N3 fifty selection cap";
+    const fifty = catalog.entries.slice(0, 50).map(s => s.id);
+    await manager.selectDefaults(fifty); await expectSelection(fifty);
+    await turnPage(true, 2); await manager.selectDefaults([outsideId]);
+    await manager.wait("[...document.querySelectorAll('[role=alert]')].some(x=>x.textContent.includes('최대 50개'))"); await expectSelection(fifty);
+    assert.equal(await manager.evaluate("document.querySelector('select[data-default-catalog]').selectedOptions.length"), 0);
+    await saveDefaults(fifty, "N3 native fifty retained");
+    const denial = await manager.evaluate(`(async()=>{const form=new URLSearchParams([['operation','defaults'],...${JSON.stringify([...fifty, outsideId])}.map(id=>['source_ids',id]),['reason','N3 direct51 ${tag}']]);const response=await fetch('/notices/actions',{method:'POST',body:form});return new URL(response.url).searchParams.get('message');})()`);
+    assert.equal(denial, "invalid_input"); assert.deepEqual(await defaults(), [...fifty].sort());
+    pass("N3 actual native 50 choices remain intact after page-two 51st attempt with understandable feedback and no silent truncation; save retains exactly50 and direct HTTP51 rejects without DB changes");
+
+    stage = "N3 responsive catalog controls and final initialization";
+    // Clear through the global removable list; no hidden-field test bypass.
+    for (const id of fifty) await removeDefault(id, fifty.slice(fifty.indexOf(id) + 1));
+    await turnPage(true, 2);
+    const finalDefaults = [outsideId, catalog.entries[51].id, catalog.entries[53].id, catalog.entries[54].id];
+    await manager.selectDefaults(finalDefaults); await expectSelection(finalDefaults); await xss(manager);
+    await saveDefaults(finalDefaults, "N3 final exact comma emoji NFC NFD"); await saveDefaults(finalDefaults, "N3 final reason-only");
+    const finalAccount = await f.newDefaultAccount();
+    assert.deepEqual((await sql`select source_id from notice_private.subscriptions where account_id=${finalAccount.account_id}`).map(r => r.source_id).sort(), [...finalDefaults].sort());
+    assert.equal((await sql`select count(*)::int n from notice_private.subscription_initializations where account_id=${finalAccount.account_id}`)[0].n, 1);
+    assert.deepEqual(await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${catalogAccounts}::uuid[]) order by account_id,source_id`, beforeCatalog);
+    const catalogLayouts: Record<string, unknown>[] = [];
+    for (const width of [390, 320]) {
+      await connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, manager.sessionId);
+      await manager.navigate(target.origin + "/notices/manage"); await expectSelection(finalDefaults);
+      await turnPage(true, 2); await searchCatalog("한국어"); await manager.wait("document.querySelector('select[data-default-catalog]').options.length===1"); await expectSelection(finalDefaults);
+      assert.equal(await manager.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+      await searchCatalog(""); await manager.wait("document.querySelector('select[data-default-catalog]').options.length===50");
+      await turnPage(true, 3); const lastSize = await manager.evaluate("document.querySelector('select[data-default-catalog]').options.length"); assert.ok(lastSize > 0 && lastSize < 50);
+      assert.equal(await manager.evaluate("document.querySelector('[data-catalog-next]').disabled"), true);
+      await turnPage(false, 2); await expectSelection(finalDefaults); await xss(manager);
+      const layout = await manager.evaluate("({clientWidth:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth})"); assert.ok(layout.scrollWidth <= layout.clientWidth);
+      catalogLayouts.push({ width, ...layout, searchAndPagingOperable: true, lastPartialPage: lastSize });
+      await manager.evaluate("document.querySelector('[data-catalog-page]').scrollIntoView()");
+      const shot = await connection.call("Page.captureScreenshot", { format: "png" }, manager.sessionId); await writeFile(path.resolve(`.recon/issue15-n3-management-${width}.png`), Buffer.from(shot.data, "base64"));
+    }
+    const catalogStates = await sql`select source_id,state from notice_sources`;
+    try {
+      await sql`update notice_sources set state='paused'`;
+      await manager.navigate(target.origin + "/notices/manage"); await expectSelection(finalDefaults);
+      assert.equal(await manager.evaluate("document.querySelector('select[data-default-catalog]').options.length"), 0);
+      assert.equal(await manager.evaluate("document.body.innerText.includes('이 페이지에 활성 출처가 없습니다') && document.querySelector('[data-catalog-next]').disabled && document.querySelector('[data-catalog-previous]').disabled"), true);
+    } finally { for (const source of catalogStates) await sql`update notice_sources set state=${source.state} where source_id=${source.source_id}`; }
+    await connection.call("Emulation.clearDeviceMetricsOverride", {}, manager.sessionId);
+    console.log(JSON.stringify({ actualN3ManagementLayouts: catalogLayouts, finalDefaultCount: finalDefaults.length, exactNewAccount: true, existingNoBackfill: true, emptyCatalogRetainsRemovableDefaults: true }));
+    pass("N3 390/320 production management search/previous/next/partial-page controls operate without overflow; source-name XSS inert, empty catalog keeps removable defaults, comma/78-point astral/NFC-NFD final native reason-only/reload DB exact and new-account once/no existing backfill PASS");
 
     stage = "screens and withdrawal"; await mkdir(path.resolve(".recon"), { recursive: true });
     await a.navigate(target.origin + "/notices"); const desktop = await connection.call("Page.captureScreenshot", { format: "png" }, a.sessionId); await writeFile(path.resolve(".recon/issue15-my-feed.png"), Buffer.from(desktop.data, "base64"));
