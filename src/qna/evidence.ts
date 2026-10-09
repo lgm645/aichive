@@ -10,8 +10,9 @@ export async function evidenceFile(file: File): Promise<EvidenceImage> {
   if (!validEvidenceBytes(bytes, file.type)) throw new QnaError("invalid_input");
   return { bytes, mimeType: file.type as EvidenceImage["mimeType"] };
 }
-export async function publicEvidence(client: Pick<SupabaseClient, "rpc" | "storage">, answerId: unknown) {
-  const data = await qnaRPC(client, "public_qna_evidence", { p_answer_id: publicId(answerId) }) as Record<string, unknown> | null;
+export async function publicEvidence(client: Pick<SupabaseClient, "rpc" | "storage">, answerId: unknown, revisionId?: unknown) {
+  const data = await qnaRPC(client, revisionId === undefined ? "public_qna_evidence" : "public_qna_revision_evidence",
+    { p_answer_id: publicId(answerId), ...(revisionId === undefined ? {} : { p_revision_id: publicId(revisionId) }) }) as Record<string, unknown> | null;
   if (data === null) throw new QnaError("not_found");
   if (!data || !evidencePolicy.mimeTypes.includes(data.mime_type as EvidenceImage["mimeType"])
     || typeof data.byte_size !== "number" || !Number.isInteger(data.byte_size) || data.byte_size < 1 || data.byte_size > evidencePolicy.maxBytes) throw new QnaError("unavailable");

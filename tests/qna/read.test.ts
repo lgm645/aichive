@@ -40,11 +40,12 @@ test("Guest DB read/search/category/pages use Korean prefix GIN search and deter
 
 test("Service DTO boundary strips extra identity data and refuses malformed provider shapes", async () => {
   const id = "11111111-1111-4111-8111-111111111111";
-  const summary = { question_id: id, title: "제목", excerpt: "본문", category: "academic", created_at: "2026-10-08T00:00:00Z", is_mine: false, answer_count: 0,
+  const state = { revision_id: id, revision_number: 1, edited_at: null, has_replies: false };
+  const summary = { ...state, question_id: id, title: "제목", excerpt: "본문", category: "academic", created_at: "2026-10-08T00:00:00Z", is_mine: false, answer_count: 0,
     account_id: "private", email: "private@example.invalid", author: { nickname: "닉네임", cohort: 26, withdrawn: false, auth_user_id: "private" } };
   assert.doesNotMatch(JSON.stringify(summaryDTO(summary)), /private|email|account_id|auth_user_id/);
   assert.throws(() => summaryDTO({ ...summary, answer_count: -1 }));
-  const answer = { answer_id: id, question_id: id, body: "<script>inert</script>", answer_type: "experience", experience_period: "2026-2학기", source_description: null,
+  const answer = { ...state, answer_id: id, question_id: id, body: "<script>inert</script>", answer_type: "experience", experience_period: "2026-2학기", source_description: null,
     has_evidence: false, author: summary.author, created_at: summary.created_at, is_mine: false, account_id: "private" };
   assert.equal(answerDTO(answer).body, answer.body);
   assert.throws(() => answerDTO({ ...answer, answer_type: "official" }));

@@ -5,7 +5,7 @@
 - Issue: https://github.com/lgm645/aichive/issues/17
 - Product requirement/decision: [SPEC D-01/D-07/D-08/D-09/D-10/D-11](../../docs/product/SPEC.md).
 - Outcome: eligible authors edit their own public questions/answers; only unanswered questions can be deleted; guests inspect immutable, bounded public revisions with coherent evidence and original attribution.
-- Base commit: `b4a204ad6495f96bcf607742660812763b119788` (actual main and fetched origin/main).
+- Base commit: b4a204ad6495f96bcf607742660812763b119788
 - Dependencies: merged Auth, Member Verification, Q&A archive and Notice foundation; isolated repository Supabase stack.
 - Allowed modification areas: new `supabase/migrations` versions after 024; `src/qna`, `src/app/qna`, `src/platform/qna`; Q&A tests and synthetic integration fixtures; migration checksum manifest; scoped package test commands; this Task, Evidence, ExecPlan and Q&A operational documentation.
 - Forbidden modification areas: migrations 001–024; production/notice_all environments, credentials and existing datasets; notice ingestion/feed/cooldown/IDs; Auth/Verification policy and privilege axes; canonical Product Spec; PROJECT_STATE branch progress; unrelated dependencies or infrastructure.
@@ -22,16 +22,16 @@
 - Required verification: Node `.node-version` / npm pin; workflow memory-safe `npm ci`, `npm audit`, `npm audit --omit=dev`, `npm run typecheck`, `npm test`, `npm run build`, `npm run check:harness -- --fixtures`; explicit loopback-only Supabase integration, production HTTP and Edge; final Git/remote/CI inspection. Never run scraping or reset a populated DB.
 - Approval boundaries: material policy/scope/architecture changes; hosted/production access; destructive existing-data changes. User explicitly overrides workflow Draft PR creation and requires stopping before review request/PR/merge/release.
 - ExecPlan: [17-qna-revisions](../../docs/exec-plans/17-qna-revisions.md).
-- Evidence: [17-qna-revisions](../evidence/17-qna-revisions.md).
+- Evidence: ../evidence/17-qna-revisions.md
 
 ## Checkpoint
 
 - State: implementing
-- Branch: `feat/17-qna-revisions`
-- Last remote checkpoint SHA: none (new branch).
-- Last verified commit SHA: `b4a204ad6495f96bcf607742660812763b119788` (Git/status/runtime preflight and main Harness quality CI SUCCESS).
-- Last completed milestone: Issue/canonical policy and Q&A authorization/storage boundary inspected; exact actual main confirmed; assigned branch created.
-- Next exact action: finish locked safe install, start isolated local stack, add forward revision schema/RPCs and focused memory verification.
+- Branch: feat/17-qna-revisions
+- Last remote checkpoint SHA: 2314eb994b1cc282e9a31581f58407c5b7b94c9d
+- Last verified commit SHA: b4a204ad6495f96bcf607742660812763b119788
+- Last completed milestone: forward revision schema/RPCs and service/forms/evidence boundary implemented; seven focused revision checks PASS; exact main CI SUCCESS; locked install and isolated stack startup PASS.
+- Next exact action: finish full memory regression and harness, push schema/service checkpoint, then implement edit/delete/history screens and live local verification.
 - Blockers: none.
 - Checks still required: all implementation acceptance checks and fresh-context independent review.
 
@@ -42,5 +42,6 @@
 - 2026-10-09: PROJECT_STATE is an older inspected snapshot. Actual code/main and Issue supersede its implementation-status table; do not record branch progress there.
 - 2026-10-09: CI has main push/PR/manual triggers. No PR is authorized, so feature CI must use existing workflow_dispatch.
 - 2026-10-09 HUMAN_APPROVED in this task: answered-question title/body edits remain permitted with topic-preservation guidance and mandatory author confirmation, checked in UI/server/RPC. No AI or keyword similarity limit. Confirmation is not an objective guarantee; future reporting/moderation may enforce violations, but is outside #17.
+- 2026-10-09: preserve first-answer event independently of current answer count. Detached unpublished evidence slots are abandoned on permitted question deletion and remain eligible for retryable owner compensation; attached historical assets cannot be abandoned.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA fields describe confirmations known before this metadata commit.

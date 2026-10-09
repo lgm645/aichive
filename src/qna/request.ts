@@ -34,13 +34,19 @@ export async function qnaForm(request: Request) {
       form = await new Response(bytes as BodyInit, { headers: { "content-type": contentType } }).formData();
     } else throw new QnaError("invalid_input");
   } catch { throw new QnaError("invalid_input"); }
-  const operation = form.get("operation"), fields = operation === "question" ? ["operation", "title", "body", "category"]
-    : operation === "answer" ? ["operation", "question_id", "body", "answer_type", "source_description", "experience_period", "evidence"] : null;
+  const operation = form.get("operation"), question = ["title", "body", "category"], answer = ["question_id", "body", "answer_type", "source_description", "experience_period", "evidence"];
+  const fields = operation === "question" ? ["operation", ...question] : operation === "answer" ? ["operation", ...answer]
+    : operation === "edit_question" ? ["operation", "question_id", "expected_revision_id", "preserve_topic", ...question]
+    : operation === "edit_answer" ? ["operation", "answer_id", "expected_revision_id", ...answer]
+    : operation === "delete_question" ? ["operation", "question_id", "expected_revision_id"] : null;
   if (!fields) throw new QnaError("invalid_input");
-  const required = operation === "question" ? ["title", "body", "category"] : ["question_id", "body", "answer_type"];
+  const required = operation === "question" ? question : operation === "answer" ? ["question_id", "body", "answer_type"]
+    : operation === "edit_question" ? ["question_id", "expected_revision_id", ...question]
+    : operation === "edit_answer" ? ["question_id", "answer_id", "expected_revision_id", "body", "answer_type"] : ["question_id", "expected_revision_id"];
   if (required.some(field => !form.has(field))) throw new QnaError("invalid_input");
   for (const field of form.keys()) {
     if (!fields.includes(field) || form.getAll(field).length !== 1 || (field !== "evidence" && typeof form.get(field) !== "string")) throw new QnaError("invalid_input");
   }
+  if (form.has("preserve_topic") && form.get("preserve_topic") !== "confirmed") throw new QnaError("invalid_input");
   return form;
 }

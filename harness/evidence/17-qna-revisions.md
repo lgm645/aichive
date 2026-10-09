@@ -46,8 +46,28 @@ evidence: https://github.com/lgm645/aichive/actions/runs/37935656549
 limitations: feature branch implementation and local integration untested.
 ```
 
+## Foundation observations
+
+```yaml
+recorded_at: 2026-10-09T23:00:38+09:00
+subject_commit: 2314eb994b1cc282e9a31581f58407c5b7b94c9d plus uncommitted forward migrations 025/026 and Q&A service/form/read tests
+environment: Windows; Node 24.11.1; npm 11.6.2; PGlite memory; dedicated loopback Supabase
+check: locked install, local prerequisites, audits, revision memory checks and typecheck
+command: npm ci --no-audit --no-fund; repository pinnedCli local start with excluded optional services; npm audit --json; npm audit --omit=dev --json; node --import tsx --test --test-concurrency=1 tests/qna/revisions.test.ts; npm run typecheck
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-8]
+observed: locked install 80 packages; local stack start exit 0; full/production audits each 0 vulnerabilities at every severity; seven revision tests passed; types passed. Existing archive/schema and read/answer focused runs each 5/5 PASS.
+evidence: concise observations above
+limitations: memory tests do not establish real concurrency or provider/storage/HTTP/Edge behavior; full regression still running.
+```
+
+- Retained repair evidence: first focused run 4/7 PASS, 3 FAIL due to invalid PL/pgSQL local-variable qualification (42P01); replaced it with unambiguous clean_title/clean_body variables, rerun 7/7 PASS. Initial typecheck found missing fixture row typing; corrected, subsequent typecheck PASS.
+- Harness first attempt FAIL: strict checkpoint fields require plain full SHA/branch and a relative Evidence path; formatting fixed. All 52 boundary fixtures themselves passed.
+
 ## Pending observations
 
 - Main CI access discovery: combined legacy statuses empty; unauthenticated REST 404; credential-helper extraction rejected by automatic approval review and never executed. Browser + connector then established main CI PASS above.
-- All implementation acceptance checks, install/audit/regression/CI and independent review: NOT_RUN; implementation is pending.
+- Full memory regression: PASS, 126/126 tests in 37 files, 0 failed/skipped, TEST_CONCURRENCY=2; includes Auth, Verification, Q&A and Notices. Harness plus all 52 fixtures PASS after checkpoint-field formatting repair. Observed at 2026-10-09T14:02:47.000Z on 2314eb994b1cc282e9a31581f58407c5b7b94c9d plus the foundation diff described above.
+- Remaining live acceptance, production build, exact feature CI and independent review: NOT_RUN; implementation continues.
 - Topic-preservation method: human approved guidance plus mandatory UI/server/RPC confirmation; no semantic classification or blanket edit restriction. Confirmation cannot objectively guarantee topic preservation.
