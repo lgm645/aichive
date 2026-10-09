@@ -322,3 +322,24 @@ This final remediation metadata snapshot changes only Task/Evidence, carrying th
 - check: N3 executor disposition and remaining gates
 - result: PASS (N3 RESOLVED after actual DB/browser); NOT_RUN (future browser-helper code and final metadata SHA CI at authoring)
 - observed: N3 executor RESOLVED; independently resolved M1/M2/N1/N2 remain intact. Latest independent review still FAIL with one MINOR N3 until focused independent verification, mandatory review finding history retained; no new independent PASS or PR-ready claim. Current-page search is deliberately labeled; navigation, not unbounded/global loading, reaches further catalog pages. Code/records checkpoint and its resulting exact CI plus any final metadata exact CI/clean Git are still required before stop. No PR/merge/Issue close/deployment.
+
+- recorded_at: 2026-10-09T18:47:06+09:00 (code gate subsequently observed SUCCESS before final metadata authoring)
+- subject_commit: bc717da9d47519e225863d1428eb133dc64f901e
+- environment: Windows Node24.11.1/npm11.6.2, explicit pglite memory for final ordinary verification; isolated local Supabase and disposable production Edge for integration
+- check: exact final code verification and CI
+- command: npm run verify (TEST_CONCURRENCY=2); normal git commit/push/ls-remote; GitHub Harness quality workflow_dispatch on feat/15-notice-feed; git diff --check origin/main...HEAD; git diff --check 662d188a99eb73a957476dff9a898f7cd1c743b2...HEAD; node .recon/issue15-n3-audit.mjs
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [R-10]
+- observed: exact code local/tracking/actual Git remote/actual GitHub branch equals bc717da9d47519e225863d1428eb133dc64f901e, clean0/0; immutable main unchanged. Final verify passes119 tests/36 files, zero failures/skips, typecheck, production build and harness8/52. Earlier locked install and both audit-zero results remain valid: package.json/lock and runtime versions unchanged. Diff from11ccd4b to this code SHA changes only browser fixture helper/diagnostics and Task/Evidence; production is byte-identical to actual provider10/HTTP7/Edge11 verified code. Exact GitHub CI45 completed SUCCESS; branch and full commit link observed through API and browser, quality job's install/harness/types/tests/build PASS.
+- evidence: https://github.com/lgm645/aichive/actions/runs/37913203428
+
+- check: final N3 remediation file inventory and frozen contracts
+- result: PASS
+- observed: production files are src/notices/default-catalog.ts, src/notices/default-selection.ts, src/app/notices/manage/catalog/route.ts, src/app/notices/manage/default-source-selector.tsx, src/app/notices/manage/page.tsx and src/app/notices/notices.module.css. Notice tests/fixtures are catalog.test.ts, default-selector.test.ts and integration/browser.ts, fixture.ts, http.ts, provider.ts. Records are this Evidence, Task15 and docs/exec-plans/15-notice-feed.md. The fifteen-file diff has no forbidden changes, tracked logs/screenshots/recon, secrets or personal record paths. Opaque validation, repeated source_ids/getAll(), server50/active/registered/reason/origin/capability checks and default initialization are unchanged. Full main-range diff includes earlier reviewed feature code unchanged; ordinary and actual affected regressions preserve it.
+
+- check: separate final metadata gate and authorized stop
+- result: PASS (N3 executor disposition); NOT_RUN (resulting future metadata HEAD CI at record authoring)
+- observed: only Task/Evidence change in this final metadata snapshot; implementation/tests remain the exact verified code SHA above. M1/M2/N1/N2 independently RESOLVED, actual regressions PASS; N3 executor RESOLVED after actual DB/browser PASS. Original/second/third independent FAIL histories, old N3 regression and test-helper failures remain retained. Search remains explicitly current-page, with fixed bounded paging for discovery and a separate50-choice selection limit. Fixture/owned-service cleanup PASS, backup retained.
+- limitations: the metadata SHA does not exist when this record is authored. After push, confirm its exact full SHA CI SUCCESS and local/tracking/actual remote equality0/0 with worktree/index/untracked clean, and report the actual final SHA/run. This record does not claim a new independent-review PASS or PR-ready approval. No PR, merge, Issue close, deploy, production access, migration025 or unrelated deep-suite run.
+- next_exact_action: focused independent verification of N3 remediation, then create Issue #15 PR if no mandatory finding remains.
