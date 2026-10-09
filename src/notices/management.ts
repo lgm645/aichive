@@ -24,8 +24,9 @@ export async function manageSource(client: AccountClient, input: unknown): Promi
     p_description: multiline(r.description ?? "", 300, false), p_category: text(r.category, 80), p_state: r.state, p_reason: multiline(r.reason, 500) }));
 }
 function defaultsDTO(data: unknown): string[] {
-  if (!Array.isArray(data) || data.length > 50 || data.some(id => typeof id !== "string" || !id || id.length > 128)) throw new NoticeError("unavailable");
-  return [...data];
+  if (!Array.isArray(data) || data.length > 50) throw new NoticeError("unavailable");
+  try { return data.map(id => opaqueId(id, 128)); }
+  catch { throw new NoticeError("unavailable"); }
 }
 export async function getDefaults(client: AccountClient): Promise<string[]> {
   await requireManager(client);

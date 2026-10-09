@@ -51,11 +51,11 @@ async function run() {
       };
       const loaded = async (before: number) => { for (let n = 0; n < 200 && (connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) <= before; n++) await delay(100); assert.ok((connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0) > before); await wait("document.readyState==='complete'"); };
       const navigate = async (url: string) => { const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0; await connection.call("Page.navigate", { url }, sessionId); await loaded(before); };
-      const submitForm = async (selector: string, fields: Record<string, string>) => {
+      const submitForm = async (selector: string, fields: Record<string, string | string[]>) => {
         await wait(`!!document.querySelector(${JSON.stringify(selector)})`); const before = connection.events.get(`${sessionId}:Page.loadEventFired`) ?? 0;
-        await evaluate(`(() => {const form=document.querySelector(${JSON.stringify(selector)}); for(const [name,value] of Object.entries(${JSON.stringify(fields)})){const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(input.type==='checkbox')input.checked=true;else input.value=value;}form.requestSubmit();return true;})()`); await loaded(before);
+        await evaluate(`(() => {const form=document.querySelector(${JSON.stringify(selector)}); for(const [name,value] of Object.entries(${JSON.stringify(fields)})){const input=form.querySelector('[name="'+name+'"]');if(!input)throw Error('Missing fixture field');if(Array.isArray(value)){if(input.tagName!=='SELECT'||!input.multiple)throw Error('Expected native multiple selection');for(const option of input.options)option.selected=value.includes(option.value);if(input.selectedOptions.length!==value.length)throw Error('Missing selection');}else if(input.type==='checkbox')input.checked=true;else input.value=value;}form.requestSubmit();return true;})()`); await loaded(before);
       };
-      const submit = (operation: string, fields: Record<string, string>) => submitForm(`form:has([name=operation][value=${operation}])`, fields);
+      const submit = (operation: string, fields: Record<string, string | string[]>) => submitForm(`form:has([name=operation][value=${operation}])`, fields);
       return { browserContextId, sessionId, evaluate, wait, navigate, submit, submitForm };
     };
     const a = await context(), b = await context(), manager = await context(), guest = await context();
@@ -102,7 +102,7 @@ async function run() {
     await a.navigate(target.origin + "/notices/requests"); await a.submit("cancel_request", { request_id: r.request_id }); assert.equal(await a.evaluate("document.body.innerText.includes('지원 예정') && document.body.innerText.includes('요청자 취소')"), true);
     await manager.navigate(target.origin + "/notices/manage"); await manager.submit("review_request", { request_id: r.request_id, state: "supported", public_reason: "등록 확인 " + tag, source_id: "cse" });
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
-    await manager.submit("defaults", { source_ids: "cse", reason: "신규 세트 " + tag }); await manager.wait("location.search.includes('saved')");
+    await manager.submit("defaults", { source_ids: ["cse"], reason: "신규 세트 " + tag }); await manager.wait("location.search.includes('saved')");
     await subscribe(a, "see", true); await subscribe(a, "seeai", true);
     await manager.navigate(target.origin + "/notices/sources/see"); await manager.submit("source", { display_name: '한국어 전자 <img src=x onerror="window.__notice_xss=3">', public_url: candidate, description: '<script>window.__notice_xss=4</script>', category: "학사", state: "paused", reason: "정비 " + tag });
     await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["see", "seeai"]); assert.equal(await a.evaluate("document.body.innerText.includes('일시 중단')"), true); await xss(a);
@@ -134,7 +134,7 @@ async function run() {
     assert.equal((await sql`select state from notice_sources where source_id=${ids.nfd}`)[0].state, "paused");
     assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
     await manager.submit("source", { state: "active", reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
-    await manager.navigate(target.origin + "/notices/manage"); await manager.submit("defaults", { source_ids: pair.join(","), reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
+    await manager.navigate(target.origin + "/notices/manage"); await manager.submit("defaults", { source_ids: pair, reason: "exact Edge " + tag }); await manager.wait("location.search.includes('saved')");
     assert.deepEqual((await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort(), [...pair].sort());
     await a.navigate(target.origin + "/notices/requests"); await a.submit("request", { name: "Exact Edge source " + tag, url: candidate + "/exact", reason: "exact", notes: "" }); await a.wait("location.search.includes('request_created')");
     const exact = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id} and candidate_url=${candidate + "/exact"}`)[0]; f.requestIds.add(exact.request_id);
@@ -144,24 +144,56 @@ async function run() {
     assert.equal(touches, 0);
     pass("actual guest/member opaque source+notice routes and native NFC/NFD subscription coexistence/unsubscribe/SQL-filtered feeds; B isolated, NFD manager state/defaults/request link leave NFC unchanged");
 
-    stage = "390px source headings"; await mkdir(path.resolve(".recon"), { recursive: true });
+    stage = "N1 N2 native defaults round trips"; await mkdir(path.resolve(".recon"), { recursive: true });
+    const special = await f.seedDefaults();
+    const defaults = async () => (await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort();
+    const selectedDefaults = async () => {
+      assert.equal(await manager.evaluate("!!document.querySelector('form[aria-label=\"신규 회원 기본 구독 변경\"] select[name=source_ids][multiple]')"), true);
+      return (await manager.evaluate("[...document.querySelector('select[name=source_ids]').selectedOptions].map(o=>o.value)")).sort();
+    };
+    const existingAccounts = f.users.map(user => user.account_id);
+    const beforeDefaults = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`;
+    for (const selected of [[special.comma], [special.ascii, special.comma], [special.astral], [special.ascii], pair, [special.percent], []]) {
+      const expected = [...selected].sort(); await manager.navigate(target.origin + "/notices/manage");
+      await manager.submit("defaults", { source_ids: selected, reason: "native selections " + tag }); await manager.wait("location.search.includes('saved')");
+      await manager.navigate(target.origin + "/notices/manage"); assert.deepEqual(await selectedDefaults(), expected); assert.deepEqual(await defaults(), expected);
+      await manager.submit("defaults", { reason: "native reason-only " + tag }); await manager.wait("location.search.includes('saved')");
+      await manager.navigate(target.origin + "/notices/manage"); assert.deepEqual(await selectedDefaults(), expected); assert.deepEqual(await defaults(), expected);
+      assert.equal(await manager.evaluate("document.body.innerText.includes('잠시 후 다시')"), false);
+      assert.deepEqual(await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`, beforeDefaults);
+      if (selected.length === 1 && (selected[0] === special.comma || selected[0] === special.astral)) {
+        const shot = await connection.call("Page.captureScreenshot", { format: "png" }, manager.sessionId);
+        await writeFile(path.resolve(`.recon/issue15-n1n2-default-${selected[0] === special.comma ? "comma" : "astral"}.png`), Buffer.from(shot.data, "base64"));
+      }
+    }
+    pass("N1/N2 actual native multiple-select save/reload/reason-only save/reload retain comma-only and ASCII+comma, emoji 78 points/143 units, ASCII, NFC/NFD, literal-percent and empty selections; form remains present and existing subscriptions unchanged");
+
+    stage = "390px and 320px source headings";
     const longName = ids.entries.find(e => e.id === ids.long)!.name, layouts: Record<string, unknown>[] = [];
-    for (const [label, ctx] of [["guest", guest], ["member", a], ["manager", manager]] as const) {
-      await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, ctx.sessionId);
+    for (const width of [390, 320]) for (const [label, ctx] of [["guest", guest], ["member", a], ["manager", manager]] as const) {
+      await connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, ctx.sessionId);
       await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(ids.long));
       const layout = await ctx.evaluate("(()=>{const h=document.querySelector('h1'),r=document.documentElement,s=getComputedStyle(h);return {clientWidth:r.clientWidth,scrollWidth:r.scrollWidth,text:h.textContent,wrapped:h.getBoundingClientRect().height>parseFloat(s.lineHeight)*1.5,headingFits:h.scrollWidth<=h.clientWidth};})()");
-      assert.equal(layout.text, longName); assert.equal(layout.clientWidth, 390); assert.ok(layout.scrollWidth <= layout.clientWidth); assert.equal(layout.wrapped, true); assert.equal(layout.headingFits, true);
+      assert.equal(layout.text, longName); assert.equal(layout.clientWidth, width); assert.ok(layout.scrollWidth <= layout.clientWidth); assert.equal(layout.wrapped, true); assert.equal(layout.headingFits, true);
       assert.equal(await ctx.evaluate("!!document.querySelector('[name=operation][value=source]')"), label === "manager");
       layouts.push({ role: label, clientWidth: layout.clientWidth, scrollWidth: layout.scrollWidth, fullTitleWrapped: layout.wrapped });
-      const shot = await connection.call("Page.captureScreenshot", { format: "png" }, ctx.sessionId); await writeFile(path.resolve(`.recon/issue15-repair-source-${label}-390.png`), Buffer.from(shot.data, "base64"));
-      await ctx.navigate(target.origin + "/notices/sources/cse"); assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), "경북대 컴퓨터학부"); assert.equal(await ctx.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+      const shot = await connection.call("Page.captureScreenshot", { format: "png" }, ctx.sessionId); await writeFile(path.resolve(`.recon/issue15-n1n2-source-${label}-${width}.png`), Buffer.from(shot.data, "base64"));
+      for (const source of ["cse", ids.nfc, ids.nfd]) {
+        await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(source));
+        assert.equal(await ctx.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+        if (source === "cse") assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), "경북대 컴퓨터학부");
+      }
     }
     await sql`update notice_private.source_requests set name=${longName} where request_id=${exact.request_id}`;
-    await manager.navigate(target.origin + "/notices/manage"); assert.equal(await manager.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
-    assert.equal(await manager.evaluate(`[...document.querySelectorAll('h2')].some(h=>h.textContent===${JSON.stringify(longName)})`), true);
-    console.log(JSON.stringify({ actualProduction390pxSourceLayouts: layouts, normalAsciiSourceRoute: "cse", managementHeadingFits: true }));
-    for (const ctx of [a, manager]) await connection.call("Emulation.clearDeviceMetricsOverride", {}, ctx.sessionId);
-    pass("390px guest/member/manager long source title is complete, wraps and scrollWidth<=clientWidth; normal ASCII source and existing management request h2 also fit, scoped source h1 fix only");
+    for (const width of [390, 320]) {
+      await connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, manager.sessionId);
+      await manager.navigate(target.origin + "/notices/manage"); assert.equal(await manager.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
+      assert.equal(await manager.evaluate(`[...document.querySelectorAll('h2')].some(h=>h.textContent===${JSON.stringify(longName)})`), true);
+      assert.equal(await manager.evaluate("!!document.querySelector('select[name=source_ids][multiple]')"), true);
+    }
+    console.log(JSON.stringify({ actualProductionSourceLayouts: layouts, widths: [390, 320], asciiAndNfcNfdRoutesFit: true, managementHeadingAndDefaultsFit: true }));
+    for (const ctx of [guest, a, manager]) await connection.call("Emulation.clearDeviceMetricsOverride", {}, ctx.sessionId);
+    pass("390px/320px guest/member/manager complete long source h1 wraps with scrollWidth<=clientWidth; ASCII/NFC-NFD source routes and management h2/defaults form fit; CSS unchanged");
 
     stage = "screens and withdrawal"; await mkdir(path.resolve(".recon"), { recursive: true });
     await a.navigate(target.origin + "/notices"); const desktop = await connection.call("Page.captureScreenshot", { format: "png" }, a.sessionId); await writeFile(path.resolve(".recon/issue15-my-feed.png"), Buffer.from(desktop.data, "base64"));

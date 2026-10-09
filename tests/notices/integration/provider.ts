@@ -5,7 +5,8 @@ import { myFeed } from "../../../src/notices/feed";
 import { publicFeed, listSources, noticeDetail, sourceDetail } from "../../../src/notices/read";
 import { myCatalog, mySource, setSubscription } from "../../../src/notices/subscriptions";
 import { createRequest, cancelRequest, sourceRequests } from "../../../src/notices/requests";
-import { reviewRequest, manageSource, setDefaults } from "../../../src/notices/management";
+import { getDefaults, reviewRequest, manageSource, setDefaults } from "../../../src/notices/management";
+import { requireAccount } from "../../../src/auth/account";
 
 async function run() {
   const f = await noticeFixtures(), { users: [a, b, u, w], sql, anon, tag } = f;
@@ -110,6 +111,47 @@ async function run() {
     assert.equal(linked.source_id, ids.nfd); assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exactRequest.request_id}`)[0].source_id, ids.nfd);
     await assert.rejects(manageSource(b.client, { source_id: ids.nfd }), /forbidden/);
     pass("distinct NFC/NFD source reads/subscriptions/unsubscribe/SQL feed filters via direct PostgREST RPC and services; DB rows coexist, other account denied, NFD manager state/defaults/request link preserve NFC exactly");
+
+    const special = await f.seedDefaults();
+    const storedDefaults = async () => (await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort();
+    const existing = [a, b, u, w].map(user => user.account_id);
+    const beforeSettings = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existing}::uuid[]) order by account_id,source_id`;
+    for (const selected of [[special.ascii], [special.comma], [special.ascii, special.comma], pair, [special.astral], [special.percent], []]) {
+      const expected = [...selected].sort();
+      assert.deepEqual((await setDefaults(u.client, { source_ids: selected, reason: `N1 N2 ${tag}` })).sort(), expected);
+      assert.deepEqual((await getDefaults(u.client)).sort(), expected); assert.deepEqual(await storedDefaults(), expected);
+      assert.deepEqual((await setDefaults(u.client, { source_ids: await getDefaults(u.client), reason: `reason-only ${tag}` })).sort(), expected);
+      if (selected.includes(special.comma) || selected.includes(special.astral) || selected.includes(ids.nfd)) {
+        const fresh = await f.newDefaultAccount();
+        const ownDefaults = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${fresh.account_id} order by source_id`).map(r => r.source_id).sort();
+        assert.deepEqual(await ownDefaults(), expected); await requireAccount(fresh.client); assert.deepEqual(await ownDefaults(), expected);
+        assert.equal((await sql`select count(*)::int n from notice_private.subscription_initializations where account_id=${fresh.account_id}`)[0].n, 1);
+      }
+      for (const user of [a, b, u, w]) await requireAccount(user.client);
+      assert.deepEqual(await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existing}::uuid[]) order by account_id,source_id`, beforeSettings);
+    }
+    pass("N1/N2 exact ASCII/comma/multiple/NFC-NFD/78-code-point emoji/literal-percent/empty defaults response+read+reason-only DB round trips; four new accounts initialize the exact set once and existing accounts never backfill");
+
+    const unchangedDefaults = await storedDefaults();
+    for (const selected of [[special.comma, special.comma], [`unknown-${tag}`], [special.inactive], [special.unregistered], ["😀".repeat(129)], ["bad\nID"], Array.from({ length: 51 }, (_, i) => `${tag}-${i}`)]) {
+      await assert.rejects(setDefaults(u.client, { source_ids: selected, reason: `denied ${tag}` }), /invalid_input/);
+      assert.ok((await b.client.rpc("set_notice_default_sources", { p_source_ids: selected, p_reason: `denied ${tag}` })).error);
+      assert.deepEqual(await storedDefaults(), unchangedDefaults);
+    }
+    for (const client of [anon, b.client]) {
+      assert.ok((await client.rpc("get_notice_default_sources")).error);
+      assert.ok((await client.rpc("set_notice_default_sources", { p_source_ids: [special.comma], p_reason: `denied ${tag}` })).error);
+    }
+    const tables = await sql`select c.oid,c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and (n.nspname='notice_private' or n.nspname='public' and c.relname in ('notices','notice_sources','app_meta'))`;
+    assert.equal(tables.length, 11); assert.ok(tables.every(r => r.relrowsecurity));
+    for (const table of tables) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_table_privilege(${role},${table.oid}::oid,'SELECT,INSERT,UPDATE,DELETE') allowed`)[0].allowed, false);
+    const definers = await sql`select p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.prosecdef and (n.nspname='notice_private' or n.nspname='public' and p.proname like '%notice%')`;
+    assert.ok(definers.length > 0); assert.ok(definers.every(r => r.proconfig?.includes('search_path=""')));
+    const helpers = await sql`select p.oid from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='notice_private'`;
+    for (const helper of helpers) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_function_privilege(${role},${helper.oid}::oid,'EXECUTE') allowed`)[0].allowed, false);
+    const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
+    assert.equal(ledger.length, 24); assert.equal(ledger.at(-1)!.version, "202610090024");
+    pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and frozen 24-migration ledger");
 
     const plan = (await sql.unsafe("explain (analyze,buffers,format json) select n.id from notices n join notice_sources s using(source_id) join notice_private.subscriptions sub on sub.source_id=n.source_id and sub.account_id=$1 where strpos(lower(normalize(n.title,NFC)),lower(normalize($2,NFC)))>0 order by coalesce(n.published_at,n.first_seen_at) desc,n.id desc limit 51", [b.account_id, tag]))[0]["QUERY PLAN"][0];
     assert.equal(plan.Plan["Node Type"], "Limit"); assert.ok(plan.Plan["Actual Rows"] <= 51);

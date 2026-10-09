@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { createServerClient } from "@supabase/ssr";
 import { load } from "cheerio";
 import { noticeFixtures } from "./fixture";
+import { getDefaults, setDefaults } from "../../../src/notices/management";
 
 async function run() {
   const f = await noticeFixtures(), { target, sql, users: [userA, userB, userU] } = f;
@@ -60,6 +61,65 @@ async function run() {
     pass("rendered HTML lacks provider/account/email identifiers; public guest CTA and normal management denial; actual candidate URL POST has zero sentinel fetches, schemes reject and source-capability review/defaults persist");
 
     const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
+    const special = await f.seedDefaults();
+    const defaultsForm = (selected: string[], reason: string) => new URLSearchParams([["operation", "defaults"], ...selected.map(id => ["source_ids", id]), ["reason", reason]]);
+    const storedDefaults = async () => (await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort();
+    const renderedDefaults = async () => {
+      const response = await u.request("/notices/manage"); assert.equal(response.status, 200);
+      const html = load(await response.text()), form = html('form[aria-label="신규 회원 기본 구독 변경"]'); assert.equal(form.length, 1);
+      const select = form.find('select[name="source_ids"]');
+      const selected = select.length ? select.find("option[selected]").map((_, el) => html(el).attr("value")!).get()
+        : [form.find('input[name="source_ids"]').attr("value")!];
+      return selected.sort();
+    };
+    const existingAccounts = f.users.map(user => user.account_id);
+    const originalSubscriptions = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`;
+    for (const selected of [[special.ascii], [special.comma], [special.ascii, special.comma], pair, [special.astral], [special.percent], []]) {
+      const expected = [...selected].sort();
+      assert.deepEqual((await setDefaults(userU.client, { source_ids: selected, reason: `HTTP prepare ${f.tag}` })).sort(), expected);
+      assert.deepEqual(await renderedDefaults(), expected);
+      for (const reason of [`HTTP unchanged ${f.tag}`, `HTTP reason-only ${f.tag}`]) {
+        const response = await u.request("/notices/actions", defaultsForm(await renderedDefaults(), reason));
+        assert.equal(message(response), "saved"); assert.deepEqual(await storedDefaults(), expected);
+        assert.deepEqual((await getDefaults(userU.client)).sort(), expected); assert.deepEqual(await renderedDefaults(), expected);
+      }
+      if (selected.includes(special.comma)) {
+        const fresh = await f.newDefaultAccount();
+        assert.deepEqual((await sql`select source_id from notice_private.subscriptions where account_id=${fresh.account_id} order by source_id`).map(r => r.source_id).sort(), expected);
+      }
+      assert.deepEqual(await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`, originalSubscriptions);
+    }
+    pass("N1/N2 production GET/render/unchanged POST/DB/service-read/reload and second reason-only 303 saved retain ASCII/comma/multiple/NFC-NFD/78-point emoji/literal-percent/empty; comma defaults initialize two new accounts exactly and existing preferences never backfill");
+
+    await setDefaults(userU.client, { source_ids: [special.comma], reason: `HTTP deny baseline ${f.tag}` });
+    const deniedDefaults = await storedDefaults();
+    for (const selected of [[special.comma, special.comma], [`unknown-${f.tag}`], [special.inactive], [special.unregistered], ["😀".repeat(129)], ["bad\nID"], [""], Array.from({ length: 51 }, (_, i) => String(i))]) {
+      assert.equal(message(await u.request("/notices/actions", defaultsForm(selected, `HTTP denied ${f.tag}`))), "invalid_input");
+      assert.deepEqual(await storedDefaults(), deniedDefaults);
+    }
+    for (const body of ["operation=defaults&source_ids[]=A&reason=denied", "operation=defaults&source_ids=%C0%AF&reason=denied", "operation=defaults&source_ids=%ZZ&reason=denied", "operation=defaults&reason=one&reason=two", "operation=defaults&source_ids=" + "x".repeat(32769)]) {
+      assert.equal(message(await u.request("/notices/actions", body, target.origin, "application/x-www-form-urlencoded")), "invalid_input");
+    }
+    for (const key of ["account_id", "role", "capability"]) {
+      const body = defaultsForm([special.comma], `forged ${f.tag}`); body.append(key, userU.account_id);
+      assert.equal(message(await u.request("/notices/actions", body)), "invalid_input");
+    }
+    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], ""))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], "x".repeat(501)))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], "denied"), "http://example.invalid")), "forbidden");
+    assert.equal(message(await u.request("/notices/actions", "{}", target.origin, "application/json")), "invalid_input");
+    assert.equal(message(await b.request("/notices/actions", defaultsForm([special.comma], "denied"))), "forbidden");
+    assert.equal(message(await guest.request("/notices/actions", defaultsForm([special.comma], "denied"))), "unauthenticated");
+    assert.deepEqual(await storedDefaults(), deniedDefaults);
+    // A saved selection outside the active catalog must stay selected, so an
+    // unchanged invalid configuration fails instead of silently clearing it.
+    await sql`update notice_sources set state='paused' where source_id=${special.comma}`;
+    assert.deepEqual(await renderedDefaults(), deniedDefaults);
+    assert.equal(message(await u.request("/notices/actions", defaultsForm(await renderedDefaults(), `inactive retained ${f.tag}`))), "invalid_input");
+    assert.deepEqual(await storedDefaults(), deniedDefaults);
+    await sql`update notice_sources set state='active' where source_id=${special.comma}`;
+    pass("structured defaults duplicates/unknown/inactive/unregistered/over-limit/count/encoding/arrays/forged owner-role-capability/reason failures preserve DB; JSON/origin/guest/non-manager deny; saved selection absent from catalog stays selected and safely fails unchanged save");
+
     const sourcePath = (id: string) => "/notices/sources/" + encodeURIComponent(id);
     const own = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${userA.account_id} and source_id=any(${pair}::text[]) order by source_id`).map(r => r.source_id).sort();
     for (const entry of ids.entries) {
@@ -93,7 +153,7 @@ async function run() {
     assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
     assert.equal(message(await u.request("/notices/actions", form({ ...management, state: "active" }))), "saved");
     assert.equal(message(await b.request("/notices/actions", form(management))), "forbidden");
-    assert.equal(message(await u.request("/notices/actions", form({ operation: "defaults", source_ids: pair.join(","), reason: "exact HTTP " + f.tag }))), "saved");
+    assert.equal(message(await u.request("/notices/actions", defaultsForm(pair, "exact HTTP " + f.tag))), "saved");
     assert.deepEqual((await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort(), [...pair].sort());
     assert.equal(message(await a.request("/notices/actions", form({ ...request, name: "Exact request " + f.tag, url: candidate + "/exact" }))), "request_created");
     const exact = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id} and candidate_url=${candidate + "/exact"}`)[0]; f.requestIds.add(exact.request_id);

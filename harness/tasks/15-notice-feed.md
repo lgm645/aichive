@@ -42,6 +42,15 @@
 - M2 (MINOR), RESOLVED after observed production Edge PASS: source detail h1 lacked the scoped wrapping already available to cards/h2. The reviewed build reproduced clientWidth 390 / scrollWidth 429 for guest and manager. A sourceTitle class now wraps that h1 only; 120-character unbroken titles at 390px show complete text with scrollWidth/clientWidth 390/390 for guest/member/manager. Existing management h2 and normal cse source routes also fit without additional CSS changes.
 - These are implementation remediation dispositions, not a new independent-review PASS or PR-ready approval. Original REVIEW FAIL and all historical evidence remain retained.
 
+## Second independent-review remediation contract
+
+- Reviewed HEAD: 913df3b9eb9b6b9f541bcb976026363fc88b4e22; immutable main d065f7a83572e24ea024159d10ab7da2e972d7cd. Second independent review: REVIEW FAIL, BLOCKER 0 / MAJOR 0 / MINOR 2 / NOTE 0; mandatory fixes YES, PR-ready NO. That review independently confirms previous M1/M2 RESOLVED; the earlier review/fix history remains historical evidence.
+- Current scope: only N1 lossless default-source form serialization/parsing and N2 canonical Unicode validation in defaults DTOs, with affected notice tests and Task/Evidence. Freeze migrations 001-024, schema/RPC/RLS, SPEC, dependencies/lockfile, CSS and unrelated feature behavior. No migration 025, crawler targets or default initialization redesign.
+- R-4: Reproduce N1 before production edits. Replace comma join/split with repeated existing source_ids form fields and getAll(), preserving each exact opaqueId(id, 128). Preserve empty selections, max 50, uniqueness, active registered collectors, manager capability, reason/origin/rate checks and strict unexpected/duplicate non-list fields. Actual DB/render/unchanged POST/read and native browser reason-only round trips must retain comma IDs, multiple selections, ASCII, NFC/NFD, astral and literal-percent IDs. Newly initialized accounts receive exactly the saved defaults; existing accounts never backfill.
+- R-5: Reproduce N2 before production edits. Defaults read/write DTOs delegate to opaqueId(id, 128), retaining read-side unavailable for malformed data. Actual valid 78-code-point/143-UTF-16-unit source save, response, GET, selection and second reason-only save succeed; canonical over-limit and invalid IDs still fail safely. Audit related identifier DTO boundaries without adding normalization or a second limit.
+- R-6: Preserve M1 exact source reads, subscriptions/unsubscribe, manager operations and request linkage; retain M2 complete long headings with scrollWidth <= clientWidth at 390px and 320px for guest/member/manager. Re-run full locked verification, affected isolated provider/production HTTP/Edge checks and authorization/privacy/withdrawal/default initialization regressions. Record old-code FAIL and actual new-code PASS before N1/N2 RESOLVED. Confirm exact code CI and any separate final metadata HEAD CI SUCCESS, then clean local/tracking/actual remote equality and 0/0. No PR, merge, Issue close or deployment. Final next exact action: focused fresh-context independent re-review of Issue #15 N1/N2 remediation.
+- N1/N2 disposition at remediation preflight: UNRESOLVED. Required actual regression checks and final CI remain pending.
+
 ## Product and security decisions
 
 - D-12 requires four defaults for new accounts, general authenticated eligibility, independent my/all/source views and retention of paused/retired history. Existing pre-feature accounts are checkpointed empty to avoid retroactively changing preferences; creation trigger initializes later new accounts atomically.
@@ -53,15 +62,15 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/15-notice-feed
-- Last remote checkpoint SHA: 5eb79ea625a33255ae20796ef24a3671082c0d69
-- Last verified commit SHA: 5eb79ea625a33255ae20796ef24a3671082c0d69 (M1/M2 actual regression matrix and required local verification PASS; exact remediation code Harness quality CI SUCCESS).
+- Last remote checkpoint SHA: 913df3b9eb9b6b9f541bcb976026363fc88b4e22
+- Last verified commit SHA: 913df3b9eb9b6b9f541bcb976026363fc88b4e22 (historical M1/M2 final metadata Harness quality CI SUCCESS at https://github.com/lgm645/aichive/actions/runs/37874758023; second independent review FAIL on new N1/N2).
 - Last completed milestone: M1/M2 remediation, all required local checks and exact code CI SUCCESS at https://github.com/lgm645/aichive/actions/runs/37874280398. Provider six groups, production HTTP four, Edge seven; 106 tests across 34 files; both audits zero; typecheck/build/harness 8/52 PASS; thirteen-file remediation and full main-range diff/security audit PASS. All 24 migrations and frozen areas unchanged from reviewed HEAD. See Evidence for retained REVIEW FAIL and RESOLVED dispositions.
-- Partial milestone: none in implementation. This separate final Task/Evidence metadata checkpoint still requires its resulting exact HEAD CI SUCCESS before executor stop; old 23f94af CI is historical only.
-- Next exact action: fresh-context re-review of Issue #15
+- Partial milestone: N1/N2 pre-edit actual reproduction FAIL as reviewed; focused old tests 2 PASS/3 FAIL become 5 PASS. Lossless repeated fields and canonical DTO implementation complete. Locked install, both audits zero, 111 tests/35 files, typecheck and harness 8/52 PASS. New HTTP regression also FAIL against the reviewed production build. Actual corrected-build provider/HTTP/Edge, local build and exact code/final CI remain pending; N1/N2 are not yet RESOLVED.
+- Next exact action: build corrected production app, run affected isolated provider/HTTP/Edge suites and confirm exact code CI before the final Task/Evidence checkpoint.
 - Blockers: none; connected GitHub tools lack repository access, but existing browser session supplies GitHub read/create/CI access and normal Git fetch/push succeeds.
-- Checks still required: fresh-context re-review of Issue #15. Before stopping, the executor must push this metadata snapshot, confirm its exact full HEAD CI SUCCESS and final local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked. That resulting SHA/run is recorded after actual confirmation in the open Issue and final report, avoiding a self-referential metadata commit.
+- Checks still required: N1/N2 actual DB/HTTP/Edge regressions, M1/M2 at both widths, full local verification, scoped/frozen-file audit, exact code/final CI and remote/clean confirmation, then focused fresh-context independent re-review of Issue #15 N1/N2 remediation.
 
 ## Review handoff
 

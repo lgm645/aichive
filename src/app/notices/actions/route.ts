@@ -31,9 +31,7 @@ export async function POST(request: NextRequest) {
       destination = sourcePath(opaqueId(form.get("source_id"), 128)); await manageSource(client, value(["source_id", "display_name", "public_url", "description", "category", "state", "reason"])); message = "saved";
     } else if (operation === "defaults") {
       destination = "/notices/manage";
-      const ids = form.get("source_ids");
-      if (typeof ids !== "string") throw new NoticeError("invalid_input");
-      await setDefaults(client, { source_ids: ids === "" ? [] : opaqueId(ids, 6450).split(","), reason: form.get("reason") }); message = "saved";
+      await setDefaults(client, { source_ids: form.getAll("source_ids"), reason: form.get("reason") }); message = "saved";
     } else throw new NoticeError("invalid_input");
   } catch (error) { message = messageCode(error); }
   const url = new URL(destination, origin); url.searchParams.set("message", message);

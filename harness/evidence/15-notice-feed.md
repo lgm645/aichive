@@ -167,3 +167,45 @@ limitations: CI status is an observed provider result, not a locally measured CI
 ```
 
 This final remediation metadata snapshot changes only Task/Evidence, carrying the already confirmed code SHA above. Its own resulting SHA and exact CI outcome cannot be known inside its commit. The executor must push it, confirm exact FINAL HEAD CI SUCCESS, audit the metadata-only and entire remediation ranges, and recheck local/tracking/actual remote equality, ahead/behind 0/0 and empty worktree/index/untracked before STOP. Publish the actual final SHA and CI link in open Issue #15 and the final report without creating another unverified metadata commit. Next exact action: fresh-context re-review of Issue #15. No PR, merge, Issue closure or deployment is authorized or performed.
+
+
+## Second independent re-review and N1/N2 remediation checkpoint
+
+- recorded_at: 2026-10-09T16:41:00+09:00
+- subject_commit: 913df3b9eb9b6b9f541bcb976026363fc88b4e22; explicitly uncommitted N1/N2 application/test/Task/Evidence diff where noted below.
+- environment: Windows, Node 24.11.1, npm 11.6.2; ordinary checks use explicit PGlite memory and no DATABASE_URL; actual checks use guarded loopback AICHIVE Supabase and production Next. Generated credentials remain in memory, values suppressed.
+- check: second independent review and remediation preflight
+- result: FAIL (independent review), PASS (preflight)
+- observed: reviewed HEAD has REVIEW FAIL, BLOCKER 0 / MAJOR 0 / MINOR 2 / NOTE 0; mandatory fixes YES, PR-ready NO. That review independently confirms historical M1/M2 RESOLVED. Fetch/ls-remote confirm local/tracking/actual feature HEAD equal 913df3b9eb9b6b9f541bcb976026363fc88b4e22 and immutable main d065f7a83572e24ea024159d10ab7da2e972d7cd, 0/0 and clean worktree/index/untracked before scoped edits. Issue OPEN; branch PR search shows zero open/closed results.
+- limitations: historical CI on 913df3b is not new remediation evidence.
+
+- check: pre-edit N1/N2 actual DB/HTTP reproduction
+- command: node --import tsx .recon/issue15-n1n2-old.ts
+- result: FAIL
+- exit_code: 1
+- acceptance_criteria: [R-4, R-5]
+- observed: before production edits, valid fixture IDs A, B and A,B are separate active registered rows. Read/render/reason-only unchanged POST of [A,B as one ID] returns 303 saved but persists the two A/B fragments. Canonical 78-code-point/143-UTF-16-unit emoji ID is stored exactly by setDefaults, then both response and getDefaults fail unavailable; management GET 200 has no defaults form. Fixture rows/accounts are removed and baseline metadata restored.
+- root_cause: N1 management input joins IDs with comma and action splits comma; N2 defaultsDTO counts UTF-16 string.length instead of the canonical opaqueId code-point contract.
+
+- check: focused old-code regression and corrected service/form contract
+- command: node --import tsx --test tests/notices/defaults.test.ts
+- result: FAIL (reviewed production source), PASS (corrected diff)
+- exit_code: 1 (old), 0 (new)
+- acceptance_criteria: [R-4, R-5]
+- observed: old 5-test run has 2 PASS / 3 FAIL: repeated source_ids denied, valid astral DTO unavailable, and malformed control-character read DTO accepted. Corrected run has 5 PASS / 0 FAIL / 0 SKIP. Tests retain exact ASCII/comma/multiple/NFC-NFD/emoji/percent/space IDs, empty selection and safe malformed-array/count/duplicate/unknown-field/reason behavior.
+- implementation: native multiple select submits existing source_ids repeatedly; feature-only strict parser permits only this list (max 50), action getAll() delegates each ID to existing setDefaults/opaqueId, with unchanged capability/origin/reason/SQL constraints. Current defaults absent from the first active catalog page remain selected. Defaults DTO maps through opaqueId(id,128), wrapping malformed read data as unavailable. No delimiter, trim, normalization, case folding or new identifier limit. Related notice source/request/feed DTOs and mutation/filter/route boundaries have no other source-ID UTF-16 max check; human text and bounded encoded-route prechecks retain their separate contracts.
+- limitations: N1/N2 UNRESOLVED until corrected actual provider/HTTP/Edge PASS.
+
+- check: new actual HTTP regression against reviewed production build
+- command: npm run test:notices:local -- http
+- result: FAIL
+- exit_code: 1
+- observed: original two HTTP groups pass. New read/render/unchanged POST/DB assertion fails in http.ts at the comma singleton round trip because persisted fragments differ from the one expected source. This run uses the existing reviewed production build with the new focused fixture/tests. All generated rows/accounts are cleaned.
+
+- check: locked install, audits and ordinary local verification of corrected diff
+- command: npm ci --no-audit --no-fund; npm audit --json; npm audit --omit=dev --json; npm run typecheck; npm test; npm run check:harness; npm run check:harness -- --fixtures
+- result: PASS
+- exit_code: 0 (each)
+- acceptance_criteria: [AC-12, R-6]
+- observed: locked install adds 80 packages without dependency/lock changes. Both audits have zero vulnerabilities at every severity. Typecheck PASS; 111 tests / 35 files, 111 PASS, 0 fail/cancel/skip/todo. Harness has 8 contracts and all 52 deterministic fixtures PASS.
+- limitations: corrected production build, actual integration and exact new code/final CI remain NOT_RUN at this recoverable checkpoint. Historical M1/M2 independent resolution is retained; no new independent-review PASS claimed.

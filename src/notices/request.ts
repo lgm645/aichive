@@ -24,6 +24,10 @@ export async function noticeForm(request: Request): Promise<URLSearchParams> {
   try { for (const part of body.split("&")) decodeURIComponent(part.replace(/\+/g, " ")); } catch { throw new NoticeError("invalid_input"); }
   const form = new URLSearchParams(body), operation = form.get("operation");
   if (!operation || !Object.hasOwn(fields, operation)) throw new NoticeError("invalid_input");
-  for (const key of form.keys()) if (key !== "operation" && !fields[operation].includes(key) || form.getAll(key).length !== 1) throw new NoticeError("invalid_input");
+  for (const key of new Set(form.keys())) {
+    const count = form.getAll(key).length;
+    const sourceList = operation === "defaults" && key === "source_ids";
+    if (key !== "operation" && !fields[operation].includes(key) || (sourceList ? count > 50 : count !== 1)) throw new NoticeError("invalid_input");
+  }
   return form;
 }

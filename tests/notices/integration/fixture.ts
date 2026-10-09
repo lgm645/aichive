@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { qnaFixtures } from "../../qna/integration/fixture";
 import { endDb } from "../../../src/lib/db";
 import { runScrape } from "../../../src/sources/run";
+import { createClient } from "@supabase/supabase-js";
+import { requireAccount } from "../../../src/auth/account";
 
 // Reuse the existing synthetic confirmed-account/local-stack harness only.
 // No application notice module depends on Q&A. Mutated metadata is restored;
@@ -12,6 +14,7 @@ export async function noticeFixtures() {
   const defaults = await sql`select source_id from notice_private.default_sources order by source_id`;
   const meta = await sql`select * from app_meta order by key`;
   const noticeIds = new Set<string>(), requestIds = new Set<string>(), newSources = new Set<string>();
+  const extraProviderIds = new Set<string>();
   const cleanup = async () => {
     await endDb();
     try {
@@ -28,7 +31,10 @@ export async function noticeFixtures() {
       });
       assert.deepEqual(await sql`select * from notice_sources order by source_id`, sources);
       console.log("PASS notice fixture rows removed and pre-existing source/default/refresh metadata restored");
-    } finally { await f.cleanup(); }
+    } finally {
+      try { await f.cleanup(); }
+      finally { for (const id of extraProviderIds) { const r = await f.admin.auth.admin.deleteUser(id); assert.ok(!r.error || r.error.code === "user_not_found"); } }
+    }
   };
   const seed = async (count = 31, changed = false, failed = false) => {
     process.env.DB_DRIVER = "postgres"; process.env.DATABASE_URL = target.database;
@@ -74,5 +80,28 @@ export async function noticeFixtures() {
     }
     return { nfc, nfd, long, entries };
   };
-  return { ...f, seed, seedIdentifiers, noticeIds, requestIds, newSources, cleanup };
+  const seedDefaults = async () => {
+    const ascii = `${tag}-A`, second = `${tag}-B`, comma = `${ascii},${second}`, astral = `${tag}-` + "😀".repeat(65);
+    const percent = `${tag}-%2F`, inactive = `${tag}-inactive`, unregistered = `${tag}-unregistered`;
+    const entries = [ascii, second, comma, astral, percent, inactive, unregistered];
+    for (const [i, id] of entries.entries()) {
+      assert.equal((await sql`select source_id from notice_sources where source_id=${id}`).length, 0);
+      await sql`insert into notice_sources(source_id,display_name,category,state,display_order) values(${id},${["ASCII A", "ASCII B", "Comma source", "Emoji source", "Percent source", "Inactive source", "Unregistered source"][i]},'학사',${id === inactive ? "paused" : "active"},${-300 + i})`;
+      newSources.add(id);
+      if (id !== unregistered) await sql`insert into notice_private.collectors(source_id) values(${id})`;
+    }
+    assert.equal(Array.from(astral).length, 78); assert.equal(astral.length, 143);
+    return { ascii, second, comma, astral, percent, inactive, unregistered };
+  };
+  const newDefaultAccount = async () => {
+    const email = `notice-default-${tag}-${extraProviderIds.size}@example.invalid`;
+    const r = await f.admin.auth.admin.createUser({ email, password: f.password, email_confirm: true });
+    assert.ok(r.data.user && !r.error); extraProviderIds.add(r.data.user.id);
+    const client = createClient(target.url, target.key, { auth: { persistSession: false, autoRefreshToken: false } });
+    assert.equal((await client.auth.signInWithPassword({ email, password: f.password })).error, null);
+    const account = await requireAccount(client);
+    const user = { id: r.data.user.id, account_id: account.account_id, email, nickname: `new_${tag}`, client };
+    f.users.push(user); return user;
+  };
+  return { ...f, seed, seedIdentifiers, seedDefaults, newDefaultAccount, noticeIds, requestIds, newSources, cleanup };
 }
