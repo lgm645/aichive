@@ -82,3 +82,31 @@ acceptance_criteria: [AC-10]
 observed: Adjusted documents pass Harness, all 13 task contracts/local links and 52 fixtures. Exactly the three requested record paths are new; the protected tracked tree is byte-for-byte unchanged. No scoped secret-pattern or whitespace finding. No feature/migration/test/fixture/dependency/workflow/SPEC change exists.
 limitations: Documentation-only local verification does not fulfill implementation acceptance criteria. Publish and observe the exact remote checkpoint/CI before stopping for policy approval.
 ```
+
+```yaml
+recorded_at: 2026-10-11T01:44:10+09:00
+subject_commit: 837a8d6c2adabfacdc1eb1afd095fec537496591
+environment: scoped Git push/remote/GitHub metadata; Linux Actions safe memory workflow
+check: first policy checkpoint publication and CI dispatch
+command: git add -- the three explicit record paths; git diff --cached --check; git commit; git push -u origin feat/25-qna-report-moderation; git ls-remote origin refs/heads/feat/25-qna-report-moderation; authenticated GitHub branch/workflow-dispatch/run reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Three documentation-only files were committed/pushed; local, actual remote and GitHub feature branch match the subject SHA, and the worktree was clean. Existing CI triggers only main push/PR plus workflow_dispatch, so the unchanged safe Harness workflow was manually dispatched with HTTP 204; run 38068666286 matches this full SHA. Observed CI install/Harness/typecheck steps passed; the overall run is still in progress at this record time.
+evidence: https://github.com/lgm645/aichive/actions/runs/38068666286
+limitations: This PASS is publication/dispatch, not final CI SUCCESS. CI runs existing regression checks, not new moderation behavior; actual feature/security/HTTP/Edge/migration tests remain unimplemented and NOT_RUN. No PR was created.
+```
+
+```yaml
+recorded_at: 2026-10-11T01:45:33+09:00
+subject_commit: 837a8d6c2adabfacdc1eb1afd095fec537496591
+environment: Linux GitHub Actions; pinned Node/npm; safe in-memory database; no production secrets or scraping
+check: exact first policy checkpoint CI
+command: authenticated GET actions/runs filtered by branch and full subject SHA; earlier job-step reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Run 38068666286 completed/SUCCESS at exactly the subject SHA. Existing Harness quality job executes npm ci --no-audit --no-fund, Harness, typecheck, full existing tests and production build. No implementation or protected-area change was introduced; only the three policy/discovery documents are in the base diff.
+evidence: https://github.com/lgm645/aichive/actions/runs/38068666286
+limitations: This is exact documentation-checkpoint CI, not a final feature-code CI or moderation acceptance/security proof. Full/production npm audit and isolated feature provider/concurrency/HTTP/Edge/recovery remain NOT_RUN. Final metadata-only commit/push/remote/CI and clean OPEN/no-PR snapshot must be observed separately after this record is written. Policy approval and independent implementation review remain unestablished.
+```

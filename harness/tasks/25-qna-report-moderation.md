@@ -30,12 +30,12 @@
 
 - State: blocked
 - Branch: feat/25-qna-report-moderation
-- Last remote checkpoint SHA: none; the first policy checkpoint has not been pushed when this record is written.
-- Last verified commit SHA: 7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c; local/tracking/actual remote/GitHub main agree and exact main push Harness quality CI is SUCCESS. No Issue #25 implementation verification exists.
-- Last completed milestone: Read-only preflight, canonical-policy analysis and full current/history/media/write access discovery; actionable policy proposals recorded without implementation.
-- Next exact action: Validate and publish these three documentation files, confirm remote checkpoint and exact CI, then obtain human approval or amendments to PG-1–PG-6. After approval, record it canonically on this same Issue/branch before implementing 035+.
+- Last remote checkpoint SHA: 837a8d6c2adabfacdc1eb1afd095fec537496591; actual remote and GitHub branch SHA confirmed after the first policy-only commit/push.
+- Last verified commit SHA: 837a8d6c2adabfacdc1eb1afd095fec537496591; exact policy-only Harness quality CI 38068666286 is SUCCESS (install, Harness, typecheck, existing full tests and production build). No Issue #25 implementation verification exists.
+- Last completed milestone: Read-only preflight, canonical-policy analysis and full current/history/media/write access discovery; actionable PG-1–PG-6 proposals and signed-URL risk published in the confirmed policy-only remote checkpoint with exact CI SUCCESS. No implementation.
+- Next exact action: Obtain explicit human approval or amendments to PG-1–PG-6. After approval, recheck shared state and record the exact decision canonically on this same Issue/branch before implementing 035+; resolve any required Storage architecture/scope gate before claiming complete hiding. Publish this metadata snapshot and confirm its own remote SHA/CI before the current executor STOP.
 - Blockers: Explicit Issue/user policy gate: reporter exclusivity/self-report/repeats, end-to-end hidden visibility, case/lifecycle/disclosure and usable reconsideration channel are unresolved.
-- Checks still required: Policy-checkpoint Harness/fixtures/scope/remote/CI; after approval all AC-1–AC-10 implementation and runtime gates, final exact code/final HEAD CI, then separately authorized independent review. This is not ready-for-review.
+- Checks still required: Final-metadata remote/CI and clean confirmation after this record's commit; after approval all AC-1–AC-10 implementation/runtime gates, final exact feature-code/final HEAD CI, then separately authorized independent review. Local policy Harness/52 fixtures/scope and exact first policy CI passed. This is not ready-for-review.
 
 ## Policy gate proposal — awaiting human approval
 

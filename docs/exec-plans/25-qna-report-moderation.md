@@ -76,3 +76,7 @@ Use currentness provider/HTTP/browser/migration suites as mechanics references, 
 Migration recovery uses independently named owned scratch databases with meaningful populated Auth/Verification/Notices/Q&A/revision/acceptance/helpfulness/currentness fixtures. Test 034→035+ transition, injected transactional failure/rollback, ledger retry/repeat and pre/post-feature pg_dump/pg_restore-forward. Forward visibility changes preserve substantive historical state; no destructive down/reset. Preserve existing DBs/backups, stop only owned local processes, and never run actual collection or access production/notice_all.
 
 No implementation checks or migrations have been run for Issue #25. All unresolved decisions remain in the Task; this plan's implementation details are conditional technical proposals and do not grant policy approval.
+
+## Current policy milestone result
+
+The three discovery/proposal documents were committed and pushed as 837a8d6c2adabfacdc1eb1afd095fec537496591; actual remote/GitHub SHA and clean worktree were observed. Its exact manually dispatched safe Harness quality CI 38068666286 completed SUCCESS, including pinned installation, Harness, types, existing full tests and build. Manual dispatch preserves the no-PR boundary because the existing workflow auto-triggers only main push/PR. This subsequent metadata snapshot must receive its own commit/push/remote/CI confirmation before STOP; its future SHA is not fabricated here. PG-1–PG-6 remain unapproved, implementation is blocked, and independent review readiness is not established.
