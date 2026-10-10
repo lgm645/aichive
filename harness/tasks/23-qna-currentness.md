@@ -29,12 +29,12 @@
 
 - State: implementing
 - Branch: feat/23-qna-currentness
-- Last remote checkpoint SHA: 13edf96e82de6ba1572c2b3662c2ac82587d1e52
-- Last verified commit SHA: d8306ccb609614212acee66edbb424d240ebfd0a (baseline preflight and exact push/main CI only; no D-09 feature verification).
-- Last completed milestone: complete D-09 provider eleven groups, scratch rollback/retry/repeat/pre/post-feature restore-forward, production HTTP five groups and Edge six groups passed. Six 390px/320px screenshots inspected; B zero-status dates and historical report separation readable. Actual Lock wait, same/different actors, reviewer/service-role denial, protected 001–032 Git blobs/hashes and scoped secret checks passed. All 147 memory tests/types/build/audits previously passed on the same application tree.
-- Next exact action: finish the 22 sequential adjacent live regression suites, run final exact-code safe verification after stopping the owned app, confirm code CI, clean/retain local fixtures/backups, then publish ready-for-review metadata and verify its exact-head CI.
+- Last remote checkpoint SHA: 0626c75d9c2bdabda4d64234e4ebba926661a1fd
+- Last verified commit SHA: 0626c75d9c2bdabda4d64234e4ebba926661a1fd (exact CI SUCCESS; D-09 provider eleven groups, scratch recovery, HTTP five groups, Edge six groups and mobile inspection).
+- Last completed milestone: exact code CI passed install/harness/types/full tests/build. D-11, D-10, revision and basic Q&A provider/HTTP/Edge regressions passed. Two legacy Edge suites needed actual scrolling before decoding lazy evidence images below the extended evaluation summaries; repaired suites passed six and seven groups. Three focused UI/test files remain uncommitted, including explicit information-evaluation/report reset wording. Scope/migration/secret checks passed for the 34-file range.
+- Next exact action: finish Auth/Verification/Notices regression suites, stop the owned app and run final safe verification/build, commit/push the final code and confirm its exact CI, rerun affected production browser checks, confirm local cleanup/backups, then publish ready-for-review metadata and confirm its exact-head CI.
 - Blockers: none
-- Checks still required: feature implementation and all AC-1–AC-9 executor checks; independent review is a separate NOT_RUN stage.
+- Checks still required: remaining adjacent regressions, final code safe verification/affected browser rerun/local cleanup and code/final metadata CI; independent review is a separate NOT_RUN stage.
 
 ## Approved timestamp semantics
 
@@ -51,5 +51,6 @@ All dates/counts are revision-bound. A fresh revision starts at zero/NULL; older
 - 2026-10-10: `030_qna_helpfulness.sql` keeps independent immutable events and a latest-event state per actor/revision. `qna_writer_identity` locks eligibility; parent KEY SHARE then answer SHARE pins the current revision; expected-event checks protect replay and ABA. Reuse the pattern with independent D-09 data rather than modifying D-11.
 - 2026-10-10: `031_qna_helpfulness_reads.sql` composes current/accepted DTOs through `answer_json` and adds historical counts in revision/history RPCs. Global helpful ranking and page navigation must retain their existing semantics.
 - 2026-10-10: GitHub CLI is unavailable; the existing read-only Git credential/API helper successfully retrieved Issue/main/CI/PR state with secret values suppressed. Default sandbox network/branch-ref writes require authorized host execution; no automatic approval rejection occurred.
+- 2026-10-10: Per-revision/current D-09 summaries extend the existing pages. Legacy browser tests must scroll each lazy evidence image into view before waiting for dimensions/decoding; waiting for all off-screen images without scrolling is not a valid browser observation. Production lazy loading and retained evidence remain intact.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). Implementation completion and fresh-context independent review remain separate stages.

@@ -95,3 +95,43 @@ acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
 observed: Actual provider eleven groups passed, including all three authoritative counts, same/different selections/actors, observed pg_stat_activity Lock wait for held identical replay/rival choice, reviewer capability and service-role denial, current-only mutation and both edit/eligibility/withdrawal orders. Both 033/034 populated failure rollback/canonical retry/ledger repeat preserved 26 prior table snapshots and RPC definitions; pre/post-feature pg_dump/restore-forward preserved full D-09 events/state, B dates, D-11 and accepted original revision/evidence. HTTP five and Edge six groups passed exact options, native keyboard/pressed-state/stale feedback, B zero-date/report history, current/historical revisions and 62-answer pin/global D-11 sort/direct navigation including D-09 staying on page 4. Six mobile member/guest/history screenshots inspected with no clipping/overflow; readable current counts and separate preserved reports. Typecheck/harness and all 52 fixtures passed. Full 31-file range stayed within allowed scope; all 001–032 Git blobs/hash entries identical to assigned base and all 34 canonical hashes match; no secret-pattern/whitespace findings or dependency/runtime/CI/Auth/Verification/Notice implementation changes.
 limitations: Adjacent regressions still running; final exact-code safe verification/cleanup/CI and final metadata-head CI remain pending. Live evidence is Windows/Edge/loopback; Linux CI is separate. Independent review NOT_RUN.
 ```
+
+```yaml
+recorded_at: 2026-10-10T23:16:56+09:00
+subject_commit: 0626c75d9c2bdabda4d64234e4ebba926661a1fd
+environment: GitHub Actions Linux runner; pinned Node/npm; workflow's explicit PGlite memory target
+check: exact intermediate code CI
+command: authenticated actions/runs/38058251156 and jobs reads with strict full-SHA comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9]
+observed: Harness quality workflow_dispatch completed SUCCESS on exactly the subject SHA. Locked install, harness, types, all tests and production build steps each completed SUCCESS.
+evidence: https://github.com/lgm645/aichive/actions/runs/38058251156
+limitations: Three later focused answer-edit/test changes still need their own exact-code CI. Final metadata-head CI and remaining adjacent regressions/cleanup are pending. Independent review NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:16:56+09:00
+subject_commit: 0626c75d9c2bdabda4d64234e4ebba926661a1fd
+environment: production localhost:3100; disposable Edge 155.0.4283.45; guarded synthetic Q&A fixtures
+check: legacy Edge evidence wait failures and diagnosis
+command: npm run test:qna:revisions:browser; npm run test:qna:browser; focused ignored diagnostic runner
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-8, AC-9]
+observed: Each legacy suite timed out waiting for every lazy evidence image to load without visiting it. Revision diagnostic confirmed exactly three retained images with loading=lazy, zero initial widths and top positions 1247/2001/2755px. Actual scrolling made all three decode and the six revision groups pass. The basic Q&A guest image wait had the same off-screen assumption.
+limitations: These failed attempts do not establish accepted behavior; corrected exact suite reruns are recorded below. All owned fixtures/profiles were cleaned on failure. Production lazy loading, historical bytes and SQL were unchanged.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:16:56+09:00
+subject_commit: 0626c75d9c2bdabda4d64234e4ebba926661a1fd plus three focused answer-edit/legacy browser changes and checkpoint records
+environment: guarded loopback Supabase/PostgreSQL; production localhost:3100; disposable Edge 155.0.4283.45
+check: repaired exact legacy browser suites and scoped integrity
+command: npm run test:qna:revisions:browser; npm run test:qna:provider; npm run test:qna:http; npm run test:qna:browser; node .recon/23-boundaries.mjs; npm run typecheck
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-5, AC-6, AC-8, AC-9]
+observed: Revision Edge six groups and basic Q&A Edge seven groups passed after native scrolling before image dimensions/decode checks. Basic provider seven and HTTP five groups passed, including unchanged first-answer lock, retained exact evidence, typed/self/multiple answers, RLS, refresh and withdrawal archive. Full 34-file range has allowed scope, unchanged dependencies/runtime/CI/Auth/Verification/Notice implementation, identical protected migration Git blobs/hash entries, canonical 34 hashes and no secret/whitespace findings. Typecheck passed.
+limitations: Live app uses the earlier identical application tree except the new answer-edit explanatory text; rebuild and affected browser reruns remain required for the final code tree. Remaining Auth/Verification/Notice regressions and final verification/cleanup/CI pending. Independent review NOT_RUN.
+```

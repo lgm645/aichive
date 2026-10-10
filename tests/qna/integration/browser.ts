@@ -116,6 +116,12 @@ async function run() {
     assert.equal(await b.evaluate("(async()=>{const i=document.querySelector('img[alt=\"등록 전 근거 이미지 미리보기\"]');await i.decode();return i.naturalWidth>0;})()"), true);
     await b.submit("answer", { body: `B의 JPEG 자료 답변 ${tag}`, source_description: "합성 JPEG 학사공지" }); await b.wait("location.search.includes('answer_created')");
     await guest.navigate(`${target.origin}/qna/${qid}`); await guest.wait("document.querySelectorAll('section[aria-label=\"답변 목록\"] article').length===4");
+    await guest.wait("document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]').length===2");
+    // Evaluation summaries can put lazy images below the initial viewport.
+    for (let imageIndex = 0; imageIndex < 2; imageIndex++) {
+      await guest.evaluate(`[...document.querySelectorAll('img[alt="답변의 공식자료 근거 이미지"]')][${imageIndex}].scrollIntoView({block:'center'})`);
+      await guest.wait(`[...document.querySelectorAll('img[alt="답변의 공식자료 근거 이미지"]')][${imageIndex}].naturalWidth>0`);
+    }
     await guest.wait("document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]').length===2 && [...document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]')].every(i=>i.naturalWidth>0)");
     assert.equal(await guest.evaluate("(async()=>{const images=[...document.querySelectorAll('img[alt=\"답변의 공식자료 근거 이미지\"]')];await Promise.all(images.map(i=>i.decode()));return images.every(i=>i.naturalWidth>0&&i.naturalHeight>0);})()"), true); await checkXss(guest);
     pass("verified B experience/multiple official answers, native PNG/JPEG preview/upload and guest decode() with naturalWidth>0; four A/B contributions remain visible");
