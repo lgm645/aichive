@@ -42,3 +42,17 @@ acceptance_criteria: [AC-9]
 observed: Harness passed 12 task contracts, local links, filename and dependency boundaries; all 52 deterministic fixtures passed. Whitespace check clean; corrected scoped secret scan had no matches. Only the three requested Issue #23 documents are added.
 limitations: Initial rg invocation treated a leading-dash pattern as an option; corrected explicit -e scan passed. No feature implementation, install/audit/full tests/types/build, live Supabase/HTTP/Edge or feature CI represented by this record. AC-4 approval remains pending.
 ```
+
+```yaml
+recorded_at: 2026-10-10T22:35:16+09:00
+subject_commit: 1e50842b377ff6c60018751139a89625304fd92e plus approved SPEC/Task/ExecPlan/Evidence policy clarification
+environment: Windows; existing assigned branch; scoped GitHub Issue API; no DB access
+check: explicit B approval and canonical publication
+command: git status --short --branch; git rev-parse HEAD main origin/main; git ls-remote origin refs/heads/main refs/heads/feat/23-qna-currentness; authenticated Issue #23 GET/PATCH/GET with exact body comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-4, AC-9]
+observed: Human explicitly approved B and requested publication in all five authority/record surfaces. SPEC/Task/ExecPlan record active counts/max active-selection timestamps with zero-status NULL, independent historical min/max changed reports surviving switch/cancel, no new time for cancellation/no-op/replay, revision isolation and withdrawal preservation. Issue exact readback matches the approved replacement and remains OPEN. Existing local/remote checkpoint SHA and assigned base confirmed; no duplicate branch/Issue/PR created.
+evidence: https://github.com/lgm645/aichive/issues/23
+limitations: This resolves the earlier BLOCKED policy gate, not feature verification. Executor implementation/checks and independent review remain NOT_RUN.
+```

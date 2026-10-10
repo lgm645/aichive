@@ -10,7 +10,7 @@ Existing entry points: `src/qna/public.ts`, `read.ts`, `write.ts`, `revisions.ts
 
 ## Approach and decision dependency
 
-The AC-4 gate must be resolved first. The two alternatives and exact T1/T2/T3 behavior live in the Task; neither is silently selected. Approval determines the public timestamp aggregate query and explanatory UI. Do not implement the ambiguous behavior while approval is pending.
+The human resolved the AC-4 gate with explicit B approval on 2026-10-10. Publish SPEC/Issue/Task/Evidence updates before affected implementation. The Task records exact T1/T2/T3 behavior: active-state counts/max selection times, zero-status NULL, and independent historical min/max changed report events that survive switch/cancel. Cancellation/no-op/replay produces no new report date.
 
 After approval, preserve separate D-09 events/state/RPC and explicit public DTO fields; derive counts from current selections and dates according to the approved semantics. Database time is authoritative. Retain restrictive revision/actor linkage and immutable transitions, share existing eligibility locks and consistent parent/answer ordering, and validate current revision plus expected state token in app and actual RPC. Expose only aggregates and the requesting member's authorized personal state; never other evaluators or private audit.
 
@@ -32,6 +32,6 @@ Forward migration apply/repeat, transaction failure/retry and migration ledger r
 
 ## Risks, boundaries and approach changes
 
-Public timestamps after a switch/cancel affect product meaning and remain blocked until approval. Small edits intentionally reset current-revision counts under the approved shared revision policy; past evaluations remain discoverable. Moving offset pages, unpublished-evidence compensation and unknown voter-only Auth cleanup are existing documented limitations, not authorization to refactor them. New material product/architecture/privacy decisions require another explicit gate.
+Approved B resolves public timestamps after switch/cancel. Small edits intentionally reset current-revision counts under the approved shared revision policy; past evaluations remain discoverable. Moving offset pages, unpublished-evidence compensation and unknown voter-only Auth cleanup are existing documented limitations, not authorization to refactor them. New material product/architecture/privacy decisions require another explicit gate.
 
 The first attempted branch-ref write was denied by the read-only `.git` sandbox boundary; an authorized host invocation creates the assigned branch. GitHub CLI is absent; inspected existing API tooling performs scoped authenticated requests with credential values suppressed. These environment facts do not change product scope.
