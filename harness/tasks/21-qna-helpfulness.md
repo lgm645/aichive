@@ -26,14 +26,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/21-qna-helpfulness
-- Last remote checkpoint SHA: 4616e345a3323c1215047822fd8156f39f577ca7
-- Last verified commit SHA: b115a536318c61751b761c4ea40b7972219c80b0 (main push CI only)
-- Last completed milestone: actual helpfulness provider (9 groups), populated migration recovery, production HTTP (5 groups) and disposable Edge (6 groups) passed. Six 390px/320px guest/member/history screenshots visually inspected. Full main range respects allowed scope and protected migrations 001–029; dependencies/runtime/CI remain unchanged. Existing acceptance and revision provider/HTTP/Edge regressions also passed; remaining regressions running sequentially.
-- Next exact action: complete remaining Q&A/Auth/Verification/Notice regressions, stop owned server, run final safe verification and local cleanup/ledger checks, then code commit/push and exact CI.
+- Last remote checkpoint SHA: 5a7a1f66dff17d9defa65c3a7c68e67088fb3b4c
+- Last verified commit SHA: 5a7a1f66dff17d9defa65c3a7c68e67088fb3b4c
+- Last completed milestone: all AC-1–AC-8 executor checks passed: actual helpfulness provider/recovery/production HTTP/Edge, six mobile screenshots, all 18 affected live regression suites, final safe verify (140 tests/types/build/harness/52 fixtures), scope/secret/protected migration checks, exact canonical 32-version ledger and zero generated Q&A/vote/scratch leftovers with immutable guards enabled. Owned app and Supabase stopped with backups preserved. Exact code CI SUCCESS: https://github.com/lgm645/aichive/actions/runs/38024880337.
+- Next exact action: publish this metadata-only checkpoint and confirm its exact-head CI, then STOP. A separately authorized independent reviewer should read Issue/Task/Evidence/canonical documents and review the full main-to-feature range before any PR stage.
 - Blockers: none
-- Checks still required: remaining affected regressions, final safe verification and cleanup/ledger, exact code/final metadata CI; independent review is a separate unstarted stage.
+- Checks still required: exact metadata-only HEAD CI confirmation after this record is committed (remote run is authoritative); independent review and any reviewer-selected reproductions are a separate NOT_RUN stage. PR creation, merge, Issue closure and deployment remain unauthorized.
 
 ## Implementation discoveries
 
@@ -41,5 +41,13 @@
 - 2026-10-10: writer identity locks account/verification/restriction. Vote follows parent KEY SHARE then answer SHARE, compatible with acceptance and conflicting with edit UPDATE. Per-actor expected-event token protects switching/cancellation/ABA independently of current revision checks.
 - 2026-10-10: keep old RPC arities as newest wrappers; new explicit sort arities have no defaults to avoid PostgREST overload ambiguity. Ranking/navigation must share the same pin exclusion and ordering.
 - 2026-10-10: voter-only unknown archive attribution still leaves existing Auth cleanup pending. The live fixture explicitly establishes synthetic `none` only after checking that baseline; implementation does not invent an Auth attribution/cleanup integration.
+
+## Independent reviewer input
+
+- Repository: lgm645/aichive; Issue #21; branch feat/21-qna-helpfulness. Base is the Contract's full main SHA; review HEAD is the latest remote-confirmed branch head, including policy/documentation commits. Verified application/test snapshot is 5a7a1f66dff17d9defa65c3a7c68e67088fb3b4c; later checkpoint is metadata only.
+- Read AGENTS.md, docs/development/WORKFLOW.md, docs/product/SPEC.md, docs/architecture/OVERVIEW.md, docs/database/RULES.md, docs/security/RULES.md, this contract, linked Evidence and ExecPlan. Prior conversations are unnecessary; approved cosmetic-inclusive reset and first-answer question lock are recorded here and in SPEC/Issue.
+- Check the full base-to-HEAD range against every AC and forbidden area. Focus on request-derived eligibility/privacy, current-revision/event-token races and replay, historical/withdrawn counts/evidence, accepted snapshot/pinning, global sort before paging/navigation, first-answer edit/delete locking and additive rollback/restore.
+- Known limits: small edits can reset current counts under the approved policy; no semantic classifier or D-17 response exists. Offset pages can move between requests. Existing unpublished evidence compensation has no orphan worker; unknown voter-only archive attribution keeps existing Auth cleanup pending. Actual live evidence is Windows/Edge/loopback, while CI is Linux/in-memory.
+- Executor STOP boundary: independent review NOT_RUN; no PR/merge/Issue closure/deployment. These remain separate authorized stages.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA fields describe earlier confirmations; final remote HEAD is authoritative.

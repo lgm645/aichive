@@ -69,3 +69,17 @@ observed: Locked install succeeded. Harness stopped at Task checkpoint State ver
 evidence: https://github.com/lgm645/aichive/actions/runs/38024679120
 limitations: This failed checkpoint is retained; replacement exact-head CI and final verification remain required. Independent review NOT_RUN.
 ```
+
+```yaml
+recorded_at: 2026-10-10T04:44:44Z
+subject_commit: 5a7a1f66dff17d9defa65c3a7c68e67088fb3b4c
+environment: Windows; Node 24.11.1/npm 11.6.2; TEST_CONCURRENCY=2; pglite memory:// and DATABASE_URL removed; separate dedicated loopback live target; Edge 154.0.4258.62; GitHub ubuntu-latest
+check: final executor verification and independent-review preparation
+command: npm run verify; sequential acceptance/provider/http/browser/migrations, revision/provider/http/browser, Q&A/provider/http/browser, Auth/provider/http/browser, Verification and proof-browser, Notice/provider/http/browser; node .recon/21-boundaries.mjs; local ledger/cleanup/stop checks; exact code workflow_dispatch and jobs GET
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
+observed: Final exact-SHA safe verify passed all 140 tests (39 files, zero failed/skipped), typecheck, production build, 11 task contracts and 52 boundary fixtures. All 18 sequential live regression suites exited zero: acceptance 8/4/6 provider/HTTP/Edge groups plus populated recovery; revision 8/4/6; Q&A 7/5/7; Auth provider/HTTP/Edge with actual 60-second provider email expiry; Verification 13 and proof-browser 8 with real signed expiry; Notices 10/7/11 with synthetic ingestion and zero upstream requests. These live runs used the identical application/test tree at 4616e345a3323c1215047822fd8156f39f577ca7; only two Task/Evidence documents changed before the final verified SHA. All 001–029 SQL/hash entries match main, canonical hashes 001–032 match, full 39-file range respects allowed scope with no secret-pattern/whitespace findings or dependency/runtime/CI/Auth/Verification/Notice implementation changes. Local ledger exactly 32; generated Q&A/revision/vote/provider/scratch fixtures zero and all immutable guards enabled. Owned localhost app stopped after PID/parent confirmation; dedicated Supabase stopped without reset/no-backup, retaining backups. Exact code CI completed SUCCESS with install/harness/types/tests/build all successful.
+evidence: https://github.com/lgm645/aichive/actions/runs/38024880337
+limitations: Prior failed attempts are preserved above. Live tests used only isolated synthetic data, never production or notice_all. Accepted small-edit reset abuse, moving offset pages, unpublished-evidence compensation and unknown voter-only archive cleanup limits are recorded in Task/runbook. Independent review/PR/merge/Issue closure/deployment NOT_RUN. This record precedes its metadata-only publication commit; exact final metadata-head CI must be confirmed separately before handoff.
+```
