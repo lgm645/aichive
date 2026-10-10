@@ -1,6 +1,6 @@
 # Issue #25 observed evidence
 
-[Task contract and policy gate](../tasks/25-qna-report-moderation.md) and [ExecPlan/access map](../../docs/exec-plans/25-qna-report-moderation.md) own scope and approach. The original first milestone below contains documentation only and was blocked on explicit human policy decisions. Those observations and original PASS/FAIL/BLOCKED/NOT_RUN meanings are preserved as historical evidence. On 2026-10-11 the final PG-1–PG-6 decision superseded policy-choice blockage; the current Task checkpoint owns the subsequently established mandatory Storage architecture gate. No report/moderation behavior is implemented or verified, and this is not ready-for-review.
+[Task contract and policy gate](../tasks/25-qna-report-moderation.md) and [ExecPlan/access map](../../docs/exec-plans/25-qna-report-moderation.md) own scope and approach. The original first milestone below contains documentation only and was blocked on explicit human policy decisions. Those observations and original PASS/FAIL/BLOCKED/NOT_RUN meanings are preserved as historical evidence. On 2026-10-11 final PG-1–PG-6 approval superseded policy-choice blockage, then conditional vault/proxy/conversion approval superseded architecture-approval blockage. Actual warmed Edge cache still returned legacy signed bytes after origin retirement, triggering the unchanged mandatory security STOP. No report/moderation feature is implemented or verified, and this is not ready-for-review.
 
 ```yaml
 recorded_at: 2026-10-11T01:33:00+09:00
@@ -233,4 +233,100 @@ exit_code: 0
 acceptance_criteria: [AC-10]
 observed: All 13 contracts/local links and 52 fixtures pass. Exactly SPEC/Task/Evidence/ExecPlan and the isolated Storage characterization script are changed. Protected 001–034 bytes and existing hash entries, feature src, dependencies/lockfile and workflows are unchanged. No scoped secret/whitespace finding. Original proposal/checkpoint/evidence records remain historical and preserved; current Task is blocked on the additional signed-URL closure approval.
 limitations: This record precedes its own resulting checkpoint SHA/CI. Scoped commit/push/actual remote/exact CI and final clean OPEN/no-PR state must be confirmed after publication. No implementation/AC-5/review readiness PASS is claimed.
+```
+
+## Conditional vault approval and actual legacy-cache STOP
+
+```yaml
+recorded_at: 2026-10-11T04:22:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57
+environment: Windows PowerShell; Node 24.11.1/npm 11.6.2; Git/GitHub read-only preflight
+check: conditionally approved resume and shared state
+command: git status --porcelain=v2 --untracked-files=all; git rev-parse HEAD; git branch --show-current; git ls-remote origin refs/heads/feat/25-qna-report-moderation refs/heads/main; authenticated Issue/pulls reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Initial worktree clean; assigned branch local/actual remote HEAD equals subject SHA and main remains 7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. Issue is OPEN with zero branch PRs. Human conditionally approved Q&A-only private vault/server evidence-read adapter/legacy-object conversion and ordered integrity/recovery requirements; ordinary Storage reads and unrelated privileges remain forbidden. Prior policy, architecture-gate and checkpoint records are retained as historical records, not relabeled PASS.
+limitations: Approval is not implementation evidence. Exact prior checkpoint CI 38077987087 is existing documentation/probe/regression SUCCESS; final current checkpoint CI remains pending. Production conversion/recovery is documentation only.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:19:40+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus conditional records and tests/qna/integration/storage-retirement-probe.ts
+environment: guarded loopback Supabase/PostgreSQL17/Storage v1.79.36; installed disposable Edge155.0.4283.45; synthetic fixtures only; pinned Node/npm; protected 001–034 ledger
+check: independent physical retirement and warmed legacy-browser-cache gate
+command: node --conditions=react-server --import tsx tests/qna/integration/storage-retirement-probe.ts --edge
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-5, AC-8, AC-9]
+observed: Created historical original PNG/current replacement JPEG with immutable revisions, issued anon/authenticated/bulk URLs for both, and warmed three separate Edge contexts using normal fetch caching. Original-to-generated-private-vault copy SHA-256, MIME and byte size matched; ordinary vault download/sign denied and list returned no objects. Only after copy verification were generated legacy paths retired. All 54 fresh-origin default/no-cache/conditional requests returned HTTP400 without originals. All 18 default-cache Edge reuses returned HTTP200/exact originals with transferSize=0. Each first Edge warm transferred bytes; post-retirement reuses did not. Signed responses Cache-Control absent, Last-Modified present, Expires=2026-10-10T20:19:29Z while tests ran around19:19:29Z. Upload cacheControl=0 did not prevent this signed-response caching. No expiry wait or cache disabling/clearing was used. The retained copies and revision/logical evidence snapshot remained intact until synthetic cleanup.
+evidence: FAIL Edge cached URL reuse anon/authenticated/bulk PNG/JPEG: status=200; original_bytes=true; transfer_size=0; BLOCKED AC-5
+limitations: The script requests blocker exit2; PowerShell wrapper observed exit1, recorded exactly. First origin-only run exited0 and established origin closure only; the first Edge attempt exited1, then explicit diagnostics and separate contexts confirmed cached-byte failure. An intermediate added raw-byte migration-hash check failed before the probe because Windows CRLF differs from the repository LF manifest; fixed to the existing tests/auth/migration.test.ts normalization, no migration/hash changed. This is pre-feature characterization, not implemented hide/restore, DB mapping/journal/path-reuse/concurrency/recovery proof or complete AC-5 PASS. Hosted CDN not exercised.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:22:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus conditional records/retirement probe
+environment: isolated installed Storage image source and sanitized configuration inspection; primary source verification; no production access
+check: signed response/cache mechanism and remaining revocation boundary
+command: read installed v1.79.36 signed-GET/renderer/object/database implementations and selected nonsensitive local cache topology fields; compare upstream v1.79.36 primary source
+result: BLOCKED
+exit_code: null
+acceptance_criteria: [AC-5, AC-9]
+observed: Signed GET validates token then uses superuser object lookup and sets Expires to token expiry. Renderer selects Expires instead of object Cache-Control for that response, explaining the observed cacheControl0 bypass. Local backend=file; CDN purge endpoint absent; Kong has no proxy-cache/response-transformer plugin. Thus observed local fresh-origin retirement is distinct from Edge cache and cannot establish hosted CDN closure. Unversioned tokens bind path, so future conversion needs permanent old-path nonreuse; explicit-version tokens also require owned version inventory/retirement.
+evidence: https://github.com/supabase/storage/blob/v1.79.36/src/http/routes/object/getSignedObject.ts ; https://github.com/supabase/storage/blob/v1.79.36/src/storage/renderer/renderer.ts
+limitations: Origin retirement/new no-store proxy/CDN purge do not remotely erase a previously fresh browser response. No compliant immediate global legacy-browser-cache revocation was established. Strict condition remains unchanged; STOP for explicit human disposition. Authorization-to-response durable Q&A-only permits/Next after-close are an unimplemented candidate, not proof, and do not solve browser cache. No TTL/heartbeat orphan release is accepted; recovery requires proven sender stop. No feature source/035+ migration or production action occurred.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:22:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus conditional documentation/retirement probe
+environment: GitHub authenticated Issue update; local canonical records; no PR
+check: conditional approval and failed immediate-cache condition recorded
+command: authenticated Issue25 PATCH preserving original body/history and appending approval/cache STOP; GET exact-body readback; update SPEC/Task/Evidence/ExecPlan and documentation-only production conversion/recovery design
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Issue remains OPEN; approval remains valid and historical authority blockers are labeled historical. Current blocker is actual surviving browser-cache originals, not missing vault authorization. Task state is blocked; AC-5 not PASS and feature ACs unfulfilled. Runbook documents only future ordering/version inventory/failure recovery and security-gate prerequisites; no executable production transition is represented as ready.
+evidence: https://github.com/lgm645/aichive/issues/25
+limitations: Documentation publication does not complete implementation or any feature acceptance gate. No independent review, PR/merge/Issue closure/branch deletion/deployment is authorized or performed.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:24:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus current checkpoint diff
+environment: Windows restricted filesystem; pinned Node/npm; safe memory environment
+check: install and dependent-command interruptions before repair
+command: npm ci --no-audit --no-fund; attempted pinnedCli stop/Harness before install completion
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-10]
+observed: Default sandbox npm ci failed mkdir node_modules/@next/env with EPERM. A stop attempt and agent Harness rerun started during the incomplete dependency tree and failed resolving tsx/typescript before performing stack/feature work. Reinstalled the unchanged lockfile through normal authorized host execution; 80 packages installed successfully. Dependent checks and owned stack shutdown were then rerun after installation.
+limitations: These attempts are retained as execution failures, not security acceptance. No dependency/runtime/lockfile workaround was introduced; successful rerun observations follow. Actual Edge-cache gate remains independently failed.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:26:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus conditional records/runbook/retirement-probe checkpoint
+environment: Windows; Node24.11.1/npm11.6.2; WORKFLOW safe memory environment; authorized install/build/audits; stopped owned isolated stack
+check: repaired current checkpoint quality and synthetic cleanup
+command: npm ci --no-audit --no-fund; npm run check:harness -- --fixtures; npm run typecheck; npm test; npm run build; npm audit --json; npm audit --omit=dev --json; pinnedCli(["stop"])
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Pinned unchanged install succeeds with80 packages; Harness13 contracts/local links and52 fixtures pass; typecheck passes;147/147 tests in40 files pass with no failures/skips. Production build compiles/types/generates/finalizes successfully after confirming zero Next start/dev processes. Full/production audit both return all severity counts0. Final guarded provider probe verifies generated accounts/vault/object counts0 after cleanup and protected34 migration hashes using the repository LF convention. The owned local stack stops with default backups preserved.
+limitations: Checkpoint regressions/cleanup/build/audits do not turn the separately failed cache gate into PASS. Probe is intentionally outside automatic *.test.ts discovery and reports its failure separately. Actual feature behavior/SQL/provider/production HTTP/mobile390px320px/response-concurrency/migration recovery remain NOT_RUN because the explicit cache STOP precedes feature implementation. Remote code/checkpoint/final metadata CI still require observation.
+```
+
+```yaml
+recorded_at: 2026-10-11T04:27:00+09:00
+subject_commit: ad47707bfbac5e3a14b947b86cafc057b8f01a57 plus final six-file conditional-record/runbook/probe diff
+environment: Windows; pinned safe memory target; verification stack stopped
+check: final scoped Harness/protected-byte/secret checkpoint
+command: npm run check:harness; git diff --check; exact tracked/untracked six-path comparison; git diff --exit-code subject -- supabase/migrations tests/auth/migration-hashes.json src package.json package-lock.json .node-version .github; scoped private-key/token/signed-URL scan
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Harness13 contracts/local links and52 fixtures pass; exact scope is SPEC/Task/Evidence/ExecPlan, QNA_EVIDENCE_VAULT planning document and retirement probe. Protected001–034 and existing hash entries, all feature source, dependencies/lockfile/runtime/workflows are unchanged. No whitespace or scoped secret finding; all historical records retained.
+limitations: Current commit/push/actual remote/exact-CI confirmation follows this record; its own resulting SHA is not fabricated. AC-5 remains BLOCKED on actual Edge-cache failure and this is not ready-for-review.
 ```

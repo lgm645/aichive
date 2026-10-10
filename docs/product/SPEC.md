@@ -8,6 +8,8 @@
 
 2026-10-11 Issue #25 구현 전 사람이 최종 승인한 PG-1~PG-6을 D-06/D-07/D-17에 기록한다. 신고는 로그인·이메일 소유 확인·활성 계정·운영상 제한 없음의 네 조건을 충족하면 허용하며 학생/member verification과 프로필 완료를 필수조건으로 두지 않는다. 일반 Q&A 작성·채택·평가 권한은 그대로 유지한다. 자기 콘텐츠 신고, 중복 사건·보충·제한·상태 정책, 작성자의 앱 내 재검토 경로와 최소 정보 공개를 승인했다. 숨김은 현재·과거 내용, 연결 답변과 근거 이미지의 모든 일반 공개 경로를 차단하는 조건부 승인이다. 실제 Supabase Storage에서 숨김 전에 발급한 Signed URL의 숨김 후 접근을 검증해야 하며, 접근이 유지되면 해결 전 AC-5 PASS 판정은 금지한다. 추가 아키텍처·권한·Storage 구조 변경이 필요하면 구체적인 해결안을 제시하고 승인을 위해 STOP한다. 이 정책 승인만으로 기능 구현·검증·독립 리뷰·PR·merge·Issue 종료·배포를 완료하거나 승인한 것으로 보지 않는다.
 
+같은 날 실제 Storage의 기존 Signed URL 접근 유지가 관측된 뒤 사람이 Issue #25의 Concrete Storage Closure Proposal을 조건부 승인했다. 승인 범위는 Q&A 전용 Private Evidence Vault, 제한된 서버 이미지 읽기 Adapter/HTTP Proxy, 모든 현재·과거 근거 이미지의 안전한 물리 경로 전환과 기존 URL 차단이다. 이전 아키텍처 승인 대기는 이 추가 승인으로 해소하지만 실제 즉시 URL·캐시 차단과 권한 판단/응답 동시성 안전성을 입증해야 한다. Production 객체 이동·Bucket 변경·DB migration·배포는 허용하지 않으며 전환·복구 계획은 문서로만 작성한다. 아래 추가 승인 조건과 기존 PG-1~PG-6을 함께 적용한다.
+
 실제 main/배포 기능은 [PROJECT_STATE](../PROJECT_STATE.md), 작업 범위와 다음 행동은 [Issue #3 Task Contract](../../harness/tasks/3-mvp-product-spec.md), 관측한 검증 결과는 [evidence](../../harness/evidence/3-mvp-product-spec.md)가 소유한다. 과거 handoff, 이전 예시, 승인되지 않은 기본값은 제품 정책의 근거로 사용하지 않는다.
 
 ## 대상 사용자와 기존 승인 우선순위
@@ -1195,7 +1197,21 @@ server-side authorization / RLS도 이 Product Policy보다 넓은 접근을 허
 - PG-5: 작성자는 자신의 각 관리자 조치에 대해 앱 내 비공개 조치/상태 목록과 재검토 요청 경로를 사용한다. 활성 계정이면 미인증·학생 인증 취소·활동 제한 상태에도 허용하되 탈퇴 계정의 로그인은 다시 허용하지 않는다. 조치/작성자별 하나의 제한된 요청을 접수하고 재전송은 종결 후에도 같은 접수 결과를 반환한다. 이후의 별도 조치는 새로운 최초 재검토 권리를 가지며 전역 quota로 막지 않는다. 요청은 신규 신고와 구분하여 같은 Q&A 관리자 queue로 전달한다. 관리자 접수/검토/종결에는 안전한 작성자 공개 사유를 제공하고 복구는 독립된 audit 조치로 수행한다. 정교한 appeal platform, 응답 기한, 계정 제재 권한이나 가상의 외부 연락처를 추가하지 않는다.
 - PG-6: 신고자는 자신의 접수 여부·접수 시각과 접수됨/검토 중/처리 완료의 개략적 상태만 확인한다. escalated는 검토 중으로 표시한다. 신고자 신원과 내부 메모는 공개하지 않는다. 작성자는 본인 조치의 종류·시각·안전한 공개 사유와 재검토 경로를 확인하며 신고자 신원·원문 주장에는 접근하지 않는다. 일반 공개 화면은 최소 Tombstone만 제공한다. 관리자 내부 사유와 작성자에게 표시할 제한된 길이의 비어 있지 않은 안전한 사유를 구분한다. 관리자에게 필요한 신고/콘텐츠/이력/audit 맥락만 제공하고 무관한 이메일·인증자료·비공개 프로필은 제공하지 않는다. 신고·audit의 새로운 보존기간은 정하지 않는다.
 
-**PG-4 필수 보안 조건:** 실제로 격리된 Supabase Storage에서 숨김 전에 발급한 Signed URL로 숨김 후 이미지 접근이 가능한지 검증한다. 기존 Signed URL 접근이 유지되면 해당 문제 해결 전까지 AC-5를 PASS로 판정하지 않는다. 즉각적인 차단에 추가 아키텍처·권한·Storage 구조 변경이 필요하면 구체적인 해결안을 제시하고 승인 전에 STOP한다. 이 조건은 완화할 수 없으며 현재 정책 승인이 그 해결안을 승인한 것은 아니다. 공개 revision history와 채택 당시 revision 열람은 이 숨김 정책을 항상 따른다.
+**PG-4 필수 보안 조건:** 실제로 격리된 Supabase Storage에서 숨김 전에 발급한 Signed URL로 숨김 후 이미지 접근이 가능한지 검증한다. 기존 Signed URL 접근이 유지되면 해당 문제 해결 전까지 AC-5를 PASS로 판정하지 않는다. 즉각적인 차단에 추가 아키텍처·권한·Storage 구조 변경이 필요하면 구체적인 해결안을 제시하고 승인 전에 STOP한다. 이 조건은 완화할 수 없다. 최초 PG-4 정책 승인은 해결안 자체를 승인하지 않았으며, 이후의 추가 승인은 다음의 한정된 구조와 조건에만 적용한다. 공개 revision history와 채택 당시 revision 열람은 이 숨김 정책을 항상 따른다.
+
+### Issue #25 PG-4 추가 보안 설계 조건부 승인 (2026-10-11)
+
+Q&A Private Evidence Vault + Server-side Evidence Proxy + Legacy Storage Object Conversion을 Issue #25의 구현과 격리 검증에 한정하여 승인한다. 기존 신고·작성·평가·재검토 정책은 변경하지 않는다. 이 승인만으로 실제 Storage 차단·AC-5·전체 기능이 검증됐다고 보지 않는다.
+
+- 일반 사용자는 Storage 객체 목록·이미지 다운로드·Signed URL 발급을 직접 수행할 수 없다. 이미지 응답은 AICHIVE의 승인된 HTTP 경로로 제공하며 Storage Secret Key나 Privileged Client를 클라이언트에 제공하지 않는다. 확대된 권한은 Q&A 이미지 읽기에 필요한 제한된 서버 전용 Adapter뿐이다. 범용 Privileged API, 임의 Bucket 읽기, 포괄 관리자/다른 회원 개인정보/Verification Proof/Auth 관리/Notices 관리 접근 확대와 권한 우회 함수·RPC는 금지한다.
+- 응답 전에 요청자 신원, 질문·답변의 현재 공개 상태, 상위 질문 숨김, 요청 Answer Revision, 근거 이미지의 실제 소유 관계와 관리자 접근 권한을 검증한다. 숨겨진 상위 질문의 모든 답변·과거 revision 이미지도 일반 접근을 차단한다. 관리자 전용 이미지는 명시적인 qna_moderator capability만 허용하며 다른 관리자 capability로 접근할 수 없다. 요청자의 Storage 경로·객체 이름을 신뢰하지 않고 신뢰 가능한 DB 매핑으로만 물리 경로를 결정한다.
+- 권한 검증과 이미지 응답 사이의 동시성을 검증한다. 오래된 권한 판단으로 숨김 완료 이후 이미지를 새로 반환하는 경쟁 조건을 방지해야 하며, 이 안전성을 입증하지 못하면 STOP한다.
+- 모든 현재·과거 근거 이미지를 보존한다. 논리적 Evidence ID, Answer ID, Revision ID, 원본 bytes, MIME Type, 이미지 크기, 수정 이력, D-10 채택, D-09 정보 평가와 D-11 도움 평가를 유지하고 물리 경로만 전환한다. 일부 최신 이미지만 전환하지 않는다.
+- 전환 순서는 **기존 Q&A Evidence inventory → 신뢰 가능한 논리 ID/물리 경로 확인 → 새 Private Vault 복사 → 원본/복사본 SHA-256 비교 → 크기/MIME 검증 → DB 매핑 기록 → 새 경로 접근 검증 → 이전 물리 경로 폐쇄 → 기존 Signed URL 차단 확인 → 최종 전환 완료 기록**이다. 실패·부분 완료 단계와 재시도 가능한 작업 journal을 유지하며 DB/Storage 작업을 하나의 원자적 transaction으로 가정하지 않는다. 복사·검증에 실패하면 기존 객체를 삭제하지 않고, 부분 완료·중복 재시도에서도 잘못된 객체를 공개하지 않는다. 이전 물리 경로를 영구히 재사용하지 않아 오래된 URL이 다시 유효해지지 않게 한다.
+- 실제 격리 Supabase Storage에서 기존 Anonymous/Authenticated/Bulk Signed URL을 독립적으로 검증한다. HTTP status, response bytes, Cache-Control, CDN/cache behavior, 이전 URL 재사용, 객체 경로 재사용, 전환 직후·숨김 후·복구 후 접근을 확인한다. 기존 URL·캐시가 원본 bytes를 반환하면 AC-5는 FAIL/BLOCKED다. 새로운 Signed URL 발급 차단만으로 통과시키거나 짧은 만료시간·만료 대기를 해결로 주장하지 않는다. 즉시 기존 URL·캐시 차단을 충족하지 못하면 남은 위험·대안을 설명하고 STOP한다.
+- 이전 URL로 이미 전달되어 브라우저에 저장된 원본 bytes와 서버/CDN에서 새로 전달하는 bytes를 구분하여 검증한다. 원본 경로 폐쇄·영구 경로 재사용 금지·CDN purge·향후 Proxy의 private/no-store는 이미 존재하는 브라우저 캐시를 전역 회수했다는 증명이 아니다. 현재 승인은 기존 브라우저 캐시를 요구사항에서 제외하거나 만료 대기·사용자 cache clearing을 해결로 받아들이지 않는다. 즉시 차단 조건을 충족할 수 없는 경계는 남은 위험과 대안을 제시하여 STOP하고 명시적인 인간 정책 결정을 받아야 하며, 임의로 완화하지 않는다.
+- Forward-only 035+와 새로운 비공개 물리 매핑/전환 기록을 사용하고 기존 001~034 및 hash를 변경하지 않는다. 독립 Synthetic Scratch DB와 격리 Storage에서 기존 데이터/실패 시 원본 보존, SHA/크기/MIME, 재시도·중복 방지, 이전 경로 폐쇄, 복구 후 기존 공개/숨김 상태 유지, Dump/Restore, Rollback/Retry를 검증한다. 실제 사용자 데이터나 기존 개발 DB를 초기화하지 않는다.
+- Production Storage 이동, Production Bucket 변경, Production DB migration과 배포는 승인하지 않는다. Production 전환·복구 계획은 문서로만 작성하며 실제 적용은 별도 승인을 요구한다. 추가 아키텍처·권한 확대·개인정보 위험이 발생하면 범위를 임의로 확대하지 않고 STOP한다. 모든 AC-1~AC-10과 기존 필수 검증이 관측되어 통과한 뒤 ready-for-review에서 STOP하며, 독립 리뷰·PR·Squash merge·Issue 종료·브랜치 삭제·배포는 승인하지 않는다.
 
 Moderation의 승인된 제품 방향은 문제 없음/신고 기각, 경고·안내, 콘텐츠 숨김, 필요한 범위의 콘텐츠 제거, 사용자 활동 제한, 필요한 경우 계정 제한이다. 세부 결과·권한·운영 절차는 **HUMAN_APPROVED인 D-17**을 따른다.
 
