@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { questionDetail } from "../../../qna/read";
+import { myCurrentness } from "../../../qna/currentness";
 import { qnaLimits } from "../../../qna/write";
 import { categories, answerSorts, QnaError } from "../../../qna/public";
 import { qnaPageContext } from "../context";
@@ -14,13 +15,15 @@ export default async function QuestionDetail({ params, searchParams }: { params:
   try {
     const { client, access } = await qnaPageContext(), data = await questionDetail(client, id, query.answers, query.sort), question = data.question;
     const limits = access === "eligible" ? await qnaLimits(client) : null;
+    const visible = [...(data.accepted_answer ? [data.accepted_answer] : []), ...data.answers];
+    const mine = ["eligible", "unverified", "revoked", "restricted", "profile_required"].includes(access) ? await myCurrentness(client, visible.map(a => a.answer_id)) : {};
     return <><Message code={query.message} /><article className={styles.panel}><span className={styles.badge}>{categories[question.category]}</span><h1>{question.title}</h1><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
       <div className={styles.actions}><Link href={`/qna/${question.question_id}/history`}>질문 수정 이력</Link>{access === "eligible" && question.is_mine && !question.has_replies && <><Link href={`/qna/${question.question_id}/edit`}>질문 수정</Link>
         <Link href={`/qna/${question.question_id}/delete`}>질문 삭제</Link></>}</div>{question.has_replies && question.is_mine && <p className={styles.muted}>첫 답변이 등록되어 질문을 수정하거나 삭제할 수 없습니다.</p>}</article>
       <section aria-label="답변 목록"><h2>답변 {question.answer_count}개</h2><p className={styles.muted}>질문자 채택 답변을 위에 표시하고, 나머지는 선택한 순서로 20개씩 표시합니다. 채택은 질문자의 선택이며 정확성 인증이 아닙니다. 채택 후에도 답변을 남길 수 있습니다.</p>
         <form className={styles.sort} action={`/qna/${question.question_id}`} method="get" aria-label="답변 정렬"><label>답변 정렬<select name="sort" defaultValue={data.sort}>{Object.entries(answerSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit">정렬 적용</button></form>
-        {data.accepted_answer && <AnswerCard answer={data.accepted_answer} accepted={data.accepted_answer} canAccept={access === "eligible" && question.is_mine} canEdit={access === "eligible"} token={data.acceptance_token} hasAccepted sort={data.sort} />}
-        {data.answers.map(answer => <AnswerCard key={answer.answer_id} answer={answer} canAccept={access === "eligible" && question.is_mine} canEdit={access === "eligible"} token={data.acceptance_token} hasAccepted={!!data.accepted_answer} sort={data.sort} />)}
+        {data.accepted_answer && <AnswerCard answer={data.accepted_answer} accepted={data.accepted_answer} currentness={mine[data.accepted_answer.answer_id]} canAccept={access === "eligible" && question.is_mine} canEdit={access === "eligible"} token={data.acceptance_token} hasAccepted sort={data.sort} />}
+        {data.answers.map(answer => <AnswerCard key={answer.answer_id} answer={answer} currentness={mine[answer.answer_id]} canAccept={access === "eligible" && question.is_mine} canEdit={access === "eligible"} token={data.acceptance_token} hasAccepted={!!data.accepted_answer} sort={data.sort} />)}
         {!question.answer_count && <p className={styles.empty}>아직 답변이 없습니다.</p>}<Pagination path={`/qna/${question.question_id}`} page={data.page} has_more={data.has_more} field="answers" filters={{ sort: data.sort }} />
       </section><section className={styles.panel}><h2>답변 남기기</h2><Eligibility access={access} next={`/qna/${question.question_id}`} />{limits && <AnswerForm questionId={question.question_id} bodyMax={limits.body_max} />}</section></>;
   } catch (error) {

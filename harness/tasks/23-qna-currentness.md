@@ -29,10 +29,10 @@
 
 - State: implementing
 - Branch: feat/23-qna-currentness
-- Last remote checkpoint SHA: 1e50842b377ff6c60018751139a89625304fd92e
+- Last remote checkpoint SHA: 1ba9239d5f27fa3486239218ff4fc5affdcf86c3
 - Last verified commit SHA: d8306ccb609614212acee66edbb424d240ebfd0a (baseline preflight and exact push/main CI only; no D-09 feature verification).
-- Last completed milestone: preflight/documentation checkpoint remotely confirmed; human explicitly approved B timestamp semantics and authorized SPEC/Issue/Task/Evidence/ExecPlan publication on the existing branch.
-- Next exact action: publish approved B policy, then implement independent revision-bound D-09 events/state/RPC and focused tests beginning at migration 033.
+- Last completed milestone: approved B policy published and read back; independent 033/034 events/state/RPC/aggregate/private-state/native UI implemented. Seven D-09 memory tests and ten actual provider groups passed, including 62-answer paging and both held edit/eligibility/withdrawal orders. Local canonical ledger forward/repeat moved 32→34; safe verify and both audits passed.
+- Next exact action: verify populated scratch rollback/restore-forward, production localhost HTTP and disposable Edge/mobile, then run adjacent live regressions and final scope/cleanup/exact-SHA CI checks.
 - Blockers: none
 - Checks still required: feature implementation and all AC-1–AC-9 executor checks; independent review is a separate NOT_RUN stage.
 

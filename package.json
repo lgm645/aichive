@@ -39,7 +39,11 @@
     "test:qna:helpfulness:migrations": "node --import tsx tests/qna/integration/helpfulness-migrations.ts",
     "test:qna:helpfulness:http": "node --import tsx tests/qna/integration/helpfulness-http.ts",
     "test:qna:helpfulness:browser": "node --import tsx tests/qna/integration/helpfulness-browser.ts",
-    "test:notices:local": "node --import tsx tests/notices/integration/local.ts"
+    "test:notices:local": "node --import tsx tests/notices/integration/local.ts",
+    "test:qna:currentness": "node --conditions=react-server --import tsx tests/qna/integration/currentness.ts",
+    "test:qna:currentness:migrations": "node --import tsx tests/qna/integration/currentness-migrations.ts",
+    "test:qna:currentness:http": "node --import tsx tests/qna/integration/currentness-http.ts",
+    "test:qna:currentness:browser": "node --import tsx tests/qna/integration/currentness-browser.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.2.17",

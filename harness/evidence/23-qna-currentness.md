@@ -56,3 +56,16 @@ observed: Human explicitly approved B and requested publication in all five auth
 evidence: https://github.com/lgm645/aichive/issues/23
 limitations: This resolves the earlier BLOCKED policy gate, not feature verification. Executor implementation/checks and independent review remain NOT_RUN.
 ```
+
+```yaml
+recorded_at: 2026-10-10T22:53:20+09:00
+subject_commit: 1ba9239d5f27fa3486239218ff4fc5affdcf86c3 plus scoped uncommitted SQL/service/DTO/native UI/test/runbook diff
+environment: Windows; Node 24.11.1/npm 11.6.2; safe pglite memory:// and removed DATABASE_URL; TEST_CONCURRENCY=2; separately guarded loopback Supabase CLI 2.120.0/PostgreSQL 17.11
+check: implementation milestone verification
+command: npm ci --no-audit --no-fund; focused currentness/helpfulness/read/revision tests; npm run typecheck; npm run check:harness; npm run verify; npm audit --json; npm audit --omit=dev --json; node --import tsx guarded local startup/apply helper; npm run test:qna:currentness
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: Locked install added 80 packages. Seven D-09 memory tests passed; complete safe verify passed types/harness/fixtures/full tests/build. Both fresh audits reported zero vulnerabilities. Dedicated local ledger forward/repeat advanced 32→34 without reset. Actual provider suite passed ten groups: RPC/server eligibility and privacy, replay/ABA/concurrent transitions, all three states and exact B date/fallback/zero semantics, D-11 independence, no-op/typo/type/evidence revisions, both held edit/revoke/restriction/withdrawal orders, first-answer lock, exact PNG/JPEG retention and global 0/1/20/21/41/62 paging/navigation. Synthetic fixtures cleaned.
+limitations: Initial focused run passed 24/25; new timestamp helper used reserved alias AT, corrected to selected_at before all seven D-09 tests and full verify passed. Provider helper subsequently tightened unexpected personal-state errors and authoritative comparison of all three counts; final rerun remains required. Scratch recovery, HTTP/Edge/mobile, adjacent live regressions, final scope/cleanup and exact code/final metadata CI remain pending. Independent review NOT_RUN.
+```

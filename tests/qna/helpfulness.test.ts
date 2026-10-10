@@ -159,7 +159,7 @@ test("Helpfulness services/forms deny forged, duplicate, missing, malformed and 
   const f = providerFixture(), calls: string[] = [];
   const answer = { answer_id: userB, question_id: userA, revision_id: userC, revision_number: 1, edited_at: null, answer_page: 1,
     body: "답변", answer_type: "opinion", source_description: null, experience_period: null, has_evidence: false, author: { nickname: "답변작성자", cohort: 26, withdrawn: false },
-    created_at: "2026-10-10Z", is_mine: false, helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null };
+    created_at: "2026-10-10Z", is_mine: false, currentness: { valid_count: 0, changed_count: 0, inaccurate_count: 0, valid_latest_at: null, changed_latest_at: null, inaccurate_latest_at: null, first_changed_report_at: null, last_changed_report_at: null }, helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null };
   let access = "eligible";
   const client = { ...f.client, rpc: async (name: string, args: Record<string, unknown>) => {
     calls.push(name); if (name === "my_qna_access") return { data: access, error: null };

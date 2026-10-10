@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { answerTypes, QnaError, pageSize, type Answer, type DetailPage, type Question, type QuestionPage, type QuestionSummary,
-  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision, type HelpfulnessCounts } from "./public";
+  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision, type HelpfulnessCounts, type CurrentnessSummary } from "./public";
 import type { PublicIdentity } from "../auth/public";
 import { answerSort, categoryValue, normalizedText, pageNumber, publicId } from "./validation";
 
@@ -49,7 +49,18 @@ export function answerDTO(value: unknown): Answer {
   if ((my_helpfulness !== null && !helpfulness_token) || (is_mine && (my_helpfulness !== null || helpfulness_token !== null))) throw new QnaError("unavailable");
   return { answer_id: publicId(a.answer_id), question_id: publicId(a.question_id), body: string(a.body), answer_type: type,
     source_description, experience_period, has_evidence, author: identity(a.author), created_at: date(a.created_at), is_mine,
-    ...revisionState(a), ...helpfulnessCounts(a), my_helpfulness, helpfulness_token };
+    ...revisionState(a), ...helpfulnessCounts(a), currentness: currentnessDTO(a.currentness), my_helpfulness, helpfulness_token };
+}
+export function currentnessDTO(value: unknown): CurrentnessSummary {
+  const r = row(value), nullableDate = (v: unknown) => v === null ? null : date(v);
+  const counts = { valid_count: integer(r.valid_count), changed_count: integer(r.changed_count), inaccurate_count: integer(r.inaccurate_count) };
+  const dates = { valid_latest_at: nullableDate(r.valid_latest_at), changed_latest_at: nullableDate(r.changed_latest_at), inaccurate_latest_at: nullableDate(r.inaccurate_latest_at),
+    first_changed_report_at: nullableDate(r.first_changed_report_at), last_changed_report_at: nullableDate(r.last_changed_report_at) };
+  for (const status of ["valid", "changed", "inaccurate"] as const) if ((counts[`${status}_count`] === 0) !== (dates[`${status}_latest_at`] === null)) throw new QnaError("unavailable");
+  if ((dates.first_changed_report_at === null) !== (dates.last_changed_report_at === null)
+    || (dates.first_changed_report_at && dates.last_changed_report_at && Date.parse(dates.first_changed_report_at) > Date.parse(dates.last_changed_report_at))
+    || (dates.changed_latest_at && (!dates.last_changed_report_at || Date.parse(dates.changed_latest_at) > Date.parse(dates.last_changed_report_at)))) throw new QnaError("unavailable");
+  return { ...counts, ...dates };
 }
 function helpfulnessCounts(value: Record<string, unknown>): HelpfulnessCounts {
   return { helpful_count: integer(value.helpful_count), not_helpful_count: integer(value.not_helpful_count) };
@@ -97,7 +108,7 @@ export async function answerRevision(client: QnaClient, id: unknown, questionId:
   const a = answerDTO({ ...r, created_at: revision_at, is_mine: false, edited_at: r.revision_number === 1 ? null : revision_at, my_helpfulness: null, helpfulness_token: null });
   if (a.answer_id !== p_answer_id || a.question_id !== publicId(questionId) || a.revision_id !== p_revision_id) throw new QnaError("not_found");
   return { answer_id: a.answer_id, question_id: a.question_id, revision_id: a.revision_id, revision_number: a.revision_number, revision_at, is_current,
-    body: a.body, answer_type: a.answer_type, source_description: a.source_description, experience_period: a.experience_period, has_evidence: a.has_evidence, author: a.author, ...helpfulnessCounts(r) };
+    body: a.body, answer_type: a.answer_type, source_description: a.source_description, experience_period: a.experience_period, has_evidence: a.has_evidence, author: a.author, ...helpfulnessCounts(r), currentness: a.currentness };
 }
 
 export async function answerDetail(client: QnaClient, id: unknown, questionId?: unknown, sort?: unknown): Promise<AnswerDetail> {
@@ -139,7 +150,7 @@ export async function answerHistory(client: QnaClient, id: unknown, questionId: 
     const state = snapshot(r, base.current_revision_id);
     const parsed = answerDTO({ ...r, created_at: base.created_at, is_mine: false, edited_at: state.revision_number === 1 ? null : state.revision_at, my_helpfulness: null, helpfulness_token: null });
     return { ...state, answer_id: parsed.answer_id, question_id: parsed.question_id, body: parsed.body, answer_type: parsed.answer_type,
-      source_description: parsed.source_description, experience_period: parsed.experience_period, has_evidence: parsed.has_evidence, ...helpfulnessCounts(r) };
+      source_description: parsed.source_description, experience_period: parsed.experience_period, has_evidence: parsed.has_evidence, ...helpfulnessCounts(r), currentness: parsed.currentness };
   });
   if (revisions.some(r => r.answer_id !== p_answer_id || r.question_id !== base.question_id)) throw new QnaError("unavailable");
   orderedHistory(revisions); return { ...base, answer_id: p_answer_id, revisions };

@@ -2,10 +2,13 @@ import Link from "next/link";
 import { answerTypes, type Answer, type AcceptedAnswer, type AnswerSort } from "../../qna/public";
 import { AuthorTime } from "./shared";
 import { HelpfulnessControls } from "./helpfulness-view";
+import { CurrentnessControls } from "./currentness-view";
+import type { MyCurrentness } from "../../qna/currentness";
 import styles from "./qna.module.css";
 
-export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAccepted, sort }: {
+export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAccepted, sort, currentness }: {
   answer: Answer; accepted?: AcceptedAnswer; canAccept: boolean; canEdit: boolean; token: string | null; hasAccepted: boolean; sort: AnswerSort;
+  currentness?: MyCurrentness;
 }) {
   const sortQuery = sort === "helpful" ? "?sort=helpful" : "";
   return <article className={styles.answer} id={`answer-${answer.answer_id}`} data-accepted={accepted ? "true" : undefined}>
@@ -17,6 +20,7 @@ export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAcc
     {answer.experience_period && <p className={styles.muted}>경험 시점: {answer.experience_period}</p>}{answer.source_description && <p className={styles.muted}>출처: {answer.source_description}</p>}
     <div className={styles.body}>{answer.body}</div>{answer.has_evidence && <img className={styles.image} src={`/qna/evidence/${answer.answer_id}`} alt="답변의 공식자료 근거 이미지" loading="lazy" />}
     <HelpfulnessControls answer={answer} canVote={canEdit} sort={sort} />
+    <CurrentnessControls answer={answer} mine={currentness} canVote={canEdit} sort={sort} />
     {answer.revision_number > 1 && <p className={styles.muted}>수정된 답변 · 버전 {answer.revision_number}의 평가입니다. <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>이전 버전 평가 확인</Link></p>}
     <div className={styles.actions}><Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>답변 수정 이력</Link>
       {canEdit && answer.is_mine && <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/edit`}>답변 수정</Link>}

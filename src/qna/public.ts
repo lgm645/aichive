@@ -8,6 +8,13 @@ export const answerSorts = { newest: "최신순", helpful: "도움돼요 많은 
 export type AnswerSort = keyof typeof answerSorts;
 export type Helpfulness = "helpful" | "not_helpful";
 export interface HelpfulnessCounts { helpful_count: number; not_helpful_count: number; }
+export const currentnessOptions = { valid: "현재도 유효해요", changed: "지금은 달라요", inaccurate: "내용이 부정확해요" } as const;
+export type Currentness = keyof typeof currentnessOptions;
+export interface CurrentnessSummary {
+  valid_count: number; changed_count: number; inaccurate_count: number;
+  valid_latest_at: string | null; changed_latest_at: string | null; inaccurate_latest_at: string | null;
+  first_changed_report_at: string | null; last_changed_report_at: string | null;
+}
 export const pageSize = 20;
 export interface RevisionState { revision_id: string; revision_number: number; edited_at: string | null; }
 export interface QuestionSummary extends RevisionState {
@@ -16,6 +23,7 @@ export interface QuestionSummary extends RevisionState {
 }
 export interface Question extends Omit<QuestionSummary, "excerpt"> { body: string; }
 export interface Answer extends RevisionState, HelpfulnessCounts {
+  currentness: CurrentnessSummary;
   answer_id: string; question_id: string; body: string; answer_type: AnswerType;
   source_description: string | null; experience_period: string | null; has_evidence: boolean;
   author: PublicIdentity; created_at: string; is_mine: boolean;
@@ -28,6 +36,7 @@ export interface DetailPage { question: Question; answers: Answer[]; accepted_an
 export interface RevisionSnapshot { revision_id: string; revision_number: number; revision_at: string; is_current: boolean; author: PublicIdentity; }
 export interface QuestionRevision extends RevisionSnapshot { question_id: string; title: string; body: string; category: Category; }
 export interface AnswerRevision extends RevisionSnapshot, HelpfulnessCounts {
+  currentness: CurrentnessSummary;
   answer_id: string; question_id: string; body: string; answer_type: AnswerType;
   source_description: string | null; experience_period: string | null; has_evidence: boolean;
 }
