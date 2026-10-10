@@ -1,0 +1,78 @@
+# Issue #25 execution plan
+
+The [Task contract](../../harness/tasks/25-qna-report-moderation.md) owns acceptance criteria, proposed policy and current checkpoint. [Evidence](../../harness/evidence/25-qna-report-moderation.md) owns observed results. This plan is a design/test sequence, not policy approval or implementation evidence.
+
+## Starting facts and policy dependency
+
+The assigned base is 7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. Local main, origin/main, actual remote main and GitHub main match; clean preflight, OPEN Issue #25, zero comments, no existing branch/PR and exact main push CI SUCCESS were observed. Node 24.11.1 and npm 11.6.2 match the pins. Historical migrations 001–034 and existing hash entries are immutable.
+
+The Issue's first milestone requires discovery and a precise policy proposal, publication to Task/Evidence/ExecPlan, then STOP when human approval is necessary. PG-1–PG-6 remain proposed. No source, SQL, fixture, dependency, workflow or Product Spec change is authorized by this milestone. Approval must be recorded before affected implementation; use this same Issue and assigned branch when resuming.
+
+## Complete current public access map
+
+SQL numbers refer to the existing files under [supabase/migrations](../../supabase/migrations). Every implementation/overload remains protected; use forward-only replacements or additive state after approval.
+
+| Surface | Service/HTTP composition | Authoritative SQL / required future boundary |
+| --- | --- | --- |
+| Question list, query/category search, excerpts and counts | [read.ts](../../src/qna/read.ts) listQuestions; /qna | 015 list_public_qna(text,text,integer,integer), prefix_query and question_json. Existing search covers question title/body, not answers. Exclude hidden questions before filtering/pagination; count only effective visible answers. |
+| Current question, regular/pinned answers, global helpful ordering | read.ts questionDetail; /qna/[id] | 031 get_public_qna(uuid,integer,integer,text), legacy three-argument wrapper, ranked_answers; 025 question_json and 034 answer_json. Apply visibility before row_number/page slicing and acceptance composition. |
+| Direct current answer and page navigation | read.ts answerDetail; detail action redirects, edit pages and answer anchor links | 031 get_public_qna_answer(uuid,text) plus one-argument wrapper; ranked_answers must match listing and pin exclusion. Hidden answers cannot resolve to content or expose scores. |
+| Question history | read.ts questionHistory; /qna/[id]/history | 026 get_qna_question_history(uuid,integer,integer); no past title/body/category/author snapshot bypass. |
+| Answer history and accepted historical revision | read.ts answerHistory/answerRevision; /qna/[id]/answers/[answerId]/history and /revisions/[revisionId] | 034 get_qna_answer_history(uuid,integer,integer), get_qna_answer_revision(uuid,uuid). Parent and child visibility applies to every revision, D-09/D-11 aggregate and accepted snapshot URL. |
+| Current evidence metadata and bytes | [evidence.ts](../../src/qna/evidence.ts) publicEvidence; /qna/evidence/[id] | 017 public_qna_evidence(uuid); private bucket download uses caller JWT, not service role. Both metadata and bytes must be denied. |
+| Historical evidence metadata and bytes | publicEvidence with revision; /qna/evidence/[id]?revision=UUID | 026 public_qna_revision_evidence(uuid,uuid); block any historical object even if no longer current. |
+| Direct Supabase Storage object URLs/downloads/list/signing access | SDK/raw Storage API independent of Next, including pre-issued signed URLs | 025 qna_evidence_is_public(text), called by 017 qna_evidence_public_read SELECT policy on storage.objects. Updating the Next route alone leaves a bypass. Attached visible object SELECT can also permit signed URL creation; verify signing and old tokens after hide, not only caller-JWT downloads. Private bucket/no-store alone is not proof of signed-URL revocation. |
+| Caller currentness selection/token | [currentness.ts](../../src/qna/currentness.ts) and currentness UI | 033 get_my_qna_currentness(uuid[]). Private personal state RPC must also deny hidden target/parent; helper summaries/JSON cannot leak hidden stats through another RPC. |
+| Ordinary private tables/helpers | Raw PostgREST/SQL attempts, unexpected overloads/schema calls | qna_private content/revisions/evidence and auth_private accounts/capabilities remain RLS/private with no ordinary direct table grants. Enumerate function EXECUTE grants, SECURITY DEFINER search paths and schema exposure; Q&A disclosure stays behind its explicit allowlisted public wrappers. Preserve deliberately granted Auth policy helpers such as active_account_id() and verification_upload_allowed(text); private helper schema location alone does not mean an uncallable function. |
+
+Existing DTOs in [public.ts](../../src/qna/public.ts) and read.ts require a full question/answer identity and type. They have no tombstone representation. Introduce explicit visibility DTO variants only after PG-4 approval; never fill required fields with hidden content or preserve an author snapshot merely for parser compatibility.
+
+The existing /qna/actions handler gates all input with requireWriter before parsing. PG-5 needs a separate owner-gated Q&A handler or carefully separated dispatch; it cannot reuse that blanket participation gate. Auth returnPath currently allows /qna, /qna/new and UUID detail paths, not future moderation/reconsideration paths. Use an existing allowed login destination unless a focused Auth return-path change is explicitly approved. Hidden moderator evidence also needs a separately authorized, adversarially verified Storage read design rather than silently relying on the ordinary public-download policy.
+
+[Q&A layout](../../src/app/qna/layout.tsx) is force-dynamic; [proxy](../../src/proxy.ts) already covers all /qna paths with private/no-store. [Evidence route](../../src/app/qna/evidence/[id]/route.ts) adds no-store, nosniff, no-referrer and sandbox CSP; actions use no-store and same-origin validation. Keep new moderation/reconsideration URLs within /qna so existing cache coverage applies. Verify actual GET/POST headers, server navigation, error payloads and raw Storage behavior; do not assume a layout or header proves RPC safety.
+
+## Write, identity and lifecycle map
+
+| Operation | Latest SQL / feature interface | Required post-approval verification |
+| --- | --- | --- |
+| Create question / writer eligibility | 016 create_qna_question; 014 auth_private.qna_writer_identity; [write.ts](../../src/qna/write.ts) | Keep confirmed identity, stable account, verification, restriction and profile rules unchanged; forged actor metadata never authorizes. |
+| First-answer lock and question edit/delete | 032 edit_qna_question; 027 delete_qna_question; [revisions.ts](../../src/qna/revisions.ts) | Check effective visibility after locks. Preserve first_answer_at even when every answer is hidden; no regained edit/delete permission. |
+| Upload slot / first answer / answer edit | 017 begin_qna_evidence/create_qna_answer; 026 edit_qna_answer | Parent/answer visibility must serialize with hide; check after acquiring locks. Preserve evidence decoding and upload compensation. |
+| Unpublished evidence compensation | 026 abandon_qna_evidence; existing evidenceStorage adapter | Keep safe abandonment after revoke/withdrawal/hide; no expansion of privileged upload/delete authority or removal of attached historical media. |
+| Question-author acceptance | 028 set_qna_acceptance | Preserve private event/state and accepted revision; deny writes while effective hidden, suppress active public pin, restore retained selection. |
+| Revision helpfulness | 030 set_qna_helpfulness | Preserve events/state/counts and withdrawal semantics; deny new hidden-target votes, keep global visible-answer ranking and navigation consistent. |
+| Revision currentness | 033 set_qna_currentness | Preserve policy B active/historical dates and votes; deny hidden-target writes/reads; no automated moderation from counts. |
+| Confirmed active account | [account.ts](../../src/auth/account.ts) requireAccount; ensure_my_account | auth.getUser plus confirmed/active lifecycle is authoritative; stale withdrawn JWT is insufficient. |
+| Participation axes | [community.ts](../../src/auth/community.ts) communityAccess/my_qna_access; 014 qna_writer_identity | No verification cancellation as behavioral sanction, no implicit moderator grant. Reporter and recovery gates are distinct. |
+| Capability/audit examples | 008 verification_reviewer_id; auth_private.account_capabilities and operational_restrictions; 022 notice_private.source_audit | Reuse proven identity/lock patterns, not another feature's permission or private audit. Own Q&A audit must be immutable; no raw proof/email/private profile access. |
+
+## Proposed implementation approach after approval
+
+Use a feature-owned private report/case/moderation/action/reconsideration model with additive 035+ migrations. Resolve report user identity from a visible content context in SQL. Derive actor from confirmed active Auth, never request actor UUID. Use separate expected-state/event tokens for case adjudication and visibility actions; unique unresolved reporter/target boundaries and atomic quota claims protect concurrent retries without turning counts into sanctions. Preserve restrictive stable identity/FKs for withdrawal.
+
+Keep visibility state separate from content revision capture. Effective child visibility requires both its own visible state and a visible parent. Restore does not change content, revision, acceptance, vote or historical state, and cannot override an independently hidden child. Separate moderator-only content/history/media retrieval from ordinary public paths; owner status/reconsideration access must not implicitly grant hidden-body access. New ordinary APIs use caller JWTs; do not broaden the existing privileged storage adapter.
+
+Lock order needs actual design/testing before migration: established Auth identity locks, parent question, target answer, then report/moderation state in a consistent order. Existing parent FOR KEY SHARE does not conflict with a normal non-key visibility update. A hide/restore must take a conflicting parent FOR UPDATE (or an explicitly revised compatible writer lock), and writers must recheck effective visibility after waiting. Investigate capability-row revoke locking as well; a pre-lock check alone cannot make revocation races safe. Avoid cross-order deadlocks between moderator, reporter/author withdrawal and content/vote/acceptance writes.
+
+Reads starting after a completed hide must deny all protected surfaces. Use actual held-transaction tests for reads/writes overlapping hide/restore and document where request authorization linearizes. No-store prevents future response reuse; previously delivered/copied bytes cannot be recalled. Do not claim stronger post-delivery erasure or CDN guarantees from a unit test.
+
+Pre-issued Storage URLs are a concrete implementation uncertainty, not resolved policy or observed safe behavior. The installed storage-js source documents SELECT as the permission for createSignedUrl/createSignedUrls; current SELECT is granted for attached visible evidence. Existing provider/revision tests test signing pending slots only. Add an isolated visible-object signing test, preserve its URL, hide, then request those bytes again through old signed URLs, caller-JWT Storage and Next current/historical URLs. Confirm whether tokens/cache bypass current RLS and what revocation mechanism is actually available. If complete closure requires a privileged read path, object relocation, Storage configuration or platform/infrastructure changes outside this contract, prepare that exact technical proposal and STOP for scope/architecture approval; do not silently broaden service-role use or publish a partial hide.
+
+## Ordered milestones and exact next work
+
+1. Publish read-only discovery and PG-1–PG-6 proposals in three scoped records; validate Harness/fixtures/diff/scope, commit/push, confirm actual remote SHA and exact documentation CI. STOP for human decision. This is the current milestone.
+2. Record the user's exact approved/amended policy in Task/Evidence/ExecPlan and appropriate canonical SPEC clarification without changing existing decision meanings. Reconfirm actual base/branch/status/Issue and remote checkpoint. Stop again if a necessary Auth/platform/proxy/other-module change exceeds allowed scope.
+3. Implement additive private model, capability/actor/lock checks, immutable action state, reporter duplicate/quota logic and complete read/storage/write closure together. Cover every RPC overload; no intermediate claim of safe partial hiding. Focused memory/negative DTO/SQL tests, protected hashes, harness/types and checkpoint.
+4. Compose accessible report/private queue/owner reconsideration/tombstone pages and safe native actions. Add guarded provider/HTTP/Edge/concurrency/recovery suites; extend only owned synthetic fixture cleanup for new immutable FKs. Checkpoint a meaningful integrated milestone.
+5. Run all required safe pinned install/audits/full tests/types/build/Harness/fixtures, protected-byte/secret/scope checks and isolated provider/recovery/production HTTP/Edge/mobile regression gates sequentially where fixtures share the stack. Verify 0/1/20/21/41/62 paging, pin/global helpful order, all old/current image bytes and every prohibited principal/path.
+6. Commit/push tested code, confirm exact remote SHA and code CI SUCCESS, then record results in a separate documentation commit and confirm its own final HEAD CI SUCCESS. Recheck clean tree, OPEN Issue and no PR. STOP at ready-for-review only when executor gates are fulfilled; independent review remains a separate session/request.
+
+## Verification design and recovery
+
+[tests/auth/database-fixture.ts](../../tests/auth/database-fixture.ts) applies sorted migrations only in PGlite memory. [scripts/test.mjs](../../scripts/test.mjs) recursively discovers *.test.ts. Existing [Q&A integration fixture](../../tests/qna/integration/fixture.ts) guards loopback synthetic accounts/content; extend cleanup to distinguish fixture-owned reports/actions/reconsiderations before transactional immutable-trigger cleanup. Never reset the repository stack or delete non-fixture records.
+
+Use currentness provider/HTTP/browser/migration suites as mechanics references, not proofs of moderation. Actual tests must exercise two concurrent reporters, replay/flood, two moderators, edit/withdrawal/capability-revoke races, first answer vs hide, vote/acceptance vs hide, read/history/media vs hide/restore and ABA tokens. Enumerate anon/authenticated/owner/unverified/revoked/restricted/withdrawn/wrong-capability callers and direct raw SQL/RPC/Storage bypass attempts. Distinct identity sessions and 390px/320px Edge screenshots must contain only synthetic data.
+
+Migration recovery uses independently named owned scratch databases with meaningful populated Auth/Verification/Notices/Q&A/revision/acceptance/helpfulness/currentness fixtures. Test 034→035+ transition, injected transactional failure/rollback, ledger retry/repeat and pre/post-feature pg_dump/pg_restore-forward. Forward visibility changes preserve substantive historical state; no destructive down/reset. Preserve existing DBs/backups, stop only owned local processes, and never run actual collection or access production/notice_all.
+
+No implementation checks or migrations have been run for Issue #25. All unresolved decisions remain in the Task; this plan's implementation details are conditional technical proposals and do not grant policy approval.
