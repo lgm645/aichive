@@ -330,3 +330,17 @@ acceptance_criteria: [AC-10]
 observed: Harness13 contracts/local links and52 fixtures pass; exact scope is SPEC/Task/Evidence/ExecPlan, QNA_EVIDENCE_VAULT planning document and retirement probe. Protected001–034 and existing hash entries, all feature source, dependencies/lockfile/runtime/workflows are unchanged. No whitespace or scoped secret finding; all historical records retained.
 limitations: Current commit/push/actual remote/exact-CI confirmation follows this record; its own resulting SHA is not fabricated. AC-5 remains BLOCKED on actual Edge-cache failure and this is not ready-for-review.
 ```
+
+```yaml
+recorded_at: 2026-10-11T04:31:00+09:00
+subject_commit: 4bcb5868c6d96abf69950e6830c2d4f621587567
+environment: published assigned branch; GitHub Actions Ubuntu safe memory environment; no PR/production secrets/DB services/scraping
+check: actual cache-probe code checkpoint and exact CI
+command: scoped six-path commit/push; git rev-parse HEAD; git ls-remote origin refs/heads/feat/25-qna-report-moderation; clean status; workflow_dispatch existing ci.yml after matching GitHub branch SHA; query exact head run and job/steps
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Local/actual remote SHA equals subject; worktree clean. Manually dispatched Harness quality run38079835729 completed SUCCESS on this exact SHA, including pinned npm ci, Harness, typecheck, full tests and production build. No PR was created to trigger CI. GitHub Issue25 remains OPEN and records unchanged conditional authorization and actual immediate-cache STOP.
+evidence: https://github.com/lgm645/aichive/actions/runs/38079835729
+limitations: This CI deliberately does not run actual provider/Edge probe; local probe independently failed the mandatory cache gate. Probe code SHA is not completed feature code. This following evidence/checkpoint-only snapshot must receive its own confirmed remote HEAD/exact CI after publication; no self-referential SHA is invented. AC-5 BLOCKED, remaining feature gates NOT_RUN and review readiness unestablished.
+```
