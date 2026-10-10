@@ -62,28 +62,30 @@ async function run() {
     stage = "global sorting/navigation";
     await sql`insert into qna_private.answers(question_id,author_account_id,author_nickname,author_cohort,body,answer_type)
       select ${qid},${userB.account_id},${userB.nickname},26,'정렬 답변 '||i,'opinion' from generate_series(1,60)i`;
-    await c.navigate(`${url}?sort=helpful&answers=2`); await c.vote(self, "helpful");
+    await c.navigate(`${url}?sort=helpful&answers=4`); await rate(c,self,"changed");
+    assert.equal(await c.evaluate("location.search.includes('answers=4') && location.search.includes('sort=helpful')"),true);
+    assert.equal((await details(self)).helpful_count,0); await c.vote(self,"helpful");
     assert.equal(await c.evaluate(`new URLSearchParams(location.search).get('sort')==='helpful' && new URLSearchParams(location.search).get('answers')==='1' && document.querySelectorAll('article[id^=answer-]')[1].id==='answer-${self}'`), true);
-    await c.vote(self, ""); assert.equal(await c.evaluate(`location.search.includes('answers=2') && location.search.includes('sort=helpful') && !!document.getElementById('answer-${self}')`), true);
+    await c.vote(self, ""); assert.equal(await c.evaluate(`location.search.includes('answers=4') && location.search.includes('sort=helpful') && !!document.getElementById('answer-${self}')`), true);
     await c.click(`#answer-${self} a[href$='/history?sort=helpful']`); await c.click(`a[href*='#answer-${self}']`);
-    assert.equal(await c.evaluate(`location.search.includes('answers=2') && location.search.includes('sort=helpful') && !!document.getElementById('answer-${self}')`), true);
+    assert.equal(await c.evaluate(`location.search.includes('answers=4') && location.search.includes('sort=helpful') && !!document.getElementById('answer-${self}')`), true);
     await c.submitSelector('form[aria-label="답변 정렬"]', { sort: "newest" }); assert.equal(await c.evaluate("location.search.includes('sort=newest') && !location.search.includes('answers=')"), true);
     const ids: string[][] = [];
     for (const page of [1, 2, 3, 4]) { await guest.navigate(`${url}?sort=helpful&answers=${page}`); ids.push(await guest.evaluate("[...document.querySelectorAll('article[id^=answer-]')].map(a=>a.id)")); }
     assert.deepEqual(ids.map(page => page.length), [21, 21, 21, 2]); assert.ok(ids.every(page => page[0] === `answer-${aid}`)); assert.equal(new Set(ids.flatMap(page => page.slice(1))).size, 61);
-    pass("native helpful sort across all 62 answers, pin fixed, 20-row pages without duplicates; vote/cancel redirects 2↔1, history keeps sort, switching sort resets page");
+    pass("native helpful sort across all 62 answers, pin fixed, 20-row pages without duplicates; vote/cancel redirects 4↔1, history keeps sort, switching sort resets page");
 
 
     stage = "390/320 mobile and privacy";
     for (const width of [390, 320]) {
       for (const [ctx, kind] of [[a, "member"], [guest, "guest"]] as const) {
-        await ctx.viewport(width); await ctx.navigate(`${url}?sort=valid`);
+        await ctx.viewport(width); await ctx.navigate(`${url}?sort=helpful`);
         assert.equal(await ctx.evaluate("document.documentElement.scrollWidth<=innerWidth"), true);
         assert.equal(await ctx.evaluate("[...document.querySelectorAll('article button')].every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.width<=innerWidth&&r.height>=40&&!!b.textContent.trim();})"), true);
         await ctx.evaluate(`document.querySelector('#answer-${aid} section[aria-label="정보 현재성·정확성 평가"]').scrollIntoView({block:'start'})`); await ctx.screenshot(kind, width);
       }
       await rate(a, aid, "changed"); await rate(a, aid, ""); assert.equal((await details(aid)).currentness.valid_count, 1);
-      await guest.navigate(`${url}/answers/${aid}/history?sort=valid`); assert.equal(await guest.evaluate("document.documentElement.scrollWidth<=innerWidth"), true); await guest.screenshot("history", width);
+      await guest.navigate(`${url}/answers/${aid}/history?sort=helpful`); assert.equal(await guest.evaluate("document.documentElement.scrollWidth<=innerWidth"), true); await guest.screenshot("history", width);
     }
     await guest.navigate(url);
     for (const user of f.users) for (const value of [user.id, user.account_id, user.email]) assert.equal(await guest.evaluate(`document.documentElement.innerHTML.includes(${JSON.stringify(value)})`), false);

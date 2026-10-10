@@ -40,7 +40,12 @@ async function run() {
     const self = await createAnswer(a.client, { question_id: qid, body: "질문자 자기 답변", answer_type: "opinion" });
     const initial = await detail(anon, aid), selfInitial = await detail(anon, self);
     stage = "eligibility/privacy";
-    for (const client of [anon, u.client, b.client]) assert.ok((await request(aid, initial.revision_id, "valid", null, client)).error);
+    await sql`insert into auth_private.account_capabilities(account_id,capability) values(${u.account_id},'verification_reviewer')`;
+    assert.equal((await u.client.rpc("has_verification_reviewer")).data, true);
+    for (const client of [anon, u.client, b.client, f.admin]) assert.ok((await request(aid, initial.revision_id, "valid", null, client)).error);
+    const definitions = await sql`select p.prosecdef,p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname='public' and p.proname in ('set_qna_currentness','get_my_qna_currentness')`;
+    assert.equal(definitions.length, 2); assert.ok(definitions.every(p => p.prosecdef && p.proconfig.includes('search_path=""')));
     assert.equal((await request(self, selfInitial.revision_id, "valid")).error?.code, "42501");
     for (const key of ["p_actor_account_id", "p_auth_user_id", "p_member", "p_question_id"]) assert.ok((await a.client.rpc("set_qna_currentness", {
       p_answer_id: aid, p_expected_revision_id: initial.revision_id, p_value: "valid", p_expected_token: null, [key]: c.account_id })).error);
@@ -85,6 +90,40 @@ async function run() {
     assert.doesNotMatch(safe, /actor_account_id|auth_user_id|previous_event_id|occurred_at/);
     for (const action of ["update qna_private.currentness_events set occurred_at=now() where answer_id=$1", "delete from qna_private.currentness_events where answer_id=$1"]) await assert.rejects(sql.unsafe(action, [aid]), e => (e as { code?: string }).code === "42501");
     pass("independent concurrent identical/rival/cancel requests, replay/ABA, one state per actor, separate authoritative counts and own-selection-only public DTOs");
+
+    stage = "simultaneous distinct choices";
+    await clearRate();
+    const raceAnswer = await createAnswer(b.client, { question_id: qid, body: "동시 선택 답변", answer_type: "opinion" });
+    const raceRevision = (await answerDetail(anon, raceAnswer)).revision_id;
+    const distinct = await Promise.all([request(raceAnswer, raceRevision, "valid"), request(raceAnswer, raceRevision, "changed")]);
+    assert.equal(distinct.filter(r => !r.error).length, 1); assert.equal(distinct.filter(r => r.error?.code === "40001").length, 1);
+    const one = await stats(raceAnswer); assert.equal(one.currentness.valid_count + one.currentness.changed_count + one.currentness.inaccurate_count, 1);
+    const raceMine = (await myCurrentness(a.client, [raceAnswer]))[raceAnswer];
+    const none = (await request(raceAnswer, raceRevision, null, raceMine.token)).data as string;
+    const separate = await Promise.all([request(raceAnswer, raceRevision, "valid", none), request(raceAnswer, raceRevision, "inaccurate", null, c.client)]);
+    assert.ok(separate.every(r => !r.error));
+    assert.deepEqual((({ valid_count, changed_count, inaccurate_count }) => [valid_count, changed_count, inaccurate_count])((await stats(raceAnswer)).currentness), [1, 0, 1]);
+    const heldAnswer = await createAnswer(b.client, { question_id: qid, body: "잠금 동시 선택 답변", answer_type: "opinion" });
+    const heldRevision = (await answerDetail(anon, heldAnswer)).revision_id, heldReady = latch(), heldRelease = latch();
+    let heldToken: string;
+    const held = sql.begin(async tx => {
+      await tx.unsafe("set local role authenticated"); await tx`select set_config('request.jwt.claim.sub',${a.id},true)`;
+      heldToken = (await tx`select public.set_qna_currentness(${heldAnswer},${heldRevision},'valid',null) token`)[0].token;
+      heldReady.release(); await heldRelease.promise;
+    });
+    await heldReady.promise;
+    const duplicate = request(heldAnswer, heldRevision, "valid").then(r => r), competitor = request(heldAnswer, heldRevision, "changed").then(r => r);
+    try {
+      let blocked = false;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        blocked = (await sql`select exists(select 1 from pg_stat_activity where wait_event_type='Lock' and query like '%set_qna_currentness%' and pid<>pg_backend_pid()) blocked`)[0].blocked;
+        if (blocked) break; await delay(50);
+      }
+      assert.equal(blocked, true, "Actual PostgreSQL lock wait required");
+    } finally { heldRelease.release(); }
+    await held; assert.equal((await duplicate).data, heldToken!); assert.equal((await competitor).error?.code, "40001");
+    assert.equal((await stats(heldAnswer)).currentness.valid_count, 1);
+    pass("simultaneous distinct choices serialize one actor, distinct actors both retain selections; held identical replay/different choice proves actual PostgreSQL Lock wait and no duplicate state");
 
     stage = "approved B and independence";
     await clearRate(); const dates = await createAnswer(b.client, { question_id: qid, body: "제보 시각 답변", answer_type: "opinion" });

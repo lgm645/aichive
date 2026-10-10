@@ -78,7 +78,7 @@ async function run() {
     assert.equal(message(await cb.request("/qna/actions", form({ ...noOp, body: "도움 평가 답변." }))), "answer_updated");
     const edited = await details(aid); assert.notEqual(edited.revision_id, initial.revision_id); assert.deepEqual([edited.currentness.valid_count, edited.currentness.changed_count, edited.my_currentness], [0, 0, null]);
     assert.equal(message(await ca.request("/qna/actions", payload)), "conflict");
-    const history = load(await (await guest.request(`/qna/${qid}/answers/${aid}/history?sort=valid`)).text());
+    const history = load(await (await guest.request(`/qna/${qid}/answers/${aid}/history?sort=helpful`)).text());
     assert.ok(history('article').eq(1).text().includes("현재도 유효해요 2")); assert.equal(history('[value="set_currentness"]').length, 0);
     const snapshot = load(await (await guest.request(`/qna/${qid}/answers/${aid}/revisions/${initial.revision_id}`)).text()); assert.ok(snapshot('article').text().includes("현재도 유효해요 2"));
     const currentHtml = load(await (await guest.request(`/qna/${qid}`)).text()); assert.ok(currentHtml(`#answer-${aid}`).text().includes("이전 버전 평가 확인") && currentHtml(`#answer-${aid}`).text().includes("채택 이후 내용이 변경"));
@@ -89,7 +89,10 @@ async function run() {
     await sql`insert into qna_private.answers(question_id,author_account_id,author_nickname,author_cohort,body,answer_type)
       select ${qid},${b.account_id},${b.nickname},26,'정렬 답변 '||i,'opinion' from generate_series(1,60)i`;
     const late = (await sql`select answer_id,revision_id from qna_private.answers where answer_id=${self}`)[0];
-    assert.equal((await details(self, c.client, "helpful")).answer_page, 2);
+    assert.equal((await details(self, c.client, "helpful")).answer_page, 4);
+    const beforeLift=await cc.request("/qna/actions",action(qid,self,late.revision_id,"changed",null,"helpful"));
+    assert.equal(message(beforeLift),"currentness_updated"); assert.equal(new URL(beforeLift.headers.get("location")!).searchParams.get("answers"),"4");
+    assert.equal((await details(self,c.client,"helpful")).helpful_count,0);
     const lifted = await cc.request("/qna/actions", helpAction(qid, self, late.revision_id, "helpful", null, "helpful")), liftedUrl = new URL(lifted.headers.get("location")!);
     assert.equal(liftedUrl.searchParams.get("sort"), "helpful"); assert.equal(liftedUrl.searchParams.get("answers"), "1"); assert.equal(liftedUrl.hash, `#answer-${self}`);
     const firstPage = load(await (await guest.request(liftedUrl.pathname + liftedUrl.search)).text());
@@ -100,12 +103,12 @@ async function run() {
     assert.ok(pages[0]('nav[aria-label="페이지 이동"] a').attr('href')?.includes("sort=helpful"));
     const token = (await details(self, c.client)).helpfulness_token;
     const unlifted = await cc.request("/qna/actions", helpAction(qid, self, late.revision_id, "", token, "helpful")), unliftedUrl = new URL(unlifted.headers.get("location")!);
-    assert.equal(unliftedUrl.searchParams.get("answers"), "2"); assert.equal(unliftedUrl.searchParams.get("sort"), "helpful");
+    assert.equal(unliftedUrl.searchParams.get("answers"), "4"); assert.equal(unliftedUrl.searchParams.get("sort"), "helpful");
     assert.equal(load(await (await guest.request(unliftedUrl.pathname + unliftedUrl.search)).text())(`#answer-${self}`).length, 1);
     const link = load(await (await guest.request(`/qna/${qid}/answers/${self}/history?sort=helpful`)).text())('a').filter((_i, el) => load(el).text() === "현재 답변 보기").attr('href');
-    assert.ok(link?.includes("answers=2") && link.includes("sort=helpful"));
+    assert.ok(link?.includes("answers=4") && link.includes("sort=helpful"));
     assert.equal((await guest.request(`/qna/${qid}?sort=forged`)).status, 404);
-    pass("62 answers, global helpful ordering before pages, fixed pin, native post-vote page 2↔1 navigation, sort-aware history/pagination and invalid-sort 404");
+    pass("62 answers, global helpful ordering before pages, fixed pin, native post-vote page 4↔1 navigation, sort-aware history/pagination and invalid-sort 404");
 
 
     for (const state of ["unverified", "revoked"]) {

@@ -69,3 +69,29 @@ acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
 observed: Locked install added 80 packages. Seven D-09 memory tests passed; complete safe verify passed types/harness/fixtures/full tests/build. Both fresh audits reported zero vulnerabilities. Dedicated local ledger forward/repeat advanced 32→34 without reset. Actual provider suite passed ten groups: RPC/server eligibility and privacy, replay/ABA/concurrent transitions, all three states and exact B date/fallback/zero semantics, D-11 independence, no-op/typo/type/evidence revisions, both held edit/revoke/restriction/withdrawal orders, first-answer lock, exact PNG/JPEG retention and global 0/1/20/21/41/62 paging/navigation. Synthetic fixtures cleaned.
 limitations: Initial focused run passed 24/25; new timestamp helper used reserved alias AT, corrected to selected_at before all seven D-09 tests and full verify passed. Provider helper subsequently tightened unexpected personal-state errors and authoritative comparison of all three counts; final rerun remains required. Scratch recovery, HTTP/Edge/mobile, adjacent live regressions, final scope/cleanup and exact code/final metadata CI remain pending. Independent review NOT_RUN.
 ```
+
+```yaml
+recorded_at: 2026-10-10T23:04:18+09:00
+subject_commit: 13edf96e82de6ba1572c2b3662c2ac82587d1e52 plus integration-runner fixes; application and canonical SQL unchanged
+environment: guarded loopback Supabase/PostgreSQL; production localhost:3100; installed disposable Edge 155.0.4283.45; pinned Node/npm
+check: stricter runner failures and repairs
+command: npm run test:qna:currentness:migrations; npm run test:qna:currentness:http; npm run test:qna:currentness:browser; npm run test:qna:currentness
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-3, AC-8, AC-9]
+observed: Initial new runners incorrectly supplied D-09 value valid as legacy sort; application rejected it as invalid. Corrected to helpful. HTTP/Edge then retained the old 41-answer page-2 assumption when 62 answers place the oldest regular answer on page 4; corrected to page 4 and added D-09 unchanged-sort assertions. The stricter Lock observation initially saw no wait because SDK builders had not been awaited/dispatched; explicit then starts both actual requests before observation.
+limitations: These were fixture/input/assertion failures, not accepted feature behavior. Subsequent complete successful reruns are recorded below. Scratch and generated fixtures/profile cleanup ran on failure too; no user DB reset.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:04:18+09:00
+subject_commit: 13edf96e82de6ba1572c2b3662c2ac82587d1e52 plus four focused integration-runner fixes and Task/Evidence updates
+environment: guarded loopback Supabase/PostgreSQL; production localhost:3100; disposable Edge 155.0.4283.45; pinned Node/npm
+check: complete D-09 actual verification and visual inspection
+command: npm run test:qna:currentness (final stricter run); npm run test:qna:currentness:migrations; npm run test:qna:currentness:http; npm run test:qna:currentness:browser; npm run typecheck; npm run check:harness -- --fixtures; node scoped boundary/hash checker; inspect six issue23 screenshots
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: Actual provider eleven groups passed, including all three authoritative counts, same/different selections/actors, observed pg_stat_activity Lock wait for held identical replay/rival choice, reviewer capability and service-role denial, current-only mutation and both edit/eligibility/withdrawal orders. Both 033/034 populated failure rollback/canonical retry/ledger repeat preserved 26 prior table snapshots and RPC definitions; pre/post-feature pg_dump/restore-forward preserved full D-09 events/state, B dates, D-11 and accepted original revision/evidence. HTTP five and Edge six groups passed exact options, native keyboard/pressed-state/stale feedback, B zero-date/report history, current/historical revisions and 62-answer pin/global D-11 sort/direct navigation including D-09 staying on page 4. Six mobile member/guest/history screenshots inspected with no clipping/overflow; readable current counts and separate preserved reports. Typecheck/harness and all 52 fixtures passed. Full 31-file range stayed within allowed scope; all 001–032 Git blobs/hash entries identical to assigned base and all 34 canonical hashes match; no secret-pattern/whitespace findings or dependency/runtime/CI/Auth/Verification/Notice implementation changes.
+limitations: Adjacent regressions still running; final exact-code safe verification/cleanup/CI and final metadata-head CI remain pending. Live evidence is Windows/Edge/loopback; Linux CI is separate. Independent review NOT_RUN.
+```

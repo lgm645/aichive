@@ -29,10 +29,10 @@
 
 - State: implementing
 - Branch: feat/23-qna-currentness
-- Last remote checkpoint SHA: 1ba9239d5f27fa3486239218ff4fc5affdcf86c3
+- Last remote checkpoint SHA: 13edf96e82de6ba1572c2b3662c2ac82587d1e52
 - Last verified commit SHA: d8306ccb609614212acee66edbb424d240ebfd0a (baseline preflight and exact push/main CI only; no D-09 feature verification).
-- Last completed milestone: approved B policy published and read back; independent 033/034 events/state/RPC/aggregate/private-state/native UI implemented. Seven D-09 memory tests and ten actual provider groups passed, including 62-answer paging and both held edit/eligibility/withdrawal orders. Local canonical ledger forward/repeat moved 32→34; safe verify and both audits passed.
-- Next exact action: verify populated scratch rollback/restore-forward, production localhost HTTP and disposable Edge/mobile, then run adjacent live regressions and final scope/cleanup/exact-SHA CI checks.
+- Last completed milestone: complete D-09 provider eleven groups, scratch rollback/retry/repeat/pre/post-feature restore-forward, production HTTP five groups and Edge six groups passed. Six 390px/320px screenshots inspected; B zero-status dates and historical report separation readable. Actual Lock wait, same/different actors, reviewer/service-role denial, protected 001–032 Git blobs/hashes and scoped secret checks passed. All 147 memory tests/types/build/audits previously passed on the same application tree.
+- Next exact action: finish the 22 sequential adjacent live regression suites, run final exact-code safe verification after stopping the owned app, confirm code CI, clean/retain local fixtures/backups, then publish ready-for-review metadata and verify its exact-head CI.
 - Blockers: none
 - Checks still required: feature implementation and all AC-1–AC-9 executor checks; independent review is a separate NOT_RUN stage.
 

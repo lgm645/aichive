@@ -95,7 +95,7 @@ async function run() {
     const historyDB = postgres(urlFor(names[2]), { max: 2 }); connections.push(historyDB); archive("pg_restore", names[2], postBackup); migrate(names[2]);
     assert.deepEqual(await snapshot(historyDB, allTables), postFeature);
     assert.equal((await historyDB`select public.get_qna_answer_revision(${aid},${oldRevision}) value`)[0].value.currentness.valid_count, 1);
-    assert.equal((await historyDB`select public.get_public_qna_answer(${aid},'valid') value`)[0].value.currentness.changed_count, 1);
+    assert.equal((await historyDB`select public.get_public_qna_answer(${aid},'helpful') value`)[0].value.currentness.changed_count, 1);
     const oldSummary = (await historyDB`select public.get_qna_answer_revision(${aid},${oldRevision}) value`)[0].value.currentness;
     assert.equal(oldSummary.changed_count,0); assert.equal(oldSummary.changed_latest_at,null); assert.ok(oldSummary.first_changed_report_at && oldSummary.last_changed_report_at);
     assert.equal((await historyDB`select public.get_qna_answer_revision(${aid},${oldRevision}) value`)[0].value.helpful_count,1);
