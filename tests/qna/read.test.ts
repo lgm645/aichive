@@ -46,7 +46,8 @@ test("Service DTO boundary strips extra identity data and refuses malformed prov
   assert.doesNotMatch(JSON.stringify(summaryDTO(summary)), /private|email|account_id|auth_user_id/);
   assert.throws(() => summaryDTO({ ...summary, answer_count: -1 }));
   const answer = { ...state, answer_id: id, question_id: id, body: "<script>inert</script>", answer_type: "experience", experience_period: "2026-2학기", source_description: null,
-    has_evidence: false, author: summary.author, created_at: summary.created_at, is_mine: false, account_id: "private" };
+    has_evidence: false, author: summary.author, created_at: summary.created_at, is_mine: false, account_id: "private",
+    helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null };
   assert.equal(answerDTO(answer).body, answer.body);
   assert.throws(() => answerDTO({ ...answer, answer_type: "official" }));
   const calls: unknown[] = [];

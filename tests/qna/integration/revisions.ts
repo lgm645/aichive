@@ -26,16 +26,17 @@ async function run() {
     assert.equal(await editQuestion(a.client, { question_id: qid, expected_revision_id: edited, title: "수정 제목", body: "수정 본문", category: "academic" }), edited);
     assert.equal((await questionHistory(anon, qid)).revisions.length, 2);
     await createAnswer(b.client, { question_id: qid, body: "공동 답변", answer_type: "opinion" });
-    assert.equal((await a.client.rpc("edit_qna_question", { ...args, p_expected_revision_id: edited })).error?.code, "P1701");
+    assert.equal((await a.client.rpc("edit_qna_question", { ...args, p_expected_revision_id: edited })).error?.code, "P2101");
     assert.equal((await a.client.rpc("delete_qna_question", { p_question_id: qid, p_expected_revision_id: edited })).error?.code, "P1702");
     await clearRate();
-    await editQuestion(a.client, { question_id: qid, expected_revision_id: edited, title: "2027-1학기 수정 질문", body: "답변 맥락 유지 보완", category: "academic", preserve_topic: true });
-    pass("actual author/guest/unverified/cross-author and forged-owner denials, no-op/stale versions, answered-question mandatory direct RPC attestation and delete prohibition");
+    await assert.rejects(editQuestion(a.client, { question_id: qid, expected_revision_id: edited, title: "2027-1학기 수정 질문", body: "답변 맥락 유지 보완", category: "academic", preserve_topic: true }), /question_locked/);
+    assert.equal((await a.client.rpc("edit_qna_question", { ...args, p_expected_revision_id: edited, p_preserve_topic: true })).error?.code, "P2101");
+    pass("actual author/guest/unverified/cross-author and forged-owner denials, no-op/stale versions, approved answered-question edit/delete lock with no attestation bypass");
 
     await clearRate();
-    const before = await current(qid), concurrent = await Promise.all(["동시 수정 A", "동시 수정 B"].map(p_body => a.client.rpc("edit_qna_question", { ...args, p_expected_revision_id: before.revision_id, p_preserve_topic: true, p_body })));
+    const editQid = await create("답변 전 수정 경합"), before = await current(editQid), concurrent = await Promise.all(["동시 수정 A", "동시 수정 B"].map(p_body => a.client.rpc("edit_qna_question", { ...args, p_question_id: editQid, p_expected_revision_id: before.revision_id, p_preserve_topic: true, p_body })));
     assert.equal(concurrent.filter(r => !r.error).length, 1); assert.equal(concurrent.filter(r => r.error?.code === "40001").length, 1);
-    const after = await current(qid), history = await questionHistory(anon, qid);
+    const after = await current(editQid), history = await questionHistory(anon, editQid);
     assert.equal(after.revision_number, before.revision_number + 1); assert.equal(after.revision_id, history.revisions[0].revision_id); assert.equal(after.body, history.revisions[0].body);
     pass("concurrent independent PostgREST question edits: one commit/one 40001, exactly one new snapshot and matching current content");
 
@@ -116,8 +117,8 @@ async function run() {
     for (const user of f.users) assert.ok(!safe.includes(user.id) && !safe.includes(user.account_id) && !safe.includes(user.email));
     for (let n = 0; n < 43; n++) await sql`update qna_private.questions set body=${`한글 페이지 ${n}`} where question_id=${qid}`;
     const pages = await Promise.all([1, 2, 3].map(p => questionHistory(anon, qid, p)));
-    assert.deepEqual(pages.map(p => p.revisions.length), [20, 20, 7]);
-    assert.equal(new Set(pages.flatMap(p => p.revisions.map(r => r.revision_id))).size, 47);
+    assert.deepEqual(pages.map(p => p.revisions.length), [20, 20, 5]);
+    assert.equal(new Set(pages.flatMap(p => p.revisions.map(r => r.revision_id))).size, 45);
     assert.equal((await anon.rpc("get_qna_question_history", { p_question_id: qid, p_limit: 21 })).error?.code, "22023");
     pass("actual immutable tables, raw SQL/PostgREST denial, safe history DTOs without private identities and deterministic disjoint 20/page paging");
 

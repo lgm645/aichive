@@ -1,4 +1,10 @@
-import { categories, QnaError, type Category } from "./public";
+import { categories, answerSorts, QnaError, type Category, type AnswerSort } from "./public";
+
+export function answerSort(input: unknown): AnswerSort {
+  if (input === undefined) return "newest";
+  if (typeof input !== "string" || !Object.hasOwn(answerSorts, input)) throw new QnaError("invalid_input");
+  return input as AnswerSort;
+}
 
 export function normalizedText(input: unknown, maximum: number, singleLine = false, required = true): string {
   if (typeof input !== "string" || input.length > maximum * 4 + 32 || /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069\p{Cs}]/u.test(input)) throw new QnaError("invalid_input");

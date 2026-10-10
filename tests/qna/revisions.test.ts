@@ -59,7 +59,7 @@ test("Forward revision backfill/failure/retry/backup preserves populated Auth, N
   } finally { await restored?.close(); await f.db.close(); }
 });
 
-test("Author/version/topic checks are authoritative; no-op keeps version and timestamps; every denied state preserves content", async () => {
+test("Author/version/first-answer lock checks are authoritative; unanswered no-op keeps version; denied states preserve content", async () => {
   const f = await fixture();
   try {
     const initial = await f.current();
@@ -70,8 +70,10 @@ test("Author/version/topic checks are authoritative; no-op keeps version and tim
     assert.equal((await f.db.query("select * from qna_private.question_revisions")).rows.length, 2);
     await f.query(userB, "select public.create_qna_answer($1,'공동 답변','opinion') value", [f.qid]);
     assert.equal(await f.current(), version, "first answer metadata is not a content edit");
-    await assert.rejects(f.edit(userA, version, "답변 후 수정"), /Topic confirmation required/);
-    const final = await f.edit(userA, version, "답변 후 수정", true);
+    await assert.rejects(f.edit(userA, version, "답변 후 수정"), /Question locked/);
+    await assert.rejects(f.edit(userA, version, "답변 후 수정", true), /Question locked/);
+    await assert.rejects(f.edit(userA, version), /Question locked/);
+    const final = version;
     const account = (await f.db.query<{ account_id: string }>("select account_id from auth_private.accounts where auth_user_id=$1", [userA])).rows[0].account_id;
     for (const state of ["unverified", "revoked"]) {
       await f.db.query("update auth_private.member_verifications set state=$1 where account_id=$2", [state, account]);
@@ -85,7 +87,7 @@ test("Author/version/topic checks are authoritative; no-op keeps version and tim
     await assert.rejects(f.edit(userA, final, "금지", true), /Account withdrawn/);
     assert.equal(await f.current(), final);
     const history = await f.query<{ revisions: { body: string; author: { nickname: string; withdrawn: boolean } }[] }>(null, "select public.get_qna_question_history($1) value", [f.qid]);
-    assert.deepEqual(history.revisions.map(r => r.body), ["답변 후 수정", "수정 본문", "원래 본문"]);
+    assert.deepEqual(history.revisions.map(r => r.body), ["수정 본문", "원래 본문"]);
     assert.ok(history.revisions.every(r => r.author.nickname === "원작성자" && r.author.withdrawn));
   } finally { await f.db.close(); }
 });
@@ -184,6 +186,7 @@ test("Replacement service denies malformed evidence/ownership before upload and 
     if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
     if (name === "get_public_qna_answer") return { data: { answer_id: aid, question_id: userA, answer_page: 1, revision_id: userA, revision_number: 1, edited_at: null,
       body: "기존", answer_type: "official", source_description: "기존 출처", experience_period: null, has_evidence: true,
+      helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null,
       created_at: "2026-10-09Z", author: { nickname: "원작성자", cohort: 26, withdrawn: false }, is_mine: mine }, error: null };
     if (name === "begin_qna_evidence") return { data: slot, error: null };
     if (name === "edit_qna_answer") return { data: null, error: { code: "40001" } };
@@ -245,7 +248,7 @@ test("Current answer navigation preserves creation order beyond the first twenty
   } finally { await f.db.close(); }
 });
 
-test("Edit form/version/topic confirmation and server attestation reject forged/duplicate omission bypasses", async () => {
+test("Edit forms reject forged/duplicate/omitted fields; legacy topic attestation cannot bypass first-answer lock", async () => {
   const encoded = "operation=edit_question&question_id=" + userA + "&expected_revision_id=" + userB + "&title=title&body=body&category=academic";
   const request = (body: string) => new Request("http://localhost/qna/actions", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body });
   assert.equal((await qnaForm(request(encoded + "&preserve_topic=confirmed"))).get("preserve_topic"), "confirmed");
@@ -257,10 +260,10 @@ test("Edit form/version/topic confirmation and server attestation reject forged/
     if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
     if (name === "get_public_qna") return { data: { question: { question_id: userA, revision_id: userB, revision_number: 1, edited_at: null, has_replies: true,
       title: "제목", body: "본문", category: "academic", created_at: "2026-10-09Z", is_mine: true, answer_count: 1,
-      author: { nickname: "원작성자", cohort: 26, withdrawn: false } }, answers: [], accepted_answer: null, acceptance_token: null, page: 1, page_size: 20, has_more: false }, error: null };
+      author: { nickname: "원작성자", cohort: 26, withdrawn: false } }, answers: [], accepted_answer: null, acceptance_token: null, page: 1, page_size: 20, has_more: false, sort: "newest" }, error: null };
     if (name === "edit_qna_question") { writes++; return { data: userA, error: null }; } return f.client.rpc(name);
   } } as unknown as CommunityClient;
   const input = { question_id: userA, expected_revision_id: userB, title: "수정", body: "본문", category: "academic" };
-  await assert.rejects(editQuestion(client, input), /topic_confirmation_required/); assert.equal(writes, 0);
-  assert.equal(await editQuestion(client, { ...input, preserve_topic: true }), userA); assert.equal(writes, 1);
+  await assert.rejects(editQuestion(client, input), /question_locked/); assert.equal(writes, 0);
+  await assert.rejects(editQuestion(client, { ...input, preserve_topic: true }), /question_locked/); assert.equal(writes, 0);
 });

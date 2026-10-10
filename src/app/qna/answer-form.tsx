@@ -11,7 +11,8 @@ export function AnswerForm({ questionId, bodyMax, answer }: { questionId: string
   }, [image, type]);
   return <form className={styles.form} method="post" action="/qna/actions" encType="multipart/form-data" onSubmit={() => setPending(true)} aria-label={answer ? "답변 수정" : "답변 작성"}>
     <input type="hidden" name="operation" value={answer ? "edit_answer" : "answer"} /><input type="hidden" name="question_id" value={questionId} />
-    {answer && <><input type="hidden" name="answer_id" value={answer.answer_id} /><input type="hidden" name="expected_revision_id" value={answer.revision_id} /></>}
+    {answer && <><input type="hidden" name="answer_id" value={answer.answer_id} /><input type="hidden" name="expected_revision_id" value={answer.revision_id} />
+      <p className={styles.muted}>내용을 바꾸면 오타 수정도 새 버전으로 저장하고 도움 평가를 0부터 시작합니다. 이전 버전의 내용과 평가는 수정 이력에서 확인할 수 있습니다. 같은 내용의 재저장은 기존 평가를 유지합니다.</p></>}
     <label>주 답변 유형<select name="answer_type" required value={type} onChange={event => { setType(event.target.value as AnswerType); setImage(null); }}>{Object.entries(answerTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
     {type === "experience" && <label>경험 시점<input name="experience_period" required maxLength={80} defaultValue={answer?.experience_period ?? ""} placeholder="예: 2026년, 2026-2학기" /></label>}
     {type === "official" && <><label>짧은 출처 설명<input name="source_description" required maxLength={300} defaultValue={answer?.source_description ?? ""} placeholder="예: 경북대학교 학사공지" /></label>

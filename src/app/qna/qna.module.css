@@ -36,3 +36,10 @@
   .meta { gap: .5rem; }
 }
 .acceptance { display: grid; gap: .5rem; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid var(--accent, #94e4c1); background: rgba(100, 180, 140, .1); overflow-wrap: anywhere; }
+.counts, .sort { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; }
+.counts span { padding: .5rem 0; }
+.counts button { background: var(--card); color: var(--accent) !important; padding: .65rem .7rem; }
+.counts button[aria-pressed="true"] { background: var(--accent); color: #fff !important; font-weight: 700; }
+.sort label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.sort select { padding: .7rem; border: 1px solid var(--line); border-radius: .4rem; color: var(--text); background: var(--card); font: inherit; max-width: 100%; }
+.helpfulness { overflow-wrap: anywhere; }
