@@ -18,7 +18,8 @@ export interface Answer extends RevisionState {
 }
 export interface AnswerDetail extends Answer { answer_page: number; }
 export interface QuestionPage { questions: QuestionSummary[]; has_more: boolean; page: number; page_size: number; }
-export interface DetailPage { question: Question; answers: Answer[]; has_more: boolean; page: number; page_size: number; }
+export interface AcceptedAnswer extends Answer { accepted_revision_id: string; accepted_at: string; changed_since_acceptance: boolean; }
+export interface DetailPage { question: Question; answers: Answer[]; accepted_answer: AcceptedAnswer | null; acceptance_token: string | null; has_more: boolean; page: number; page_size: number; }
 export interface RevisionSnapshot { revision_id: string; revision_number: number; revision_at: string; is_current: boolean; author: PublicIdentity; }
 export interface QuestionRevision extends RevisionSnapshot { question_id: string; title: string; body: string; category: Category; }
 export interface AnswerRevision extends RevisionSnapshot {

@@ -35,3 +35,4 @@
   .panel, .question, .answer { padding: 1rem; }
   .meta { gap: .5rem; }
 }
+.acceptance { display: grid; gap: .5rem; padding: 1rem; margin-bottom: 1rem; border-left: 3px solid var(--accent, #94e4c1); background: rgba(100, 180, 140, .1); overflow-wrap: anywhere; }

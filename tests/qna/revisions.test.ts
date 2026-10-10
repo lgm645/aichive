@@ -257,7 +257,7 @@ test("Edit form/version/topic confirmation and server attestation reject forged/
     if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
     if (name === "get_public_qna") return { data: { question: { question_id: userA, revision_id: userB, revision_number: 1, edited_at: null, has_replies: true,
       title: "제목", body: "본문", category: "academic", created_at: "2026-10-09Z", is_mine: true, answer_count: 1,
-      author: { nickname: "원작성자", cohort: 26, withdrawn: false } }, answers: [], page: 1, page_size: 20, has_more: false }, error: null };
+      author: { nickname: "원작성자", cohort: 26, withdrawn: false } }, answers: [], accepted_answer: null, acceptance_token: null, page: 1, page_size: 20, has_more: false }, error: null };
     if (name === "edit_qna_question") { writes++; return { data: userA, error: null }; } return f.client.rpc(name);
   } } as unknown as CommunityClient;
   const input = { question_id: userA, expected_revision_id: userB, title: "수정", body: "본문", category: "academic" };
