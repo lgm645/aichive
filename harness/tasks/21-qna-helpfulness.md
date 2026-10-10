@@ -26,19 +26,20 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: verifying
 - Branch: feat/21-qna-helpfulness
-- Last remote checkpoint SHA: 0ea79ce62c571e2d54d7a3a381c46cc9b252698e
+- Last remote checkpoint SHA: 9d5fa0e7975abdbf01a07135ae896030d765c9aa
 - Last verified commit SHA: b115a536318c61751b761c4ea40b7972219c80b0 (main push CI only)
-- Last completed milestone: forward SQL 030–032, services/native UI and focused tests implemented; 140 memory tests, typecheck, harness and safe production build passed. Actual provider first seven groups passed; page-boundary assertion corrected for pinned 21 answers (20 regular), re-run pending.
-- Next exact action: finish production HTTP/disposable Edge runners, re-run actual provider and migration recovery; complete affected regressions and commit-specific CI.
+- Last completed milestone: actual helpfulness provider (9 groups), populated migration recovery, production HTTP (5 groups) and disposable Edge (6 groups) passed. Six 390px/320px guest/member/history screenshots visually inspected. Full main range respects allowed scope and protected migrations 001–029; dependencies/runtime/CI remain unchanged. Existing acceptance and revision provider/HTTP/Edge regressions also passed; remaining regressions running sequentially.
+- Next exact action: complete remaining Q&A/Auth/Verification/Notice regressions, stop owned server, run final safe verification and local cleanup/ledger checks, then code commit/push and exact CI.
 - Blockers: none
-- Checks still required: actual provider completion, migration recovery, production HTTP/Edge, affected regressions, final build/types/harness, exact code/final metadata CI; independent review is a separate unstarted stage.
+- Checks still required: remaining affected regressions, final safe verification and cleanup/ledger, exact code/final metadata CI; independent review is a separate unstarted stage.
 
 ## Implementation discoveries
 
 - 2026-10-10: 025 immutable answer snapshots already track every actual persisted body/type/source/period/evidence change; 026 normalized no-op retains revision/timestamps. No semantic classifier exists. Human approval removes classification/epoch ambiguity: revision is the evaluation boundary.
 - 2026-10-10: writer identity locks account/verification/restriction. Vote follows parent KEY SHARE then answer SHARE, compatible with acceptance and conflicting with edit UPDATE. Per-actor expected-event token protects switching/cancellation/ABA independently of current revision checks.
 - 2026-10-10: keep old RPC arities as newest wrappers; new explicit sort arities have no defaults to avoid PostgREST overload ambiguity. Ranking/navigation must share the same pin exclusion and ordering.
+- 2026-10-10: voter-only unknown archive attribution still leaves existing Auth cleanup pending. The live fixture explicitly establishes synthetic `none` only after checking that baseline; implementation does not invent an Auth attribution/cleanup integration.
 
 Use the [workflow](../../docs/development/WORKFLOW.md). SHA fields describe earlier confirmations; final remote HEAD is authoritative.

@@ -78,7 +78,7 @@ async function run() {
     const before = connection.events.get(`${a.sessionId}:Page.loadEventFired`) ?? 0;
     stage = "keyboard selection";
     await connection.call("Target.activateTarget", { targetId: a.targetId });
-    await a.evaluate(`document.querySelector('#answer-${aid} button').focus()`);
+    await a.evaluate(`document.querySelector('#answer-${aid} button[aria-label="이 답변을 질문자 채택"]').focus()`);
     assert.equal(await a.evaluate("document.activeElement.getAttribute('aria-label')"), "이 답변을 질문자 채택");
     await connection.call("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, text: "\r", unmodifiedText: "\r" }, a.sessionId);
     await connection.call("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }, a.sessionId); await a.loaded(before);
@@ -128,7 +128,7 @@ async function run() {
     for (const width of [390, 320]) {
       await connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, a.sessionId);
       await a.navigate(detailUrl); assert.equal(await a.evaluate("document.documentElement.scrollWidth<=window.innerWidth"), true);
-      assert.equal(await a.evaluate("[...document.querySelectorAll('article button')].every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.width<=innerWidth&&r.height>=40&&b.getAttribute('aria-label');})"), true);
+      assert.equal(await a.evaluate("[...document.querySelectorAll('article button')].every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.width<=innerWidth&&r.height>=40&&(b.textContent.trim()||b.getAttribute('aria-label'));})"), true);
       await a.evaluate("document.querySelector('article[data-accepted=true]').scrollIntoView({block:'start'})");
       const output = path.resolve(`.recon/issue19-edge-${width}.png`); await mkdir(path.dirname(output), { recursive: true });
       const screenshot = await connection.call("Page.captureScreenshot", { format: "png", captureBeyondViewport: false }, a.sessionId); await writeFile(output, Buffer.from(screenshot.data, "base64"));

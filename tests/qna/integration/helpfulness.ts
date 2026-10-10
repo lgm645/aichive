@@ -218,7 +218,16 @@ async function run() {
     await withdrawalFirst; assert.equal((await tooLate).error?.code, "42501");
     const saved = await sql`select * from qna_private.helpfulness_events where answer_id=${aid} order by event_id`;
     const historical = await answerHistory(anon, aid, qid);
-    for (const user of [a, c]) { assert.equal((await f.admin.auth.admin.deleteUser(user.id)).error, null); assert.equal((await f.admin.rpc("finish_account_cleanup", { p_account_id: user.account_id })).data, true); }
+    for (const user of [a, c]) assert.equal((await f.admin.auth.admin.deleteUser(user.id)).error, null);
+    assert.equal((await f.admin.rpc("finish_account_cleanup", { p_account_id: a.account_id })).data, true);
+    // Existing Auth waits for an archive disposition for voter-only accounts.
+    // Confirm that baseline behavior, then supply the fixture's known absence
+    // of public attribution to exercise completed private cleanup as well.
+    assert.equal((await f.admin.rpc("finish_account_cleanup", { p_account_id: c.account_id })).data, false);
+    assert.equal((await sql`select (select count(*) from qna_private.questions where author_account_id=${c.account_id})+
+      (select count(*) from qna_private.answers where author_account_id=${c.account_id}) n`)[0].n, "0");
+    await sql`update auth_private.archive_identity set public_attribution='none' where account_id=${c.account_id}`;
+    assert.equal((await f.admin.rpc("finish_account_cleanup", { p_account_id: c.account_id })).data, true);
     assert.deepEqual(await sql`select * from qna_private.helpfulness_events where answer_id=${aid} order by event_id`, saved);
     assert.deepEqual(await answerHistory(anon, aid, qid), historical); await stats(aid);
     assert.equal((await questionDetail(anon, qid)).accepted_answer?.answer_id, aid);
@@ -226,5 +235,5 @@ async function run() {
     console.log(`PASS actual isolated helpfulness provider suite: ${groups} groups`);
   } finally { await f.cleanup(); }
 }
-run().catch((error: unknown) => { const e = error as Error & { code?: string }; console.error(JSON.stringify({ result: "FAIL actual helpfulness provider", stage: undefined,
+run().catch((error: unknown) => { const e = error as Error & { code?: string }; console.error(JSON.stringify({ result: "FAIL actual helpfulness provider",
   errorClass: e.name, code: e.code, source: e.stack?.match(/helpfulness\.ts:\d+:\d+/)?.[0], sensitiveDetailsSuppressed: true })); process.exitCode = 1; });

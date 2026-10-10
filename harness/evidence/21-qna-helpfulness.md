@@ -42,3 +42,16 @@ acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
 observed: All 140 discovered memory tests passed; typecheck and harness/52 fixtures passed. Production build passed on normal host permissions. Both audits reported zero vulnerabilities. Dedicated local stack forward/repeat succeeded. Provider groups for privacy/eligibility, concurrent transitions, policy, edit/vote races, revoke/restriction races, first-answer locking and evidence retention passed.
 limitations: Overall verify first build failed because sandbox denied Windows junction creation; authorized same-command build retry passed. Initial focused SQL parse error repaired before all 23 passed. Provider runner's overall result was FAIL at incorrect page>1 assertion for 21 total/20 regular pinned answers; assertion corrected, completion re-run pending. HTTP/Edge/recovery/commit CI and independent review NOT_RUN. This WIP result is not final verification.
 ```
+
+```yaml
+recorded_at: 2026-10-10T13:34:43+09:00
+subject_commit: 9d5fa0e7975abdbf01a07135ae896030d765c9aa plus integration-runner/runbook/evidence diff; application and canonical SQL unchanged
+environment: dedicated loopback Supabase/PostgREST/Auth/Storage; production Next localhost:3100; disposable installed Edge 154.0.4258.62; pinned Node/npm
+check: complete actual helpfulness and recovery validation
+command: npm run test:qna:helpfulness; npm run test:qna:helpfulness:migrations; npm run test:qna:helpfulness:http; npm run test:qna:helpfulness:browser; npm run typecheck; node .recon/21-boundaries.mjs; six screenshot inspections
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
+observed: Provider 9 groups passed, including actual RPC/RLS allowlist/eligibility, same/rival/replay/ABA votes, both held edit/vote and revoke/restriction/withdrawal orders, first-answer/edit races, official PNG-to-JPEG evidence retention and global 0/1/20/21/41 paging. All three forward versions proved populated failure rollback, ledger retry/repeat, pre-feature and post-vote dump/restore-forward, preserving 24 prior table snapshots and complete vote/acceptance history. HTTP 5 groups and Edge 6 groups passed native form/cookie/keyboard/pressed-state/stale feedback, current-only fresh revisions and historical counts, acceptance snapshot, sort-changing 41-answer navigation, private identity denial and 390px/320px controls. All six guest/member/history screenshots were inspected without clipping/overflow. Typecheck passed. Full main range plus owned files passed scope/whitespace/secret-pattern inspection; protected 001–029 files and hash entries matched main, all 32 hashes matched; dependencies/runtime/CI/Auth/Verification/Notices unchanged.
+limitations: An intermediate provider attempt incorrectly expected voter-only unknown attribution cleanup to finish; runner now asserts existing pending behavior, then explicitly establishes trusted none for its synthetic fixture before completion. No Auth behavior changed. Generated fixtures/scratch databases/profiles were cleaned; repository DB/backups retained. Some acceptance/revision regressions passed; remaining regressions, final safe verification, exact code/final metadata CI and independent review are not represented by this record.
+```
