@@ -103,6 +103,13 @@ async function run() {
     await b.submit("edit_answer", { body: "공식 JPEG", source_description: "교체 출처" });
     await b.navigate(`${target.origin}/qna/${qid}/answers/${aid}/edit`); await b.choose("experience"); await b.wait("!!document.querySelector('[name=experience_period]')"); await b.submit("edit_answer", { body: "경험으로 보완", experience_period: "2026-2학기" });
     await guest.navigate(`${target.origin}/qna/${qid}/answers/${aid}/history`);
+    await guest.wait("document.querySelectorAll('article img').length===3");
+    // Historical images load lazily; visit each image as a reader would, even
+    // when per-revision evaluation summaries place them below the viewport.
+    for (let imageIndex = 0; imageIndex < 3; imageIndex++) {
+      await guest.evaluate(`[...document.querySelectorAll('article img')][${imageIndex}].scrollIntoView({block:'center'})`);
+      await guest.wait(`[...document.querySelectorAll('article img')][${imageIndex}].naturalWidth>0`);
+    }
     await guest.wait("document.querySelectorAll('article img').length===3 && [...document.querySelectorAll('article img')].every(i=>i.naturalWidth>0)");
     assert.equal(await guest.evaluate("(async()=>{const images=[...document.querySelectorAll('article img')];await Promise.all(images.map(i=>i.decode()));return images.every(i=>i.naturalWidth>0&&i.naturalHeight>0);})()"), true);
     assert.equal(await guest.evaluate("document.body.innerText.includes('맥락 답변') && document.body.innerText.includes('직접 경험') && document.body.innerText.includes('공식 PNG') && document.body.innerText.includes('공식 JPEG')"), true);

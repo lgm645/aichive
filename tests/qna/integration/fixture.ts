@@ -28,6 +28,16 @@ export async function qnaFixtures() {
           const foreignVotes = await tx`select e.event_id from qna_private.helpfulness_events e join qna_private.answers a using(answer_id)
             where a.author_account_id=any(${accounts}::uuid[]) and not e.actor_account_id=any(${accounts}::uuid[])`;
           assert.equal(foreignVotes.length, 0, "Preserve non-fixture votes rather than deleting them");
+          const foreignCurrentness = await tx`select e.event_id from qna_private.currentness_events e join qna_private.answers a using(answer_id)
+            where a.author_account_id=any(${accounts}::uuid[]) and not e.actor_account_id=any(${accounts}::uuid[])`;
+          assert.equal(foreignCurrentness.length, 0, "Preserve non-fixture information evaluations rather than deleting them");
+          const evaluations = await tx`select event_id from qna_private.currentness_events where actor_account_id=any(${accounts}::uuid[])`;
+          if (evaluations.length) {
+            await tx`delete from qna_private.currentness_state where actor_account_id=any(${accounts}::uuid[])`;
+            await tx.unsafe("alter table qna_private.currentness_events disable trigger qna_currentness_event_guard");
+            await tx`delete from qna_private.currentness_events where event_id=any(${evaluations.map(e => e.event_id)}::uuid[])`;
+            await tx.unsafe("alter table qna_private.currentness_events enable trigger qna_currentness_event_guard");
+          }
           const votes = await tx`select e.event_id from qna_private.helpfulness_events e
             where e.actor_account_id=any(${accounts}::uuid[])`;
           if (votes.length) {

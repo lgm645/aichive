@@ -40,13 +40,15 @@ export async function qnaForm(request: Request) {
     : operation === "edit_answer" ? ["operation", "answer_id", "expected_revision_id", ...answer]
     : operation === "delete_question" ? ["operation", "question_id", "expected_revision_id"]
     : operation === "accept_answer" || operation === "cancel_acceptance" ? ["operation", "question_id", "answer_id", "expected_event_id", "sort"]
-    : operation === "set_helpfulness" ? ["operation", "question_id", "answer_id", "expected_revision_id", "expected_event_id", "value", "sort"] : null;
+    : operation === "set_helpfulness" ? ["operation", "question_id", "answer_id", "expected_revision_id", "expected_event_id", "value", "sort"]
+    : operation === "set_currentness" ? ["operation", "question_id", "answer_id", "expected_revision_id", "expected_token", "value", "sort"] : null;
   if (!fields) throw new QnaError("invalid_input");
   const required = operation === "question" ? question : operation === "answer" ? ["question_id", "body", "answer_type"]
     : operation === "edit_question" ? ["question_id", "expected_revision_id", ...question]
     : operation === "edit_answer" ? ["question_id", "answer_id", "expected_revision_id", "body", "answer_type"]
     : operation === "accept_answer" ? ["question_id", "answer_id", "expected_event_id"]
     : operation === "set_helpfulness" ? ["question_id", "answer_id", "expected_revision_id", "expected_event_id", "value"]
+    : operation === "set_currentness" ? ["question_id", "answer_id", "expected_revision_id", "expected_token", "value"]
     : operation === "cancel_acceptance" ? ["question_id", "expected_event_id"] : ["question_id", "expected_revision_id"];
   if (required.some(field => !form.has(field))) throw new QnaError("invalid_input");
   for (const field of form.keys()) {

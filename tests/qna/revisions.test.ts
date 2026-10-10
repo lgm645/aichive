@@ -186,7 +186,7 @@ test("Replacement service denies malformed evidence/ownership before upload and 
     if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
     if (name === "get_public_qna_answer") return { data: { answer_id: aid, question_id: userA, answer_page: 1, revision_id: userA, revision_number: 1, edited_at: null,
       body: "기존", answer_type: "official", source_description: "기존 출처", experience_period: null, has_evidence: true,
-      helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null,
+      currentness: { valid_count: 0, changed_count: 0, inaccurate_count: 0, valid_latest_at: null, changed_latest_at: null, inaccurate_latest_at: null, first_changed_report_at: null, last_changed_report_at: null }, helpful_count: 0, not_helpful_count: 0, my_helpfulness: null, helpfulness_token: null,
       created_at: "2026-10-09Z", author: { nickname: "원작성자", cohort: 26, withdrawn: false }, is_mine: mine }, error: null };
     if (name === "begin_qna_evidence") return { data: slot, error: null };
     if (name === "edit_qna_answer") return { data: null, error: { code: "40001" } };

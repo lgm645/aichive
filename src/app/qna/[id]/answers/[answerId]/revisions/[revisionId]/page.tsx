@@ -4,6 +4,7 @@ import { answerDetail, answerRevision } from "../../../../../../../qna/read";
 import { answerTypes, attributionLabel, QnaError } from "../../../../../../../qna/public";
 import { qnaPageContext } from "../../../../../context";
 import { Message, RevisionHeading } from "../../../../../shared";
+import { CurrentnessHistory } from "../../../../../currentness-view";
 import { EvaluationCounts } from "../../../../../helpfulness-view";
 import { answerSort } from "../../../../../../../qna/validation";
 import styles from "../../../../../qna.module.css";
@@ -16,6 +17,6 @@ export default async function Revision({ params, searchParams }: { params: Promi
       <Link href={`/qna/${id}?answers=${answer.answer_page}${sort === "helpful" ? "&sort=helpful" : ""}#answer-${answerId}`}>현재 답변 보기</Link>
       <article className={styles.panel}><RevisionHeading {...r} /><p className={styles.muted}>{attributionLabel(r.author)}</p><span className={styles.badge}>{answerTypes[r.answer_type]}</span>
         {r.source_description && <p className={styles.muted}>출처: {r.source_description}</p>}{r.experience_period && <p className={styles.muted}>경험 시점: {r.experience_period}</p>}
-        <div className={styles.body}>{r.body}</div>{r.has_evidence && <img className={styles.image} src={`/qna/evidence/${answerId}?revision=${r.revision_id}`} alt={`버전 ${r.revision_number}의 공식자료 근거 이미지`} />}<EvaluationCounts {...r} /></article></>;
+        <div className={styles.body}>{r.body}</div>{r.has_evidence && <img className={styles.image} src={`/qna/evidence/${answerId}?revision=${r.revision_id}`} alt={`버전 ${r.revision_number}의 공식자료 근거 이미지`} />}<EvaluationCounts {...r} /><CurrentnessHistory summary={r.currentness} /></article></>;
   } catch (error) { if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }

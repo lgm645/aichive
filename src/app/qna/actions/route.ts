@@ -8,6 +8,7 @@ import { createQuestion, createAnswer, requireWriter } from "../../../qna/write"
 import { editQuestion, editAnswer, deleteQuestion } from "../../../qna/revisions";
 import { setAcceptance } from "../../../qna/acceptance";
 import { setHelpfulness } from "../../../qna/helpfulness";
+import { setCurrentness } from "../../../qna/currentness";
 import { answerDetail } from "../../../qna/read";
 import { evidenceFile } from "../../../qna/evidence";
 import { answerSort, publicId } from "../../../qna/validation";
@@ -24,6 +25,14 @@ export async function POST(request: NextRequest) {
       destination = "/qna/new";
       const id = await createQuestion(client, { title: form.get("title"), body: form.get("body"), category: form.get("category") });
       destination = `/qna/${id}?message=question_created`;
+    } else if (form.get("operation") === "set_currentness") {
+      const question_id = publicId(form.get("question_id")); destination = `/qna/${question_id}`;
+      selectedSort = answerSort(form.has("sort") ? form.get("sort") : undefined);
+      const answer_id = publicId(form.get("answer_id"));
+      await setCurrentness(client, { question_id, answer_id, expected_revision_id: form.get("expected_revision_id"),
+        value: form.get("value") === "" ? null : form.get("value"), expected_token: form.get("expected_token") === "" ? null : form.get("expected_token") });
+      const updated = await answerDetail(client, answer_id, question_id, selectedSort);
+      destination += `?answers=${updated.answer_page}&sort=${selectedSort}&message=currentness_updated#answer-${answer_id}`;
     } else if (form.get("operation") === "set_helpfulness") {
       const question_id = publicId(form.get("question_id")); destination = `/qna/${question_id}`;
       selectedSort = answerSort(form.has("sort") ? form.get("sort") : undefined);
