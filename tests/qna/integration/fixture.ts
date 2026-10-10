@@ -25,6 +25,19 @@ export async function qnaFixtures() {
           const foreign = await tx`select a.answer_id from qna_private.answers a join qna_private.questions q using(question_id)
             where q.author_account_id=any(${accounts}::uuid[]) and not a.author_account_id=any(${accounts}::uuid[])`;
           assert.equal(foreign.length, 0, "Preserve non-fixture contributions rather than deleting them");
+          const foreignVotes = await tx`select e.event_id from qna_private.helpfulness_events e join qna_private.answers a using(answer_id)
+            where a.author_account_id=any(${accounts}::uuid[]) and not e.actor_account_id=any(${accounts}::uuid[])`;
+          assert.equal(foreignVotes.length, 0, "Preserve non-fixture votes rather than deleting them");
+          const votes = await tx`select e.event_id from qna_private.helpfulness_events e
+            where e.actor_account_id=any(${accounts}::uuid[])`;
+          if (votes.length) {
+            // Owned generated actors only; same transactional trigger guard as
+            // acceptance cleanup. Ordinary RPCs have no bypass capability.
+            await tx`delete from qna_private.helpfulness_state where actor_account_id=any(${accounts}::uuid[])`;
+            await tx.unsafe("alter table qna_private.helpfulness_events disable trigger qna_helpfulness_event_guard");
+            await tx`delete from qna_private.helpfulness_events where event_id=any(${votes.map(e => e.event_id)}::uuid[])`;
+            await tx.unsafe("alter table qna_private.helpfulness_events enable trigger qna_helpfulness_event_guard");
+          }
           const history = await tx`select e.event_id from qna_private.acceptance_events e join qna_private.questions q using(question_id)
             where q.author_account_id=any(${accounts}::uuid[])`;
           if (history.length) {

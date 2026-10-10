@@ -8,13 +8,15 @@ export const messages: Record<string, string> = {
   question_created: "질문이 등록되었습니다.", answer_created: "답변이 등록되었습니다.",
   question_updated: "질문이 저장되었습니다.", answer_updated: "답변이 저장되었습니다.", question_deleted: "답변이 없는 질문을 삭제했습니다.",
   acceptance_updated: "질문자 채택이 저장되었습니다.", acceptance_cancelled: "질문자 채택을 취소했습니다.",
-  conflict: "다른 수정이 먼저 저장되었습니다. 현재 내용과 질문자 채택을 다시 확인한 뒤 시도해주세요.",
-  topic_confirmation_required: "답변이 등록된 질문입니다. 기존 답변의 맥락을 유지한다는 확인이 필요합니다.",
-  has_answers: "첫 답변이 등록된 질문은 삭제할 수 없습니다. 수정 화면에서 내용을 보완할 수 있습니다.",
+  helpfulness_updated: "도움 평가가 저장되었습니다.",
+  conflict: "다른 변경이 먼저 저장되었습니다. 현재 내용과 평가·질문자 채택을 다시 확인한 뒤 시도해주세요.",
+  topic_confirmation_required: "첫 답변이 등록된 질문은 수정하거나 삭제할 수 없습니다.",
+  question_locked: "첫 답변이 등록된 질문은 수정하거나 삭제할 수 없습니다. 추가 맥락은 새 질문으로 작성해주세요.",
+  has_answers: "첫 답변이 등록된 질문은 수정하거나 삭제할 수 없습니다.",
   invalid_input: "입력 내용을 확인해주세요. 필수 항목, 글자 수와 자료 형식을 확인할 수 있습니다.",
   invalid_evidence: "정상적으로 열리는 유효한 PNG 또는 JPEG 이미지를 첨부해주세요.",
-  unauthenticated: "로그인이 필요합니다.", verification_required: "질문·답변 작성과 질문자 채택에는 회원 인증이 필요합니다.",
-  restricted: "현재 Q&A 작성과 질문자 채택 기능이 제한되어 있습니다.", withdrawn: "탈퇴한 계정으로는 작성하거나 채택할 수 없습니다.",
+  unauthenticated: "로그인이 필요합니다.", verification_required: "질문·답변 작성, 질문자 채택과 도움 평가에는 회원 인증이 필요합니다.",
+  restricted: "현재 Q&A 작성, 질문자 채택과 도움 평가 기능이 제한되어 있습니다.", withdrawn: "탈퇴한 계정으로는 작성하거나 채택·평가할 수 없습니다.",
   profile_required: "닉네임을 먼저 설정해주세요.", rate_limited: "짧은 시간에 여러 번 등록했습니다. 잠시 후 다시 시도해주세요.",
   forbidden: "현재 계정 상태로는 이 내용을 등록할 수 없습니다. 회원 인증과 활동 제한 상태를 확인해주세요.",
   unavailable: "Q&A를 불러올 수 없습니다. 잠시 후 다시 시도해주세요.", not_found: "질문을 찾을 수 없습니다.",
@@ -26,8 +28,8 @@ export function Message({ code }: { code: unknown }) {
 export function Eligibility({ access, next = "/qna", writeLink = false }: { access: CommunityAccess | "unavailable"; next?: string; writeLink?: boolean }) {
   if (access === "eligible") return writeLink ? <div className={styles.actions}><Link className={styles.button} href="/qna/new">질문 작성</Link></div> : null;
   return <aside className={styles.panel} aria-label="작성 안내">
-    {access === "guest" ? <><p>공개 질문과 답변은 누구나 읽을 수 있습니다. 작성은 회원 인증을 마친 계정으로 이용해주세요.</p><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link></>
-      : access === "unverified" ? <><p>읽기는 계속 가능합니다. 질문과 답변을 작성하려면 회원 인증이 필요합니다.</p><Link href="/account/verification">회원 인증하기</Link></>
+    {access === "guest" ? <><p>공개 질문·답변과 평가 결과는 누구나 읽을 수 있습니다. 작성·평가는 회원 인증을 마친 계정으로 이용해주세요.</p><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link></>
+      : access === "unverified" ? <><p>읽기는 계속 가능합니다. 질문·답변 작성과 도움 평가에는 회원 인증이 필요합니다.</p><Link href="/account/verification">회원 인증하기</Link></>
       : access === "revoked" ? <><p>회원 인증이 취소되어 현재 작성할 수 없습니다. 기존 질문과 답변은 계속 읽을 수 있습니다.</p><Link href="/account/verification">인증 상태 확인</Link></>
       : access === "restricted" ? <p>{messages.restricted} 공개 질문과 답변은 계속 읽을 수 있습니다.</p>
       : access === "profile_required" ? <><p>{messages.profile_required}</p><Link href="/account/profile">닉네임 설정</Link></>

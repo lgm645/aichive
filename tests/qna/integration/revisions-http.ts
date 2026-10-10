@@ -46,10 +46,10 @@ async function run() {
     const answer = await b.request("/qna/actions", form({ operation: "answer", question_id: qid, body: "맥락 답변", answer_type: "opinion" })); assert.equal(message(answer), "answer_created");
     const aid = new URL(answer.headers.get("location")!).hash.replace("#answer-", "");
     await clearRate();
-    assert.equal(message(await a.request("/qna/actions", form({ ...edit, expected_revision_id: second, body: "답변 후 보완" }))), "topic_confirmation_required");
-    const answeredForm = await (await a.request(`/qna/${qid}/edit`)).text(); assert.ok(answeredForm.includes('name="preserve_topic"') && answeredForm.includes("핵심 주제 변경"));
-    assert.equal(message(await a.request("/qna/actions", form({ ...edit, expected_revision_id: second, body: "답변 후 보완", preserve_topic: "confirmed" }))), "question_updated");
-    const third = version(await (await a.request(`/qna/${qid}/edit`)).text());
+    assert.equal(message(await a.request("/qna/actions", form({ ...edit, expected_revision_id: second, body: "답변 후 보완" }))), "question_locked");
+    const answeredForm = await (await a.request(`/qna/${qid}/edit`)).text(); assert.ok(!answeredForm.includes('name="preserve_topic"') && !answeredForm.includes('name="expected_revision_id"') && answeredForm.includes("수정하거나 삭제할 수 없습니다"));
+    assert.equal(message(await a.request("/qna/actions", form({ ...edit, expected_revision_id: second, body: "답변 후 보완", preserve_topic: "confirmed" }))), "question_locked");
+    const third = second;
     assert.equal(message(await a.request("/qna/actions", form({ operation: "delete_question", question_id: qid, expected_revision_id: third }))), "has_answers");
     assert.ok(!(await (await a.request(`/qna/${qid}/delete`)).text()).includes('name="operation" value="delete_question"'));
     const remove = await a.request("/qna/actions", form({ operation: "question", title: `삭제 HTTP ${f.tag}`, body: "답변 없음", category: "other" }));
@@ -57,7 +57,7 @@ async function run() {
     assert.equal(message(await b.request("/qna/actions", form({ operation: "delete_question", question_id: deleteId, expected_revision_id: deletionVersion }))), "forbidden");
     assert.equal(message(await a.request("/qna/actions", form({ operation: "delete_question", question_id: deleteId, expected_revision_id: deletionVersion }))), "question_deleted");
     assert.equal((await guest.request(`/qna/${deleteId}`)).status, 404); assert.equal((await guest.request(`/qna/${deleteId}/history`)).status, 404);
-    pass("reply arriving after opening edit form requires server attestation; answered delete denied/no delete form; own unanswered native delete removes detail/history and cross-author cannot delete");
+    pass("reply arriving after opening edit form locks editing, including legacy attestation; answered edit/delete forms absent; own unanswered delete removes detail/history and cross-author cannot delete");
 
     let av = version(await (await b.request(`/qna/${qid}/answers/${aid}/edit`)).text());
     const official = new FormData(); for (const [key, value] of Object.entries({ operation: "edit_answer", question_id: qid, answer_id: aid, expected_revision_id: av, body: "공식 답변으로 수정", answer_type: "official", source_description: "학사공지" })) official.set(key, value);
@@ -93,7 +93,7 @@ async function run() {
 
     for (let n = 0; n < 43; n++) await sql`update qna_private.questions set body=${`페이지 본문 ${n}`} where question_id=${qid}`;
     const pages = await Promise.all([1, 2, 3].map(async p => (await guest.request(`/qna/${qid}/history?page=${p}`)).text()));
-    assert.deepEqual(pages.map(h => (h.match(/<strong>버전 /g) ?? []).length), [20, 20, 6]);
+    assert.deepEqual(pages.map(h => (h.match(/<strong>버전 /g) ?? []).length), [20, 20, 5]);
     assert.equal((await guest.request(`/qna/${qid}/history?page=0`)).status, 404);
     const content = `<script>window.__qna_revision_xss=1</script><img src=x onerror="window.__qna_revision_xss=2">`;
     await sql`update qna_private.questions set body=${content} where question_id=${qid}`;

@@ -16,8 +16,8 @@ export async function editQuestion(client: CommunityClient, input: unknown): Pro
   const { question } = await questionDetail(client, p_question_id);
   if (!question.is_mine) throw new QnaError("forbidden");
   if (question.revision_id !== p_expected_revision_id) throw new QnaError("conflict");
-  if (question.has_replies && !p_preserve_topic) throw new QnaError("topic_confirmation_required");
-  // RPC repeats ownership/version/attestation checks after taking the row lock.
+  if (question.has_replies) throw new QnaError("question_locked");
+  // RPC repeats ownership/version/first-answer checks after taking the row lock.
   return publicId(await qnaRPC(client, "edit_qna_question", { p_question_id, p_expected_revision_id, p_title, p_body, p_category, p_preserve_topic }));
 }
 

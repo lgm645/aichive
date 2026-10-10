@@ -29,3 +29,4 @@ Offset paging is deterministic within a snapshot but does not freeze multiple re
 ## Approach changes
 
 - Policy gate was explicitly resolved before implementation. Earlier cosmetic-preservation/answer-lock proposals are superseded; no such classifiers or answer locks will be implemented.
+- Initial memory SQL execution caught a reserved `position` output name; ranking now uses `rank_no`. All 140 memory tests pass. Windows production build needs authorized normal host permission for Turbopack junction creation; the identical safe build succeeded after the sandbox failure.

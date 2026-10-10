@@ -28,12 +28,12 @@
 
 - State: implementing
 - Branch: feat/21-qna-helpfulness
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: 0ea79ce62c571e2d54d7a3a381c46cc9b252698e
 - Last verified commit SHA: b115a536318c61751b761c4ea40b7972219c80b0 (main push CI only)
-- Last completed milestone: read-only preflight, explicit human policy decision, SPEC and Issue AC-4 published/read back; locked npm install and initial harness PASS.
-- Next exact action: implement forward SQL vote state/events, global sorting, question lock, app controls and focused tests; validate before isolated stack.
+- Last completed milestone: forward SQL 030–032, services/native UI and focused tests implemented; 140 memory tests, typecheck, harness and safe production build passed. Actual provider first seven groups passed; page-boundary assertion corrected for pinned 21 answers (20 regular), re-run pending.
+- Next exact action: finish production HTTP/disposable Edge runners, re-run actual provider and migration recovery; complete affected regressions and commit-specific CI.
 - Blockers: none
-- Checks still required: all implementation verification and separate independent review.
+- Checks still required: actual provider completion, migration recovery, production HTTP/Edge, affected regressions, final build/types/harness, exact code/final metadata CI; independent review is a separate unstarted stage.
 
 ## Implementation discoveries
 

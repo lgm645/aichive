@@ -35,6 +35,10 @@
     "test:qna:acceptance:migrations": "node --import tsx tests/qna/integration/acceptance-migrations.ts",
     "test:qna:acceptance:http": "node --import tsx tests/qna/integration/acceptance-http.ts",
     "test:qna:acceptance:browser": "node --import tsx tests/qna/integration/acceptance-browser.ts",
+    "test:qna:helpfulness": "node --conditions=react-server --import tsx tests/qna/integration/helpfulness.ts",
+    "test:qna:helpfulness:migrations": "node --import tsx tests/qna/integration/helpfulness-migrations.ts",
+    "test:qna:helpfulness:http": "node --import tsx tests/qna/integration/helpfulness-http.ts",
+    "test:qna:helpfulness:browser": "node --import tsx tests/qna/integration/helpfulness-browser.ts",
     "test:notices:local": "node --import tsx tests/notices/integration/local.ts"
   },
   "dependencies": {

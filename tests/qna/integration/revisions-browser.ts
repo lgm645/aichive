@@ -68,7 +68,7 @@ async function run() {
     await stale.navigate(`${target.origin}/qna/${qid}/edit`); await a.click(`a[href='/qna/${qid}/edit']`);
     const inert = '<script>window.__revision_xss=1</script><img src=x onerror="window.__revision_xss=2"> 한글 👨‍👩‍👧‍👦';
     await a.submit("edit_question", { title: "한글 주제 보완", body: inert, category: "academic" }); await a.wait("location.search.includes('question_updated') && document.body.innerText.includes('수정됨')");
-    await stale.submit("edit_question", { title: "오래된 덮어쓰기", body: "금지", category: "academic" }); await stale.wait("location.search.includes('conflict') && document.body.innerText.includes('다른 수정이 먼저')");
+    await stale.submit("edit_question", { title: "오래된 덮어쓰기", body: "금지", category: "academic" }); await stale.wait("location.search.includes('conflict') && document.body.innerText.includes('다른 변경이 먼저')");
     await guest.navigate(`${target.origin}/qna/${qid}/history`); assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 2);
     assert.equal(await guest.evaluate(`document.body.innerText.includes('원문 한글') && document.body.innerText.includes(${JSON.stringify(inert)}) && document.body.innerText.includes('현재 버전')`), true);
     assert.equal(await guest.evaluate("window.__revision_xss===undefined && !document.querySelector('[onerror],a[href^=\"javascript:\"]')"), true);
@@ -76,16 +76,15 @@ async function run() {
     await guest.navigate(`${target.origin}/qna/${qid}/history`); assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 2);
     pass("author native edit, stale-form conflict and normalized no-op; guest initial/current history with edited time, inert stored script/Unicode");
 
-    stage = "ownership and first reply confirmation";
+    stage = "ownership and first reply lock";
     for (const ctx of [guest, b, u]) { await ctx.navigate(`${target.origin}/qna/${qid}/edit`); assert.equal(await ctx.evaluate("!!document.querySelector('[name=expected_revision_id]')"), false); }
     await b.navigate(`${target.origin}/qna/${qid}`); await b.submit("answer", { body: "맥락 답변" });
     const aid = await b.evaluate("location.hash.replace('#answer-','')");
     await a.navigate(`${target.origin}/qna/${qid}`); assert.equal(await a.evaluate(`!!document.querySelector('a[href="/qna/${qid}/delete"]')`), false);
-    await a.click(`a[href='/qna/${qid}/edit']`); assert.equal(await a.evaluate("document.querySelector('[name=preserve_topic]').required && !document.querySelector('[name=preserve_topic]').checked && document.body.innerText.includes('핵심 주제 변경')"), true);
-    assert.equal(await a.evaluate("document.querySelector('form:has([name=operation][value=edit_question])').checkValidity()"), false);
-    await clearRate(); await a.submit("edit_question", { title: "한글 주제 보완", body: "같은 주제의 세부 보완", category: "academic", preserve_topic: "confirmed" });
+    assert.equal(await a.evaluate(`!!document.querySelector('a[href="/qna/${qid}/edit"]')`), false);
+    await a.navigate(`${target.origin}/qna/${qid}/edit`); assert.equal(await a.evaluate("!document.querySelector('[name=preserve_topic]') && !document.querySelector('form:has([name=operation][value=edit_question])') && document.body.innerText.includes('수정하거나 삭제할 수 없습니다')"), true);
     await a.navigate(`${target.origin}/qna/${qid}/delete`); assert.equal(await a.evaluate("!!document.querySelector('[name=operation][value=delete_question]')"), false);
-    pass("guest/other-author/unverified screens have no edit form; answered-topic required checkbox blocks unconfirmed native form, confirmed edit succeeds, answered deletion absent");
+    pass("guest/other-author/unverified screens have no edit form; first answer locks ordinary question editing/deletion and removes the attestation bypass");
 
     stage = "allowed deletion"; await clearRate(); await a.navigate(`${target.origin}/qna/new`); await a.submit("question", { title: `삭제 ${f.tag}`, body: "답변 없는 질문", category: "other" });
     const deleted = await a.evaluate("location.pathname.split('/').pop()"); await a.click(`a[href='/qna/${deleted}/delete']`);
@@ -112,13 +111,13 @@ async function run() {
     stage = "history/answer paging"; for (let n = 0; n < 42; n++) await sql`update qna_private.questions set body=${`이력 페이지 ${n}`} where question_id=${qid}`;
     await guest.navigate(`${target.origin}/qna/${qid}/history`); assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 20); await guest.click('nav[aria-label="페이지 이동"] a');
     assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 20);
-    await guest.click('nav[aria-label="페이지 이동"] a:last-child'); assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 5);
+    await guest.click('nav[aria-label="페이지 이동"] a:last-child'); assert.equal(await guest.evaluate("document.querySelectorAll('article').length"), 4);
     await sql`insert into qna_private.answers(question_id,author_account_id,author_nickname,author_cohort,body,answer_type)
       select ${qid},${userB.account_id},${userB.nickname},26,'새 답변 '||n,'opinion' from generate_series(1,21)n`;
     await clearRate(); await b.navigate(`${target.origin}/qna/${qid}/answers/${aid}/edit`); await b.submit("edit_answer", { body: "오래된 답변 수정", experience_period: "2026-2학기" });
     assert.equal(await b.evaluate(`location.search.includes('answers=2') && !!document.getElementById('answer-${aid}')`), true);
     await guest.navigate(`${target.origin}/qna/${qid}/answers/${aid}/history`); await guest.click('a[href*="?answers=2#answer-"]'); assert.equal(await guest.evaluate(`!!document.getElementById('answer-${aid}')`), true);
-    pass("public 20/20/5 revision paging; edited older answer returns to actual page 2 and history current-answer link reaches content");
+    pass("public 20/20/4 revision paging under question lock; edited older answer returns to actual page 2 and history current-answer link reaches content");
 
     stage = "mobile history and privacy"; await guest.navigate(`${target.origin}/qna/${qid}/answers/${aid}/history`);
     await connection.call("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true }, guest.sessionId);

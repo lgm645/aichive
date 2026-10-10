@@ -1,8 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { answerTypes, QnaError, pageSize, type Answer, type DetailPage, type Question, type QuestionPage, type QuestionSummary,
-  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision } from "./public";
+  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision, type HelpfulnessCounts } from "./public";
 import type { PublicIdentity } from "../auth/public";
-import { categoryValue, normalizedText, pageNumber, publicId } from "./validation";
+import { answerSort, categoryValue, normalizedText, pageNumber, publicId } from "./validation";
 
 export type QnaClient = Pick<SupabaseClient, "rpc">;
 function row(value: unknown): Record<string, unknown> {
@@ -43,14 +43,22 @@ export function answerDTO(value: unknown): Answer {
   if ((type === "official" && (!has_evidence || !source_description || experience_period !== null))
     || (type === "experience" && (has_evidence || !experience_period || source_description !== null))
     || (type === "opinion" && (has_evidence || source_description !== null || experience_period !== null))) throw new QnaError("unavailable");
+  const my_helpfulness = a.my_helpfulness;
+  if (my_helpfulness !== null && my_helpfulness !== "helpful" && my_helpfulness !== "not_helpful") throw new QnaError("unavailable");
+  const helpfulness_token = a.helpfulness_token === null ? null : publicId(a.helpfulness_token), is_mine = boolean(a.is_mine);
+  if ((my_helpfulness !== null && !helpfulness_token) || (is_mine && (my_helpfulness !== null || helpfulness_token !== null))) throw new QnaError("unavailable");
   return { answer_id: publicId(a.answer_id), question_id: publicId(a.question_id), body: string(a.body), answer_type: type,
-    source_description, experience_period, has_evidence, author: identity(a.author), created_at: date(a.created_at), is_mine: boolean(a.is_mine), ...revisionState(a) };
+    source_description, experience_period, has_evidence, author: identity(a.author), created_at: date(a.created_at), is_mine,
+    ...revisionState(a), ...helpfulnessCounts(a), my_helpfulness, helpfulness_token };
+}
+function helpfulnessCounts(value: Record<string, unknown>): HelpfulnessCounts {
+  return { helpful_count: integer(value.helpful_count), not_helpful_count: integer(value.not_helpful_count) };
 }
 export async function qnaRPC(client: QnaClient, name: string, args?: Record<string, unknown>): Promise<unknown> {
   const { data, error } = await client.rpc(name, args);
   if (error) throw new QnaError(error.code === "22023" || error.code === "22P02" ? "invalid_input" : error.code === "P0001" ? "rate_limited"
     : error.code === "P0002" ? "not_found" : error.code === "42501" ? "forbidden" : error.code === "40001" ? "conflict"
-    : error.code === "P1701" ? "topic_confirmation_required" : error.code === "P1702" ? "has_answers" : "unavailable");
+    : error.code === "P1701" ? "topic_confirmation_required" : error.code === "P1702" ? "has_answers" : error.code === "P2101" ? "question_locked" : "unavailable");
   return data as unknown;
 }
 function pagination(value: Record<string, unknown>) {
@@ -64,8 +72,9 @@ export async function listQuestions(client: QnaClient, input: { q?: unknown; cat
   if (!Array.isArray(data.questions) || data.questions.length > pageSize) throw new QnaError("unavailable");
   return { questions: data.questions.map(summaryDTO), ...pagination(data) };
 }
-export async function questionDetail(client: QnaClient, id: unknown, page?: unknown): Promise<DetailPage> {
-  const data = row(await qnaRPC(client, "get_public_qna", { p_question_id: publicId(id), p_answer_page: pageNumber(page), p_limit: pageSize }));
+export async function questionDetail(client: QnaClient, id: unknown, page?: unknown, sort?: unknown): Promise<DetailPage> {
+  const p_sort = answerSort(sort);
+  const data = row(await qnaRPC(client, "get_public_qna", { p_question_id: publicId(id), p_answer_page: pageNumber(page), p_limit: pageSize, p_sort }));
   if (data.question === null) throw new QnaError("not_found");
   if (!Array.isArray(data.answers) || data.answers.length > pageSize) throw new QnaError("unavailable");
   const question = questionDTO(data.question), answers = data.answers.map(answerDTO);
@@ -76,8 +85,8 @@ export async function questionDetail(client: QnaClient, id: unknown, page?: unkn
   if (answers.some(a => a.question_id !== question.question_id || a.answer_id === accepted_answer?.answer_id)
     || new Set(answers.map(a => a.answer_id)).size !== answers.length || (accepted_answer && (accepted_answer.question_id !== question.question_id
       || !acceptance_token || accepted_answer.changed_since_acceptance !== (accepted_answer.revision_id !== accepted_answer.accepted_revision_id)))) throw new QnaError("unavailable");
-  const pages = pagination(data); if (pages.page_size !== pageSize) throw new QnaError("unavailable");
-  return { question, answers, accepted_answer, acceptance_token, ...pages };
+  const pages = pagination(data); if (pages.page_size !== pageSize || data.sort !== p_sort) throw new QnaError("unavailable");
+  return { question, answers, accepted_answer, acceptance_token, ...pages, sort: p_sort };
 }
 
 export async function answerRevision(client: QnaClient, id: unknown, questionId: unknown, revisionId: unknown): Promise<AnswerRevision> {
@@ -85,14 +94,14 @@ export async function answerRevision(client: QnaClient, id: unknown, questionId:
   const value = await qnaRPC(client, "get_qna_answer_revision", { p_answer_id, p_revision_id });
   if (value === null) throw new QnaError("not_found");
   const r = row(value), revision_at = date(r.revision_at), is_current = boolean(r.is_current);
-  const a = answerDTO({ ...r, created_at: revision_at, is_mine: false, edited_at: r.revision_number === 1 ? null : revision_at });
+  const a = answerDTO({ ...r, created_at: revision_at, is_mine: false, edited_at: r.revision_number === 1 ? null : revision_at, my_helpfulness: null, helpfulness_token: null });
   if (a.answer_id !== p_answer_id || a.question_id !== publicId(questionId) || a.revision_id !== p_revision_id) throw new QnaError("not_found");
   return { answer_id: a.answer_id, question_id: a.question_id, revision_id: a.revision_id, revision_number: a.revision_number, revision_at, is_current,
-    body: a.body, answer_type: a.answer_type, source_description: a.source_description, experience_period: a.experience_period, has_evidence: a.has_evidence, author: a.author };
+    body: a.body, answer_type: a.answer_type, source_description: a.source_description, experience_period: a.experience_period, has_evidence: a.has_evidence, author: a.author, ...helpfulnessCounts(r) };
 }
 
-export async function answerDetail(client: QnaClient, id: unknown, questionId?: unknown): Promise<AnswerDetail> {
-  const data = await qnaRPC(client, "get_public_qna_answer", { p_answer_id: publicId(id) });
+export async function answerDetail(client: QnaClient, id: unknown, questionId?: unknown, sort?: unknown): Promise<AnswerDetail> {
+  const data = await qnaRPC(client, "get_public_qna_answer", { p_answer_id: publicId(id), p_sort: answerSort(sort) });
   if (data === null) throw new QnaError("not_found");
   const answer = answerDTO(data);
   if (questionId !== undefined && answer.question_id !== publicId(questionId)) throw new QnaError("not_found");
@@ -128,9 +137,9 @@ export async function answerHistory(client: QnaClient, id: unknown, questionId: 
   if (base.question_id !== publicId(questionId) || publicId(data.answer_id) !== p_answer_id) throw new QnaError("not_found");
   const revisions = raw.map(r => {
     const state = snapshot(r, base.current_revision_id);
-    const parsed = answerDTO({ ...r, created_at: base.created_at, is_mine: false, edited_at: state.revision_number === 1 ? null : state.revision_at });
+    const parsed = answerDTO({ ...r, created_at: base.created_at, is_mine: false, edited_at: state.revision_number === 1 ? null : state.revision_at, my_helpfulness: null, helpfulness_token: null });
     return { ...state, answer_id: parsed.answer_id, question_id: parsed.question_id, body: parsed.body, answer_type: parsed.answer_type,
-      source_description: parsed.source_description, experience_period: parsed.experience_period, has_evidence: parsed.has_evidence };
+      source_description: parsed.source_description, experience_period: parsed.experience_period, has_evidence: parsed.has_evidence, ...helpfulnessCounts(r) };
   });
   if (revisions.some(r => r.answer_id !== p_answer_id || r.question_id !== base.question_id)) throw new QnaError("unavailable");
   orderedHistory(revisions); return { ...base, answer_id: p_answer_id, revisions };
