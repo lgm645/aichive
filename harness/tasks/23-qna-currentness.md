@@ -27,14 +27,24 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/23-qna-currentness
-- Last remote checkpoint SHA: 0626c75d9c2bdabda4d64234e4ebba926661a1fd
-- Last verified commit SHA: 0626c75d9c2bdabda4d64234e4ebba926661a1fd (exact CI SUCCESS; D-09 provider eleven groups, scratch recovery, HTTP five groups, Edge six groups and mobile inspection).
-- Last completed milestone: exact code CI passed install/harness/types/full tests/build. D-11, D-10, revision and basic Q&A provider/HTTP/Edge regressions passed. Two legacy Edge suites needed actual scrolling before decoding lazy evidence images below the extended evaluation summaries; repaired suites passed six and seven groups. Three focused UI/test files remain uncommitted, including explicit information-evaluation/report reset wording. Scope/migration/secret checks passed for the 34-file range.
-- Next exact action: finish Auth/Verification/Notices regression suites, stop the owned app and run final safe verification/build, commit/push the final code and confirm its exact CI, rerun affected production browser checks, confirm local cleanup/backups, then publish ready-for-review metadata and confirm its exact-head CI.
+- Last remote checkpoint SHA: b799be34983de8bcb16fcd9faa91e1d56472569a
+- Last verified commit SHA: b799be34983de8bcb16fcd9faa91e1d56472569a (final code: exact CI SUCCESS, complete safe verification and rebuilt production HTTP/Edge checks).
+- Last completed milestone: AC-1–AC-9 executor verification passed. Final code has 147/147 tests in 40 files, types/build/harness and 52 fixtures; locked install and both audits passed. Actual D-09 provider eleven groups, populated rollback/retry/repeat/pre/post-feature restore-forward, final production HTTP five groups and Edge six groups passed; six 390px/320px screenshots inspected. All 22 requested adjacent regression entries passed; final rebuilt revision/basic Q&A Edge six/seven groups also passed. Scope, secret and protected 001–032 bytes/hashes passed. Dedicated ledger is exactly 34 versions; generated Q&A/evaluation/Auth/scratch fixtures are zero, immutable guards enabled, owned app and Supabase stopped with default backups preserved.
+- Next exact action: executor commits/pushes only final Task/Evidence/ExecPlan records, confirms the actual final branch SHA and its exact CI SUCCESS, rechecks clean worktree/OPEN Issue/no PR and STOPs. The next separately authorized stage is a fresh-context independent review of the full assigned-base-to-actual-remote-HEAD range.
 - Blockers: none
-- Checks still required: remaining adjacent regressions, final code safe verification/affected browser rerun/local cleanup and code/final metadata CI; independent review is a separate NOT_RUN stage.
+- Checks still required: exact final record-only HEAD CI and final remote/STOP snapshot must be confirmed after this record is committed, before executor STOP. Independent review is NOT_RUN by explicit user boundary; PR/merge/Issue closure/branch deletion/deployment are NOT_RUN.
+
+The SHA fields record confirmations known when this metadata is written; a commit cannot contain its own resulting SHA. The actual remote branch head and its full-SHA GitHub Actions run are authoritative for the final record-only snapshot. Do not create another documentation commit merely to chase a self-referential SHA.
+
+## Fresh-context review input
+
+- Read Issue #23, this contract, SPEC D-06–D-11/D-17, the linked evidence/plan and QNA_CURRENTNESS runbook. No earlier AI conversation is required.
+- Base: `d8306ccb609614212acee66edbb424d240ebfd0a`; verified code: `b799be34983de8bcb16fcd9faa91e1d56472569a`; review the entire base-to-current-remote-HEAD range, including initial policy/checkpoint commits. Any subsequent diff from the code SHA is confined to final Task/Evidence/ExecPlan records.
+- Exact code CI: https://github.com/lgm645/aichive/actions/runs/38059180581 . Confirm the final remote HEAD's separate CI through GitHub Actions before relying on the final records.
+- Executor found and repaired two legacy off-screen lazy-image test assumptions; final exact suites passed. No unresolved implementation failure or new policy gate remains. Existing moving offset pages, small-edit resets and trusted voter-only archive-disposition limitations remain documented boundaries.
+- Independent review has not been performed. Review findings and any PR/merge/release actions require the separately authorized stage.
 
 ## Approved timestamp semantics
 

@@ -135,3 +135,95 @@ acceptance_criteria: [AC-5, AC-6, AC-8, AC-9]
 observed: Revision Edge six groups and basic Q&A Edge seven groups passed after native scrolling before image dimensions/decode checks. Basic provider seven and HTTP five groups passed, including unchanged first-answer lock, retained exact evidence, typed/self/multiple answers, RLS, refresh and withdrawal archive. Full 34-file range has allowed scope, unchanged dependencies/runtime/CI/Auth/Verification/Notice implementation, identical protected migration Git blobs/hash entries, canonical 34 hashes and no secret/whitespace findings. Typecheck passed.
 limitations: Live app uses the earlier identical application tree except the new answer-edit explanatory text; rebuild and affected browser reruns remain required for the final code tree. Remaining Auth/Verification/Notice regressions and final verification/cleanup/CI pending. Independent review NOT_RUN.
 ```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: 0626c75d9c2bdabda4d64234e4ebba926661a1fd application tree plus the focused legacy Edge test fixes committed in b799be34983de8bcb16fcd9faa91e1d56472569a
+environment: guarded loopback Supabase/PostgreSQL; production localhost:3100; disposable Edge 155.0.4283.45
+check: complete requested adjacent live regressions
+command: npm run test:qna:helpfulness; npm run test:qna:helpfulness:migrations; npm run test:qna:helpfulness:http; npm run test:qna:helpfulness:browser; npm run test:qna:acceptance; npm run test:qna:acceptance:http; npm run test:qna:acceptance:browser; npm run test:qna:acceptance:migrations; npm run test:qna:revisions; npm run test:qna:revisions:http; npm run test:qna:revisions:browser; npm run test:qna:provider; npm run test:qna:http; npm run test:qna:browser; npm run test:auth:local -- provider; npm run test:auth:local -- http; npm run test:auth:local -- browser; npm run test:verification:local; npm run test:auth:local -- proof-browser; npm run test:notices:local -- provider; npm run test:notices:local -- http; npm run test:notices:local -- browser
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: All 22 distinct sequential entries passed after the two documented legacy browser repairs. D-10/D-11 counts, accepted original revision/evidence, first-answer lock, global helpful sorting, Q&A creation/edits/history, Auth email/PKCE/recovery/refresh/withdrawal, verification/reviewer/Storage expiry and Notices identifiers/links/first_seen/feed/defaults/390px/320px remained correct. Verification thirteen and proof-browser eight checks passed; Notice provider/HTTP/Edge ten/seven/eleven groups passed with fixture-only ingestion and zero external candidate fetches. Generated fixtures and existing Notice metadata were restored.
+limitations: Adjacent runs used the previously built application, whose only later application diff is explanatory answer-edit text; final rebuilt affected HTTP/Edge suites are recorded separately below. SDK getSession advisory appeared during pre-existing refresh tests; application identity checks and actual forged/stale-cookie denial passed. No Auth/Verification/Notice implementation was modified; independent review NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a
+environment: Windows; Node 24.11.1/npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL removed; telemetry disabled; TEST_CONCURRENCY=2; owned app stopped before build
+check: final exact-code complete safe verification
+command: npm run verify; npm run check:harness -- --fixtures
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: Harness twelve task contracts and fifty-two deterministic fixtures passed. Typecheck passed; forty test files produced 147 PASS, zero FAIL/cancelled/skipped/todo. Production build compiled and generated every expected Q&A/Auth/Notice route. This is the final code tree, including all three focused answer-edit/legacy browser changes.
+limitations: Memory tests are not actual PostgreSQL concurrency/provider evidence; those separate checks are recorded above. Locked npm ci and both fresh zero-vulnerability audits ran earlier with identical dependencies/lockfile; no dependency/runtime changes intervened. Independent review NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a
+environment: final rebuilt production localhost:3100; guarded loopback Supabase; disposable Edge 155.0.4283.45
+check: final exact-code affected production HTTP/Edge and visual QA
+command: npm run test:qna:currentness:http; npm run test:qna:currentness:browser; npm run test:qna:revisions:browser; npm run test:qna:browser; inspect all six regenerated issue23 member/guest/history 390px/320px screenshots
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: D-09 HTTP five/Edge six, revision Edge six and basic Q&A Edge seven groups passed on the final production build. Keyboard/native transitions, stale feedback, B active latest/zero-date/history distinction, fresh/no-op/old revisions, exact retained PNG/JPEG decode, acceptance and D-11 independence, 62-answer pin/global sort/direct navigation, revoked/restricted/withdrawn denial and public identity privacy passed. All six final screenshots were visually inspected: readable controls/text, zero-status recent dates absent, preserved changed-report dates separately labeled, inert stored script text and no horizontal overflow at both widths.
+limitations: Actual browser coverage is installed disposable Edge on Windows, not every browser/device. Actual provider eleven-group and scratch recovery evidence uses identical canonical SQL/service code; only later explanatory UI text and legacy test mechanics changed. No production/upstream scraping or independent review.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a
+environment: GitHub Actions Linux; pinned runtime; safe workflow PGlite memory target
+check: exact final code remote checkpoint and CI
+command: scoped git commit/push; git rev-parse HEAD; git ls-remote origin refs/heads/feat/23-qna-currentness; strict SHA-checked actions run/jobs API reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9]
+observed: Actual local/remote branch SHA matched the complete subject SHA. Harness quality workflow_dispatch run 38059180581 completed SUCCESS on exactly that SHA; install, harness, typecheck, all tests and production build steps each completed SUCCESS. Full assigned-base range contains thirty-four allowed files and five remotely confirmed commits at this code checkpoint; protected migration bytes/hashes, secrets, whitespace, dependencies/runtime/CI and forbidden implementation scope checks passed.
+evidence: https://github.com/lgm645/aichive/actions/runs/38059180581
+limitations: A separate final record-only Task/Evidence/ExecPlan commit still needs its own exact HEAD CI after push. The code SHA remains the commit-specific executor verification subject. Independent review NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a
+environment: dedicated loopback Supabase/PostgreSQL; generated fixtures only
+check: final local ledger, immutable guards and safe shutdown
+command: owned PID/command/3100 listener ownership confirmation and app stop; guarded read-only local ledger/fixture/trigger check; pinned Supabase CLI stop with default backups
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-3, AC-5, AC-7, AC-9]
+observed: Dedicated ledger exactly matches all thirty-four canonical migration versions. Generated Q&A/currentness/helpfulness/revision/provider/scratch fixtures are zero; all acceptance/helpfulness/currentness/question/answer history guards enabled. Owned app stopped; dedicated Supabase stop succeeded with default backups preserved. No database reset, restore-over-user-DB or broad cleanup mutation performed. Worktree was clean after code verification.
+limitations: Existing development data/backups retained; generated ignored synthetic screenshots/helper logs are not committed. Final record-only metadata push/CI/remote clean snapshot follows this record. Independent review NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:27:40+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a plus final Task/Evidence/ExecPlan records only
+environment: executor completion boundary
+check: independent review and publication/release actions
+command: none; explicit human STOP boundary
+result: NOT_RUN
+exit_code: null
+acceptance_criteria: [AC-9]
+observed: Task is ready-for-review with repository/Issue/base/verified-code/evidence/runbook inputs prepared. Independent review, PR creation, merge, Issue closure, branch deletion and deployment/production migration were not authorized and were not performed. No unresolved implementation failure or approval gate remains.
+limitations: Before executor STOP, the forthcoming record-only commit must be pushed, its actual full SHA confirmed, its own exact CI observed SUCCESS and final clean/OPEN Issue/no-PR state checked. A commit cannot record its own resulting SHA; inspect actual branch HEAD and the separate full-SHA GitHub Actions run. Fresh-context independent review remains the next separately authorized stage.
+```
+
+```yaml
+recorded_at: 2026-10-10T23:30:57+09:00
+subject_commit: b799be34983de8bcb16fcd9faa91e1d56472569a plus final Task/Evidence/ExecPlan records only
+environment: Windows; pinned runtime; safe memory target; owned local services stopped
+check: final record-only checkpoint validation
+command: npm run check:harness -- --fixtures; scoped full-range boundary/hash/secret checker; git diff --check; git diff --stat; git diff --name-only; git status --short --branch
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9]
+observed: All twelve task contracts/local links and fifty-two fixtures passed. Full base range remains thirty-four allowed files; 001–032 Git bytes/hash entries and all thirty-four canonical checksums match, dependencies/runtime/CI and forbidden implementations unchanged, no secret/whitespace finding. Only the three final record files differ from the verified code SHA. No implementation or SQL changes follow the exact code CI.
+limitations: This record cannot describe its own future Git SHA/CI as already observed. Final push/full-SHA CI and clean/OPEN Issue/no-PR snapshot are required after commit and before executor STOP; their authoritative results are attached to the actual remote HEAD in GitHub Actions. Independent review NOT_RUN.
+```
