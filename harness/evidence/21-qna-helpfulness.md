@@ -55,3 +55,17 @@ acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8]
 observed: Provider 9 groups passed, including actual RPC/RLS allowlist/eligibility, same/rival/replay/ABA votes, both held edit/vote and revoke/restriction/withdrawal orders, first-answer/edit races, official PNG-to-JPEG evidence retention and global 0/1/20/21/41 paging. All three forward versions proved populated failure rollback, ledger retry/repeat, pre-feature and post-vote dump/restore-forward, preserving 24 prior table snapshots and complete vote/acceptance history. HTTP 5 groups and Edge 6 groups passed native form/cookie/keyboard/pressed-state/stale feedback, current-only fresh revisions and historical counts, acceptance snapshot, sort-changing 41-answer navigation, private identity denial and 390px/320px controls. All six guest/member/history screenshots were inspected without clipping/overflow. Typecheck passed. Full main range plus owned files passed scope/whitespace/secret-pattern inspection; protected 001–029 files and hash entries matched main, all 32 hashes matched; dependencies/runtime/CI/Auth/Verification/Notices unchanged.
 limitations: An intermediate provider attempt incorrectly expected voter-only unknown attribution cleanup to finish; runner now asserts existing pending behavior, then explicitly establishes trusted none for its synthetic fixture before completion. No Auth behavior changed. Generated fixtures/scratch databases/profiles were cleaned; repository DB/backups retained. Some acceptance/revision regressions passed; remaining regressions, final safe verification, exact code/final metadata CI and independent review are not represented by this record.
 ```
+
+```yaml
+recorded_at: 2026-10-10T04:38:27Z
+subject_commit: 4616e345a3323c1215047822fd8156f39f577ca7
+environment: GitHub ubuntu-latest; pinned Node/npm; safe in-memory CI
+check: first code checkpoint CI
+command: existing Harness quality workflow_dispatch; local npm run check:harness reproduction
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-8]
+observed: Locked install succeeded. Harness stopped at Task checkpoint State verifying, which is not in the existing implementing/blocked/ready-for-review/complete vocabulary. The same failure reproduced locally; later CI steps were skipped. State was corrected to implementing without changing the checker or application.
+evidence: https://github.com/lgm645/aichive/actions/runs/38024679120
+limitations: This failed checkpoint is retained; replacement exact-head CI and final verification remain required. Independent review NOT_RUN.
+```

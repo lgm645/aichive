@@ -26,9 +26,9 @@
 
 ## Checkpoint
 
-- State: verifying
+- State: implementing
 - Branch: feat/21-qna-helpfulness
-- Last remote checkpoint SHA: 9d5fa0e7975abdbf01a07135ae896030d765c9aa
+- Last remote checkpoint SHA: 4616e345a3323c1215047822fd8156f39f577ca7
 - Last verified commit SHA: b115a536318c61751b761c4ea40b7972219c80b0 (main push CI only)
 - Last completed milestone: actual helpfulness provider (9 groups), populated migration recovery, production HTTP (5 groups) and disposable Edge (6 groups) passed. Six 390px/320px guest/member/history screenshots visually inspected. Full main range respects allowed scope and protected migrations 001–029; dependencies/runtime/CI remain unchanged. Existing acceptance and revision provider/HTTP/Edge regressions also passed; remaining regressions running sequentially.
 - Next exact action: complete remaining Q&A/Auth/Verification/Notice regressions, stop owned server, run final safe verification and local cleanup/ledger checks, then code commit/push and exact CI.
