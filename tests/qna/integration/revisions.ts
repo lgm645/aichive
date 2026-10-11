@@ -70,32 +70,38 @@ async function run() {
     await clearRate();
     const storage = evidenceStorage(f.env), aid = await createAnswer(b.client, { question_id: qid, body: "공식 초기", answer_type: "official", source_description: "초기 출처" }, { bytes: png, mimeType: "image/png" }, storage);
     const initial = await answerDetail(b.client, aid), originalDescriptor = (await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data;
+    // Public metadata intentionally has no physical path after035. Obtain the
+    // owned fixture ID privately for preservation/forged-reuse assertions.
+    const originalUpload = (await sql`select evidence_upload_id from qna_private.answers where answer_id=${aid}`)[0].evidence_upload_id;
+    assert.deepEqual(originalDescriptor,{mime_type:"image/png",byte_size:png.length});
     const edit = async (answer_type: string, extra: Record<string, string> = {}, image?: { bytes: Uint8Array; mimeType: "image/png" | "image/jpeg" }) => {
       const a = await answerDetail(b.client, aid); await clearRate();
       return editAnswer(b.client, { question_id: qid, answer_id: aid, expected_revision_id: a.revision_id, body: `본문 ${answer_type}`, answer_type, ...extra }, image, image ? storage : undefined);
     };
     await edit("official", { source_description: "설명 수정" });
-    assert.equal((await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data.object_name, originalDescriptor.object_name);
+    assert.equal((await sql`select evidence_upload_id from qna_private.answers where answer_id=${aid}`)[0].evidence_upload_id,originalUpload);
+    assert.deepEqual((await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data,originalDescriptor);
     const replacementVersion = await edit("official", { source_description: "JPEG 교체" }, { bytes: jpeg, mimeType: "image/jpeg" });
     const replacementDescriptor = (await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data;
-    assert.notEqual(originalDescriptor.object_name, replacementDescriptor.object_name);
+    assert.notEqual((await sql`select evidence_upload_id from qna_private.answers where answer_id=${aid}`)[0].evidence_upload_id,originalUpload);
+    assert.deepEqual(replacementDescriptor,{mime_type:"image/jpeg",byte_size:jpeg.length});
     await edit("experience", { experience_period: "2026-2학기" }); await edit("opinion");
     assert.deepEqual((await proxyEvidence(f.env, anon, aid, initial.revision_id)).bytes, png);
     assert.deepEqual((await proxyEvidence(f.env, anon, aid, replacementVersion)).bytes, jpeg);
     assert.equal((await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data, null);
     const base = await answerDetail(b.client, aid);
-    assert.equal((await b.client.rpc("edit_qna_answer", { p_answer_id: aid, p_expected_revision_id: base.revision_id, p_body: "위조 재사용", p_answer_type: "official", p_source_description: "출처", p_evidence_upload_id: originalDescriptor.object_name })).error?.code, "42501");
+    assert.equal((await b.client.rpc("edit_qna_answer", { p_answer_id: aid, p_expected_revision_id: base.revision_id, p_body: "위조 재사용", p_answer_type: "official", p_source_description: "출처", p_evidence_upload_id: originalUpload })).error?.code, "42501");
     const slot = (await b.client.rpc("begin_qna_evidence", { p_question_id: qid, p_mime_type: "image/png", p_byte_size: png.length })).data as string;
     assert.equal((await admin.storage.from(evidencePolicy.bucket).upload(slot, png, { contentType: "image/png" })).error, null);
     assert.ok((await anon.storage.from(evidencePolicy.bucket).download(slot)).error); assert.ok((await anon.storage.from(evidencePolicy.bucket).createSignedUrl(slot, 60)).error);
     await edit("official", { source_description: "새 공식 자료" }, { bytes: png, mimeType: "image/png" });
     const targetAnswer = await answerDetail(b.client, aid);
     for (const client of [anon, a.client, b.client, u.client]) {
-      assert.ok((await client.storage.from(evidencePolicy.bucket).upload(originalDescriptor.object_name, jpeg, { contentType: "image/jpeg", upsert: true })).error);
-      await client.storage.from(evidencePolicy.bucket).remove([originalDescriptor.object_name]);
+      assert.ok((await client.storage.from(evidencePolicy.bucket).upload(originalUpload, jpeg, { contentType: "image/jpeg", upsert: true })).error);
+      await client.storage.from(evidencePolicy.bucket).remove([originalUpload]);
       assert.deepEqual((await proxyEvidence(f.env, anon, aid, initial.revision_id)).bytes, png);
     }
-    assert.equal((await b.client.rpc("abandon_qna_evidence", { p_upload_id: originalDescriptor.object_name })).data, false);
+    assert.equal((await b.client.rpc("abandon_qna_evidence", { p_upload_id: originalUpload })).data, false);
     const answerConcurrent = await Promise.all(["편집 A", "편집 B"].map(p_body => b.client.rpc("edit_qna_answer", { p_answer_id: aid, p_expected_revision_id: targetAnswer.revision_id, p_body, p_answer_type: "official", p_source_description: "새 공식 자료" })));
     assert.equal(answerConcurrent.filter(r => !r.error).length, 1); assert.equal(answerConcurrent.filter(r => r.error?.code === "40001").length, 1);
     const latestAnswer = await answerDetail(b.client, aid), ah = await answerHistory(anon, aid, qid);
@@ -132,9 +138,16 @@ async function run() {
     assert.equal((await sql`select state from qna_private.evidence_uploads where upload_id=${detachedSlot}`)[0].state, "abandoned");
     assert.equal((await sql`select question_id from qna_private.evidence_uploads where upload_id=${detachedSlot}`)[0].question_id, null);
     assert.equal((await sql`select public_attribution from auth_private.archive_identity where account_id=${a.account_id}`)[0].public_attribution, "retained");
-    await sql`delete from qna_private.answers where answer_id=${aid}`; // This runner's synthetic answer only.
+    // This runner deliberately removes its synthetic target to verify missing
+    // history access. Respect the new durable permit FKs; never prune a sender.
+    await sql.begin(async tx => {
+      assert.equal((await tx`select count(*)::int n from qna_private.evidence_serving_permits where answer_id=${aid} and finished_at is null`)[0].n,0);
+      await tx`delete from qna_private.evidence_serving_permits where answer_id=${aid} and finished_at is not null`;
+      await tx`delete from qna_private.answers where answer_id=${aid}`;
+      await tx`delete from qna_private.content_visibility where kind='answer' and target_id=${aid}`;
+    });
     assert.equal((await anon.rpc("public_qna_revision_evidence", { p_answer_id: aid, p_revision_id: initial.revision_id })).data, null);
-    assert.ok((await anon.storage.from(evidencePolicy.bucket).download(originalDescriptor.object_name)).error);
+    assert.ok((await anon.storage.from(evidencePolicy.bucket).download(originalUpload)).error);
     pass("deleted unanswered parent preserves private detached slot until safe compensation; removed synthetic answer gates all historical evidence and does not expose unpublished content");
 
     const rev = (await current(qid)).revision_id;

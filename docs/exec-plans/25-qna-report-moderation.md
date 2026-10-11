@@ -10,6 +10,14 @@ Retain Next.js. A conservative durable permit fences all pre-start, handed-off/p
 
 Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
 
+## Implemented039 milestone and remaining sequence
+
+Retained the existing Next sender and035/038 indefinite permits.039 checks current identity/capability/effective visibility and exact historical ownership after the verified private download; local abort/close invalidates suspended continuations before worker-bound finish. A hide that follows revalidation still sees the unfinished permit and cannot complete before the server closes. Thus no fake DB-start flag or transport-owning server is needed. The runbook documents the four phases and unresolved worker case. The former dedicated-server proposal below is preserved history, not an outstanding architecture prerequisite under the new approval.
+
+Actual new-policy HTTP A–F, PostgreSQL G/version/capability/edit races and Storage H/closure/recovery passed. Separate current/historical/parent-child HTTP/Edge media tests passed, including fresh no-store replies, warmed default fetch denial and hidden moderator gating. Moderator history DTO composition was corrected after actual HTTP exposed a fail-closed rendering error; existing schema/protected migrations remained unchanged. The older strict transport FAIL and device-cache FAILs are untouched.
+
+Finish the remaining Auth/Verification/Notices regressions and full final quality run, record individual AC-1–AC-10 evidence, publish the final code checkpoint and wait for that exact CI. Then publish final documentation/checkpoint state and confirm its own exact HEAD CI, clean tree, unchanged base, OPEN Issue/no PR and safely cleaned isolated fixtures. Stop at ready-for-review only after these observations. No independent reviewer, PR, merge or production action is part of this sequence.
+
 ## Current human approval — forward038 repair (2026-10-11)
 
 The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.

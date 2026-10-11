@@ -30,13 +30,17 @@ async function run() {
   const done = async(c:any,op:string)=>{const r=await moderate(c,op);assert.equal(r.error,null);return r.data;};
   try {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
-    await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
+    await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator'),(${a.account_id},'qna_moderator')`;
     const qid=await createQuestion(a.client,{title:`응답 경계 ${f.tag}`,body:"합성 경쟁 검증",category:"academic"});
     const aid=await createAnswer(b.client,{question_id:qid,body:"과거 근거",answer_type:"official",source_description:"합성 출처"},{bytes:png,mimeType:"image/png"},evidenceStorage(f.env));
     const first=(await sql`select revision_id from qna_private.answers where answer_id=${aid}`)[0].revision_id;
     let revision=await editAnswer(b.client,{question_id:qid,answer_id:aid,expected_revision_id:first,body:"현재 근거",answer_type:"official",source_description:"현재 출처"},{bytes:jpeg,mimeType:"image/jpeg"},evidenceStorage(f.env));
     const receipt=await rpc(u.client,"submit_qna_report",{p_target_kind:"answer",p_context_kind:"answer",p_context_id:aid,p_reason_code:"privacy",p_explanation:"합성 경쟁 신고"});
-    let c=await done((await sql`select case_id,version from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0],"review");
+    const initialCase=(await sql`select case_id,version from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0];
+    const twoModerators=await Promise.all([moderate(initialCase,"review"),a.client.rpc("moderate_qna_report",{p_case_id:initialCase.case_id,p_expected_version:initialCase.version,p_operation:"review",p_safe_reason:"합성 안전 사유",p_internal_reason:null})]);
+    assert.equal(twoModerators.filter(r=>!r.error).length,1);assert.equal(twoModerators.filter(r=>r.error?.code==="40001").length,1);
+    let c=twoModerators.find(r=>!r.error)!.data;
+    console.log("PASS actual039: two distinct moderators race one version; one review commits and the other conflicts");
     const admit=async(identity:string|null=null,mode="public")=>{const r=await rpc(f.admin,"begin_qna_evidence_delivery",{p_answer_id:aid,p_revision_id:first,p_auth_user_id:identity,p_mode:mode,p_worker_id:worker});permits.push(r.permit_id);return r.permit_id as string;};
     const finish=(id:string)=>rpc(f.admin,"finish_qna_evidence_delivery",{p_permit_id:id,p_worker_id:worker});
     stage="revalidation/hide serialization";

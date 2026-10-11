@@ -94,7 +94,7 @@ async function run() {
     assert.equal((await db`select count(*)::int n from qna_private.evidence_conversion_journal where evidence_id=any(${[slot, secondSlot]}::uuid[])`)[0].n, 2);
     assert.ok((await db`select source_path from qna_private.evidence_conversion_journal order by source_path`).every(r => [slot, secondSlot].includes(r.source_path)));
     assert.equal((await db`select count(*)::int n from qna_private.retired_evidence_paths`)[0].n, 2);
-    console.log("PASS actual moderation migrations: populated001-034 with historical/current evidence, exact accepted revision and votes;035-038 each forced failure rolls back schema/RPC/ledger, canonical retry/repeat preserves prior28 table snapshots");
+    console.log("PASS actual moderation migrations: populated001-034 with historical/current evidence, exact accepted revision and votes;035-039 each forced failure rolls back schema/RPC/ledger, canonical retry/repeat preserves prior28 table snapshots");
 
     const restored = postgres(urlFor(names[1]), { max: 2 }); connections.push(restored); archive("pg_restore", names[1], backup);
     assert.deepEqual(await snapshot(restored), baseline); migrate(names[1]); migrate(names[1]); assert.deepEqual(await snapshot(restored), baseline);

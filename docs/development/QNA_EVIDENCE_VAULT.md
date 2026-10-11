@@ -10,6 +10,20 @@ Retain Next.js. A conservative durable permit fences all pre-start, handed-off/p
 
 Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
 
+## Implemented response lifecycle under HTTP policy B
+
+The pinned Next16.3.8 route uses `after(() => delivery.finishAfterResponse())`, registered before the private fetch. Its Node adapter binds the callback to the server response close event. This proves the server cannot newly start that same response after close; it does not prove receipt of all bytes already handed to transport. The existing sender is retained.039 adds `revalidate_qna_evidence_delivery` for the exact unfinished permit/worker after byte/MIME/hash verification, with canonical identity/capability/parent/answer/visibility locks and historical ownership checks. It does not mark transport as started or release the permit.
+
+| Observed/request phase | Completion rule |
+| --- | --- |
+| Admitted, fetching or prepared before actual transmission | Still an unfinished permit. Revalidation denies closing/hidden; a hide after revalidation remainswaiting until the response closes. Neither `readStarted` nor DB admission is wire-start evidence. |
+| Actual HTTP transfer has started | May finish after hide under B. Because Next exposes no earlier trusted wire-start signal to this route, conservatively keep its permit until server close; no speculative early release. Actual started bytes are established by the network probe, not a DB flag. |
+| Normal server response close | Invalidate local continuation synchronously, then finish the exact worker-bound permit. Client transport buffers may still drain, as explicitly approved. |
+| Aborted request | AbortSignal cancels the private fetch; server close invalidates any suspended continuation before finishing. A failed finish keeps the durable permit. |
+| Worker/completion status unknown | Keep closing/waiting indefinitely. Age/TTL is not evidence. Prove the exact worker stopped before narrowly recovering its permits; never expose this as an ordinary or moderator bypass API. |
+
+Isolated actual HTTP/PostgreSQL evidence covers pre-start Storage stalls, pre/post-start disconnect, failed finish, stopped-worker recovery, started transfer with a bounded receive buffer, capability withdrawal and edit/hide/restore contention. The distinct HTTP policy B probe leaves the old strict probe and FAIL unchanged. New proxy default-cache Edge replay after hide returns404 for current/historical/child images; only explicit current qna_moderator can review hidden media. Server responses are private/no-store; the isolated topology has no controlled CDN. Hosted CDN delivery/invalidation remains NOT_RUN and is a required separate deployment-environment gate before any future release. This document does not authorize production operations.
+
 ## Current human approval — forward038 repair (2026-10-11)
 
 The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.
@@ -52,7 +66,7 @@ That paragraph preserves the original planning status. B now supplies the explic
 
 ## Required security boundary
 
-The approved destination is a Q&A-only private vault. Ordinary callers cannot list, download or sign its objects and receive no signed URLs. Bounded current/revision HTTP routes enforce private/no-store/max-age=0, Pragma no-cache, Expires 0, nosniff, no-referrer and sandbox controls. The server-only adapter reads only a trusted mapped descriptor after current identity, effective question/answer visibility, exact revision and ownership checks. Hidden moderator media additionally requires qna_moderator. No arbitrary path/bucket, client privilege or unrelated Auth/Verification/Notices access is allowed. B excludes already-delivered device copies only; all newly served ordinary bytes and applicable controlled-CDN delivery remain subject to current visibility and strict response freshness.
+The approved destination is a Q&A-only private vault. Ordinary callers cannot list, download or sign its objects and receive no signed URLs. Bounded current/revision HTTP routes enforce private/no-store/max-age=0, Pragma no-cache, Expires 0, nosniff, no-referrer and sandbox controls. The server-only adapter reads only a trusted mapped descriptor after current identity, effective question/answer visibility, exact revision and ownership checks. Hidden moderator media additionally requires qna_moderator. No arbitrary path/bucket, client privilege or unrelated Auth/Verification/Notices access is allowed. The governing HTTP policy B additionally permits an actual pre-hide transfer to finish; newly initiated ordinary responses and applicable controlled-CDN delivery must still obey current visibility.
 
 ## Historical strict-cache evaluation — before B
 
@@ -89,7 +103,7 @@ Preserve each meaningful journal transition so a restart inspects reality before
 
 Rehearse pre/post-feature dumps and restore-forward on independently named synthetic scratch databases with Auth/Verification/Notices/Q&A/revision/acceptance/currentness/helpfulness fixtures. Inject failures between every external/DB step, test duplicate/repeat/retry and original-byte preservation. Never reset a populated shared database or remove existing backups. Production application remains separately gated even after an isolated rehearsal passes.
 
-## Authorization-to-response serialization candidate
+## Historical authorization-to-response serialization candidate
 
 The present descriptor RPC followed by download and Response construction does not hold authorization through HTTP emission. A proposed narrowly scoped server-only durable response permit admits a read under locked identity/visibility/revision/mapping/capability checks. Hiding closes new admission, then remains incomplete until all applicable ordinary delivery permits finish. Release only through the callback form of Next after(), after the pinned Node response closes; do not release on Response construction, download completion, stream enqueue/close or a handler finally block. Node transport completion is not proof of client receipt.
 
