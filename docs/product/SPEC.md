@@ -4,7 +4,7 @@
 
 사람이 ExecPlan의 “Concrete forward repair proposal — 038+ only”를 명시적으로 승인했다.001–037 SQL과 기존 해시는 보존하고038+에서 수정한다. 모든 현재·과거 revision·하위 답변 근거의 소유관계와 Vault 매핑, SHA-256·크기·MIME 검증, 이전 객체·노출 버전 폐쇄, 완료된 journal, 경로 재사용 방지, 진행 중 일반 응답 종료, 관리자 권한·예상 버전이 모두 충족되어야 숨김을 완료한다. 미완료 시 closing/waiting을 유지하고 관리자에게 이전 이미지 경로 폐쇄 미완료를 명확히 표시한다. 단순 만료시간이나 실패 무시로 성공 처리하지 않는다.
 
-아래의 보안 STOP은 승인 전 기록으로 보존한다. 이번 승인은 수정 구현을 허용하며 기존 실제 FAIL을 PASS로 바꾸지 않는다. PG-4 B의 장치 캐시 잔여 위험과 서버·Storage 새 접근 실패는 구분한다. 수정 후 실제 격리 Storage·HTTP 동시성 및 나머지 AC-1~AC-10을 검증하고 ready-for-review에서 STOP한다. 새 중요한 보안 문제는 다시 STOP하며 Production·notice_all·독립 리뷰·PR·merge·Issue 종료·브랜치 삭제는 승인되지 않았다.
+과거 미완료 전환 보안 STOP은 승인 전 기록으로 보존한다. 이번 승인은 수정 구현을 허용하며 기존 실제 FAIL을 PASS로 바꾸지 않는다. PG-4 B의 장치 캐시 잔여 위험과 서버·Storage 새 접근 실패는 구분한다. 수정 후 실제 격리 Storage·HTTP 동시성 및 나머지 AC-1~AC-10을 검증하고 ready-for-review에서 STOP한다. 새 중요한 보안 문제는 다시 STOP하며 Production·notice_all·독립 리뷰·PR·merge·Issue 종료·브랜치 삭제는 승인되지 않았다.
 
 ## 현재 Issue #25 보안 STOP — 진행 중 HTTP 전송 (2026-10-11)
 

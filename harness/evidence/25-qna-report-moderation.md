@@ -7,6 +7,29 @@ The human expressly approved forward038+ repair. Earlier complete/hidden plus fr
 ## Current security STOP — actual bounded TCP receiver
 
 ```yaml
+recorded_at: 2026-10-12T00:07:03+09:00
+subject_commit: a8921c222a483ea7b9fa34eac5f8ec8e84d18363 plus pending documentation-only checkpoint
+check: final metadata continuation preflight
+result: PASS
+exit_code: 0
+observed: Assigned branch/local/actual remote still equal subject; main still7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. Only the three previously prepared SPEC/Task/Evidence files differ; code/SQL untouched. GitHub Issue25 still OPEN with unchanged038 authorization/transport STOP,0 comments; exact code CI38135490536 remains SUCCESS. Continue publishing final metadata and exact HEAD CI only; no transport architecture repair was authorized or implemented.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:30:15+09:00
+subject_commit: a8921c222a483ea7b9fa34eac5f8ec8e84d18363
+check: remotely recoverable038 repair/transport-FAIL code checkpoint
+command: git push origin feat/25-qna-report-moderation; git ls-remote origin refs/heads/feat/25-qna-report-moderation; exact GitHub Actions workflow_dispatch
+result: PASS
+exit_code: 0
+observed: Local and actual remote SHA equal subject, with clean tree immediately after publication. Exact CI38135490536 completed SUCCESS for pinned install, Harness, types, full tests and production build. Final local typecheck/Harness13 contracts/52 fixtures and staged diff/credential checks also passed. GitHub Issue25 remains OPEN and records current approval, repaired038 evidence, new HTTP FAIL/STOP and concrete transport proposal while preserving earlier failures; branch PR count0. No forbidden migration/runtime/dependency/workflow change or production/notice_all access occurred.
+evidence: https://github.com/lgm645/aichive/actions/runs/38135490536
+limitations: Quality success does not run or override the actual bounded-receiver FAIL. This is a code/probe security checkpoint, not completed feature acceptance. The following documentation-only snapshot needs its own confirmed remote SHA and exact final HEAD CI; those are recorded on Issue25 after publication rather than inventing a self-referential SHA here.
+```
+
+Final feature acceptance at this STOP: AC-5 and the response-concurrency part of AC-9 are observed FAIL. AC-1–AC-4, AC-6–AC-8 and AC-10 have preserved partial automated/provider/migration/quality evidence, but their complete final feature assessment is NOT_RUN/BLOCKED by the mandated security stop. Added HTTP/Edge pending-state assertions are written but NOT_RUN; subsequent abort/worker-stop, edit/hide/restore races and remaining Auth/Verification/Notices/Q&A/D-09/D-10/D-11 regressions are not claimed. The local topology has no controlled CDN; hosted CDN verification is NOT_RUN and production access remains prohibited. No all-AC PASS or ready-for-review is claimed.
+
+```yaml
 recorded_at: 2026-10-11T20:23:00+09:00
 subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/header/UI/tests WIP
 check: synthetic cleanup and backup-preserving stop
