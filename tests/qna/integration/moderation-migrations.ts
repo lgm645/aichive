@@ -39,7 +39,7 @@ async function run() {
     await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
     const baselineFiles = files.filter(n => n <= "202610100034_qna_currentness_reads.sql"), featureFiles = files.filter(n => n > "202610100034_qna_currentness_reads.sql");
-    assert.equal(baselineFiles.length, 34); assert.ok(["0035", "0036", "0037", "0038"].every(version => featureFiles.some(n => n.includes(version))));
+    assert.equal(baselineFiles.length, 34); assert.ok(["0035", "0036", "0037", "0038", "0039"].every(version => featureFiles.some(n => n.includes(version))));
     for (const file of baselineFiles) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile("supabase/migrations/" + file));
     for (const name of names) { assert.match(name, /^aichive_issue25_[a-f0-9]{16}_(apply|restore|history)$/); await main.unsafe(`create database "${name}"`); created.push(name); }
     const db = postgres(urlFor(names[0]), { max: 2 }); connections.push(db);
@@ -78,14 +78,14 @@ async function run() {
       const versions = await db`select version from supabase_migrations.schema_migrations order by version`;
       const buckets = await db`select to_jsonb(b) value from storage.buckets b order by id`;
       const policies = await db`select policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname='storage' and tablename='objects' order by policyname`;
-      const definitions = await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed') order by oid::regprocedure::text`;
+      const definitions = await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed','revalidate_qna_evidence_delivery') order by oid::regprocedure::text`;
       const canonical = await readFile("supabase/migrations/" + file, "utf8");
       assert.match(canonical, /commit;\s*$/);
       await writeFile(path.join(scratch, "supabase", "migrations", file), canonical.replace(/commit;\s*$/, "select 1/0; commit;")); migrate(names[0], false);
       assert.deepEqual(await snapshot(db), baseline); assert.deepEqual(await db`select version from supabase_migrations.schema_migrations order by version`, versions);
       assert.deepEqual(await db`select to_jsonb(b) value from storage.buckets b order by id`, buckets);
       assert.deepEqual(await db`select policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname='storage' and tablename='objects' order by policyname`, policies);
-      assert.deepEqual(await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed') order by oid::regprocedure::text`, definitions);
+      assert.deepEqual(await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed','revalidate_qna_evidence_delivery') order by oid::regprocedure::text`, definitions);
       if (file.includes("0035")) assert.equal((await db`select to_regclass('qna_private.content_visibility') id`)[0].id, null);
       if (file.includes("0036")) assert.equal((await db`select to_regclass('qna_private.report_cases') id`)[0].id, null);
       if (file.includes("0038")) assert.equal((await db`select to_regprocedure('qna_private.evidence_target_closed(text,uuid)') id`)[0].id, null);

@@ -103,7 +103,13 @@ function snapshot(value: unknown): ModerationSnapshot {
 }
 function content(value: unknown): ModeratorContent {
   const r = row(value); return { ...snapshot(r), author_account_id: publicId(r.author_account_id), revision_number: integer(r.revision_number, 2147483647),
-    created_at: date(r.created_at), visibility: values(r.visibility, ["visible", "closing", "hidden"]), history: array(r.history, snapshot),
+    created_at: date(r.created_at), visibility: values(r.visibility, ["visible", "closing", "hidden"]), history: array(r.history, value => {
+      // Answer revision rows carry answer_id, but no question_id. Compose the
+      // trusted parent context without accepting a contradictory relationship.
+      const h = row(value);
+      if ((h.question_id !== undefined && h.question_id !== r.question_id) || h.answer_id !== r.answer_id) throw new QnaError("unavailable");
+      return snapshot({ ...h, question_id: r.question_id });
+    }),
     has_evidence: r.evidence_upload_id !== undefined && r.evidence_upload_id !== null };
 }
 export async function reportingAccess(client: Client) {

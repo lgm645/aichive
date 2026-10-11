@@ -1,5 +1,15 @@
 # Issue #25 execution plan
 
+## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
+
+Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.
+
+The prior SO_RCVBUF4096/FIONREAD4696393-byte observation remains a FAIL of its original strict criterion, never rewritten as PASS or as browser-cache risk. New policy B observations are recorded separately. The18 historical warmed browser-cache FAILs retain the separately approved device-copy residual-risk disposition. Current/history/child protection, old Signed URL fresh-origin denial, private vault and server authorization, explicit moderator capability, no-store, exact byte/logical-ID/history preservation and permanent old-path nonreuse remain mandatory. PG-1–PG-3/PG-5–PG-6 are unchanged. All001–038 SQL and existing hashes are immutable; additional SQL starts039. No production/notice_all access, independent review, PR, merge, Issue close, branch deletion or deployment is authorized.
+
+Retain Next.js. A conservative durable permit fences all pre-start, handed-off/possibly-started and unconfirmed responses until the server response closes; there is no early release based on a DB "started" bit. Next after(callback) is server-close evidence, not client-receipt evidence. A second service-only check after the private download rejects a newly closing target before response handoff; if hide follows that check, the still-active permit prevents completion until the server closes. A synchronous closed/abort guard invalidates any suspended download before permit release. Worker/finish failure remains unresolved indefinitely until proven worker stop and scoped recovery. An external transport server is not required by this plan.
+
+Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
+
 ## Current human approval — forward038 repair (2026-10-11)
 
 The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.
@@ -18,7 +28,7 @@ Current initial local/actual remote HEAD is f3f75f3872cfc82cc120aed87ec52322aa50
 
 The [Task contract](../../harness/tasks/25-qna-report-moderation.md) owns acceptance criteria, final approved policy, preserved original proposal and current checkpoint. [Evidence](../../harness/evidence/25-qna-report-moderation.md) owns observed results. This plan is a design/test sequence, not implementation evidence.
 
-## Current security STOP — actual HTTP transport outlives its permit
+## Historical security STOP — actual HTTP transport outlives its permit
 
 The038 closure repair passed actual Storage interruption/retry and migration recovery. The next mandatory gate revealed a distinct failure in the existing response lifecycle: a valid4696393-byte image response with receiver SO_RCVBUF4096 had only4096 bytes available at the receiving OS, but its durable permit was already finished. Hide then returned complete/hidden. Resuming that same TCP receiver after completion delivered the full exact original body. No browser cache was involved. The actual test remains FAIL; policy B is unchanged, and user-required STOP applies. Fresh replacement requests already deny, but that does not repair the in-flight response. Do not infer transport completion from the current Next after callback.
 

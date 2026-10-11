@@ -1,12 +1,22 @@
 # AICHIVE product specification
 
+## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
+
+Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.
+
+The prior SO_RCVBUF4096/FIONREAD4696393-byte observation remains a FAIL of its original strict criterion, never rewritten as PASS or as browser-cache risk. New policy B observations are recorded separately. The18 historical warmed browser-cache FAILs retain the separately approved device-copy residual-risk disposition. Current/history/child protection, old Signed URL fresh-origin denial, private vault and server authorization, explicit moderator capability, no-store, exact byte/logical-ID/history preservation and permanent old-path nonreuse remain mandatory. PG-1–PG-3/PG-5–PG-6 are unchanged. All001–038 SQL and existing hashes are immutable; additional SQL starts039. No production/notice_all access, independent review, PR, merge, Issue close, branch deletion or deployment is authorized.
+
+Retain Next.js. A conservative durable permit fences all pre-start, handed-off/possibly-started and unconfirmed responses until the server response closes; there is no early release based on a DB "started" bit. Next after(callback) is server-close evidence, not client-receipt evidence. A second service-only check after the private download rejects a newly closing target before response handoff; if hide follows that check, the still-active permit prevents completion until the server closes. A synchronous closed/abort guard invalidates any suspended download before permit release. Worker/finish failure remains unresolved indefinitely until proven worker stop and scoped recovery. An external transport server is not required by this plan.
+
+Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
+
 ## 현재 승인 — Issue #25 forward038 보안 수정 (2026-10-11)
 
 사람이 ExecPlan의 “Concrete forward repair proposal — 038+ only”를 명시적으로 승인했다.001–037 SQL과 기존 해시는 보존하고038+에서 수정한다. 모든 현재·과거 revision·하위 답변 근거의 소유관계와 Vault 매핑, SHA-256·크기·MIME 검증, 이전 객체·노출 버전 폐쇄, 완료된 journal, 경로 재사용 방지, 진행 중 일반 응답 종료, 관리자 권한·예상 버전이 모두 충족되어야 숨김을 완료한다. 미완료 시 closing/waiting을 유지하고 관리자에게 이전 이미지 경로 폐쇄 미완료를 명확히 표시한다. 단순 만료시간이나 실패 무시로 성공 처리하지 않는다.
 
 과거 미완료 전환 보안 STOP은 승인 전 기록으로 보존한다. 이번 승인은 수정 구현을 허용하며 기존 실제 FAIL을 PASS로 바꾸지 않는다. PG-4 B의 장치 캐시 잔여 위험과 서버·Storage 새 접근 실패는 구분한다. 수정 후 실제 격리 Storage·HTTP 동시성 및 나머지 AC-1~AC-10을 검증하고 ready-for-review에서 STOP한다. 새 중요한 보안 문제는 다시 STOP하며 Production·notice_all·독립 리뷰·PR·merge·Issue 종료·브랜치 삭제는 승인되지 않았다.
 
-## 현재 Issue #25 보안 STOP — 진행 중 HTTP 전송 (2026-10-11)
+## 과거 Issue #25 보안 STOP — 진행 중 HTTP 전송 (2026-10-11)
 
 승인된038은 미완료 Storage 전환의 숨김 완료를 막으며 실제 단계별 검증을 통과했다. 이후 Production HTTP 동시성 검증에서 새로운 실패가 관측됐다. 수신 TCP 버퍼를4096 bytes로 제한한 합성 이미지 요청에서, 아직 수신 가능한 데이터가4096 bytes뿐인데 일반 응답 permit이0으로 감소하고 숨김이complete/hidden으로 완료됐다. 그 후 수신을 재개하면 원본4696393 bytes 전체가 동일 해시로 전달됐다. 브라우저 캐시를 사용하지 않았다. 이는 현재 응답 종료 증명이 충분하지 않음을 보이며 B의 장치 캐시 예외로 분류하지 않는다.
 

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { userA, userB } from "../auth/database-fixture";
 import { vaultFoundationFixture } from "./vault-foundation-fixture";
 
 test("035 vault model closes direct access, preserves every revision and fails closed through conversion and durable delivery", async t => {
   const f = await vaultFoundationFixture(), worker = randomUUID();
+  await f.db.exec(await readFile("supabase/migrations/202610120039_qna_evidence_response_fence.sql", "utf8"));
   const begin = (identity: string | null = null, mode = "public", revision: string | null = null) => f.asService(tx => tx.query<{ value: { permit_id: string; evidence_id: string } }>(
     "select public.begin_qna_evidence_delivery($1,$2,$3,$4,$5) value", [f.answer, revision, identity, mode, worker]));
   try {
@@ -17,6 +19,7 @@ test("035 vault model closes direct access, preserves every revision and fails c
       for (const who of [null, userA, userB]) {
         assert.equal((await f.asUser(who, tx => tx.query("select * from storage.objects where bucket_id in ('qna-evidence','qna-evidence-vault')"))).rows.length, 0);
         await assert.rejects(f.asUser(who, tx => tx.query("select public.begin_qna_evidence_delivery($1,null,null,'public',$2)", [f.answer, worker])), /permission denied/);
+        await assert.rejects(f.asUser(who, tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [f.answer, worker])), /permission denied/);
         await assert.rejects(f.asUser(who, tx => tx.query("select public.qna_evidence_vault_inventory(50)")), /permission denied/);
       }
       assert.equal((await f.asUser(null, tx => tx.query<{ value: unknown }>("select public.public_qna_evidence($1) value", [f.answer]))).rows[0].value, null);
@@ -49,13 +52,17 @@ test("035 vault model closes direct access, preserves every revision and fails c
       assert.equal(historical.evidence_id, f.initial.id);
       const current = (await begin(userA)).rows[0].value;
       assert.equal(current.evidence_id, f.replacement.id);
+      for (const permit of [historical, current]) await f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [permit.permit_id, worker]));
+      await assert.rejects(f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [current.permit_id, randomUUID()])), /Evidence unavailable/);
       await f.db.query("update qna_private.content_visibility set state='closing',version=gen_random_uuid() where kind='question' and target_id=$1", [f.question]);
       await assert.rejects(begin(), /Evidence unavailable/);
+      for (const permit of [historical, current]) await assert.rejects(f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [permit.permit_id, worker])), /Evidence unavailable/);
       await f.db.exec("update qna_private.evidence_serving_permits set created_at='2000-01-01T00:00:00Z'");
       assert.equal((await f.db.query<{ n: number }>("select count(*)::int n from qna_private.evidence_serving_permits where finished_at is null and mode='public'")).rows[0].n, 2);
       await assert.rejects(f.asService(tx => tx.query("select public.finish_qna_evidence_delivery($1,$2)", [current.permit_id, randomUUID()])), /delivery unavailable/);
       for (const permit of [historical, current]) {
         await f.asService(tx => tx.query("select public.finish_qna_evidence_delivery($1,$2)", [permit.permit_id, worker]));
+        await assert.rejects(f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [permit.permit_id, worker])), /Evidence unavailable/);
         await f.asService(tx => tx.query("select public.finish_qna_evidence_delivery($1,$2)", [permit.permit_id, worker]));
       }
       assert.equal((await f.db.query<{ n: number }>("select count(*)::int n from qna_private.evidence_serving_permits where finished_at is null")).rows[0].n, 0);
@@ -70,8 +77,10 @@ test("035 vault model closes direct access, preserves every revision and fails c
       await f.db.query("update auth_private.member_verifications set state='revoked' where account_id=$1", [f.reviewerAccount]);
       await f.db.query("update auth_private.operational_restrictions set restricted=true where account_id=$1", [f.reviewerAccount]);
       const moderator = (await begin(userB, "moderator", f.revision)).rows[0].value;
-      await f.asService(tx => tx.query("select public.finish_qna_evidence_delivery($1,$2)", [moderator.permit_id, worker]));
+      await f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [moderator.permit_id, worker]));
       await f.db.query("delete from auth_private.account_capabilities where account_id=$1 and capability='qna_moderator'", [f.reviewerAccount]);
+      await assert.rejects(f.asService(tx => tx.query("select public.revalidate_qna_evidence_delivery($1,$2)", [moderator.permit_id, worker])), /Evidence unavailable/);
+      await f.asService(tx => tx.query("select public.finish_qna_evidence_delivery($1,$2)", [moderator.permit_id, worker]));
       await assert.rejects(begin(userB, "moderator", f.revision), /Evidence unavailable/);
       await f.db.query("update auth_private.accounts set lifecycle='withdrawn',withdrawn_at=clock_timestamp() where account_id=$1", [f.reviewerAccount]);
       await assert.rejects(begin(userB), /Evidence unavailable/);

@@ -27,10 +27,11 @@ async function vaultRPC(client: Pick<SupabaseClient, "rpc">, name: string, args:
 }
 // This internal downloader always targets the one fixed Q&A vault. Its object
 // name comes from the service-only SQL mapping, never a request path/query.
-async function readQnaVaultObject(env: Record<string, string | undefined>, descriptor: VaultObject): Promise<EvidenceImage> {
+async function readQnaVaultObject(env: Record<string, string | undefined>, descriptor: VaultObject, signal?: AbortSignal): Promise<EvidenceImage> {
   const { config, secret } = qnaVaultClient(env);
   const response = await fetch(`${config.url}/storage/v1/object/authenticated/${vaultPolicy.bucket}/${descriptor.objectName}`, {
-    headers: { Authorization: `Bearer ${secret}`, apikey: secret }, cache: "no-store", signal: AbortSignal.timeout(vaultPolicy.deliverySeconds * 1000),
+    headers: { Authorization: `Bearer ${secret}`, apikey: secret }, cache: "no-store",
+    signal: AbortSignal.any([AbortSignal.timeout(vaultPolicy.deliverySeconds * 1000), ...(signal ? [signal] : [])]),
   });
   if (!response.ok || response.headers.get("content-type")?.split(";")[0] !== descriptor.mimeType || !response.body) {
     await response.body?.cancel(); throw new AuthConfigurationError();
@@ -78,9 +79,10 @@ export async function removeQnaUnpublishedEvidence(env: Record<string, string | 
 }
 
 export interface QnaEvidenceDelivery {
-  read: () => Promise<EvidenceImage>;
+  read: (signal?: AbortSignal) => Promise<EvidenceImage>;
   // Call ONLY through Next after(() => ...), bound to actual response close.
-  // Handler return/finally, SDK completion or stream.enqueue are too early.
+  // Server response close is not proof of client receipt. Policy B permits
+  // already-started transfers to finish later. Never release on handler return.
   finishAfterResponse: () => Promise<void>;
 }
 export async function openQnaEvidenceDelivery(env: Record<string, string | undefined>, requester: Pick<SupabaseClient, "auth">,
@@ -108,21 +110,33 @@ export async function openQnaEvidenceDelivery(env: Record<string, string | undef
     admitted = true;
     const descriptor = vaultDelivery(result.data);
     if (descriptor.answerId !== answer || (revision !== null && descriptor.revisionId !== revision)) throw new AuthConfigurationError();
-    let finished = false, readStarted = false;
+    let closed = false, readStarted = false, finishing: Promise<void> | undefined;
+    const stopped = new AbortController();
     return {
-      read: async () => {
+      read: async (signal) => {
         // A response permit authorizes one response, never a reusable image
         // handle that could download again after its sender has closed.
-        if (finished || readStarted) throw new AuthConfigurationError();
+        if (closed || readStarted) throw new AuthConfigurationError();
         readStarted = true;
-        const image = await readQnaVaultObject(env, descriptor);
+        const requestSignal = AbortSignal.any([stopped.signal, ...(signal ? [signal] : [])]);
+        requestSignal.throwIfAborted();
+        const image = await readQnaVaultObject(env, descriptor, requestSignal);
         if (evidenceDigest(image.bytes) !== descriptor.sha256) throw new AuthConfigurationError();
+        requestSignal.throwIfAborted();
+        const fresh = await client.rpc("revalidate_qna_evidence_delivery", { p_permit_id: descriptor.permitId, p_worker_id: workerId });
+        if (fresh.error) throw new EvidenceDeliveryError(["P0002", "42501"].includes(fresh.error.code) ? "not_found" : "unavailable");
+        // Close can race either await. Block late continuation before releasing
+        // its permit. A hide after revalidation still waits for response close.
+        requestSignal.throwIfAborted();
+        if (closed) throw new AuthConfigurationError();
         return image;
       },
-      finishAfterResponse: async () => {
-        if (finished) return;
-        await vaultRPC(client, "finish_qna_evidence_delivery", { p_permit_id: descriptor.permitId, p_worker_id: workerId });
-        finished = true; activeDeliveries--;
+      finishAfterResponse: () => {
+        closed = true; stopped.abort();
+        // Failure remains a durable orphan; neither time nor a retry of read()
+        // can turn an unconfirmed finish into success.
+        return finishing ??= vaultRPC(client, "finish_qna_evidence_delivery", { p_permit_id: descriptor.permitId, p_worker_id: workerId })
+          .then(() => { activeDeliveries--; });
       },
     };
   } catch (error) {

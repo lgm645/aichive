@@ -15,7 +15,7 @@ async function run(){
   const moderate=(c:any,operation:string)=>rpc(m.client,"moderate_qna_report",{p_case_id:c.case_id,p_expected_version:c.version,p_operation:operation,p_safe_reason:"안전한 검증 사유",p_internal_reason:null});
   const finish=(c:any)=>rpc(m.client,"finalize_qna_hide",{p_action_id:c.action_id,p_expected_version:c.version});
   try{
-    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,38);
+    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,39);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
     const p=await pendingConversionFixture(f);

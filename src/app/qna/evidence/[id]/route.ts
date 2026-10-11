@@ -17,11 +17,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     if (revisions.length > 1 || modes.length > 1 || (modes.length && modes[0] !== "moderator")) throw new QnaError("invalid_input");
     const delivery = await openQnaEvidenceDelivery(process.env, client, publicId((await params).id),
       revisions.length ? publicId(revisions[0]) : undefined, modes[0] === "moderator" ? "moderator" : "public");
-    // A durable SQL permit stays active through Storage fetch and HTTP body
-    // backpressure. Next binds after(callback) to response close, including abort.
-    // Releasing in this handler's finally would let hide race newly emitted bytes.
+    // Keep the permit across admission, preparation, response handoff and any
+    // server body backpressure. after(callback) observes server response close,
+    // not client receipt. Policy B permits a started transfer to finish later.
+    // No DB flag or stream enqueue is treated as proof of actual wire start.
     after(() => delivery.finishAfterResponse());
-    const image = await delivery.read();
+    const image = await delivery.read(request.signal);
     response.headers.set("Content-Type", image.mimeType); response.headers.set("Content-Disposition", "inline");
     return new NextResponse(image.bytes as BodyInit, { headers: response.headers });
   } catch (error) {
