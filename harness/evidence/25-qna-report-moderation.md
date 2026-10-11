@@ -10,6 +10,26 @@ Retain Next.js. A conservative durable permit fences all pre-start, handed-off/p
 
 Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
 
+## Final code verification and prepared review handoff
+
+```yaml
+recorded_at: 2026-10-12T06:35:59+09:00
+subject_commit: 5f386ee1180cb22eeeeb29d6e960e46712c29691
+environment: Windows; Node24.11.1/npm11.6.2; safe PGlite memory quality checks; guarded isolated Supabase/PostgreSQL and local Production Next16.3.8/Edge155 for integrations
+check: final code/test checkpoint, complete implementation verification and exact code CI
+command: npm ci --no-audit --no-fund; npm run check:harness; npm run typecheck; TEST_CONCURRENCY=1 npm test; npm run build; npm audit; npm audit --omit=dev; focused integration commands listed below; git push; remote SHA and exact CI GET
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10]
+observed: All functional gates in the mapping passed;177 automated tests/46 files,13 task contracts/52 fixtures, types, final Production build and full/production audit0. Local/remote final code SHA equal subject with clean tree immediately after publication. Exact code CI38176649983 SUCCESS. Full80-file base-to-code scope and credential-pattern scan passed; all39 canonical hashes and protected001-038 files/original strict probes unchanged. The one-line owned local-stack test-origin override was inspected; production Auth behavior/loopback guards remain unchanged. Cleanup counts0 and39 ledger/backups retained.
+evidence: https://github.com/lgm645/aichive/actions/runs/38176649983
+limitations: Code CI does not replace manual actual Storage/HTTP/Edge evidence. This later documentation-only snapshot has not yet been published/tested at write time; its exact final HEAD CI and clean-state receipt are recorded on Issue25 only after observation. Hosted CDN NOT_RUN (none in isolated topology); independent review/production deployment unauthorized. Historical strict HTTP and18 device-cache FAILs retain their original meaning.
+```
+
+Actual security commands: `node --conditions=react-server --import tsx tests/qna/integration/{evidence-concurrency-policy-b,response-fence-races,evidence-visibility-http,partial-conversion-guard,closure-matrix,vault,moderation,moderation-http,moderation-browser,moderation-migrations}.ts` executed individually on the guarded local stack. Q&A/revisions/acceptance/helpfulness/currentness Provider/HTTP/Edge scripts also ran individually. Auth used `tests/auth/integration/local.ts provider/http/browser/proof-browser`; verification used `node --conditions=react-server --import tsx tests/auth/integration/verification.ts`; Notices used `tests/notices/integration/local.ts provider/http/browser`. Set `AUTH_TEST_APP_ORIGIN=http://localhost:33100`; wrappers derive generated local credentials in memory and refuse remote/production targets. No raw logs/credentials or real scraped data are committed.
+
+Final metadata publication: NOT_RUN at this snapshot's write time, by definition. The executor must wait for its exact HEAD CI SUCCESS, verify its diff from the subject is documentation-only, confirm remote/clean/OPEN Issue/no PR, and record the final receipt on [Issue25](https://github.com/lgm645/aichive/issues/25) before handing off ready-for-review. This avoids inventing a self-referential SHA or claiming an untested metadata commit passed.
+
 ## HTTP policy B implementation observations — 2026-10-12
 
 Subject:56558b5f43a95880026d21a322146fc3ddd7e7d3 plus scoped039/adapter/probe changes (published checkpoint follows). Original strict HTTP probe and bounded receiver remain byte-for-byte unchanged; their FAIL is not reevaluated as PASS.
@@ -44,6 +64,8 @@ Subject:2b7870370d7f0d8ce3d7464445edf2341d4a01a0 plus test/documentation-only co
 - PASS: New evidence-visibility-http suite, actual Production Next/Edge. Current PNG/JPEG and every historical route return exact bytes with private/no-store/max-age=0, Pragma no-cache, Expires0, nosniff. Warmed default-browser fetches after hide return404 for guest/revoked-restricted owner/general admin; only current qna_moderator media succeeds. Accepted/current/history/direct pages omit hidden text; sibling remains available for answer hide. Parent hide denies all children/revisions. Revoke removes moderator access; restore preserves exact bytes and revision rows. No client Storage URL is emitted. Local controlled CDN is absent; hosted-CDN NOT_RUN is explicitly retained for a future separately authorized deployment.
 - PASS: Actual Auth provider signup/mail/PKCE/replay/login/logout/recovery/ownership/grants, HTTP cookie refresh/CSRF/withdrawal and Edge native flows including elapsed OTP expiry. Member Verification13 real Provider/HTTP/SQL/Storage checks; proof browser8 checks cover actual PDF/PNG/JPEG rendering, ordinary/direct/forged denial, capability removal, elapsed60-second signing expiry, deletion and invalid uploads. Verification-proof signing remains its existing separate contract; no Q&A privilege expands it.
 
+- PASS: Actual Notices Provider10/HTTP7/Edge11 groups preserve stable IDs/links/first_seen_at, feed/defaults/cooldown metadata, parser fixtures, Unicode, capability/ownership and390/320 layouts. All93 ingest entries were synthetic fixtures; no upstream scraping or notice_all access occurred.
+
 Observed final cleanup: actual isolated counts auth.users0/accounts0/questions0/answers0/report_cases0/unfinished_permits0/Q&A+proof Storage objects0, with39 migration ledger entries retained. Every fixture suite restored its pre-existing metadata; permanent retired-path reservations remain. The specifically identified owned Next server was stopped; pinned Supabase stop retained default backups. No database reset or production access occurred.
 
 ## Acceptance mapping under the approved HTTP policy B
@@ -61,7 +83,7 @@ This mapping applies to the implemented039 checkpoint and subsequent test-only c
 | AC-7 usable private flows | PASS | Native keyboard report/supplement/queue/decisions/recourse, safe tombstones/errors and pending conversion explanation;390/320 layout/control assertions plus inspected synthetic screenshots. |
 | AC-8 forward/recovery/boundaries | PASS |001–038 SQL/hash and historical probe checks unchanged;039 service-only RPC; actual populated035–039 forced rollback/retry/repeat/pre-post backup restore, Storage interruption/copy/hash/retirement/ID recovery. |
 | AC-9 actual comprehensive verification | PASS | Actual security/provider/HTTP/Edge, Q&A/D09–D11, Auth/Verification and Notices completed. Notices Provider10/HTTP7/Edge11 groups preserve IDs/links/first_seen/feed/defaults/cooldown/privacy/mobile behavior; only synthetic fixture ingestion, no upstream scraping. |
-| AC-10 exact final quality/publication | PENDING | npm ci,177 tests,types,build,Harness52,audits0 and code checkpoint CI passed; final code/test SHA and final metadata HEAD CI/cleanup are still required. |
+| AC-10 exact final quality/publication | PASS code checks; final metadata receipt required | Exact final code5f386ee CI38176649983 SUCCESS; npm ci/177 tests/types/build/Harness52/audits0/scope/hash/cleanup observed. This documentation snapshot's own final HEAD CI is NOT_RUN when written; its observed completion receipt on Issue25 closes the publication gate before handoff. |
 
 ## Current038 repair approval and resumed baseline
 

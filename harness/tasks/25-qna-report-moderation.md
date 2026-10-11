@@ -26,7 +26,7 @@ Future evidence responses require `Cache-Control: private, no-store, max-age=0`,
 
 ## Contract
 
-Current migration protection supersedes the older baseline ranges below:001–037 were immutable on this resume, and now-applied038 is preserved as well. Any future SQL repair starts039+. The necessary src/proxy.ts change only preserves the approved image Cache-Control on /qna/evidence/; it adds no capability, changes no Auth/Notices behavior and leaves other paths' cache policy unchanged.
+Current migration protection supersedes the older baseline ranges below:001–037 were immutable on this resume, and now-applied038 is preserved as well. Any future SQL repair starts039+. The owned tests/auth/integration/local-stack.ts change only allows the existing loopback-guarded test app origin to use33100 when3100 is OS-reserved; it changes no Auth behavior or target guard. The necessary src/proxy.ts change only preserves the approved image Cache-Control on /qna/evidence/; it adds no capability, changes no Auth/Notices behavior and leaves other paths' cache policy unchanged.
 
 - Issue: https://github.com/lgm645/aichive/issues/25
 - Product requirement/decision: [SPEC](../../docs/product/SPEC.md) D-01, D-05, D-06, D-07, D-08–D-11 and D-17; final PG-1–PG-6 plus the bounded vault/proxy/conversion approval and current governing PG-4 B human decision above. B supersedes the historical already-delivered-device-cache blocker while retaining all new-delivery/Storage/controlled-CDN and authorization-response freshness requirements.
@@ -54,14 +54,14 @@ Current migration protection supersedes the older baseline ranges below:001–03
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/25-qna-report-moderation
-- Last remote checkpoint SHA: 2b7870370d7f0d8ce3d7464445edf2341d4a01a0; scoped039/HTTP policy B implementation pushed and actual remote reconfirmed on resume, base unchanged.
-- Last verified commit SHA: 2b7870370d7f0d8ce3d7464445edf2341d4a01a0; exact CI38152701122 SUCCESS. Remaining integration gates are recorded separately and this is not final feature acceptance.
-- Last completed milestone: All functional AC-1–AC-9 gates observed under HTTP policy B: actual039/Storage/concurrency, moderation and media HTTP/Edge390/320, Q&A/Revision/D09–D11/Auth/Verification/Notices, populated rollback/retry/restore.177 tests/types/Harness52/audits0 and unchanged001–038/probes passed. Final exact code/test publication is next.
-- Next exact action: Confirm final local build/cleanup, publish the final code/test checkpoint and exact CI; then publish final documentation state and its exact HEAD CI. Stop at ready-for-review only after both SUCCESS and clean remote state.
-- Blockers: None. AC-10 final publication/CI still pending; no independent review or production action authorized.
-- Checks still required: Final code/test SHA CI, final metadata HEAD CI, final clean/remote/OPEN Issue/no-PR confirmation. Hosted CDN NOT_RUN and deployment separately unauthorized; none exists in the isolated validation topology.
+- Last remote checkpoint SHA: 5f386ee1180cb22eeeeb29d6e960e46712c29691; final code/test checkpoint pushed and actual remote confirmed. Base remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c.
+- Last verified commit SHA: 5f386ee1180cb22eeeeb29d6e960e46712c29691; exact code CI38176649983 SUCCESS.177 tests,types,Production build,Harness13 contracts/52 fixtures,audits0, all actual functional/security/regression/recovery gates and protected scope/hash scans are observed in Evidence.
+- Last completed milestone: AC-1–AC-9 and all code-quality gates passed under the approved HTTP policy B. Actual pre-start/started/abort/worker/version/capability races, current/history/child media, conversion/old URLs, moderation390/320, Q&A/D09–D11/Auth/Verification/Notices and populated039 rollback/retry/restore verified. Prior FAILs and001–038 hashes preserved. All owned test fixtures cleared and local stack stopped with backups.
+- Next exact action: Publish this documentation-only handoff snapshot; confirm its own exact remote HEAD CI and clean state, record the resulting SHA/run on Issue25, then STOP. This prepared ready-for-review handoff becomes effective only after that final receipt; do not start independent review or create a PR.
+- Blockers: None. Hosted CDN NOT_RUN and production deployment separately unauthorized; the isolated topology has no controlled CDN. Existing device copies and actual pre-hide transfers retain only their explicit human-approved exceptions.
+- Checks still required: At this record's write time, This metadata snapshot cannot contain its own resulting SHA or preclaim its CI. Its exact HEAD CI/clean remote/OPEN Issue/no-PR receipt must be observed after publication and recorded on Issue25, which is authoritative for the newest snapshot. No further feature work or independent review/merge/release is authorized.
 
 ## Historical strict-transport STOP checkpoint — before HTTP policy B
 

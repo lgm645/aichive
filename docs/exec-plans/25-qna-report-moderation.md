@@ -16,7 +16,7 @@ Retained the existing Next sender and035/038 indefinite permits.039 checks curre
 
 Actual new-policy HTTP A–F, PostgreSQL G/version/capability/edit races and Storage H/closure/recovery passed. Separate current/historical/parent-child HTTP/Edge media tests passed, including fresh no-store replies, warmed default fetch denial and hidden moderator gating. Moderator history DTO composition was corrected after actual HTTP exposed a fail-closed rendering error; existing schema/protected migrations remained unchanged. The older strict transport FAIL and device-cache FAILs are untouched.
 
-Finish the remaining Auth/Verification/Notices regressions and full final quality run, record individual AC-1–AC-10 evidence, publish the final code checkpoint and wait for that exact CI. Then publish final documentation/checkpoint state and confirm its own exact HEAD CI, clean tree, unchanged base, OPEN Issue/no PR and safely cleaned isolated fixtures. Stop at ready-for-review only after these observations. No independent reviewer, PR, merge or production action is part of this sequence.
+Completed Auth/Verification/Notices and177-test/type/build/Harness52/audit0 final quality checks, individual AC mapping, and exact final code5f386ee1180cb22eeeeb29d6e960e46712c29691 CI38176649983 SUCCESS. All owned fixtures are cleared and the isolated stack stopped with backups. Publish this documentation-only handoff and confirm its own exact HEAD CI, clean tree, unchanged base and OPEN Issue/no PR; record the final receipt on Issue25. Stop at ready-for-review only after those publication observations. No independent reviewer, PR, merge or production action is part of this sequence.
 
 ## Current human approval — forward038 repair (2026-10-11)
 
