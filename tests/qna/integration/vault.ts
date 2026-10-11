@@ -31,6 +31,7 @@ async function run() {
   };
   const freshOldURLsDenied = async () => {
     let requests = 0;
+    const observations = new Set<string>();
     for (let retry = 0; retry < 3; retry++) for (const entry of oldURLs) {
       for (const mode of ["default", "no-cache", "conditional"] as const) {
         const headers: Record<string, string> = mode === "no-cache" ? { "Cache-Control": "no-cache" }
@@ -39,9 +40,11 @@ async function run() {
         const bytes = new Uint8Array(await response.arrayBuffer());
         assert.ok([400, 401, 403, 404, 410].includes(response.status));
         assert.notEqual(response.status, 304); assert.notEqual(digest(bytes), entry.hash); requests++;
+        observations.add(JSON.stringify({ status: response.status, cacheControl: response.headers.get("cache-control"),
+          expires: response.headers.get("expires"), age: response.headers.get("age") }));
       }
     }
-    return requests;
+    return { requests, observations: [...observations].map(value => JSON.parse(value)) };
   };
   try {
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
@@ -99,6 +102,7 @@ async function run() {
       'currentness',(select jsonb_agg(to_jsonb(e) order by occurred_at) from qna_private.currentness_events e where answer_id=${answer})) value`)[0].value;
     const original = await snapshot();
     stage = "old URL preparation";
+    const warmHeaders = new Set<string>();
     for (const upload of uploads) {
       const hash = digest(upload.mime_type === "image/png" ? png : jpeg);
       const issuers = upgrade ? [anon, author.client] : [admin];
@@ -120,9 +124,12 @@ async function run() {
         const response = await fetch(url); assert.equal(response.status, 200);
         assert.equal(digest(new Uint8Array(await response.arrayBuffer())), hash);
         oldURLs.push({ url, hash, etag: response.headers.get("etag") });
+        warmHeaders.add(JSON.stringify({ cacheControl: response.headers.get("cache-control"), expires: response.headers.get("expires"),
+          age: response.headers.get("age") }));
       }
     }
     console.log(`PASS pre-retirement current/history PNG/JPEG URL status=200 and exact bytes; issuers=${upgrade ? "actual anon/auth single/bulk and explicit service version" : "service single/bulk/version (upgraded rerun)"}; tokens remain in memory`);
+    console.log(JSON.stringify({ observedWarmSignedHeaders: [...warmHeaders].map(value => JSON.parse(value)) }));
     if (upgrade) {
       stage = "local migration cutover";
       const pushed = pinnedCli(["db", "push", "--local"]);
@@ -190,7 +197,8 @@ async function run() {
     for (const map of maps) for (const client of [anon, author.client]) {
       await denied(client, "qna-evidence", map.evidence_id); await denied(client, "qna-evidence-vault", map.vault_path);
     }
-    console.log(`PASS immediate fresh old URL requests=${freshRequests}; default/no-cache/conditional retries deny status and original bytes without expiry wait; direct anon/auth legacy/vault download/list/single/bulk signing deny`);
+    console.log(`PASS immediate fresh old URL requests=${freshRequests.requests}; default/no-cache/conditional retries deny status and original bytes without expiry wait; direct anon/auth legacy/vault download/list/single/bulk signing deny`);
+    console.log(JSON.stringify({ observedRetiredSignedHeaders: freshRequests.observations }));
     console.log("NOT_RUN hosted CDN (this guarded stack has no CDN); previously delivered browser-cache bytes retain the explicitly approved PG-4 B residual");
 
     stage = "permanent old path reuse";
@@ -208,6 +216,12 @@ async function run() {
     stage = "proxy and metadata";
     assert.equal(digest((await proxyEvidence(f.env, anon, answer, revisions[0].revision_id)).bytes), digest(png));
     assert.equal(digest((await proxyEvidence(f.env, author.client, answer)).bytes), digest(jpeg));
+    const singleResponse = await openQnaEvidenceDelivery(f.env, anon, answer);
+    try {
+      assert.equal(digest((await singleResponse.read()).bytes), digest(jpeg));
+      await assert.rejects(singleResponse.read());
+    } finally { await singleResponse.finishAfterResponse(); }
+    await assert.rejects(singleResponse.read());
     const metadata = await anon.rpc("public_qna_evidence", { p_answer_id: answer });
     assert.equal(metadata.error, null); assert.deepEqual(metadata.data, { mime_type: "image/jpeg", byte_size: jpeg.length });
     await assert.rejects(openQnaEvidenceDelivery(f.env, anon, randomUUID()), e => e instanceof EvidenceDeliveryError && e.code === "not_found");

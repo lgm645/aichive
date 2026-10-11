@@ -1,5 +1,11 @@
 # AICHIVE product specification
 
+## Issue #25 구현 보안 STOP — 2026-10-11
+
+격리 Supabase의 실제 검증에서 이전 이미지 전환이 blocked/retire_failed인 상태인데도 숨김이 complete/hidden으로 완료되고, 이전 Signed URL의 새로운 원본 요청이 HTTP200과 동일 이미지 bytes를 반환했다. 이는 B안의 장치 캐시 예외에 포함되지 않는 서버·Storage 실패이며 AC-5는 FAIL이다. 승인된 정책을 완화하지 않으며 새 중대한 보안 문제의 STOP 지시에 따라 구현을 중단한다. 과거 18건 Edge 캐시 FAIL과 기존 승인 이력은 유지한다.
+
+수정 제안은 이미 적용한035–037을 보존하고038+에서 모든 현재·과거·하위 답변 이미지의 검증된 Vault 준비, 이전 물리 경로 폐쇄/재사용 금지와 진행 중인 일반 응답 종료를 숨김 완료의 필수조건으로 함께 검사하는 것이다. 전환 미완료 시 closing/waiting 상태로 남기고 UI에도 Storage 접근 차단 미완료를 정확히 알린다. 제안은 미구현·미검증이며 [ExecPlan](../exec-plans/25-qna-report-moderation.md)과 [Evidence](../../harness/evidence/25-qna-report-moderation.md)에 구체적인 수정안과 실제 실패를 기록한다. ready-for-review 상태가 아니다.
+
 ## 현재 적용하는 인간 승인 — Issue #25 PG-4 B (2026-10-11)
 
 사람이 PG-4의 B안을 명시적으로 승인하여 Issue #25 구현을 계속하도록 했다. 이미 사용자 장치로 전달된 bytes인 기존 브라우저 캐시·다운로드 파일·스크린샷·로컬 메모리는 즉시 회수할 수 없는 잔여 위험으로 받아들이며, 그 범위만 새로운 접근 차단 요구에서 제외한다. 과거의 18회 Edge 캐시 재사용 관측은 당시 엄격한 캐시 조건의 FAIL로 그대로 보존한다. 이 승인은 해당 bytes를 기술적으로 회수했다거나 그 검증이 PASS로 바뀌었다는 의미가 아니다.

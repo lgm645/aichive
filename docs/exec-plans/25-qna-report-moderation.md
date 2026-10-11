@@ -10,6 +10,119 @@ Current initial local/actual remote HEAD is f3f75f3872cfc82cc120aed87ec52322aa50
 
 The [Task contract](../../harness/tasks/25-qna-report-moderation.md) owns acceptance criteria, final approved policy, preserved original proposal and current checkpoint. [Evidence](../../harness/evidence/25-qna-report-moderation.md) owns observed results. This plan is a design/test sequence, not implementation evidence.
 
+## Current security STOP — unfinished legacy conversion (2026-10-11)
+
+Implementation stopped under the user's explicit instruction to STOP on a new significant security issue. Actual isolated Supabase at migrations035–037 accepted a moderator hide as `complete`/`hidden` while a legacy conversion journal was `blocked/retire_failed` and its physical source still existed. A fresh Node fetch with no-store/no-cache returned HTTP200 and exact original PNG bytes through a previously issued signed URL. This is new Storage delivery, not B's accepted device-cache residual; AC-5 is FAIL. See the exact observed record in [Evidence](../../harness/evidence/25-qna-report-moderation.md). The 18 earlier warmed Edge failures and all approval history remain unchanged.
+
+The source checkpoint7d9157485241759091a63c518fc2b1cd84ed3274 has exact Harness quality CI38113277922 SUCCESS. That CI does not execute the separate failing provider regression or establish feature acceptance. Actual HTTP/Edge/mobile/response-transport races and remaining regressions are NOT_RUN. Do not declare ready-for-review or continue feature implementation without human disposition of this STOP.
+
+### Concrete forward repair proposal — 038+ only; not implemented or verified
+
+The failure is a missing dependency in hide completion. Closing public admission and waiting for ordinary response permits does not retire an unfinished legacy source. Preserve the deployed035–037 bytes and hashes. Add038+, replacing `public.finalize_qna_hide` forward-only and adding a private fail-closed closure predicate; do not amend an already-applied migration.
+
+1. Retain canonical parent-question/answer FOR UPDATE locks, expected visibility/action versions and explicit current moderator capability on every finalization. These locks already serialize evidence attachment/editing, delivery admission and hide/restore. For a question, enumerate every connected answer and every official revision, including historical evidence no longer current; for an answer, enumerate every official revision.
+2. Before recording hidden/completed state or the completed owner/audit action, require valid attached evidence ownership, a verified ready vault mapping, absence of the legacy physical source, and completed conversion journal/permanent retired-path reservation for every legacy image. New vault-only images need their verified mapping but no invented legacy journal. Missing, blocked, copying or inconsistent evidence fails closed. Existing zero-ordinary-permit requirement remains mandatory; neither gate substitutes for the other.
+3. While closure is incomplete, leave visibility `closing` and action `waiting`. Current/public HTTP/RPC admission remains fenced, but the UI must explicitly say legacy Storage conversion is still incomplete and must not claim all new Storage access is already closed. Do not mark the action completed, release an orphan by TTL or allow restore/replay to bypass closure.
+4. Resume the approved idempotent conversion: preserve source on copy/hash/MIME/size failure; copy exact bytes to a fresh mapped vault path; verify digest/size/MIME; permanently reserve and retire the old path/all exposed versions; prove fresh old anonymous/authenticated/bulk/version requests deny originals before marking the journal closed. Recheck closure and permits under the finalization locks, then complete hide. Operator tooling remains Q&A-only; no new general service API or broader capability.
+5. Validate answer and parent-question interruption at allocated/copied/verified/retire-failed stages, multiple children/current/historical PNG/JPEG, forged/missing mappings, concurrent attachment/conversion/hide/restore and repeated finalization. The failing partial-conversion regression must first remain reproduced, then pass after038. Retry must preserve logical Evidence/Answer/Revision IDs, original bytes, acceptance/evaluation/history and permanent path nonreuse. Actual HTTP held-response/abort/backpressure/worker-stop/capability races, headers, mobile and all remaining AC gates still require separate observations.
+6. Rehearse038 transaction rollback/retry and pre/post-feature restore-forward on isolated scratch databases/Storage. Confirm old035–037 and protected001–034 hashes unchanged. Only after all AC-1–AC-10 gates pass may the executor stop at ready-for-review.
+
+The proposed predicate below is a concrete SQL sketch, not an applied migration or a PASS. Its final038 integration must also prove all exposed legacy versions are retired, and existing converter closure attestation and locking must be inspected before implementation. The prematurely drafted predicate/test additions to035 were preserved here and removed from the working migration; no applied035 hash was changed.
+
+
+```diff
+diff --git a/supabase/migrations/202610110035_qna_evidence_vault.sql b/supabase/migrations/202610110035_qna_evidence_vault.sql
+index 714eff7..99875ed 100644
+--- a/supabase/migrations/202610110035_qna_evidence_vault.sql
++++ b/supabase/migrations/202610110035_qna_evidence_vault.sql
+@@ -128,6 +128,30 @@ language sql stable security definer set search_path='' as $
+     where e.upload_id=p_evidence_id and m.state='ready' and m.sha256 is not null and m.verified_at is not null
+       and o.metadata->>'mimetype'=e.mime_type and (o.metadata->>'size')::bigint=e.byte_size);
+ $;
++-- A partially copied legacy object can still answer an old signed token.
++-- Closing admission alone cannot be called a completed hide until EVERY
++-- historical official image under the target has physically closed its old
++-- path. Called by finalization while its parent/answer target locks are held.
++create function qna_private.evidence_target_closed(p_kind text,p_target_id uuid) returns boolean
++language sql stable security definer set search_path='' as $
++  select case
++    when p_kind='question' then exists(select 1 from qna_private.questions where question_id=p_target_id)
++    when p_kind='answer' then exists(select 1 from qna_private.answers where answer_id=p_target_id)
++    else false end
++    and not exists(
++      select 1 from qna_private.answer_revisions r join qna_private.answers a using(answer_id)
++      where ((p_kind='question' and a.question_id=p_target_id) or (p_kind='answer' and a.answer_id=p_target_id))
++        and r.answer_type='official' and (
++          not exists(select 1 from qna_private.evidence_uploads e where e.upload_id=r.evidence_upload_id
++            and e.state='attached' and e.author_account_id=a.author_account_id and e.question_id=a.question_id)
++          or not qna_private.evidence_object_ready(r.evidence_upload_id)
++          or exists(select 1 from storage.objects o where o.bucket_id='qna-evidence' and o.name=r.evidence_upload_id::text)
++          or exists(select 1 from qna_private.evidence_conversion_journal j where j.evidence_id=r.evidence_upload_id
++            and (j.state<>'closed' or not exists(select 1 from qna_private.retired_evidence_paths p
++              where p.bucket_id='qna-evidence' and p.object_name=j.source_path)))
++        )
++    );
++$;
+ -- Safe metadata only. The app proxy obtains physical paths through the
+ -- service-only delivery RPC, never a caller-visible descriptor or signed URL.
+ create or replace function public.qna_evidence_is_public(p_name text) returns boolean
+@@ -363,7 +387,8 @@ alter table qna_private.evidence_serving_permits enable row level security;
+ revoke all on qna_private.content_visibility,qna_private.evidence_object_map,qna_private.evidence_conversion_journal,
+   qna_private.retired_evidence_paths,qna_private.evidence_serving_permits from public,anon,authenticated,service_role;
+ revoke all on function qna_private.initialize_content_visibility(),qna_private.question_visible(uuid),qna_private.answer_visible(uuid),
+-  qna_private.moderator_id(),qna_private.guard_evidence_storage_path(),qna_private.evidence_object_ready(uuid) from public,anon,authenticated,service_role;
++  qna_private.moderator_id(),qna_private.guard_evidence_storage_path(),qna_private.evidence_object_ready(uuid),
++  qna_private.evidence_target_closed(text,uuid) from public,anon,authenticated,service_role;
+ revoke all on function public.allocate_qna_evidence_object(uuid),public.confirm_qna_evidence_object(uuid,text),
+   public.qna_unpublished_evidence_object(uuid),public.finish_qna_unpublished_evidence_object(uuid),
+   public.begin_qna_evidence_delivery(uuid,uuid,uuid,text,uuid),public.finish_qna_evidence_delivery(uuid,uuid),
+```
+
+Proposed predicate-only unit assertions (also NOT_RUN and restored out of the working test):
+
+```diff
+diff --git a/tests/qna/vault-permits.test.ts b/tests/qna/vault-permits.test.ts
+index 33aecef..68d9d39 100644
+--- a/tests/qna/vault-permits.test.ts
++++ b/tests/qna/vault-permits.test.ts
+@@ -8,6 +8,7 @@ test("035 vault model closes direct access, preserves every revision and fails c
+   const f = await vaultFoundationFixture(), worker = randomUUID();
+   const begin = (identity: string | null = null, mode = "public", revision: string | null = null) => f.asService(tx => tx.query<{ value: { permit_id: string; evidence_id: string } }>(
+     "select public.begin_qna_evidence_delivery($1,$2,$3,$4,$5) value", [f.answer, revision, identity, mode, worker]));
++  const closed = async (kind: string, id: string) => (await f.db.query<{ value: boolean }>("select qna_private.evidence_target_closed($1,$2) value", [kind, id])).rows[0].value;
+   try {
+     await t.test("legacy/current objects are all inventoried; clients cannot invoke service permits, discover paths or bypass restrictive RLS", async () => {
+       const inventory = (await f.asService(tx => tx.query<{ value: Record<string, unknown>[] }>("select public.qna_evidence_vault_inventory(50) value"))).rows[0].value;
+@@ -22,6 +23,7 @@ test("035 vault model closes direct access, preserves every revision and fails c
+       assert.equal((await f.asUser(null, tx => tx.query<{ value: unknown }>("select public.public_qna_evidence($1) value", [f.answer]))).rows[0].value, null);
+       assert.equal((await f.asUser(null, tx => tx.query<{ value: boolean }>("select public.qna_evidence_is_public($1) value", [f.initial.id]))).rows[0].value, false);
+       await assert.rejects(begin(), /Evidence unavailable/);
++      assert.equal(await closed("answer", f.answer), false); assert.equal(await closed("question", f.question), false);
+     });
+     await t.test("copy/digest mismatch preserves original; ready is impossible until physical source closure and fresh denial", async () => {
+       for (const image of [f.initial, f.replacement]) {
+@@ -32,8 +34,10 @@ test("035 vault model closes direct access, preserves every revision and fails c
+         await f.asService(tx => tx.query("select public.verify_qna_evidence_conversion($1,$2,$2,$3,$4)", [image.id, image.sha256, image.bytes.length, image.mimeType]));
+         await f.asService(tx => tx.query("select public.retire_qna_evidence_conversion($1)", [image.id]));
+         await assert.rejects(f.asService(tx => tx.query("select public.close_qna_evidence_conversion($1,true)", [image.id])), /closure incomplete/);
++        assert.equal(await closed("answer", f.answer), false); assert.equal(await closed("question", f.question), false);
+         await f.db.query("delete from storage.objects where bucket_id='qna-evidence' and name=$1", [image.id]);
+         await assert.rejects(f.asService(tx => tx.query("select public.close_qna_evidence_conversion($1,false)", [image.id])), /closure incomplete/);
++        assert.equal(await closed("answer", f.answer), false);
+         await f.asService(tx => tx.query("select public.close_qna_evidence_conversion($1,true)", [image.id]));
+         await f.asService(tx => tx.query("select public.close_qna_evidence_conversion($1,true)", [image.id]));
+         await assert.rejects(f.asService(tx => tx.query("insert into storage.objects(bucket_id,name,metadata) values('qna-evidence',$1,'{}')", [image.id])), /Retired Q&A evidence path/);
+@@ -43,6 +47,8 @@ test("035 vault model closes direct access, preserves every revision and fails c
+       const metadata = (await f.asUser(null, tx => tx.query<{ value: Record<string, unknown> }>("select public.public_qna_revision_evidence($1,$2) value", [f.answer, f.revision]))).rows[0].value;
+       assert.deepEqual(Object.keys(metadata).sort(), ["byte_size", "mime_type"]);
+       assert.equal(metadata.mime_type, "image/png");
++      assert.equal(await closed("answer", f.answer), true); assert.equal(await closed("question", f.question), true);
++      assert.equal(await closed("answer", randomUUID()), false); assert.equal(await closed("user", f.answer), false);
+     });
+     await t.test("guest/current/history permits persist across closing; wrong-worker completion fails and no TTL reclaims them", async () => {
+       const historical = (await begin(null, "public", f.revision)).rows[0].value;
+```
+
 ## Starting facts and policy dependency
 
 The assigned base is 7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. Historical initial preflight observed matching local/origin/actual remote/GitHub main, clean worktree, OPEN Issue #25 with zero comments, no existing branch/PR and exact main push CI SUCCESS. Node 24.11.1 and npm 11.6.2 match the pins. Historical migrations 001–034 and existing hash entries are immutable.

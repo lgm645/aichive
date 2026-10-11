@@ -8,6 +8,14 @@ Future evidence responses require `Cache-Control: private, no-store, max-age=0`,
 
 This remains a production planning document, with production credentials, object moves, bucket changes, migrations and deployment unauthorized. B resolves historical local-cache approval waits, not production approval or release readiness. The steps below are the current B planning requirements; actual production execution requires separate approval and completed rehearsal/feature gates.
 
+## Current security STOP — interrupted conversion
+
+Actual isolated035–037 rehearsal now proves an additional B failure: a blocked legacy conversion can retain the physical source while hide finalization reports complete/hidden. A fresh no-store/no-cache Node origin fetch of the old signed URL returned HTTP200/exact original bytes; no browser cache was used. AC-5 is FAIL and all further feature implementation is stopped by the user's significant-security-issue rule. Completed-conversion rehearsal PASS does not cover this interruption. This runbook is not executable for production or release-ready.
+
+The concrete proposed forward038+ repair in [ExecPlan](../exec-plans/25-qna-report-moderation.md) makes all target current/historical/child evidence closure and zero ordinary response permits joint prerequisites for completed hide, under existing target/version/capability locks. Incomplete conversion stays closing/waiting; operator retry preserves originals until verified copy and closes every exposed source/version before completion. UI must accurately distinguish pending conversion from pending responses. Proposed SQL/tests are documentation only, NOT_RUN and pending human continuation; applied035–037 remain unchanged. No wider permissions, production operations or orphan TTL release are proposed.
+
+The next authorized rehearsal must include interrupted/corrupt/missing-map conversion and parent-child/history cases, exact-byte retry/restore, physical path nonreuse, old anonymous/authenticated/bulk/version fresh-network denial and actual transport races. Local absence of a CDN remains NOT_RUN for hosted controlled CDN; the prior18 warmed Edge FAILs remain accepted device-risk observations, never a fix/PASS.
+
 ## Historical production-planning status — before B
 
 This is the Issue #25 production planning document only. The bounded vault/proxy/conversion design received conditional human approval; production execution did not. No production credentials, object moves, bucket changes, migrations or deployment are authorized. The immediate legacy-browser-cache condition failed on isolated Storage/Edge, so this procedure is **not executable or release-ready**. See the [Task](../../harness/tasks/25-qna-report-moderation.md), [observed Evidence](../../harness/evidence/25-qna-report-moderation.md) and [ExecPlan](../exec-plans/25-qna-report-moderation.md).

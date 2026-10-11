@@ -2,7 +2,7 @@
 
 ## Current PG-4 B implementation (2026-10-11)
 
-The governing human decision at the top of GitHub Issue #25 excludes only already-delivered end-user-device bytes. The 18 earlier warmed Edge original-byte reuses remain historical FAIL under the earlier policy and explicitly accepted residual risk under B; they have not been technically fixed or relabeled PASS. All new origin/server/Storage/applicable controlled-CDN delivery and strict response-versus-hide concurrency remain mandatory. Feature acceptance is still incomplete; this branch is implementing, not ready-for-review.
+The governing human decision at the top of GitHub Issue #25 excludes only already-delivered end-user-device bytes. The 18 earlier warmed Edge original-byte reuses remain historical FAIL under the earlier policy and explicitly accepted residual risk under B; they have not been technically fixed or relabeled PASS. All new origin/server/Storage/applicable controlled-CDN delivery and strict response-versus-hide concurrency remain mandatory. Feature acceptance is still incomplete; this branch is blocked on a newly observed Storage security failure, not ready-for-review.
 
 ```yaml
 recorded_at: 2026-10-11T13:50:00+09:00
@@ -22,6 +22,75 @@ exit_code: 0
 observed: Node24.11.1/npm11.6.2 pinned install completed (80 packages). Typecheck and Harness13 contracts/52 fixtures passed. Focused public-read/currentness suite9 tests passed; new moderation memory semantics suite12 tests passed. Isolated loopback Supabase started without reset and preserved existing backups/data. New 035/036/037 visibility, private reports/audit/recourse, trusted vault mappings/permits and HTTP scaffolding are WIP.
 limitations: These working-tree checks are not exact final code/final HEAD evidence. New actual provider/PG/HTTP/Edge/cache/conversion/concurrency/recovery tests, full tests/build/audits and exact new-code CI are NOT_RUN. Actual stack start is not AC-5 verification. No new AC has been declared PASS.
 ```
+
+## New B security gate — observed FAIL and mandatory STOP
+
+```yaml
+recorded_at: 2026-10-11T14:05:49+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274 plus isolated regression probe and response-handle guard
+environment: dedicated loopback Supabase/Storage/PostgreSQL at037; generated Q&A/Auth fixtures only; Node fetch without browser cache
+check: interrupted legacy conversion versus completed hide
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/partial-conversion-guard.ts
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-5, AC-8, AC-9]
+observed: A guarded owned synthetic pre035-style attached official revision, legacy mapping and blocked/retire_failed journal retained its source object. The real moderator JWT review/hide RPC returned completion=complete and answer visibility=hidden. Fresh no-store/no-cache origin fetch of the pre-hide service-issued Signed URL returned HTTP200 and exact original PNG bytes; source and returned SHA-256 both389c6597e3ad576a3556a569bab58e712e66f8cda595a8561260038ffb729a9a. device_cache_used=false. The assertion requiring waiting/closing failed (ERR_ASSERTION). Signed URLs/tokens/credentials are not recorded. Owned content/evidence/Auth cleanup passed; permanent retired-path reservations are intentionally preserved.
+limitations: Failure is a fresh Storage origin response, not the18 historical browser-cache reuses or B's accepted device risk. The interrupted state was deliberately injected through guarded synthetic SQL; ordinary callers cannot create the private state. It is a valid conversion-failure state which finalization currently ignores. This sample used a service-issued old token; separate completed-conversion tests below cover actual pre035 anon/auth/bulk tokens. No failure has been relabeled PASS.
+disposition: Mandatory security STOP under the user's instruction. AC-5 FAIL; not ready-for-review. Concrete038+ dependency gate and truthful pending UI are proposed in ExecPlan only, NOT_RUN. Applied035–037 and protected001–034 are unchanged. HTTP/Edge/mobile/actual response transport races and remaining regressions stopped before execution.
+```
+
+## Completed-path provider observations — do not override the failure
+
+```yaml
+recorded_at: 2026-10-11T14:05:49+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274
+environment: guarded loopback stack initially034, migrated forward to037 without reset; real Supabase Storage and generated current/historical PNG/JPEG
+check: actual legacy conversion, direct Storage closure and byte preservation
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/vault.ts --upgrade
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-3, AC-5, AC-6, AC-8, AC-9]
+observed: Prepared real034 anonymous/authenticated single/bulk and explicit service-version Signed URLs in memory; originals returned200/exact bytes. Forward035–037 cutover preserved logical Evidence/Answer/Revision IDs, contents, acceptance and evaluations. Digest-mismatch copy preserved source; injected Storage-delete transport failure preserved source/copy/journal and safe retry closed idempotently.90 fresh old-URL default/no-cache/conditional requests immediately denied original bytes with denial status and no304, without waiting for expiry. Anonymous/authenticated legacy/vault download/list/single/bulk signing denied. Privileged old-path upload/upsert/copy/move was permanently rejected. Current and historical vault reads/metadata matched PNG/JPEG; completed-conversion answer/parent hides denied ordinary admission, explicit qna_moderator hidden delivery worked, restore preserved originals without reviving old URLs. New uploads used verified fresh private mappings and finished permits. Owned fixtures cleaned.
+limitations: This PASS covers completed conversion only. It does not cover the later failed interrupted-conversion hide. Hosted controlled CDN is NOT_RUN because this local topology has no CDN. Actual HTTP headers/Edge/transport completion races are NOT_RUN. Subsequent added header-observation/read-once assertions in vault.ts were not run on the now-upgraded stack before STOP.
+```
+
+```yaml
+recorded_at: 2026-10-11T14:05:49+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274
+environment: guarded loopback real PostgREST/PostgreSQL; owned fixtures
+check: reporting/moderation grants, quotas and PostgreSQL lock boundaries
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/moderation.ts
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-8, AC-9]
+observed: Seven assertion groups passed for caller/service/private RPC grants and forged identities; verified/unverified/restricted/withdrawn/report/moderator gates; concurrent duplicates/supplements and rolling5/10-minute plus independent20/24-hour limits; held account/restriction/capability checks; both held PostgreSQL SHARE-delivery versus UPDATE-hide lock orders; durable permit/finalization and safe tombstones; owner recourse/restore; independently hidden children/deleted targets/withdrawn-user escalation. Owned content/evidence/permits/Auth fixtures cleaned.
+limitations: Database permit assertions do not prove the Node HTTP response release boundary or legacy conversion dependency. AC-5 remains FAIL from the separate actual Storage test.
+```
+
+```yaml
+recorded_at: 2026-10-11T14:05:49+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274
+environment: three independent owned PostgreSQL scratch databases; generated populated034 data; no existing DB reset
+check: additive035–037 rollback/retry and dump-restore-forward
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/moderation-migrations.ts
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-6, AC-8, AC-9]
+observed: Injected transaction failures in each035/036/037 rolled back exact protected28 table snapshots, buckets/policies/RPC definitions/migration ledger. Canonical retry and repeat succeeded. Pre-feature dump restore plus forward migration and post-feature restore preserved content/revision/evidence IDs, history, acceptance/evaluation, moderation actions/audit and recourse. Scratch fixtures/databases cleaned.
+limitations: SQL rollback proof cannot atomically restore Storage bytes or fix interrupted-conversion hide. Proposed038 recovery is NOT_RUN.
+```
+
+```yaml
+recorded_at: 2026-10-11T14:05:49+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274
+check: actual implementation WIP checkpoint remote and exact CI
+command: scoped commit/push; actual remote branch SHA; existing ci.yml manual dispatch and exact-head query
+result: PASS
+observed: Local/actual remote matched subject; exact Harness quality run38113277922 completed SUCCESS.
+evidence: https://github.com/lgm645/aichive/actions/runs/38113277922
+limitations: Ordinary CI does not run actual Supabase/Edge/HTTP negative regression. This is a recoverable WIP code checkpoint, not completed-code or final feature HEAD acceptance. Subsequent STOP records/probe/response-handle guard require their own exact checkpoint CI.
+```
+
 
 ## Historical approvals and observations
 
@@ -373,7 +442,7 @@ limitations: This CI deliberately does not run actual provider/Edge probe; local
 
 
 ```yaml
-recorded_at: 2026-10-11T14:15:00+09:00
+recorded_at: 2026-10-11T14:05:49+09:00
 subject_commit: 999455f201790c74b997d13c59ba2ad7d6cb069b plus scoped WIP implementation
 check: first integrated quality milestone before actual035+ cutover
 result: PASS
@@ -381,4 +450,28 @@ exit_code: 0
 command: npm test; npm run typecheck; npm run build; npm audit --json; npm audit --omit=dev --json
 observed: Full memory/unit suite45 files171 tests passed. Shared TypeScript compiler and optimized production build passed. Full and production audits both report0 vulnerabilities. Protected001–034, dependencies/lock/runtime/workflows remain unchanged; only035–037 hashes added. B documentation checkpoint exact CI38112709734 is completed/SUCCESS. Docker restart restored dedicated isolated stack; read-only pre-apply observation is34 migrations,0 accounts,0 questions,0 answers,0 Q&A Storage objects. OS reserves port3100; a guarded loopback-only test-app override uses33100 without changing Supabase54321/DB54322/mail54324 guards.
 limitations: Current source includes subsequent narrow UI/error/fixture/concurrency-test edits with fresh typecheck PASS. Actual new provider/Storage/copy/recovery/PG/HTTP/Edge/controlled-cache/race acceptance remains NOT_RUN. No AC-5 or ready-for-review claim. Next exact action is real034-origin signed URL preparation and035+ conversion proof, followed by all remaining feature gates.
+```
+
+```yaml
+recorded_at: 2026-10-11T14:10:34+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274 plus the eight-path STOP snapshot
+environment: pinned Node24.11.1/npm11.6.2; DB_DRIVER=pglite/PGLITE_DATA=memory://; DATABASE_URL unset; no scraping
+check: final recoverable STOP snapshot quality
+command: npm run verify; same-source npm run build with Windows junction permission
+result: PASS
+exit_code: 0
+observed: Harness13 task contracts/52 fixtures, shared typecheck and full45-file171-test suite passed with0 failures/skips. Production build compiled/typechecked/generated/finalized after permitted rerun for Turbopack junction creation. The initially invalid invented checkpoint state blocked-security was corrected to the existing allowed blocked enum without changing Harness code. Applied035–037, protected001–034, migration manifest, dependencies/lock/runtime/workflows compare unchanged against7d. Scoped diff passes whitespace checks.
+limitations: Initial verify attempts exited1 for the task state spelling, then sandbox-denied Windows junction creation; these are not successful attempts and did not change the reproduced AC-5 failure. The permitted same-source build passed. Actual interrupted-conversion regression remains observed FAIL and excluded from automatic test discovery; added vault header/read-once provider assertions are NOT_RUN. This quality PASS is not feature acceptance.
+```
+
+```yaml
+recorded_at: 2026-10-11T14:10:34+09:00
+subject_commit: 7d9157485241759091a63c518fc2b1cd84ed3274 plus the eight-path STOP snapshot
+environment: guarded dedicated loopback stack at037; repository-owned server already stopped
+check: synthetic cleanup and backup-preserving stack stop
+command: read-only guarded PostgreSQL counts; pinned Supabase stop with default backups
+result: PASS
+exit_code: 0
+observed:37 migrations remain. Accounts/Auth users/questions/answers/evidence uploads/mappings/journals/permits/report cases and Q&A Storage objects each count0. Three permanent retired-path reservations intentionally remain to prevent old URL revival. Owned localhost33100 server processes are absent. Repository-owned local Supabase stopped successfully with backups preserved; no reset, production or notice_all access.
+limitations: Clean fixtures and stopping the stack do not fix the security failure. Next continuation must reconfirm migrations037 and implement forward038 only after the user's disposition.
 ```

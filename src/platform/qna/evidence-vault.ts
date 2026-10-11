@@ -108,9 +108,13 @@ export async function openQnaEvidenceDelivery(env: Record<string, string | undef
     admitted = true;
     const descriptor = vaultDelivery(result.data);
     if (descriptor.answerId !== answer || (revision !== null && descriptor.revisionId !== revision)) throw new AuthConfigurationError();
-    let finished = false;
+    let finished = false, readStarted = false;
     return {
       read: async () => {
+        // A response permit authorizes one response, never a reusable image
+        // handle that could download again after its sender has closed.
+        if (finished || readStarted) throw new AuthConfigurationError();
+        readStarted = true;
         const image = await readQnaVaultObject(env, descriptor);
         if (evidenceDigest(image.bytes) !== descriptor.sha256) throw new AuthConfigurationError();
         return image;
