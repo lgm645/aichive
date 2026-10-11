@@ -1,5 +1,31 @@
 # Issue #25 observed evidence
 
+## Current PG-4 B implementation (2026-10-11)
+
+The governing human decision at the top of GitHub Issue #25 excludes only already-delivered end-user-device bytes. The 18 earlier warmed Edge original-byte reuses remain historical FAIL under the earlier policy and explicitly accepted residual risk under B; they have not been technically fixed or relabeled PASS. All new origin/server/Storage/applicable controlled-CDN delivery and strict response-versus-hide concurrency remain mandatory. Feature acceptance is still incomplete; this branch is implementing, not ready-for-review.
+
+```yaml
+recorded_at: 2026-10-11T13:50:00+09:00
+subject_commit: f3f75f3872cfc82cc120aed87ec52322aa50aff3 plus scoped uncommitted B implementation
+check: resumed shared state and governing approval
+result: PASS
+observed: Assigned local and actual remote feature HEAD both match f3f75f3872cfc82cc120aed87ec52322aa50aff3; actual main remains 7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. Issue OPEN with no branch PR. Governing PG-4 B was read before implementation; preceding approvals and failures are preserved. This record is a recoverable WIP checkpoint, not completed acceptance.
+```
+
+```yaml
+recorded_at: 2026-10-11T13:50:00+09:00
+subject_commit: f3f75f3872cfc82cc120aed87ec52322aa50aff3 plus scoped uncommitted B implementation
+check: pinned installation and focused implementation validation
+command: npm ci --no-audit --no-fund; npm run typecheck; npm run check:harness -- --fixtures; node --import tsx --test tests/qna/read.test.ts tests/qna/currentness.test.ts; node --import tsx --test tests/qna/moderation.test.ts
+result: PASS
+exit_code: 0
+observed: Node24.11.1/npm11.6.2 pinned install completed (80 packages). Typecheck and Harness13 contracts/52 fixtures passed. Focused public-read/currentness suite9 tests passed; new moderation memory semantics suite12 tests passed. Isolated loopback Supabase started without reset and preserved existing backups/data. New 035/036/037 visibility, private reports/audit/recourse, trusted vault mappings/permits and HTTP scaffolding are WIP.
+limitations: These working-tree checks are not exact final code/final HEAD evidence. New actual provider/PG/HTTP/Edge/cache/conversion/concurrency/recovery tests, full tests/build/audits and exact new-code CI are NOT_RUN. Actual stack start is not AC-5 verification. No new AC has been declared PASS.
+```
+
+## Historical approvals and observations
+
+
 [Task contract and policy gate](../tasks/25-qna-report-moderation.md) and [ExecPlan/access map](../../docs/exec-plans/25-qna-report-moderation.md) own scope and approach. The original first milestone below contains documentation only and was blocked on explicit human policy decisions. Those observations and original PASS/FAIL/BLOCKED/NOT_RUN meanings are preserved as historical evidence. On 2026-10-11 final PG-1–PG-6 approval superseded policy-choice blockage, then conditional vault/proxy/conversion approval superseded architecture-approval blockage. Actual warmed Edge cache still returned legacy signed bytes after origin retirement, triggering the unchanged mandatory security STOP. No report/moderation feature is implemented or verified, and this is not ready-for-review.
 
 ```yaml
