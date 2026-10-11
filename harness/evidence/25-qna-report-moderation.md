@@ -475,3 +475,17 @@ exit_code: 0
 observed:37 migrations remain. Accounts/Auth users/questions/answers/evidence uploads/mappings/journals/permits/report cases and Q&A Storage objects each count0. Three permanent retired-path reservations intentionally remain to prevent old URL revival. Owned localhost33100 server processes are absent. Repository-owned local Supabase stopped successfully with backups preserved; no reset, production or notice_all access.
 limitations: Clean fixtures and stopping the stack do not fix the security failure. Next continuation must reconfirm migrations037 and implement forward038 only after the user's disposition.
 ```
+
+```yaml
+recorded_at: 2026-10-11T14:18:01+09:00
+subject_commit: 5ab9a239f97b7e2b4573f34e830c438caae8ca99
+environment: published assigned branch; existing GitHub Actions safe memory quality workflow
+check: security STOP code/probe/proposal checkpoint and exact CI
+command: scoped eight-file commit/push; actual remote SHA and clean status; ci.yml workflow_dispatch; exact-head run query
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Local/actual remote equal subject; worktree clean. Exact run38114058649 completed SUCCESS for install/Harness/typecheck/full tests/build. Five canonical documents and regression probe preserve current B's new-origin FAIL and concrete unimplemented038 proposal;035–037 and001–034 remain unchanged. Scoped credential/private-key/protected-hash checks passed. GitHub Issue25 remains OPEN with human B at the first heading and a separate current security STOP, preserving older records.
+evidence: https://github.com/lgm645/aichive/actions/runs/38114058649
+limitations: This CI does not execute actual Storage/HTTP/Edge integrations. AC-5 remains observed FAIL; actual remaining transport/mobile/regression/CDN gates and038 are NOT_RUN. This is a recoverable security STOP code checkpoint, not completed feature code. The following metadata-only snapshot requires its own confirmed remote/exact final HEAD CI; its own resulting SHA is not invented here and is recorded on Issue25 after publication. No PR/review/merge/close/deployment.
+```
