@@ -29,7 +29,7 @@ export function localStackEnvironment() {
   if (result.status !== 0) throw new Error("Repository local stack must be running");
   const status = JSON.parse(result.stdout);
   const env = { ...process.env,
-    AUTH_INTEGRATION_LOCAL: "1", APP_ORIGIN: "http://localhost:3100",
+    AUTH_INTEGRATION_LOCAL: "1", APP_ORIGIN: process.env.AUTH_TEST_APP_ORIGIN ?? "http://localhost:3100",
     NEXT_PUBLIC_SUPABASE_URL: status.API_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: status.PUBLISHABLE_KEY ?? status.ANON_KEY,
     SUPABASE_SECRET_KEY: status.SECRET_KEY ?? status.SERVICE_ROLE_KEY,

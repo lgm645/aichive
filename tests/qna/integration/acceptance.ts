@@ -5,7 +5,7 @@ import { createQuestion, createAnswer } from "../../../src/qna/write";
 import { editAnswer } from "../../../src/qna/revisions";
 import { setAcceptance } from "../../../src/qna/acceptance";
 import { answerDetail, answerRevision, questionDetail } from "../../../src/qna/read";
-import { publicEvidence } from "../../../src/qna/evidence";
+import { proxyEvidence } from "./evidence-fixture";
 import { evidenceStorage } from "../../../src/platform/qna/evidence-storage";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -96,7 +96,7 @@ async function run() {
     await editAnswer(b.client, { question_id: qid, answer_id: official, expected_revision_id: officialInitial.revision_id, body: "교체 JPEG", answer_type: "official", source_description: "새 출처" }, { bytes: jpeg, mimeType: "image/jpeg" }, storage);
     const replacement = await answerDetail(anon, official);
     await editAnswer(b.client, { question_id: qid, answer_id: official, expected_revision_id: replacement.revision_id, body: "의견 변경", answer_type: "opinion" });
-    assert.deepEqual((await publicEvidence(anon, official, officialInitial.revision_id)).bytes, png); assert.deepEqual((await publicEvidence(anon, official, replacement.revision_id)).bytes, jpeg);
+    assert.deepEqual((await proxyEvidence(f.env, anon, official, officialInitial.revision_id)).bytes, png); assert.deepEqual((await proxyEvidence(f.env, anon, official, replacement.revision_id)).bytes, jpeg);
     const preserved = await details(qid); assert.equal(preserved.acceptance_token, selected); assert.equal(preserved.accepted_answer?.accepted_revision_id, officialInitial.revision_id); assert.equal(preserved.accepted_answer?.answer_type, "opinion");
     assert.equal((await answerRevision(anon, official, qid, officialInitial.revision_id)).source_description, "합성 출처");
     assert.doesNotMatch(JSON.stringify(preserved), /account_id|auth_user_id|email|previous_event_id|evidence_upload_id/);

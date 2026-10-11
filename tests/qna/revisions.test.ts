@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readyEvidenceObject } from "./vault-memory-fixture";
 import test from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { databaseFixture, userA, userB, unconfirmed } from "../auth/database-fixture";
@@ -119,7 +120,7 @@ test("Answer type/source/period/image revisions retain published historical evid
   try {
     const upload = async (who: string, parent = f.qid) => {
       const id = await f.query<string>(who, "select public.begin_qna_evidence($1,'image/png',$2) value", [parent, png.length]);
-      await f.db.query("insert into storage.objects(bucket_id,name,metadata) values('qna-evidence',$1,$2)", [id, JSON.stringify({ mimetype: "image/png", size: png.length })]); return id;
+      await readyEvidenceObject(f.db, id, png); return id;
     };
     const oldImage = await upload(userA);
     const aid = await f.query<string>(userA, "select public.create_qna_answer($1,'초기 공식','official','초기 출처',null,$2) value", [f.qid, oldImage]);
@@ -138,11 +139,11 @@ test("Answer type/source/period/image revisions retain published historical evid
     await edit("experience", null, "2026-2학기"); await edit("opinion", null, null);
     await assert.rejects(edit("official", "이미지 필요", null), /Invalid answer/);
     for (const id of [oldImage, replacement]) {
-      assert.equal(await f.query(null, "select public.qna_evidence_is_public($1) value", [id]), true);
+      assert.equal(await f.query(null, "select public.qna_evidence_is_public($1) value", [id]), false);
       assert.equal(await f.query(userA, "select public.abandon_qna_evidence($1) value", [id]), false);
     }
     assert.equal(await f.query(null, "select public.qna_evidence_is_public($1) value", [unpublished]), false);
-    const descriptor = await f.query<{ object_name: string }>(null, "select public.public_qna_revision_evidence($1,$2) value", [aid, initial]); assert.equal(descriptor.object_name, oldImage);
+    const descriptor = await f.query(null, "select public.public_qna_revision_evidence($1,$2) value", [aid, initial]); assert.deepEqual(descriptor, { mime_type: "image/png", byte_size: png.length });
     assert.equal(await f.query(null, "select public.public_qna_evidence($1) value", [aid]), null);
     const client = { rpc: async (_: string, args: Record<string, unknown>) => ({ data: await f.query(null, "select public.get_qna_answer_history($1,$2,$3) value", [args.p_answer_id, args.p_page, args.p_limit]), error: null }) } as unknown as QnaClient;
     const history = await answerHistory(client, aid, f.qid);

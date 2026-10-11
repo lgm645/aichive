@@ -21,7 +21,12 @@ export const messages: Record<string, string> = {
   profile_required: "닉네임을 먼저 설정해주세요.", rate_limited: "짧은 시간에 여러 번 등록했습니다. 잠시 후 다시 시도해주세요.",
   forbidden: "현재 계정 상태로는 이 내용을 등록할 수 없습니다. 회원 인증과 활동 제한 상태를 확인해주세요.",
   unavailable: "Q&A를 불러올 수 없습니다. 잠시 후 다시 시도해주세요.", not_found: "질문을 찾을 수 없습니다.",
+  hidden: "관리자 조치로 이 콘텐츠를 공개하지 않습니다.",
 };
+export function Tombstone() {
+  return <aside className={styles.panel} aria-label="숨긴 콘텐츠"><h1>공개가 제한된 콘텐츠</h1><p>{messages.hidden}</p>
+    <Link href="/qna">질문 목록</Link><p><Link href="/qna/my-actions">내 조치 확인 및 재검토 요청</Link></p></aside>;
+}
 export function Message({ code }: { code: unknown }) {
   if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;
   return <p className={styles.message} role={/_(created|updated|deleted|cancelled)$/.test(code) ? "status" : "alert"}>{messages[code]}</p>;

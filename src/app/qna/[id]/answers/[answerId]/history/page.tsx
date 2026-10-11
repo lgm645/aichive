@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { answerDetail, answerHistory } from "../../../../../../qna/read";
 import { answerTypes, attributionLabel, QnaError } from "../../../../../../qna/public";
 import { qnaPageContext } from "../../../../context";
-import { Message, Pagination, RevisionHeading } from "../../../../shared";
+import { Message, Pagination, RevisionHeading, Tombstone } from "../../../../shared";
 import { CurrentnessHistory } from "../../../../currentness-view";
 import { EvaluationCounts } from "../../../../helpfulness-view";
 import { answerSort } from "../../../../../../qna/validation";
@@ -18,5 +18,5 @@ export default async function AnswerHistory({ params, searchParams }: { params: 
         {r.experience_period && <p className={styles.muted}>경험 시점: {r.experience_period}</p>}{r.source_description && <p className={styles.muted}>출처: {r.source_description}</p>}
         <div className={styles.body}>{r.body}</div>{r.has_evidence && <img className={styles.image} src={`/qna/evidence/${answerId}?revision=${r.revision_id}`} alt={`버전 ${r.revision_number}의 공식자료 근거 이미지`} loading="lazy" />}<EvaluationCounts {...r} /><CurrentnessHistory summary={r.currentness} /></article>)}
       {!history.revisions.length && <p className={styles.empty}>이 페이지에 수정 이력이 없습니다.</p>}<Pagination path={`/qna/${id}/answers/${answerId}/history`} {...history} filters={{ sort }} /></>;
-  } catch (error) { if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
+  } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }

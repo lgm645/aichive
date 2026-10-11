@@ -370,3 +370,15 @@ observed: Local/actual remote SHA equals subject; worktree clean. Manually dispa
 evidence: https://github.com/lgm645/aichive/actions/runs/38079835729
 limitations: This CI deliberately does not run actual provider/Edge probe; local probe independently failed the mandatory cache gate. Probe code SHA is not completed feature code. This following evidence/checkpoint-only snapshot must receive its own confirmed remote HEAD/exact CI after publication; no self-referential SHA is invented. AC-5 BLOCKED, remaining feature gates NOT_RUN and review readiness unestablished.
 ```
+
+
+```yaml
+recorded_at: 2026-10-11T14:15:00+09:00
+subject_commit: 999455f201790c74b997d13c59ba2ad7d6cb069b plus scoped WIP implementation
+check: first integrated quality milestone before actual035+ cutover
+result: PASS
+exit_code: 0
+command: npm test; npm run typecheck; npm run build; npm audit --json; npm audit --omit=dev --json
+observed: Full memory/unit suite45 files171 tests passed. Shared TypeScript compiler and optimized production build passed. Full and production audits both report0 vulnerabilities. Protected001–034, dependencies/lock/runtime/workflows remain unchanged; only035–037 hashes added. B documentation checkpoint exact CI38112709734 is completed/SUCCESS. Docker restart restored dedicated isolated stack; read-only pre-apply observation is34 migrations,0 accounts,0 questions,0 answers,0 Q&A Storage objects. OS reserves port3100; a guarded loopback-only test-app override uses33100 without changing Supabase54321/DB54322/mail54324 guards.
+limitations: Current source includes subsequent narrow UI/error/fixture/concurrency-test edits with fresh typecheck PASS. Actual new provider/Storage/copy/recovery/PG/HTTP/Edge/controlled-cache/race acceptance remains NOT_RUN. No AC-5 or ready-for-review claim. Next exact action is real034-origin signed URL preparation and035+ conversion proof, followed by all remaining feature gates.
+```

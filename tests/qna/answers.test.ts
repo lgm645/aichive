@@ -8,8 +8,9 @@ import { qnaForm } from "../../src/qna/request";
 import type { CommunityClient } from "../../src/auth/community";
 
 import { png } from "./image-fixtures";
+import { readyEvidenceObject } from "./vault-memory-fixture";
 
-test("Multiple/self typed answers persist; wrong parent/type/evidence/identity denies and Storage exposes only linked evidence", async () => {
+test("Multiple/self typed answers persist; wrong parent/type/evidence/identity denies and Storage stays private behind the proxy", async () => {
   const { db, asUser } = await databaseFixture();
   try {
     for (const [who, name] of [[userA, "답변자A"], [userB, "답변자B"]]) { await asUser(who, tx => tx.query("select public.ensure_my_account()")); await asUser(who, tx => tx.query("select public.set_my_nickname($1)", [name])); }
@@ -24,11 +25,11 @@ test("Multiple/self typed answers persist; wrong parent/type/evidence/identity d
     await assert.rejects(answer(userA, "opinion", "2026년"), /Invalid answer/);
     const slot = (await asUser(userA, tx => tx.query<{ id: string }>("select public.begin_qna_evidence($1,'image/png',$2) id", [qid, png.length]))).rows[0].id;
     await assert.rejects(answer(userA, "official", null, "학사공지", slot), /Evidence unavailable/);
-    await db.query("insert into storage.objects(bucket_id,name,metadata) values('qna-evidence',$1,$2)", [slot, JSON.stringify({ mimetype: "image/png", size: png.length })]);
+    await readyEvidenceObject(db, slot, png);
     assert.equal((await asUser(null, tx => tx.query("select * from storage.objects where name=$1", [slot]))).rows.length, 0);
     await assert.rejects(answer(userB, "official", null, "학사공지", slot), /Evidence unavailable/);
     const aid = (await answer(userA, "official", null, "학사공지", slot)).rows[0].id;
-    assert.equal((await asUser(null, tx => tx.query("select * from storage.objects where name=$1", [slot]))).rows.length, 1);
+    assert.equal((await asUser(null, tx => tx.query("select * from storage.objects where bucket_id='qna-evidence-vault'"))).rows.length, 0);
     assert.equal((await asUser(userA, tx => tx.query<{ ok: boolean }>("select public.abandon_qna_evidence($1) ok", [slot]))).rows[0].ok, false);
     await assert.rejects(answer(userA, "official", null, "학사공지", slot), /Evidence unavailable/);
     for (const who of [null, userA, userB]) {
@@ -36,7 +37,7 @@ test("Multiple/self typed answers persist; wrong parent/type/evidence/identity d
       assert.equal((await asUser(who, tx => tx.query("update storage.objects set metadata='{}' where name=$1 returning *", [slot]))).rows.length, 0);
       await assert.rejects(asUser(who, tx => tx.query("insert into storage.objects(bucket_id,name,metadata) values('qna-evidence','forged','{}')")), /row-level security/);
     }
-    assert.equal((await asUser(null, tx => tx.query<{ value: { object_name: string } }>("select public.public_qna_evidence($1) value", [aid]))).rows[0].value.object_name, slot);
+    assert.deepEqual((await asUser(null, tx => tx.query<{ value: unknown }>("select public.public_qna_evidence($1) value", [aid]))).rows[0].value, { mime_type: "image/png", byte_size: png.length });
     assert.equal((await asUser(null, tx => tx.query<{ ok: boolean }>("select public.qna_evidence_is_public('not-a-uuid') ok"))).rows[0].ok, false);
     await db.query("update auth_private.member_verifications set state='revoked' where account_id=$1", [account]); await assert.rejects(answer(userA), /Member verification required/);
     await db.query("update auth_private.member_verifications set state='verified' where account_id=$1", [account]);

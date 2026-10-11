@@ -4,7 +4,7 @@ import { answerDetail } from "../../../../../../qna/read";
 import { qnaLimits } from "../../../../../../qna/write";
 import { QnaError } from "../../../../../../qna/public";
 import { qnaPageContext } from "../../../../context";
-import { AuthorTime, Eligibility, Message } from "../../../../shared";
+import { AuthorTime, Eligibility, Message, Tombstone } from "../../../../shared";
 import { AnswerForm } from "../../../../answer-form";
 import styles from "../../../../qna.module.css";
 
@@ -16,5 +16,5 @@ export default async function EditAnswer({ params, searchParams }: { params: Pro
     if (!answer.is_mine) return <><h1>답변 수정</h1><Message code="forbidden" /><Link href={`/qna/${id}`}>질문으로 돌아가기</Link></>;
     const limits = await qnaLimits(client);
     return <><h1>답변 수정</h1><AuthorTime {...answer} /><Message code={query.message} /><Link href={`/qna/${id}?answers=${answer.answer_page}#answer-${answerId}`}>현재 답변 보기</Link><section className={styles.panel}><AnswerForm questionId={id} bodyMax={limits.body_max} answer={answer} /></section></>;
-  } catch (error) { if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
+  } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }

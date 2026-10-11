@@ -4,7 +4,7 @@ import { questionDetail } from "../../../../qna/read";
 import { qnaLimits } from "../../../../qna/write";
 import { categories, QnaError } from "../../../../qna/public";
 import { qnaPageContext } from "../../context";
-import { AuthorTime, Eligibility, Message } from "../../shared";
+import { AuthorTime, Eligibility, Message, Tombstone } from "../../shared";
 import styles from "../../qna.module.css";
 
 export default async function EditQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
@@ -23,5 +23,5 @@ export default async function EditQuestion({ params, searchParams }: { params: P
         <label>본문<textarea name="body" required maxLength={limits.body_max} rows={12} defaultValue={question.body} /></label>
         <p className={styles.muted}>수정 전 내용도 공개 이력에 남습니다. 개인정보를 포함하지 않도록 확인해주세요.</p><button type="submit">질문 수정 저장</button>
       </form></>;
-  } catch (error) { if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
+  } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }

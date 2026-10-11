@@ -5,7 +5,8 @@ import { qnaFixtures, png } from "./fixture";
 import { createQuestion, createAnswer } from "../../../src/qna/write";
 import { listQuestions, questionDetail } from "../../../src/qna/read";
 import { evidenceStorage } from "../../../src/platform/qna/evidence-storage";
-import { publicEvidence, evidencePolicy } from "../../../src/qna/evidence";
+import { evidencePolicy } from "../../../src/qna/evidence";
+import { proxyEvidence } from "./evidence-fixture";
 
 async function run() {
   const f = await qnaFixtures(), { sql, users: [a, b, u, ordinary], anon, admin, env, tag } = f;
@@ -35,14 +36,20 @@ async function run() {
     await createAnswer(b.client, { question_id: qid, body: "직접 경험 답변", answer_type: "experience", experience_period: "2026-2학기" });
     const storage = evidenceStorage(env);
     const official = await createAnswer(b.client, { question_id: qid, body: "공식 근거 답변", answer_type: "official", source_description: "학사공지" }, { bytes: png, mimeType: "image/png" }, storage);
-    assert.equal((await publicEvidence(anon, official)).mimeType, "image/png");
+    assert.equal((await proxyEvidence(f.env, anon, official)).mimeType, "image/png");
     const descriptor = (await anon.rpc("public_qna_evidence", { p_answer_id: official })).data;
-    const path = descriptor.object_name as string;
+    assert.deepEqual(descriptor, { mime_type: "image/png", byte_size: png.length });
+    const stored = (await sql`select e.upload_id,m.vault_path from qna_private.answers a
+      join qna_private.evidence_uploads e on e.upload_id=a.evidence_upload_id
+      join qna_private.evidence_object_map m on m.evidence_id=e.upload_id where a.answer_id=${official}`)[0];
+    const path = stored.vault_path as string;
     for (const client of [anon, a.client, b.client, ordinary.client]) {
       assert.ok((await client.storage.from(evidencePolicy.bucket).upload(randomUUID(), png, { contentType: "image/png" })).error);
-      assert.ok((await client.storage.from(evidencePolicy.bucket).upload(path, png, { contentType: "image/png", upsert: true })).error);
-      await client.storage.from(evidencePolicy.bucket).remove([path]);
-      assert.equal((await anon.storage.from(evidencePolicy.bucket).download(path)).error, null);
+      assert.ok((await client.storage.from("qna-evidence-vault").upload(path, png, { contentType: "image/png", upsert: true })).error);
+      await client.storage.from("qna-evidence-vault").remove([path]);
+      assert.ok((await anon.storage.from("qna-evidence-vault").download(path)).error);
+      assert.ok((await client.storage.from("qna-evidence-vault").createSignedUrl(path, 86400)).error);
+      assert.deepEqual((await proxyEvidence(env, anon, official)).bytes, png);
     }
     const slot = (await a.client.rpc("begin_qna_evidence", { p_question_id: qid, p_mime_type: "image/png", p_byte_size: png.length })).data as string;
     assert.ok(slot);
@@ -51,8 +58,8 @@ async function run() {
     assert.ok((await anon.storage.from(evidencePolicy.bucket).createSignedUrl(slot, 86400)).error);
     assert.ok((await b.client.rpc("create_qna_answer", { ...answerArgs, p_answer_type: "official", p_source_description: "출처", p_evidence_upload_id: slot })).error);
     assert.notEqual((await fetch(admin.storage.from(evidencePolicy.bucket).getPublicUrl(slot).data.publicUrl)).status, 200);
-    assert.equal((await a.client.rpc("abandon_qna_evidence", { p_upload_id: path })).data, false);
-    pass("multiple/self typed answers; real Storage PNG/source publication and public read; direct upload/overwrite/delete/unlinked read/sign/public/wrong-owner evidence bypass denied");
+    assert.equal((await a.client.rpc("abandon_qna_evidence", { p_upload_id: stored.upload_id })).data, false);
+    pass("multiple/self typed answers; real private-vault PNG/source publication and authorized proxy read; direct read/sign/upload/overwrite/delete/unlinked/public/wrong-owner evidence bypass denied");
 
     const safe = JSON.stringify(await questionDetail(anon, qid));
     assert.doesNotMatch(safe, /account_id|auth_user_id|email|capability|verified_cohort|evidence_upload_id/);

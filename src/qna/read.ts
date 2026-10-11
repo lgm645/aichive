@@ -69,7 +69,14 @@ export async function qnaRPC(client: QnaClient, name: string, args?: Record<stri
   const { data, error } = await client.rpc(name, args);
   if (error) throw new QnaError(error.code === "22023" || error.code === "22P02" ? "invalid_input" : error.code === "P0001" ? "rate_limited"
     : error.code === "P0002" ? "not_found" : error.code === "42501" ? "forbidden" : error.code === "40001" ? "conflict"
-    : error.code === "P1701" ? "topic_confirmation_required" : error.code === "P1702" ? "has_answers" : error.code === "P2101" ? "question_locked" : "unavailable");
+    : error.code === "P1701" ? "topic_confirmation_required" : error.code === "P1702" ? "has_answers" : error.code === "P2101" ? "question_locked" : error.code === "P2501" ? "hidden" : "unavailable");
+  if (data && typeof data === "object" && !Array.isArray(data) && (data as Record<string, unknown>).hidden === true) {
+    const value = data as Record<string, unknown>;
+    const key = value.kind === "question" ? "question_id" : value.kind === "answer" ? "answer_id" : null;
+    if (!key || Object.keys(value).some(k => !["hidden", "kind", key].includes(k))) throw new QnaError("unavailable");
+    publicId(value[key]);
+    throw new QnaError("hidden");
+  }
   return data as unknown;
 }
 function pagination(value: Record<string, unknown>) {

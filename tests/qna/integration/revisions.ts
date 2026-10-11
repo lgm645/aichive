@@ -4,7 +4,8 @@ import { qnaFixtures, png, jpeg } from "./fixture";
 import { createQuestion, createAnswer } from "../../../src/qna/write";
 import { editQuestion, editAnswer, deleteQuestion } from "../../../src/qna/revisions";
 import { answerDetail, answerHistory, questionDetail, questionHistory } from "../../../src/qna/read";
-import { publicEvidence, evidencePolicy } from "../../../src/qna/evidence";
+import { evidencePolicy } from "../../../src/qna/evidence";
+import { proxyEvidence } from "./evidence-fixture";
 import { evidenceStorage } from "../../../src/platform/qna/evidence-storage";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -79,8 +80,8 @@ async function run() {
     const replacementDescriptor = (await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data;
     assert.notEqual(originalDescriptor.object_name, replacementDescriptor.object_name);
     await edit("experience", { experience_period: "2026-2학기" }); await edit("opinion");
-    assert.deepEqual((await publicEvidence(anon, aid, initial.revision_id)).bytes, png);
-    assert.deepEqual((await publicEvidence(anon, aid, replacementVersion)).bytes, jpeg);
+    assert.deepEqual((await proxyEvidence(f.env, anon, aid, initial.revision_id)).bytes, png);
+    assert.deepEqual((await proxyEvidence(f.env, anon, aid, replacementVersion)).bytes, jpeg);
     assert.equal((await anon.rpc("public_qna_evidence", { p_answer_id: aid })).data, null);
     const base = await answerDetail(b.client, aid);
     assert.equal((await b.client.rpc("edit_qna_answer", { p_answer_id: aid, p_expected_revision_id: base.revision_id, p_body: "위조 재사용", p_answer_type: "official", p_source_description: "출처", p_evidence_upload_id: originalDescriptor.object_name })).error?.code, "42501");
@@ -92,7 +93,7 @@ async function run() {
     for (const client of [anon, a.client, b.client, u.client]) {
       assert.ok((await client.storage.from(evidencePolicy.bucket).upload(originalDescriptor.object_name, jpeg, { contentType: "image/jpeg", upsert: true })).error);
       await client.storage.from(evidencePolicy.bucket).remove([originalDescriptor.object_name]);
-      assert.deepEqual((await publicEvidence(anon, aid, initial.revision_id)).bytes, png);
+      assert.deepEqual((await proxyEvidence(f.env, anon, aid, initial.revision_id)).bytes, png);
     }
     assert.equal((await b.client.rpc("abandon_qna_evidence", { p_upload_id: originalDescriptor.object_name })).data, false);
     const answerConcurrent = await Promise.all(["편집 A", "편집 B"].map(p_body => b.client.rpc("edit_qna_answer", { p_answer_id: aid, p_expected_revision_id: targetAnswer.revision_id, p_body, p_answer_type: "official", p_source_description: "새 공식 자료" })));

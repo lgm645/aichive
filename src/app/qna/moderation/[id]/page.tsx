@@ -1,0 +1,37 @@
+import Link from "next/link";
+import { pageAuth } from "../../../auth/context";
+import { requireAccount } from "../../../../auth/account";
+import { QnaError } from "../../../../qna/public";
+import { moderationCase, reportingAccess, reportReasons, type ModerationSnapshot, type ModeratorContent } from "../../../../qna/moderation";
+import styles from "../../qna.module.css";
+import { Feedback, Failure, Status, Time, targetLabels } from "../../reports/ui";
+import { CaseForm } from "../forms";
+
+function Snapshot({ item }: { item: ModerationSnapshot }) {
+  return <>{item.title && <h3 className={styles.body}>{item.title}</h3>}{item.author_nickname && <p className={styles.body}>공개 작성자: {item.author_nickname}</p>}<p className={styles.body}>{item.body}</p>{item.source_description && <p className={styles.body}>출처 설명: {item.source_description}</p>}{item.experience_period && <p>경험 시기: {item.experience_period}</p>}
+    {item.has_evidence && item.answer_id && <img className={styles.image} src={`/qna/evidence/${item.answer_id}?mode=moderator&revision=${item.revision_id}`} alt="관리자 검토용 해당 버전 근거 이미지" />}</>;
+}
+function Content({ item }: { item: ModeratorContent }) {
+  return <article className={styles.panel}><h3>{item.answer_id ? "답변" : "질문"} 현재 내용 · {item.visibility === "visible" ? "공개" : item.visibility === "closing" ? "숨김 진행 중" : "숨김"}</h3><Snapshot item={item} />
+    {item.history.length > 0 && <details><summary>이전 버전 {item.history.length}개 확인</summary>{item.history.map(revision => <section className={styles.panel} key={revision.revision_id}><h4>이전 버전</h4><Snapshot item={revision} /></section>)}</details>}
+  </article>;
+}
+export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
+  const { id } = await params, query = await searchParams;
+  try {
+    const client = await pageAuth(); await requireAccount(client); if (!(await reportingAccess(client)).is_moderator) throw new QnaError("forbidden");
+    const item = await moderationCase(client, id);
+    return <><h1>{targetLabels[item.target_kind]} 신고 사건</h1><Feedback code={query.message} /><p><Link href="/qna/moderation">검토 목록으로</Link></p><div className={styles.meta}><Status value={item.status} /><Time value={item.submitted_at} /><span>신고자 계정: {item.reporter_lifecycle === "active" ? "활성" : "탈퇴"}</span><span>대상 계정: {item.target_lifecycle === "active" ? "활성" : "탈퇴"}</span></div>
+      <h2>신고 및 보충 맥락</h2>{item.submissions.map(submission => <article className={styles.panel} key={submission.submission_id}><h3>{reportReasons[submission.reason_code]}</h3><Time value={submission.submitted_at} /><p className={styles.body}>{submission.explanation}</p><details><summary>접수 당시 공개 맥락</summary><Snapshot item={submission.context_snapshot} /></details></article>)}
+      <h2>현재 내용과 이력</h2>{!item.context.available && <p>보존된 콘텐츠를 확인할 수 없습니다. 접수 당시 맥락과 기록을 검토해 주세요.</p>}{item.context.questions.map(content => <Content item={content} key={content.revision_id} />)}{item.context.answers.map(content => <Content item={content} key={content.revision_id} />)}
+      <section className={styles.panel}><h2>검토 및 조치</h2>{item.pending_hide_id ? <form action="/qna/moderation/actions" method="post" className={styles.form}><input type="hidden" name="operation" value="finalize_hide" /><input type="hidden" name="case_id" value={item.case_id} /><input type="hidden" name="action_id" value={item.pending_hide_id} /><input type="hidden" name="expected_version" value={item.version} /><p>새로운 공개 접근은 차단되었습니다. 진행 중인 이미지 응답이 끝나기 전에는 숨김 완료로 표시하지 않습니다.</p><button type="submit">숨김 완료 확인</button></form> : <>
+        {["pending", "escalated"].includes(item.status) && <CaseForm item={item} operation="review" label="검토 시작" />}
+        {item.target_kind === "user" && ["pending", "reviewing"].includes(item.status) && <CaseForm item={item} operation="escalate" label="별도 검토로 이관" />}
+        {["reviewing", "escalated"].includes(item.status) && <CaseForm item={item} operation="dismiss" label="신고 종결" />}
+        {item.status === "reviewing" && item.target_kind !== "user" && <CaseForm item={item} operation="hide" label="콘텐츠 숨김" />}
+        {item.status === "action_taken" && item.target_kind !== "user" && <CaseForm item={item} operation="restore" label="콘텐츠 복구" />}
+        {item.target_kind === "user" && <p>사용자 신고는 별도 검토로 이관합니다. 신고 수에 따른 계정 자동 제재는 실행하지 않습니다.</p>}
+      </>}</section>
+      <h2>관리자 처리 이력</h2>{item.audit.map(event => <article className={styles.panel} key={event.event_id}><p>{event.operation} · <Time value={event.occurred_at} /></p><Status value={event.status} />{event.safe_reason && <p className={styles.body}>공개 사유: {event.safe_reason}</p>}{event.internal_reason && <p className={styles.body}>관리자 내부 사유: {event.internal_reason}</p>}</article>)}</>;
+  } catch (error) { return <><h1>Q&A 신고 사건</h1><Failure error={error} /></>; }
+}
