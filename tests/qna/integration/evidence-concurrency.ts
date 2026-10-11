@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import { connect, type Socket } from "node:net";
+import { createInterface } from "node:readline";
+import { createHash } from "node:crypto";
 import sharp from "sharp";
 import { qnaFixtures, png } from "./fixture";
 import { createQuestion, createAnswer } from "../../../src/qna/write";
@@ -12,7 +13,7 @@ function latch() { let release!: () => void; const promise = new Promise<void>(r
 let stage = "startup";
 async function run() {
   const f = await qnaFixtures(), { sql, users: [a, b, u, m], target } = f;
-  const children: ChildProcess[] = [], sockets: Socket[] = [], unlocks: (() => void)[] = [];
+  const children: ChildProcess[] = [], receivers: ChildProcess[] = [], unlocks: (() => void)[] = [];
   let permissionRevoked = false, groups = 0;
   const pass = (name: string) => { groups++; console.log("PASS actual HTTP evidence concurrency: " + name); };
   const poll = async <T>(check: () => Promise<T>, ready: (value: T) => boolean, limit = 12000) => {
@@ -42,8 +43,9 @@ async function run() {
     return { child, origin };
   }
   async function stopWorker(child: ChildProcess) {
+    await delay(0); // Deliver an already-exited child event before deciding to signal.
     if (child.exitCode !== null || child.signalCode !== null) return;
-    const ended = once(child, "exit"); assert.equal(child.kill(), true); await ended;
+    const ended = once(child, "exit"); child.kill(); await ended;
     assert.ok(child.exitCode !== null || child.signalCode !== null, "Owned worker exit is observed before orphan release");
   }
   async function heldStorage() {
@@ -52,9 +54,12 @@ async function run() {
     await ready.promise; return { release: async () => { unlock.release(); await job; } };
   }
   const socketTo = async (answer: string, origin = target.origin) => {
-    const parsed = new URL(origin), socket = connect({ host: parsed.hostname, port: Number(parsed.port) }); sockets.push(socket);
-    socket.on("error", () => undefined); await once(socket, "connect"); socket.pause();
-    socket.write(`GET /qna/evidence/${answer} HTTP/1.1\r\nHost: ${parsed.host}\r\nConnection: close\r\n\r\n`); return socket;
+    const child = spawn("python", ["-u", "tests/qna/integration/bounded-receiver.py", url(answer, origin)], { stdio: ["pipe", "pipe", "ignore"], windowsHide: true }); receivers.push(child);
+    const lines = createInterface({ input: child.stdout! })[Symbol.asyncIterator]();
+    const read = async () => { const line = await lines.next(); assert.equal(line.done, false, "Bounded receiver ended unexpectedly"); return JSON.parse(line.value!); };
+    const ready = await read(); assert.equal(ready.ready, true); assert.ok(ready.receiveBuffer <= 8192);
+    return { command: async (command: "peek" | "drain") => { child.stdin!.write(command + "\n"); return read(); },
+      abort: async () => { const ended = once(child, "exit"); child.stdin!.write("abort\n"); await ended; } };
   };
   try {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
@@ -72,7 +77,8 @@ async function run() {
     const tomb = await rpc(f.anon, "get_public_qna_answer", { p_answer_id: image }); assert.deepEqual(tomb, { hidden: true, kind: "answer", answer_id: image });
     await lock.release(); const response = await read;
     assert.equal(response.status, 200); assert.deepEqual(new Uint8Array(await response.arrayBuffer()), png);
-    assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0"); assert.equal(response.headers.get("pragma"), "no-cache"); assert.equal(response.headers.get("expires"), "0");
+    assert.deepEqual(response.headers.get("cache-control")?.split(",").map(v => v.trim()).sort(), ["max-age=0", "no-store", "private"]);
+    assert.equal(response.headers.get("pragma"), "no-cache"); assert.equal(response.headers.get("expires"), "0"); assert.equal(response.headers.get("x-content-type-options"), "nosniff");
     await poll(() => permits(image), rows => rows.length === 0);
     const completed = await finalize(pending); assert.equal(completed.completion, "complete");
     assert.equal((await fetch(url(image), { cache: "no-store" })).status, 404); await restore(completed);
@@ -86,20 +92,33 @@ async function run() {
     const big = await createAnswer(b.client, { question_id: qid, body: "흐름 제어 합성 이미지", answer_type: "official", source_description: "합성 출처" }, { bytes: large, mimeType: "image/png" }, evidenceStorage(f.env));
     const paused = await socketTo(big);
     await poll(() => permits(big), rows => rows.length === 1);
-    // The paused native TCP reader creates actual backpressure, not a mocked
-    // handler-return delay. A buffered ~4.7 MiB body exceeds its receive window.
-    await delay(200); const bc = await reviewed(big), bp = await hide(bc); assert.equal(bp.completion, "waiting");
+    // Explicit SO_RCVBUF before connect bounds the OS window; Socket.pause()
+    // alone does not constrain Windows loopback auto-tuning.
+    const prefix = await paused.command("peek"); assert.equal(prefix.hasHTTP200, true);
+    await delay(200); const bc = await reviewed(big);
+    const beforeHide = await paused.command("peek");
+    console.log(JSON.stringify({ check: "bounded receiver before hide", bodyBytes: large.length, peekedBytes: prefix.receivedPrefixBytes, receiveAvailableBytes: beforeHide.receivedAvailableBytes, activePermits: (await permits(big)).length }));
+    const bp = await hide(bc);
+    if (bp.completion !== "waiting") {
+      const afterHide = await paused.command("peek"), late = await paused.command("drain");
+      console.log(JSON.stringify({ check: "unexpected completed hide with paused receiver", completion: bp.completion,
+        visibility: (await sql`select state from qna_private.content_visibility where kind='answer' and target_id=${big}`)[0].state,
+        receiveAvailableBeforeHide: beforeHide.receivedAvailableBytes, receiveAvailableAfterHide: afterHide.receivedAvailableBytes,
+        fullBodyBytes: late.bodyBytes, originalByteMatch: late.sha256 === createHash("sha256").update(large).digest("hex"), deviceCacheUsed: false }));
+    }
+    assert.equal(bp.completion, "waiting");
     assert.equal((await finalize(bp)).completion, "waiting");
-    const chunks: Buffer[] = []; paused.on("data", chunk => chunks.push(Buffer.from(chunk))); const drained = once(paused, "end"); paused.resume(); await drained;
-    const raw = Buffer.concat(chunks); assert.ok(raw.length >= large.byteLength); assert.match(raw.subarray(0, raw.indexOf("\r\n\r\n")).toString(), /HTTP\/1\.1 200/);
+    const drained = await paused.command("drain"); assert.equal(drained.hasHTTP200, true); assert.equal(drained.bodyBytes, large.length);
+    assert.equal(drained.sha256, createHash("sha256").update(large).digest("hex"));
     await poll(() => permits(big), rows => rows.length === 0); const bh = await finalize(bp); assert.equal(bh.completion, "complete");
     assert.equal((await fetch(url(big))).status, 404); await restore(bh);
     pass("paused native TCP receiver keeps near5MiB response permit active after handler return; final hide waits for body drain/close");
 
     stage = "HTTP abort and sender closure";
     const aborting = await socketTo(big); await poll(() => permits(big), rows => rows.length === 1);
+    assert.equal((await aborting.command("peek")).hasHTTP200, true);
     const ac = await reviewed(big), ap = await hide(ac); assert.equal(ap.completion, "waiting");
-    const aborted = once(aborting, "close"); aborting.destroy(); await aborted;
+    await aborting.abort();
     await poll(() => permits(big), rows => rows.length === 0);
     const ah = await finalize(ap); assert.equal(ah.completion, "complete"); assert.equal((await fetch(url(big))).status, 404);
     pass("aborted receiver has observed socket close before permit completion; hidden content never admits a replacement response");
@@ -121,10 +140,11 @@ async function run() {
     console.log(`PASS actual HTTP evidence concurrency suite: ${groups} groups`);
   } finally {
     for (const unlock of unlocks) unlock();
-    for (const socket of sockets) socket.destroy();
-    if (permissionRevoked) await sql.unsafe("grant execute on function public.finish_qna_evidence_delivery(uuid,uuid) to service_role");
-    for (const child of children) await stopWorker(child);
-    await f.cleanup();
+    try {
+      for (const receiver of receivers) await stopWorker(receiver);
+      if (permissionRevoked) await sql.unsafe("grant execute on function public.finish_qna_evidence_delivery(uuid,uuid) to service_role");
+      for (const child of children) await stopWorker(child);
+    } finally { await f.cleanup(); }
   }
 }
 run().catch((e: { name?: string; code?: string; stack?: string }) => { console.error(JSON.stringify({ result: "FAIL HTTP evidence concurrency", stage, errorClass: e.name, code: e.code, source: e.stack?.match(/evidence-concurrency\.ts:\d+:\d+/)?.[0], sensitiveDetailsSuppressed: true })); process.exitCode = 1; });

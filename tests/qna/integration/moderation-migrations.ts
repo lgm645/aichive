@@ -39,7 +39,7 @@ async function run() {
     await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
     const baselineFiles = files.filter(n => n <= "202610100034_qna_currentness_reads.sql"), featureFiles = files.filter(n => n > "202610100034_qna_currentness_reads.sql");
-    assert.equal(baselineFiles.length, 34); assert.ok(featureFiles.some(n => n.includes("0035")) && featureFiles.some(n => n.includes("0036")) && featureFiles.some(n => n.includes("0037")));
+    assert.equal(baselineFiles.length, 34); assert.ok(["0035", "0036", "0037", "0038"].every(version => featureFiles.some(n => n.includes(version))));
     for (const file of baselineFiles) await writeFile(path.join(scratch, "supabase", "migrations", file), await readFile("supabase/migrations/" + file));
     for (const name of names) { assert.match(name, /^aichive_issue25_[a-f0-9]{16}_(apply|restore|history)$/); await main.unsafe(`create database "${name}"`); created.push(name); }
     const db = postgres(urlFor(names[0]), { max: 2 }); connections.push(db);
@@ -68,6 +68,7 @@ async function run() {
     await asUser(answerer, tx => tx`select public.edit_qna_answer(${aid},${originalRevision},'보존할 수정 공식 답변','official','두번째 출처',null,${secondSlot})`);
     const currentRevision = (await db`select revision_id from qna_private.answers where answer_id=${aid}`)[0].revision_id;
     await asUser(author, tx => tx`select public.set_qna_currentness(${aid},${currentRevision},'valid',null)`);
+    const imageFree = (await asUser(answerer, tx => tx`select public.create_qna_answer(${qid},'이미지 없는 보존 답변','opinion',null,null,null) id`))[0].id;
     await db`insert into notices(id,source_id,source_name,category,title,url,external_id,published_at,published_date,first_seen_at,scraped_at)
       values('knu-haksa:issue25','knu-haksa','학사공지','학사','보존 공지','https://example.invalid/issue25','issue25','2026-01-02Z','2026-01-02','2026-01-03Z','2026-01-04Z')`;
     await asUser(author, tx => tx`select public.set_my_notice_subscription('knu-haksa',true)`);
@@ -77,22 +78,23 @@ async function run() {
       const versions = await db`select version from supabase_migrations.schema_migrations order by version`;
       const buckets = await db`select to_jsonb(b) value from storage.buckets b order by id`;
       const policies = await db`select policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname='storage' and tablename='objects' order by policyname`;
-      const definitions = await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace='public'::regnamespace and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public') order by oid::regprocedure::text`;
+      const definitions = await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed') order by oid::regprocedure::text`;
       const canonical = await readFile("supabase/migrations/" + file, "utf8");
       assert.match(canonical, /commit;\s*$/);
       await writeFile(path.join(scratch, "supabase", "migrations", file), canonical.replace(/commit;\s*$/, "select 1/0; commit;")); migrate(names[0], false);
       assert.deepEqual(await snapshot(db), baseline); assert.deepEqual(await db`select version from supabase_migrations.schema_migrations order by version`, versions);
       assert.deepEqual(await db`select to_jsonb(b) value from storage.buckets b order by id`, buckets);
       assert.deepEqual(await db`select policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname='storage' and tablename='objects' order by policyname`, policies);
-      assert.deepEqual(await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace='public'::regnamespace and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public') order by oid::regprocedure::text`, definitions);
+      assert.deepEqual(await db`select oid::regprocedure::text id,pg_get_functiondef(oid) value from pg_proc where pronamespace in ('public'::regnamespace,'qna_private'::regnamespace) and proname in ('get_public_qna','get_public_qna_answer','qna_evidence_is_public','finalize_qna_hide','evidence_target_closed') order by oid::regprocedure::text`, definitions);
       if (file.includes("0035")) assert.equal((await db`select to_regclass('qna_private.content_visibility') id`)[0].id, null);
       if (file.includes("0036")) assert.equal((await db`select to_regclass('qna_private.report_cases') id`)[0].id, null);
+      if (file.includes("0038")) assert.equal((await db`select to_regprocedure('qna_private.evidence_target_closed(text,uuid)') id`)[0].id, null);
       await writeFile(path.join(scratch, "supabase", "migrations", file), canonical); migrate(names[0]); migrate(names[0]); assert.deepEqual(await snapshot(db), baseline);
     }
     assert.equal((await db`select count(*)::int n from qna_private.evidence_conversion_journal where evidence_id=any(${[slot, secondSlot]}::uuid[])`)[0].n, 2);
     assert.ok((await db`select source_path from qna_private.evidence_conversion_journal order by source_path`).every(r => [slot, secondSlot].includes(r.source_path)));
     assert.equal((await db`select count(*)::int n from qna_private.retired_evidence_paths`)[0].n, 2);
-    console.log("PASS actual moderation migrations: populated001-034 with historical/current evidence, exact accepted revision and votes;035-037 each forced failure rolls back schema/RPC/ledger, canonical retry/repeat preserves prior28 table snapshots");
+    console.log("PASS actual moderation migrations: populated001-034 with historical/current evidence, exact accepted revision and votes;035-038 each forced failure rolls back schema/RPC/ledger, canonical retry/repeat preserves prior28 table snapshots");
 
     const restored = postgres(urlFor(names[1]), { max: 2 }); connections.push(restored); archive("pg_restore", names[1], backup);
     assert.deepEqual(await snapshot(restored), baseline); migrate(names[1]); migrate(names[1]); assert.deepEqual(await snapshot(restored), baseline);
@@ -101,7 +103,13 @@ async function run() {
       const flags = (await restored`select relrowsecurity,has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE') allowed from pg_class where oid=${table}::regclass`)[0];
       assert.equal(flags.relrowsecurity, true); assert.equal(flags.allowed, false);
     }
-    const receipt = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${aid},'privacy','보존할 비공개 신고') value`))[0].value;
+    const legacyReceipt = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${aid},'privacy','미완료 전환 신고') value`))[0].value;
+    const legacyCase = (await db`select * from qna_private.report_cases where receipt_id=${legacyReceipt.receipt_id}`)[0];
+    const legacyReview = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${legacyCase.case_id},${legacyCase.version},'review',null,null) value`))[0].value;
+    const waiting = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${legacyCase.case_id},${legacyReview.version},'hide','완료 대기',null) value`))[0].value;
+    assert.equal(waiting.completion, "waiting");
+    assert.equal((await db`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state, "closing");
+    const receipt = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${imageFree},'privacy','보존할 비공개 신고') value`))[0].value;
     let c = (await db`select * from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0];
     c = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${c.case_id},${c.version},'review',null,null) value`))[0].value;
     const hidden = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${c.case_id},${c.version},'hide','안전한 숨김 안내','보존할 내부 메모') value`))[0].value;
@@ -119,7 +127,9 @@ async function run() {
     assert.equal((await historyDB`select revision_id from qna_private.acceptance_events where question_id=${qid}`)[0].revision_id, originalRevision);
     assert.equal((await historyDB`select count(*)::int n from qna_private.moderation_actions`)[0].n, 2);
     assert.equal((await historyDB`select status from qna_private.reconsideration_state`)[0].status, "closed");
-    assert.equal((await historyDB`select receipt_id from qna_private.report_cases`)[0].receipt_id, receipt.receipt_id);
+    assert.equal((await historyDB`select receipt_id from qna_private.report_cases where case_id=${c.case_id}`)[0].receipt_id, receipt.receipt_id);
+    assert.equal((await historyDB`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state, "closing");
+    assert.equal((await historyDB`select pending_hide_id from qna_private.report_cases where case_id=${legacyCase.case_id}`)[0].pending_hide_id, waiting.action_id);
     console.log("PASS actual pre-feature restore-forward and post-feature pg_dump/pg_restore/repeat retain stable IDs, both evidence generations, immutable reports/action/recourse audits, safe/internal reasons and exact accepted/voted historical revisions");
   } finally {
     for (const db of connections) await db.end();

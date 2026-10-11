@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { qnaFixtures } from "./fixture";
 import { disposableEdge } from "./browser-fixture";
+import { pendingConversionFixture } from "./moderation-pending-fixture";
 
 let stage = "startup";
 async function run() {
@@ -60,6 +61,25 @@ async function run() {
     await m.navigate(`${target.origin}/qna/moderation/${c.case_id}`); await m.submit("restore", { safe_reason: "안전한 복구 공개 사유", internal_reason: "복구 내부 메모" });
     await guest.navigate(`${target.origin}/qna/${qid}`); assert.equal(await guest.evaluate(`document.body.innerText.includes(${JSON.stringify(inert)}) && window.__moderation_xss===undefined`), true);
     assert.equal((await rpc(f.anon, "get_public_qna_answer", { p_answer_id: aid })).revision_id, original.revision_id);
+    stage = "pending conversion native forms and mobile";
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${ownerAnswer.account_id}`;
+    await sql`update auth_private.operational_restrictions set restricted=false where account_id=${ownerAnswer.account_id}`;
+    const pending = await pendingConversionFixture(f);
+    await m.navigate(`${target.origin}/qna/moderation/${pending.caseId}`);
+    await m.submit("hide", { safe_reason: "전환 완료 뒤 적용할 사유", internal_reason: "합성 미완료 전환" });
+    await m.wait("location.search.includes('moderation_waiting') && !!document.querySelector('[value=finalize_hide]')");
+    for (const width of [390, 320]) {
+      await m.viewport(width); await m.navigate(`${target.origin}/qna/moderation/${pending.caseId}`);
+      assert.equal(await m.evaluate("document.documentElement.scrollWidth<=innerWidth && document.body.innerText.includes('숨김 처리 중 · 완료 대기') && document.body.innerText.includes('원본을 제공할 수 있습니다') && !document.querySelector('[value=restore],[value=hide]') && [...document.querySelectorAll('form button')].every(b=>b.getBoundingClientRect().height>=40)"), true);
+      await m.evaluate("document.querySelector('form:has([value=finalize_hide])').scrollIntoView({block:'start'})"); await m.screenshot("moderation", width);
+    }
+    await m.submit("finalize_hide", {}); await m.wait("location.search.includes('moderation_waiting')"); await pending.freshSource(false);
+    assert.equal((await pending.state()).visibility, "closing");
+    await pending.recover(); await m.submit("finalize_hide", {});
+    await m.wait("location.search.includes('moderation_updated') && !!document.querySelector('[value=restore]') && !document.querySelector('[value=finalize_hide]')");
+    assert.equal((await pending.state()).visibility, "hidden"); await pending.freshSource(true);
+    pass("390/320 truthful incomplete conversion warning and keyboard/native finalize; still waiting while old origin serves, completes only after verified recovery and old URL closure");
+    stage = "capability freshness after pending recovery";
     await sql`delete from auth_private.account_capabilities where account_id=${moderator.account_id} and capability='qna_moderator'`;
     await m.navigate(`${target.origin}/qna/moderation/${c.case_id}`); assert.equal(await m.evaluate("!!document.querySelector('[value=restore],[value=hide],[value=review]')"), false);
     pass("native restore retains original content/revision; moderator capability removal immediately withholds private controls");

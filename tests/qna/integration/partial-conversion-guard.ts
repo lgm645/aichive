@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { qnaFixtures, png } from "./fixture";
+import { convertQnaEvidenceVault } from "../../../src/platform/qna/evidence-vault-conversion";
+import { openQnaEvidenceDelivery } from "../../../src/platform/qna/evidence-vault";
 import { createQuestion, createAnswer } from "../../../src/qna/write";
 
 // Regression gate for an interrupted legacy conversion. It is deliberately
-// expected to FAIL until a separately approved forward repair prevents hide
+// preserved as FAIL at037 in Evidence;038 must prevent hide
 // completion while any current/historical old physical source is still open.
 let stage = "startup";
 async function run() {
@@ -13,7 +15,7 @@ async function run() {
     const r = await client.rpc(name,args); assert.equal(r.error?.code ?? null,null,name); return r.data;
   };
   try {
-    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,37);
+    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,38);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
     const qid=await createQuestion(a.client,{title:`중단 변환 보안 검증 ${f.tag}`,body:"생성한 합성 질문",category:"academic"});
@@ -42,6 +44,24 @@ async function run() {
       source_sha256:createHash("sha256").update(png).digest("hex"),returned_sha256:createHash("sha256").update(bytes).digest("hex"),device_cache_used:false,tokensSuppressed:true}));
     assert.equal(hidden.completion,"waiting","Hide MUST remain incomplete until every legacy source/current+historical version is closed");
     assert.equal(visibility,"closing");
+    const finish=()=>rpc(m.client,"finalize_qna_hide",{p_action_id:hidden.action_id,p_expected_version:hidden.version});
+    assert.equal((await finish()).completion,"waiting");
+    assert.equal((await finish()).completion,"waiting");
+    assert.equal((await sql`select count(*)::int n from qna_private.moderation_actions where case_id=${c.case_id}`)[0].n,0);
+    const snapshot=await sql`select to_jsonb(r) value from qna_private.answer_revisions r where answer_id=${aid} order by revision_number`;
+    stage="retry conversion then finalization";
+    assert.deepEqual(await convertQnaEvidenceVault(f.env),{converted:1,blocked:0,failures:[]});
+    assert.deepEqual(await convertQnaEvidenceVault(f.env),{converted:0,blocked:0,failures:[]});
+    const completed=await finish(); assert.equal(completed.completion,"complete"); assert.deepEqual(await finish(),completed);
+    assert.equal((await sql`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state,"hidden");
+    const denied=await fetch(signed.data!.signedUrl,{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+    const deniedBytes=new Uint8Array(await denied.arrayBuffer()); assert.ok([400,401,403,404,410].includes(denied.status)); assert.equal(Buffer.from(deniedBytes).equals(Buffer.from(png)),false);
+    await assert.rejects(openQnaEvidenceDelivery(f.env,f.anon,aid));
+    const restored=await rpc(m.client,"moderate_qna_report",{p_case_id:c.case_id,p_expected_version:completed.version,p_operation:"restore",p_safe_reason:"검증 후 복구",p_internal_reason:null}); assert.equal(restored.completion,"complete");
+    const delivery=await openQnaEvidenceDelivery(f.env,f.anon,aid); try {assert.deepEqual((await delivery.read()).bytes,png);} finally {await delivery.finishAfterResponse();}
+    const stillDenied=await fetch(signed.data!.signedUrl,{cache:"no-store"}); assert.ok([400,401,403,404,410].includes(stillDenied.status));
+    assert.deepEqual(await sql`select to_jsonb(r) value from qna_private.answer_revisions r where answer_id=${aid} order by revision_number`,snapshot);
+    console.log(JSON.stringify({check:"038 same partial-conversion regression after verified retry",result:"PASS",before_completion:hidden.completion,after_completion:completed.completion,old_url_status:denied.status,original_byte_match:false,restored_original_byte_match:true,device_cache_used:false,tokensSuppressed:true}));
     console.log("PASS partial conversion cannot finalize hide before legacy retirement");
   } finally { await f.cleanup(); }
 }

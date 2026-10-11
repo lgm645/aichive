@@ -8,7 +8,7 @@ const messages: Record<string, string> = {
   report_received: "신고 또는 보충 내용이 접수되었습니다. 접수 내역에서 처리 상태를 확인할 수 있습니다.",
   reconsideration_received: "재검토 요청이 접수되었습니다. 본인 조치 내역에서 진행 상태를 확인할 수 있습니다.",
   moderation_updated: "검토 상태가 변경되었습니다.",
-  moderation_waiting: "새로운 공개 접근을 차단했습니다. 진행 중인 이미지 응답이 끝난 뒤 숨김 완료를 다시 확인해 주세요.",
+  moderation_waiting: "숨김 처리 중이며 아직 완료되지 않았습니다. 이전 이미지 경로 폐쇄와 전환 검증, 진행 중인 이미지 응답 종료를 확인한 뒤 완료할 수 있습니다.",
   reconsideration_updated: "재검토 요청의 처리 상태가 변경되었습니다.",
   unauthenticated: "로그인하고 이메일 소유 확인을 완료한 활성 계정으로 이용해 주세요.",
   withdrawn: "탈퇴한 계정으로는 이용할 수 없습니다.",

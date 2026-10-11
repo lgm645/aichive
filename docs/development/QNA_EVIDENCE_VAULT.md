@@ -1,5 +1,13 @@
 # Q&A evidence vault conversion and recovery design
 
+## Current human approval — forward038 repair (2026-10-11)
+
+The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.
+
+Completed hide jointly requires all current/historical/child evidence identified with correct ownership, verified vault digest/size/MIME/mapping, every old source/exposed version retired, closed conversion journal and permanent path reservation, zero active ordinary HTTP response permits, current explicit moderator capability and expected state/version. Incomplete work stays closing/waiting and the moderator UI must disclose that legacy paths can still serve bytes until closure is confirmed. No TTL may release live/orphan responses and failed conversion cannot be declared successful.
+
+Resume the approved idempotent conversion with exact original bytes and logical Evidence/Answer/Revision/evaluation histories preserved. Reproduce the old failure then verify038 against actual isolated Storage and all interruption/history/multiple-child/no-image/retry/finalize/edit/hide/restore/capability/HTTP races. After this repair, finish the remaining AC-1–AC-10 provider/HTTP/Edge390px320px/regression/migration/quality/exact-code/exact-final-HEAD gates. PG-1–PG-6 and B remain unchanged. STOP for a new significant security/scope issue; otherwise stop at ready-for-review after observed acceptance. No independent review, PR, merge, Issue close, branch deletion or production/notice_all access is authorized.
+
 ## Current governing human approval — PG-4 B (2026-10-11)
 
 B authorizes continued bounded Issue #25 implementation and isolated verification. Previously delivered device bytes—old browser cache, downloads, screenshots and local memory—are explicitly accepted residual risk only. The prior 18 warmed Edge reuses remain failures of the historical strict-cache condition, not a fix/PASS. New ordinary server/Storage/applicable controlled-CDN delivery must deny hidden content; old anonymous/authenticated/bulk signed URLs must fail fresh-network original-byte delivery after retirement and remain invalid after hide/restore. Strict stale-authorization-to-response safety, trusted mapping/ownership/revision/capability checks and permanent path nonreuse remain unchanged.
@@ -8,7 +16,17 @@ Future evidence responses require `Cache-Control: private, no-store, max-age=0`,
 
 This remains a production planning document, with production credentials, object moves, bucket changes, migrations and deployment unauthorized. B resolves historical local-cache approval waits, not production approval or release readiness. The steps below are the current B planning requirements; actual production execution requires separate approval and completed rehearsal/feature gates.
 
-## Current security STOP — interrupted conversion
+## Current security STOP — HTTP transport completion
+
+The038 Storage closure repair passed its actual interruption/retry/recovery checks, but the current server image adapter is not ready. The actual Production HTTP test used a4696393-byte valid PNG, a4096-byte TCP receive buffer and FIONREAD measurement. Before full delivery, the response permit was already0; hide completed as hidden while only4096 bytes were available at the receiver. Resuming after hide delivered the entire original SHA-matching body. This is a fresh in-flight server transport failure, not old browser cache. AC-5 FAIL and further implementation STOP under the user's rule.
+
+Do not deploy this sender or treat Next after as proof of actual byte transmission completion. The [ExecPlan](../exec-plans/25-qna-report-moderation.md) proposes a transport-owning Q&A-only sender with bounded writes, verified server queue drain/abort and durable permit recovery; it requires human disposition. Every applied001–038 SQL/hash is preserved. No TTL, client-cache exception or fresh-request denial may hide this failure. The reproduction uses the existing local Production build, Python3 standard-library bounded receiver, Windows SO_RCVBUF/FIONREAD, real isolated Vault bytes and real moderation RPCs; no new runtime dependency is introduced.
+
+## Completed038 implementation milestone (before transport STOP)
+
+Forward038 requires evidence inventory/verified vault metadata/all legacy-path closure/completed journal/permanent reservation together with zero active ordinary response permits before completed hide. Actual partial-conversion and phase-interruption probes now observe waiting/closing until verified retry; the prior037 failure remains preserved. The moderator UI discloses possible legacy-origin delivery while incomplete. The same old URLs deny after closure and remain denied through restore. Populated035–038 rollback/retry and backup recovery passed. HTTP sender lifecycle/mobile/regression acceptance remains separate and incomplete; see Evidence for exact scope. No production conversion is authorized.
+
+## Historical security STOP — interrupted conversion
 
 Actual isolated035–037 rehearsal now proves an additional B failure: a blocked legacy conversion can retain the physical source while hide finalization reports complete/hidden. A fresh no-store/no-cache Node origin fetch of the old signed URL returned HTTP200/exact original bytes; no browser cache was used. AC-5 is FAIL and all further feature implementation is stopped by the user's significant-security-issue rule. Completed-conversion rehearsal PASS does not cover this interruption. This runbook is not executable for production or release-ready.
 

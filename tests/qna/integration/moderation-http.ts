@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { load } from "cheerio";
 import { qnaFixtures } from "./fixture";
+import { pendingConversionFixture } from "./moderation-pending-fixture";
 
 let stage = "startup";
 async function run() {
@@ -105,6 +106,22 @@ async function run() {
     assert.equal(message(await moderate(c.case_id, "restore", "안전한 복구 사유")), "moderation_updated");
     assert.equal((await rpc(f.anon, "get_public_qna_answer", { p_answer_id: aid })).revision_id, original.revision_id);
     assert.equal((await rpc(f.anon, "get_public_qna_answer", { p_answer_id: aid })).body, body);
+    stage = "unfinished conversion is visibly waiting until physical closure";
+    await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${b.account_id}`;
+    await sql`update auth_private.operational_restrictions set restricted=false where account_id=${b.account_id}`;
+    const pending = await pendingConversionFixture(f);
+    assert.equal(message(await moderate(pending.caseId, "hide")), "moderation_waiting");
+    const pendingState = await pending.state(); assert.equal(pendingState.visibility, "closing");
+    const finalize = () => cm.request("/qna/moderation/actions", form({ operation: "finalize_hide", case_id: pending.caseId, action_id: pendingState.pending_hide_id, expected_version: pendingState.version }));
+    const waitingHtml = await (await cm.request(`/qna/moderation/${pending.caseId}`)).text();
+    assert.ok(waitingHtml.includes("숨김 처리 중 · 완료 대기") && waitingHtml.includes("원본을 제공할 수 있습니다") && waitingHtml.includes("보안 처리 상태 다시 확인"));
+    assert.equal(load(waitingHtml)('[value=restore],[value=hide]').length, 0);
+    assert.equal(message(await finalize()), "moderation_waiting"); await pending.freshSource(false);
+    assert.equal((await guest.request(`/qna/evidence/${pending.answerId}`)).status, 404);
+    await pending.recover(); assert.equal(message(await finalize()), "moderation_updated");
+    assert.equal((await pending.state()).visibility, "hidden"); await pending.freshSource(true);
+    pass("actual legacy object remains fresh-readable only during disclosed closing/waiting; native finalize stays waiting until verified conversion retires it, then hidden and old URL deny");
+    stage = "capability and lifecycle freshness";
     await sql`delete from auth_private.account_capabilities where account_id=${m.account_id} and capability='qna_moderator'`;
     assert.equal(load(await (await cm.request(`/qna/moderation/${c.case_id}`)).text())('[value=restore]').length, 0);
     assert.equal(message(await moderate(c.case_id, "restore")), "forbidden");

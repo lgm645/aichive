@@ -1,5 +1,13 @@
 # Issue #25 execution plan
 
+## Current human approval — forward038 repair (2026-10-11)
+
+The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.
+
+Completed hide jointly requires all current/historical/child evidence identified with correct ownership, verified vault digest/size/MIME/mapping, every old source/exposed version retired, closed conversion journal and permanent path reservation, zero active ordinary HTTP response permits, current explicit moderator capability and expected state/version. Incomplete work stays closing/waiting and the moderator UI must disclose that legacy paths can still serve bytes until closure is confirmed. No TTL may release live/orphan responses and failed conversion cannot be declared successful.
+
+Resume the approved idempotent conversion with exact original bytes and logical Evidence/Answer/Revision/evaluation histories preserved. Reproduce the old failure then verify038 against actual isolated Storage and all interruption/history/multiple-child/no-image/retry/finalize/edit/hide/restore/capability/HTTP races. After this repair, finish the remaining AC-1–AC-10 provider/HTTP/Edge390px320px/regression/migration/quality/exact-code/exact-final-HEAD gates. PG-1–PG-6 and B remain unchanged. STOP for a new significant security/scope issue; otherwise stop at ready-for-review after observed acceptance. No independent review, PR, merge, Issue close, branch deletion or production/notice_all access is authorized.
+
 ## Current governing human approval — PG-4 B (2026-10-11)
 
 The user explicitly approved B and continued implementation; Issue #25's CURRENT HUMAN APPROVAL records that decision. Previously delivered device bytes—old local browser cache, downloads, screenshots and local memory—are the accepted residual risk. The 18 warmed Edge reuses remain failures of the historical strict-cache condition, not revoked bytes, a technical fix or PASS. B supersedes only the historical already-delivered-device-cache authority blocker. It retains the bounded vault/server adapter/conversion scope, all current/historical/parent/child/ownership/revision/capability checks, permanent old-path nonreuse and strict stale-authorization-to-response races.
@@ -10,13 +18,31 @@ Current initial local/actual remote HEAD is f3f75f3872cfc82cc120aed87ec52322aa50
 
 The [Task contract](../../harness/tasks/25-qna-report-moderation.md) owns acceptance criteria, final approved policy, preserved original proposal and current checkpoint. [Evidence](../../harness/evidence/25-qna-report-moderation.md) owns observed results. This plan is a design/test sequence, not implementation evidence.
 
-## Current security STOP — unfinished legacy conversion (2026-10-11)
+## Current security STOP — actual HTTP transport outlives its permit
+
+The038 closure repair passed actual Storage interruption/retry and migration recovery. The next mandatory gate revealed a distinct failure in the existing response lifecycle: a valid4696393-byte image response with receiver SO_RCVBUF4096 had only4096 bytes available at the receiving OS, but its durable permit was already finished. Hide then returned complete/hidden. Resuming that same TCP receiver after completion delivered the full exact original body. No browser cache was involved. The actual test remains FAIL; policy B is unchanged, and user-required STOP applies. Fresh replacement requests already deny, but that does not repair the in-flight response. Do not infer transport completion from the current Next after callback.
+
+### Concrete transport repair proposal — requires human disposition
+
+Keep the private Vault,038 evidence closure, canonical target/version/capability gates and indefinite durable permits. Preserve all applied001–038 bytes/hashes; any SQL changes must be039+. Replace the current image-route completion dependency with a narrowly scoped transport-owning evidence sender that can observe and control the real outgoing connection. This may require a dedicated Q&A-only HTTP adapter or custom server integration, so it is a proposed architecture change, not implemented under the038 repair approval.
+
+1. Establish a trusted per-worker/per-response transport handle before ordinary delivery. Use only the existing authorized descriptor and fixed vault; expose no arbitrary bucket/path/service API. Bind admission and hide fencing to the same canonical target locks.
+2. Stream bounded chunks with real socket backpressure. Retain the durable permit until the transport confirms completion of all queued server bytes, or an abort has discarded pending transmission and the sender is observed closed. Web stream consumption, handler return, generic after/finish callbacks, a timer, client acknowledgement alone and releasing after a large enqueue are insufficient evidence. Socket/OS send-queue semantics and any buffering reverse proxy must be proved in the supported deployment, not assumed from API names.
+3. If hide finds an active sender, retain closing/waiting and either let the admitted response fully drain or cancel/close it through the owning worker. Complete only after independently verified sender termination, evidence closure and the current capability/version checks. Worker-loss recovery still requires proof of stop; never expire an orphan permit. If the hosting platform cannot provide this control, keep blocked and propose an explicit compatible transport architecture rather than weaken the policy.
+4. Keep the new Windows bounded receiver probe unchanged as the failing baseline: SO_RCVBUF4096, actual FIONREAD before/after hide, valid near5MiB bytes and SHA. A repair must keep waiting while the TCP window is stalled, complete only after actual drain/abort, and demonstrate zero additional ordinary server bytes after completion. Also execute disconnect, worker failure, concurrent current/history/parent hides, capability revoke, alternate sockets and applicable intermediary cache/buffering tests.
+5. Only after the same probe passes under real transport may the remaining HTTP/Edge390/320, PostgreSQL edit/hide/restore and all AC/regression gates resume. Keep all prior FAILs and report new fix-specific evidence. No production access/deployment, policy relaxation, dependency upgrade or general privileged server is authorized by this proposal.
+
+## Completed038 implementation milestone (before transport STOP)
+
+Forward038 now applies the joint closure/active-response gates and truthful pending UI without changing001–037. The actual037 failure was reproduced before applying038; the same probe now waits until verified conversion/retry and old-URL closure. Three current/historical images, nine old tokens and copy/hash/retire/journal interruptions pass; populated035–038 transactional rollback/retry and backup restore preserve IDs/history. See new Evidence records. Strict HTTP transport races, mobile/HTTP pending forms, PostgreSQL edit/hide/restore races and remaining regressions are next; this milestone is not ready-for-review.
+
+## Historical security STOP — unfinished legacy conversion (2026-10-11)
 
 Implementation stopped under the user's explicit instruction to STOP on a new significant security issue. Actual isolated Supabase at migrations035–037 accepted a moderator hide as `complete`/`hidden` while a legacy conversion journal was `blocked/retire_failed` and its physical source still existed. A fresh Node fetch with no-store/no-cache returned HTTP200 and exact original PNG bytes through a previously issued signed URL. This is new Storage delivery, not B's accepted device-cache residual; AC-5 is FAIL. See the exact observed record in [Evidence](../../harness/evidence/25-qna-report-moderation.md). The 18 earlier warmed Edge failures and all approval history remain unchanged.
 
 The source checkpoint7d9157485241759091a63c518fc2b1cd84ed3274 has exact Harness quality CI38113277922 SUCCESS. That CI does not execute the separate failing provider regression or establish feature acceptance. Actual HTTP/Edge/mobile/response-transport races and remaining regressions are NOT_RUN. Do not declare ready-for-review or continue feature implementation without human disposition of this STOP.
 
-### Concrete forward repair proposal — 038+ only; not implemented or verified
+### Concrete forward repair proposal — 038+ only (historical pre-approval snapshot)
 
 The failure is a missing dependency in hide completion. Closing public admission and waiting for ordinary response permits does not retire an unfinished legacy source. Preserve the deployed035–037 bytes and hashes. Add038+, replacing `public.finalize_qna_hide` forward-only and adding a private fail-closed closure predicate; do not amend an already-applied migration.
 

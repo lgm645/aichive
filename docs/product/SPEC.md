@@ -1,6 +1,18 @@
 # AICHIVE product specification
 
-## Issue #25 구현 보안 STOP — 2026-10-11
+## 현재 승인 — Issue #25 forward038 보안 수정 (2026-10-11)
+
+사람이 ExecPlan의 “Concrete forward repair proposal — 038+ only”를 명시적으로 승인했다.001–037 SQL과 기존 해시는 보존하고038+에서 수정한다. 모든 현재·과거 revision·하위 답변 근거의 소유관계와 Vault 매핑, SHA-256·크기·MIME 검증, 이전 객체·노출 버전 폐쇄, 완료된 journal, 경로 재사용 방지, 진행 중 일반 응답 종료, 관리자 권한·예상 버전이 모두 충족되어야 숨김을 완료한다. 미완료 시 closing/waiting을 유지하고 관리자에게 이전 이미지 경로 폐쇄 미완료를 명확히 표시한다. 단순 만료시간이나 실패 무시로 성공 처리하지 않는다.
+
+아래의 보안 STOP은 승인 전 기록으로 보존한다. 이번 승인은 수정 구현을 허용하며 기존 실제 FAIL을 PASS로 바꾸지 않는다. PG-4 B의 장치 캐시 잔여 위험과 서버·Storage 새 접근 실패는 구분한다. 수정 후 실제 격리 Storage·HTTP 동시성 및 나머지 AC-1~AC-10을 검증하고 ready-for-review에서 STOP한다. 새 중요한 보안 문제는 다시 STOP하며 Production·notice_all·독립 리뷰·PR·merge·Issue 종료·브랜치 삭제는 승인되지 않았다.
+
+## 현재 Issue #25 보안 STOP — 진행 중 HTTP 전송 (2026-10-11)
+
+승인된038은 미완료 Storage 전환의 숨김 완료를 막으며 실제 단계별 검증을 통과했다. 이후 Production HTTP 동시성 검증에서 새로운 실패가 관측됐다. 수신 TCP 버퍼를4096 bytes로 제한한 합성 이미지 요청에서, 아직 수신 가능한 데이터가4096 bytes뿐인데 일반 응답 permit이0으로 감소하고 숨김이complete/hidden으로 완료됐다. 그 후 수신을 재개하면 원본4696393 bytes 전체가 동일 해시로 전달됐다. 브라우저 캐시를 사용하지 않았다. 이는 현재 응답 종료 증명이 충분하지 않음을 보이며 B의 장치 캐시 예외로 분류하지 않는다.
+
+AC-5는 FAIL이다. 새 중대한 보안 문제의 STOP 지시에 따라 추가 기능 구현을 중단하고 [ExecPlan](../exec-plans/25-qna-report-moderation.md)에 전송 완료를 실제로 확인하는 서버 구조 보완 제안을 기록한다. Next after 콜백만으로 전송 종료를 증명하지 않으며 정책 완화·독립 리뷰·PR·배포는 수행하지 않는다. 기존 승인·실패·038 수정 결과를 모두 보존한다.
+
+## 과거 Issue #25 구현 보안 STOP — 미완료 전환 (2026-10-11)
 
 격리 Supabase의 실제 검증에서 이전 이미지 전환이 blocked/retire_failed인 상태인데도 숨김이 complete/hidden으로 완료되고, 이전 Signed URL의 새로운 원본 요청이 HTTP200과 동일 이미지 bytes를 반환했다. 이는 B안의 장치 캐시 예외에 포함되지 않는 서버·Storage 실패이며 AC-5는 FAIL이다. 승인된 정책을 완화하지 않으며 새 중대한 보안 문제의 STOP 지시에 따라 구현을 중단한다. 과거 18건 Edge 캐시 FAIL과 기존 승인 이력은 유지한다.
 

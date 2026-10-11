@@ -1,5 +1,13 @@
 # Task #25: Q&A reporting and auditable moderation
 
+## Current human approval — forward038 repair (2026-10-11)
+
+The user explicitly approved the ExecPlan's "Concrete forward repair proposal — 038+ only" and continued implementation from assigned local/actual remote HEAD e17a48cbd3f1c76e6add0035268248b2dc77e46e, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. All migrations001–037 and their existing hashes are now immutable; new SQL starts at038. This supersedes the historical partial-conversion approval wait only. Its actual complete/hidden + fresh Signed URL HTTP200/original-byte FAIL remains preserved and is not B's accepted device-cache risk.
+
+Completed hide jointly requires all current/historical/child evidence identified with correct ownership, verified vault digest/size/MIME/mapping, every old source/exposed version retired, closed conversion journal and permanent path reservation, zero active ordinary HTTP response permits, current explicit moderator capability and expected state/version. Incomplete work stays closing/waiting and the moderator UI must disclose that legacy paths can still serve bytes until closure is confirmed. No TTL may release live/orphan responses and failed conversion cannot be declared successful.
+
+Resume the approved idempotent conversion with exact original bytes and logical Evidence/Answer/Revision/evaluation histories preserved. Reproduce the old failure then verify038 against actual isolated Storage and all interruption/history/multiple-child/no-image/retry/finalize/edit/hide/restore/capability/HTTP races. After this repair, finish the remaining AC-1–AC-10 provider/HTTP/Edge390px320px/regression/migration/quality/exact-code/exact-final-HEAD gates. PG-1–PG-6 and B remain unchanged. STOP for a new significant security/scope issue; otherwise stop at ready-for-review after observed acceptance. No independent review, PR, merge, Issue close, branch deletion or production/notice_all access is authorized.
+
 ## Current governing human approval — PG-4 B (2026-10-11)
 
 The user explicitly approved PG-4 option B and continued Issue #25 implementation. Only bytes already delivered to a user's device—existing browser cache, downloaded files, screenshots and local memory—are accepted residual risk outside immediate revocation. The 18 historical warmed Edge reuses remain observed failures of the earlier strict-cache condition, not a technical fix or PASS. All newly served ordinary server/Storage/controlled-CDN bytes must obey current visibility; old signed URLs must fail fresh network delivery. Existing vault/proxy/conversion scope and strict stale-authorization/response concurrency remain unchanged. This section supersedes historical cache-condition approval waits and broader immediate-device-cache wording below; PG-1/PG-2/PG-3/PG-5/PG-6 remain unchanged.
@@ -7,6 +15,8 @@ The user explicitly approved PG-4 option B and continued Issue #25 implementatio
 Future evidence responses require `Cache-Control: private, no-store, max-age=0`, `Pragma: no-cache`, `Expires: 0` and `X-Content-Type-Options: nosniff`; do not expose client-visible signed URLs. Applicable controlled CDN invalidation/behavior must be verified explicitly; isolated local topology does not prove hosted CDN closure. B does not waive fresh-network old-URL denial, permanent old-path nonreuse, new-delivery/ownership/revision/capability checks, byte/history preservation, response-freshness races or remaining AC-1–AC-10 gates. New feature acceptance remains NOT_RUN until observed, and no previously failed observation is relabeled PASS.
 
 ## Contract
+
+Current migration protection supersedes the older baseline ranges below:001–037 were immutable on this resume, and now-applied038 is preserved as well. Any future SQL repair starts039+. The necessary src/proxy.ts change only preserves the approved image Cache-Control on /qna/evidence/; it adds no capability, changes no Auth/Notices behavior and leaves other paths' cache policy unchanged.
 
 - Issue: https://github.com/lgm645/aichive/issues/25
 - Product requirement/decision: [SPEC](../../docs/product/SPEC.md) D-01, D-05, D-06, D-07, D-08–D-11 and D-17; final PG-1–PG-6 plus the bounded vault/proxy/conversion approval and current governing PG-4 B human decision above. B supersedes the historical already-delivered-device-cache blocker while retaining all new-delivery/Storage/controlled-CDN and authorization-response freshness requirements.
@@ -33,6 +43,17 @@ Future evidence responses require `Cache-Control: private, no-store, max-age=0`,
 - Evidence: ../evidence/25-qna-report-moderation.md
 
 ## Checkpoint
+
+- State: blocked
+- Branch: feat/25-qna-report-moderation
+- Last remote checkpoint SHA: e17a48cbd3f1c76e6add0035268248b2dc77e46e; assigned local/actual remote confirmed with initial clean tree. Base remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c.
+- Last verified commit SHA: e17a48cbd3f1c76e6add0035268248b2dc77e46e; exact prior final HEAD CI38114410842 SUCCESS, preceding code5ab9a239f97b7e2b4573f34e830c438caae8ca99 CI38114058649 SUCCESS. These quality checks do not fix the preserved actual partial-conversion FAIL.
+- Last completed milestone: Approved038 implemented/applied forward-only. Actual037 regression re-failed before038; the same interrupted state now waits, then completes only after verified retry/old-token400. Actual three-image/nine-token interruption matrix and035–038 scratch rollback/retry/restore pass. Full176 tests, types, Harness52, production build and both zero-finding audits pass. New actual HTTP backpressure test FAIL triggers security STOP; earlier failures remain historical FAIL.
+- Next exact action: Preserve this code/probe milestone remotely, confirm exact checkpoint CI, publish final metadata/Issue and exact final HEAD CI, then STOP for human disposition of the new HTTP transport flaw. The ExecPlan proposes transport-aware completion instead of Next after alone; do not implement it or resume feature acceptance without authorization. On authorized resume reconfirm shared SHA and preserved038, reproduce the bounded receiver failure first.
+- Blockers: The Next after-based permit release occurs before actual transport drain. With receiver SO_RCVBUF4096 and only4096 bytes available, permit count becomes0, hide returns complete/hidden, and the remaining4696393-byte original response is delivered when the receiver resumes. This is a new server-response FAIL, not accepted device cache. AC-5 FAIL; not ready-for-review.
+- Checks still required: Actual repaired transport/backpressure/abort/proven-worker-stop/capability and edit/hide/restore races; HTTP/Edge390px320px/current/history/parent-child evidence/cache replay; Q&A/Revision History/D-09/D-10/D-11/Auth/Verification/Notices regressions; applicable controlled CDN verification (no local CDN, hosted NOT_RUN); all AC final assessment and exact completed-feature CI. Checkpoint/final metadata CI and cleanup confirmations remain required for this STOP, not feature acceptance.
+
+## Historical partial-conversion STOP checkpoint — before038 approval
 
 - State: blocked
 - Branch: feat/25-qna-report-moderation

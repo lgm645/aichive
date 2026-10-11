@@ -1,6 +1,107 @@
 # Issue #25 observed evidence
 
-## Current PG-4 B implementation (2026-10-11)
+## Current038 repair approval and resumed baseline
+
+The human expressly approved forward038+ repair. Earlier complete/hidden plus fresh-origin200 FAIL and18 prior warmed Edge cache FAILs remain preserved with their original meaning. All001–037 SQL/hashes are protected. The new observations below establish the bounded038 closure repair. A distinct actual HTTP transport failure then triggered the required security STOP; AC-5 FAIL and not ready-for-review.
+
+## Current security STOP — actual bounded TCP receiver
+
+```yaml
+recorded_at: 2026-10-11T20:23:00+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/header/UI/tests WIP
+check: synthetic cleanup and backup-preserving stop
+result: PASS
+exit_code: 0
+observed: Dedicated isolated stack reports38 migrations,0 accounts,0 Auth users,0 questions,0 active response permits and0 Q&A Storage objects. Permanent retired-path reservations remain intentionally retained. Exact owned Next worker and parent were verified before stopping it; local Supabase stop preserved default backups with no reset. Production/notice_all were not accessed.
+limitations: Cleanup does not fix the in-flight security failure or make this ready-for-review.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:20:06+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/header/UI/tests WIP
+environment: Windows Node24.11.1/npm11.6.2 Python3.11.4; Production Next16.3.8 localhost33100; actual isolated Supabase Storage/PostgreSQL at038
+check: actual HTTP response versus completed hide with bounded receiver
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/evidence-concurrency.ts
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-5, AC-9]
+observed: First group PASS—actual storage.objects lock pauses a real Storage fetch after admission; hide waits, new HTTP/RPC deny, released response matches PNG and has private/no-store/max-age=0, Pragma no-cache, Expires0 and nosniff; completion follows response release and fresh HTTP denies. The next group FAIL—a valid4696393-byte PNG uses a native IPv6 TCP receiver with SO_RCVBUF4096 before connect. Before hide, FIONREAD reports4096 available bytes while activePermits=0. Hide returns complete/hidden; FIONREAD remains4096 immediately afterward. Only then the test drains the same socket and obtains4696393 original body bytes with exact SHA match. deviceCacheUsed=false. The assertion requiring waiting fails; no browser or warmed cache is involved. Fresh-request denial and successful Storage conversion do not satisfy this in-flight gate.
+evidence: '{completion:complete,visibility:hidden,receiveAvailableBeforeHide:4096,receiveAvailableAfterHide:4096,fullBodyBytes:4696393,originalByteMatch:true,deviceCacheUsed:false}'
+limitations: The current Next after-based permit release does not prove actual transport drain. Exact internal buffering layer is not claimed; observed receiving-window/remaining-body evidence is sufficient to reject the current completion guarantee. No source transport repair or policy relaxation was made. Subsequent abort/worker-stop groups and remaining HTTP/Edge/regression tests are NOT_RUN after this STOP.
+disposition: STOP for a new significant server-response security failure as explicitly instructed. Record the transport-owning sender proposal in ExecPlan for human disposition. Preserve038 repair and all old FAILs; not ready-for-review.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:20:06+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/header/UI/tests WIP
+check: test-harness diagnostics and narrow header correction
+result: PASS
+exit_code: 0
+observed: Initial HTTP attempt found src/proxy.ts overriding the route's max-age=0 while retaining private/no-store. A path-only /qna/evidence/ cache policy preserves approved directives without changing Auth/Notices policies or privileges; Production rebuild and actual first HTTP group pass. Header comparison checks directive semantics rather than ordering. Initial Node Socket.pause could not prove an OS receive-window bound; replaced with standard-library Python SO_RCVBUF/FIONREAD instrumentation. Its first attempt used IPv4 against the IPv6-only owned listener and exited before a request; corrected the test to ::1. A cleanup exit-event race was corrected; the interrupted run's exact generated tag/four owners were recovered using existing guarded fixture cleanup with zero active permits. The final failing security probe cleaned all of its generated content/evidence/Auth fixtures successfully.
+limitations: These harness/header corrections do not fix the actual HTTP security FAIL. No app runtime dependency or protected migration changed; raw responses/secrets/logs are not retained.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:20:06+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/header/UI/tests WIP
+environment: pinned safe memory environment, no production database or scraping
+check: full quality and protected migrations
+command: npm test; npm run build; npm audit --json; npm audit --omit=dev --json; scoped canonical SQL/hash and credential scan
+result: PASS
+exit_code: 0
+observed: All176 automated tests in46 files passed with no skip/failure. Production build after the scoped cache header correction passed. Full and production npm audit each reported zero vulnerabilities. All001–037 canonical SQL bytes and existing hash entries match e17;038 matches its new additive hash. Scoped credential/private-key scan passed. New bounded receiver diagnostic additions subsequently require final type/Harness/CI checks; they are outside the automatic unit suite.
+limitations: Passing quality does not override the separately executed HTTP FAIL. This is a recoverable security STOP checkpoint, not completed feature code.
+```
+
+```yaml
+recorded_at: 2026-10-11T18:50:32+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/UI WIP
+check: approved038 resume baseline and pinned install
+result: PASS
+exit_code: 0
+observed: Initial local/actual remote HEAD matches assignment and actual main equals7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c; initial worktree clean. GitHub Issue25 OPEN and governing B/old failures read. Node24.11.1/npm11.6.2 npm ci installed80 packages successfully. Agent work stopped on usage limits; user continued and root retained its bounded partial038/UI changes.
+limitations: Docker was initially unavailable; starting installed Docker Desktop for isolated verification. No actual038 fix/provider/HTTP acceptance claimed. No001–037 changes or production access.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:15:00+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/UI/tests WIP
+environment: Windows Node24.11.1/npm11.6.2; guarded loopback Supabase/Storage/PostgreSQL; generated fixtures
+check: same partial-conversion regression before and after forward038
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/partial-conversion-guard.ts
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-5, AC-8, AC-9]
+observed: Before applying038, the unchanged037 probe again exited1 with completion=complete, visibility=hidden, fresh Signed URL HTTP200 and exact PNG SHA389c6597e3ad576a3556a569bab58e712e66f8cda595a8561260038ffb729a9a (device_cache_used=false). That pre-repair observation remains FAIL. After forward-only038 on the same preserved stack, the same interrupted state returns waiting/closing while the old origin is still200. Verified retry closes the journal/source before complete/hidden; the same old token then returns400 without original bytes. Restore through authorized vault delivery preserves exact original bytes and revision history. Fixtures cleaned after both runs.
+limitations: This is a new repaired-condition PASS, not a relabel of either historical FAIL. Actual HTTP response concurrency and remaining acceptance are separate gates.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:15:00+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/UI/tests WIP
+environment: actual isolated Supabase Storage and PostgreSQL; no browser cache
+check: closure interruption matrix and migration recovery
+command: AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --conditions=react-server --import tsx tests/qna/integration/closure-matrix.ts; node --import tsx tests/qna/integration/moderation-migrations.ts
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-5, AC-6, AC-8, AC-9]
+observed: Three current/historical PNG/JPEG images across multiple answers and nine old single/bulk/version Signed URLs. Before copy, transport copy failure, copied-byte SHA mismatch, source deletion failure and unfinished journal all retain waiting/closing with no completed audit. Source remains exact until verified retirement; after retirement every old URL denies even when journal still unfinished. Final retry completes only after all journals close; repeat/concurrent finalize is idempotent, removed capability denies, old paths cannot be reused, and parent/answer restore preserves exact bytes/IDs/revisions/acceptance/helpfulness/currentness while independently hidden image-free child stays hidden. Isolated scratch035–038 each forced-failure rollback restores RPC/schema/ledger; canonical retry/repeat and pre/post-feature pg_dump/pg_restore preserve28 existing table snapshots and complete/incomplete moderation histories. Owned fixtures/scratch DBs cleaned.
+limitations: First matrix attempt failed during test setup because helpfulness/currentness used obsolete argument names; changed the test to existing p_value/p_expected_token contracts, then observed the full PASS. No application policy/SQL was weakened. Scratch metadata-only migration checks are distinct from the actual Storage-byte checks.
+```
+
+```yaml
+recorded_at: 2026-10-11T20:15:00+09:00
+subject_commit: e17a48cbd3f1c76e6add0035268248b2dc77e46e plus scoped038/UI/tests WIP
+environment: pinned Windows runtime; DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL unset NEXT_TELEMETRY_DISABLED=1
+check: focused memory semantics, typecheck, Harness and production build
+command: node --import tsx --test tests/qna/moderation.test.ts; node --import tsx --test tests/qna/hide-closure.test.ts; npm run typecheck; npm run check:harness -- --fixtures; npm run build
+result: PASS
+exit_code: 0
+observed: Twelve moderation tests and five closure tests passed; private helper grants, ownership/digest/timestamp/reservation faults, current/history enumeration, capability/version and exact audit replay checked. Typecheck,13 Harness contracts/52 fixtures and production build passed. HTTP/Edge pending-state fixture assertions were added subsequently and still require execution.
+limitations: Full automated suite/audits and exact checkpoint CI still required; these checks alone do not establish AC-5.
+```
+
+## Historical PG-4 B implementation checkpoint (2026-10-11)
 
 The governing human decision at the top of GitHub Issue #25 excludes only already-delivered end-user-device bytes. The 18 earlier warmed Edge original-byte reuses remain historical FAIL under the earlier policy and explicitly accepted residual risk under B; they have not been technically fixed or relabeled PASS. All new origin/server/Storage/applicable controlled-CDN delivery and strict response-versus-hide concurrency remain mandatory. Feature acceptance is still incomplete; this branch is blocked on a newly observed Storage security failure, not ready-for-review.
 
