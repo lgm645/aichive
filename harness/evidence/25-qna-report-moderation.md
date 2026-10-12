@@ -18,6 +18,22 @@ PASS actual040 two-case/two-moderator held PostgreSQL contention: one hide succe
 
 Remaining: full existing security/HTTP/Edge/regression/migration recovery suites, complete quality/hashes/audits and exact code/final HEAD CI. No overall AC PASS or review-readiness claim yet. Hosted CDN NOT_RUN.
 
+##040 security, recovery and quality observations
+
+Subject:5e32c65da0773b4a11b9099d5b2a7d08f07aba82 plus scoped test-only HTTP/recovery corrections. PASS180 full automatic tests; typecheck; Harness13 contracts/52 fixtures; full and production audit0. Production build passed for identical runtime source; final build/cleanup/publication follows.
+
+PASS actual moderation Provider7/HTTP6/Edge6; anonymous/current/history/child media, safe tombstones, capability separation, owner recourse and390/320 flow checks. Two320px generated screenshots visually inspected. The HTTP fixture initially asserted success while preparing a DTO after capability revocation; it now accepts that expected42501, proceeds with the stale request and observes HTTP forbidden. Existing production code was unchanged. A new migration snapshot annotation was corrected to readonly to match postgres return types; typecheck then passed.
+
+PASS vault old URL54 fresh default/no-cache/conditional requests deny source bytes immediately, direct ordinary read/list/sign deny, retired names cannot be reused and exact originals/IDs/history restore. PASS partial-conversion guard, all closure interruption cases, response-fence real PostgreSQL races, and actual HTTP policy B admission/started/abort/worker/capability races. No security condition or historical FAIL was relaxed.
+
+PASS populated035–040 forced transaction failure/rollback, retry/repeat, pre/post backup restore. The040 step now starts with039 hide/restore/hide actions: forced failure preserves old5-argument RPC, absent new columns and exact action/event rows; canonical retry adds nullable metadata without rewriting historical records and a fresh040 restore correctly binds to the existing039 hide. Six old/new actions, audit, current/history images and accepted/evaluated IDs survive dump/restore. Owned scratch DBs/files removed; original local stack/backups retained.
+
+NOT_RUN in this repair: hosted CDN (absent in local topology), production, and a newly provisioned pre035 anon/auth-issued legacy URL matrix. Upgraded service-issued old URL54 and current ordinary signing denial are fresh PASS; the review's separate pre-feature issuer-coverage limitation remains explicitly recorded for subsequent independent review. Historical pre035 executor observations are retained below and are not relabeled as a fresh040 run.
+
+##040 functional regression continuation
+
+Subject:5e32c65 plus test-only continuation. PASS actual Provider/HTTP Q&A7/5, Revision8/4, D-10 acceptance8/4, D-11 helpfulness9/5 and D-09 currentness11/5, with first-answer lock, accepted/current/historical IDs, evaluations, stable ordering and lifecycle preservation. PASS actual Auth provider/HTTP, Verification13 including real elapsed proof expiry, and Notices Provider10/HTTP7 including93 synthetic ingested fixtures and preserved IDs/first_seen/feed/link/cooldown; no upstream scraping. PASS extended post-F1 question/answer checks also deny public RPC and direct current/revision/history HTTP bodies after the stale restore. Browser regressions and final cleanup/build/publication/CI are still pending at this record's write time.
+
 ## Executor reproduction — before040, actual039 FAIL
 
 Subject:f56cdb714064b81ebd75318fc13144598f32a562 plus documentation-only repair records. Node24.11.1/npm11.6.2 npm ci PASS; retained loopback Supabase PostgreSQL17.11 ledger39 startup/apply-repeat PASS without reset. Executed the unmodified reviewer cross-case-provider.ts against existing Production HTTP localhost33100. Observed beforehidden/image404; stale native restore303/moderation_updated; aftervisible/guest source returned; image200/original SHA matches. Security result FAIL (probe execution exit0 only). Owned synthetic fixtures cleaned; original reviewer records remain hash-preserved. New observation is isolated in ignored .recon/issue25-repair040/before039-http.log.040 and all repair acceptance checks NOT_RUN at this milestone.

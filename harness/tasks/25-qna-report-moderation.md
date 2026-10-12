@@ -62,10 +62,10 @@ Current migration protection supersedes the older baseline ranges below:001–03
 
 - State: implementing
 - Branch: feat/25-qna-report-moderation
-- Last remote checkpoint SHA: f56cdb714064b81ebd75318fc13144598f32a562; local/actual remote confirmed at repair preflight; base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c unchanged.
-- Last verified commit SHA: f56cdb714064b81ebd75318fc13144598f32a562; independent REVIEW FAIL F1. Earlier exact CI SUCCESS remains a quality observation only.
+- Last remote checkpoint SHA: 5e32c65da0773b4a11b9099d5b2a7d08f07aba82;040 repair checkpoint pushed and actual remote confirmed; base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c unchanged.
+- Last verified commit SHA: 5e32c65da0773b4a11b9099d5b2a7d08f07aba82; focused and actual F1 post-repair checks observed; full regressions and exact code/final CI still required. Independent REVIEW FAIL remains attached to reviewedf56cdb7.
 - Last completed milestone: Original and new automated039 native HTTP F1 FAIL reproduced;040 applied/repeated locally.17 focused tests, types/build and actual question/answer cross-case/current/history/child HTTP post-repair PASS. Original review files and001–039 preserved; detailed Evidence separates observations.
-- Next exact action: Run new two-moderator actual PostgreSQL races, complete remaining security/HTTP/Edge/migration/regression/quality gates, then publish exact code and final metadata CI receipts before ready-for-review.
+- Next exact action: Finish general Edge browser regressions and final cleanup/build; publish the final code/test checkpoint and observe exact CI, then publish final metadata and its own exact HEAD CI before ready-for-review.
 - Blockers: Known High/P1 F1 blocks review readiness; its repair is explicitly approved. New material scope/security issues still require STOP.
 - Checks still required: Pre/post F1 regression; question/answer/current/history/child/ABA/retry/two-moderator/capability/image races;040 rollback/retry and001–039 integrity; full existing functional/quality regressions; exact code/final HEAD CI and clean remote handoff. Hosted CDN NOT_RUN.
 

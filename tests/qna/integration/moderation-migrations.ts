@@ -74,7 +74,16 @@ async function run() {
     await asUser(author, tx => tx`select public.set_my_notice_subscription('knu-haksa',true)`);
     const baseline = await snapshot(db), backup = archive("pg_dump", names[0]);
 
+    let preserved039Actions: readonly unknown[] = [], preserved039Events: readonly unknown[] = [], pre040Case: any;
     for (const file of featureFiles) {
+      if (file.includes("0040")) {
+        const receipt039 = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${imageFree},'privacy','039에서 보존할 사건') value`))[0].value;
+        pre040Case = (await db`select * from qna_private.report_cases where receipt_id=${receipt039.receipt_id}`)[0];
+        for (const op of ["review", "hide", "restore", "hide"]) pre040Case = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${pre040Case.case_id},${pre040Case.version},${op},'039 안전 사유','039 내부 이력') value`))[0].value;
+        preserved039Actions = await db`select to_jsonb(a) value from qna_private.moderation_actions a order by action_id`;
+        preserved039Events = await db`select to_jsonb(e) value from qna_private.moderation_events e order by event_id`;
+        assert.equal(preserved039Actions.length, 3);
+      }
       const versions = await db`select version from supabase_migrations.schema_migrations order by version`;
       const buckets = await db`select to_jsonb(b) value from storage.buckets b order by id`;
       const policies = await db`select policyname,permissive,roles,cmd,qual,with_check from pg_policies where schemaname='storage' and tablename='objects' order by policyname`;
@@ -89,7 +98,23 @@ async function run() {
       if (file.includes("0035")) assert.equal((await db`select to_regclass('qna_private.content_visibility') id`)[0].id, null);
       if (file.includes("0036")) assert.equal((await db`select to_regclass('qna_private.report_cases') id`)[0].id, null);
       if (file.includes("0038")) assert.equal((await db`select to_regprocedure('qna_private.evidence_target_closed(text,uuid)') id`)[0].id, null);
+      if (file.includes("0040")) {
+        assert.deepEqual(await db`select to_jsonb(a) value from qna_private.moderation_actions a order by action_id`, preserved039Actions);
+        assert.deepEqual(await db`select to_jsonb(e) value from qna_private.moderation_events e order by event_id`, preserved039Events);
+        assert.equal((await db`select to_regprocedure('public.moderate_qna_report(uuid,uuid,text,text,text,uuid,uuid)') id`)[0].id, null);
+        assert.equal((await db`select count(*)::int n from information_schema.columns where table_schema='qna_private' and column_name in ('restores_action_id','expected_visibility_version')`)[0].n, 0);
+      }
       await writeFile(path.join(scratch, "supabase", "migrations", file), canonical); migrate(names[0]); migrate(names[0]); assert.deepEqual(await snapshot(db), baseline);
+      if (file.includes("0040")) {
+        assert.deepEqual(await db`select to_jsonb(a)-'restores_action_id' value from qna_private.moderation_actions a order by action_id`, preserved039Actions);
+        assert.deepEqual(await db`select to_jsonb(e)-'expected_visibility_version' value from qna_private.moderation_events e order by event_id`, preserved039Events);
+        assert.equal((await db`select to_regprocedure('public.moderate_qna_report(uuid,uuid,text,text,text)') id`)[0].id, null);
+        const observed = (await asUser(moderator, tx => tx`select public.get_qna_moderation_case(${pre040Case.case_id}) value`))[0].value;
+        assert.equal(observed.restore_action_id, pre040Case.action_id);
+        const restored039 = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${pre040Case.case_id},${pre040Case.version},'restore','040에서 정상 복구',null,${observed.target_visibility_version},${observed.restore_action_id}) value`))[0].value;
+        assert.equal((await db`select restores_action_id from qna_private.moderation_actions where action_id=${restored039.action_id}`)[0].restores_action_id, pre040Case.action_id);
+        console.log("PASS populated039-to040: failed transaction preserves old RPC/columns/actions/events; canonical retry preserves historical records and binds fresh restore to existing039 hide");
+      }
     }
     assert.equal((await db`select count(*)::int n from qna_private.evidence_conversion_journal where evidence_id=any(${[slot, secondSlot]}::uuid[])`)[0].n, 2);
     assert.ok((await db`select source_path from qna_private.evidence_conversion_journal order by source_path`).every(r => [slot, secondSlot].includes(r.source_path)));
@@ -125,7 +150,7 @@ async function run() {
     assert.deepEqual(await snapshot(historyDB, allTables), complete);
     assert.equal((await historyDB`select revision_id from qna_private.answers where answer_id=${aid}`)[0].revision_id, currentRevision);
     assert.equal((await historyDB`select revision_id from qna_private.acceptance_events where question_id=${qid}`)[0].revision_id, originalRevision);
-    assert.equal((await historyDB`select count(*)::int n from qna_private.moderation_actions`)[0].n, 2);
+    assert.equal((await historyDB`select count(*)::int n from qna_private.moderation_actions`)[0].n, 6);
     assert.equal((await historyDB`select status from qna_private.reconsideration_state`)[0].status, "closed");
     assert.equal((await historyDB`select receipt_id from qna_private.report_cases where case_id=${c.case_id}`)[0].receipt_id, receipt.receipt_id);
     assert.equal((await historyDB`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state, "closing");

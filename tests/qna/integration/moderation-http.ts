@@ -25,7 +25,9 @@ async function run() {
   const report = (kind: string, context: string, id: string, explanation = "새로운 신고 맥락") => form({ operation: "report", target_kind: kind, context_kind: context, context_id: id, reason_code: "privacy", explanation });
   const caseRow = async (id: string) => (await sql`select * from qna_private.report_cases where case_id=${id}`)[0];
   const moderate = async (id: string, operation: string, safe_reason = "안전한 공개 사유", internal_reason = "관리자 내부 비밀") => {
-    const row = await caseRow(id), detail = await rpc(m.client, "get_qna_moderation_case", { p_case_id: id });
+    const row = await caseRow(id), read = await m.client.rpc("get_qna_moderation_case", { p_case_id: id });
+    if (read.error) assert.equal(read.error.code, "42501");
+    const detail = read.data ?? { target_visibility_version: "", restore_action_id: "" };
     return cm.request("/qna/moderation/actions", form({ operation, case_id: id, expected_version: row.version, safe_reason, internal_reason,
       ...(["hide", "restore"].includes(operation) ? { expected_visibility_version: detail.target_visibility_version } : {}),
       ...(operation === "restore" ? { hide_action_id: detail.restore_action_id } : {}) }));

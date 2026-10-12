@@ -90,6 +90,15 @@ async function run() {
       assert.deepEqual(after, before);
       assert.equal(new URL(response.headers.get("location")!).searchParams.get("message"), "invalid_input");
       await images(hiddenPaths, 404);
+      const publicRead = kind === "question"
+        ? await rpc(f.anon, "get_public_qna", { p_question_id: qid, p_answer_page: 1, p_limit: 20, p_sort: "newest" })
+        : await rpc(f.anon, "get_public_qna_answer", { p_answer_id: aid });
+      assert.equal(publicRead.hidden, true);
+      for (const path of [`/qna/${qid}`, `/qna/${qid}/answers/${aid}/history`, ...[original,current].map(id => `/qna/${qid}/answers/${aid}/revisions/${id}`)]) {
+        const html = await (await fetch(new URL(path, f.target.origin), { cache: "no-store" })).text();
+        assert.ok(!html.includes("현재 JPEG 근거") && !html.includes("과거 PNG 근거"), "Stale restore must not expose current/historical bodies through HTTP");
+        if (kind === "question") assert.ok(!html.includes("새 숨김 이후 공개 금지"));
+      }
       // Current A case version is valid: only global visibility/action binding
       // distinguishes this from the already-covered same-case version conflict.
       const staleArgs = { p_case_id: first.case_id, p_expected_version: first.version, p_operation: "restore", p_safe_reason: "과거 사건 재복구", p_internal_reason: null,
