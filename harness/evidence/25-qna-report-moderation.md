@@ -6,6 +6,39 @@ The human accepts the independent REVIEW FAIL for reviewed HEAD f56cdb714064b81e
 
 Protect all001–039 migration bytes/hashes and all earlier approvals/FAILs. PG-1–PG-6 and HTTP policy B are unchanged. Compare case version, canonical locked target visibility version and the exact owning hide action atomically in PostgreSQL; client tokens are preconditions, never authority. A stale cross-case request or content/case ABA must not publish current/history/child content or images. Preserve immutable action/audit history and legitimate retries without replaying stale mutations. No privilege expansion, PR, merge, Issue close, branch deletion or production/notice_all access. Reproduce on039 before repair, then actual PostgreSQL/Supabase/native HTTP/concurrency/migration recovery/regression/quality and exact code/final HEAD CI. Hosted CDN remains NOT_RUN. Stop at ready-for-review for a new independent reviewer after executor checks; do not perform that independent review here.
 
+## 040 final code verification and prepared review handoff
+
+```yaml
+recorded_at: 2026-10-12T19:51:07+09:00
+subject_commit: 47b6dce93e594fe8d3fbf93a8ada497f7d218427
+environment: Node24.11.1/npm11.6.2; safe memory quality checks; guarded local Supabase/PostgreSQL17.11, Production Next and Edge
+check: F1 repair, actual regression/recovery/security verification and exact code CI
+command: npm ci --no-audit --no-fund; TEST_CONCURRENCY=1 npm test; npm run typecheck; npm run check:harness -- --fixtures; npm run build; npm audit; npm audit --omit=dev; actual integration entry points below; protected hash/scope checks; git push and exact CI GET
+result: PASS
+exit_code: 0
+observed: 180 automated tests;13 contracts/52 fixtures; final typecheck and Production build; full/production audits0. Existing33 integration entry points and2 added cross-case entry points completed with final exit0. Exact code CI38238019254 completed SUCCESS for this SHA. All001-039 SQL/hash entries and original strict probes/reviewer records preserved;40 canonical hashes and25-file scoped credential-pattern scan pass. Fresh native stale restore keeps hidden/image404 and emits no original bytes. Original039 REVIEW FAIL remains unchanged.
+evidence: https://github.com/lgm645/aichive/actions/runs/38238019254
+limitations: Executor verification only; new independent review required for the repaired SHA. Hosted CDN and a fresh pre035 anon/auth issuer matrix remain NOT_RUN as explicitly described above. Production/notice_all untouched. This later metadata commit cannot contain its own resulting SHA or preclaim its CI; exact final HEAD receipt is recorded on Issue25 after observation.
+```
+
+Fresh browser completion: Q&A7, Revision6, acceptance6, helpfulness6, currentness6, Auth native flows (including actual62-second email expiry), proof browser8 (PDF/PNG/JPEG and actual60-second expiry) and Notices11 groups PASS. All ownership/capability/lifecycle,390/320 layout and original IDs/history regressions remain intact. Actual verification13 and Notices Provider10/HTTP7 observations are recorded above. No source fetching/scraping occurred.
+
+Final cleanup PASS: auth.users/accounts/questions/answers/report_cases/evidence_serving_permits/storage.objects/notices all0; active permits0; owned scratch DBs0; migration ledger40 retained. Original metadata restored, permanent retired-path reservations retained, owned HTTP server stopped, Supabase stopped with default backups preserved. Final local Production build completed after shutdown.
+
+| AC | Current executor result on repaired code | Fresh basis |
+| --- | --- | --- |
+| AC-1/AC-2 | PASS | Actual report/context/eligibility/duplicate/supplement/quota and adversarial permissions. |
+| AC-3 | PASS | Explicit moderator capability only; reporter/internal identity privacy, ordinary/service grants and actual revoke denial. |
+| AC-4 | PASS | Current locked content version plus exact owning hide identity; two-case/two-moderator hide/restore contention, retry/ABA, immutable restore link and039 historical action preservation. |
+| AC-5 | PASS in isolated tested topology | F1 baseline FAIL -> new question/answer HTTP/RPC/current/history/child denial; fresh image404 after stale restore; Vault/old URL54/no-store/partial conversion/HTTP policy B all rechecked. Hosted CDN and fresh pre035 issuer matrix NOT_RUN. |
+| AC-6 | PASS | Actual Q&A/Revision/D09-D11/Auth/Verification/Notices provider/HTTP/Edge, original image/revision/acceptance/evaluation history retained. |
+| AC-7 | PASS | Old native forms fail closed, obsolete restore controls omitted; safe native moderation/recourse flows at390/320. |
+| AC-8 | PASS |040-only forward change;001-039 immutable; actual populated039 rollback/retry and pre/post-feature backup restore; no privilege expansion. |
+| AC-9 | PASS for executed matrix | Existing33 plus new2 real integration entry points; original adversarial FAIL reproduced before repair. Stated NOT_RUN coverage is not counted as PASS. |
+| AC-10 | PASS code gates; final metadata receipt required | Pinned install/tests/types/build/Harness/audits/scans plus exact code CI SUCCESS; this final documentation snapshot's exact HEAD CI is NOT_RUN at write time, closed only by the subsequent observed Issue25 receipt. |
+
+The prior independent REVIEW FAIL applies to f56cdb714064b81ebd75318fc13144598f32a562 and is preserved. This is not an independent REVIEW PASS. After the final metadata SHA/CI and clean remote confirmation, STOP at ready-for-review for a new independent reviewer. No PR/merge/Issue closure/branch deletion/production action is authorized.
+
 ##040 implementation milestone — fresh post-repair observations
 
 Subject: reviewedf56cdb7 plus scoped040/DTO/form/test changes; publication follows. PASS actual isolated forward039->040 and repeat (PostgreSQL17.11);001–039 untouched. PASS17 focused model/form tests including question/answer cross-case ownership and content/case ABA; typecheck and Production build. An initial get-case local-variable/table-alias ambiguity was fixed before applying040; all focused checks then passed. A new regression's initial wrong edit helper import was corrected before its security observation.

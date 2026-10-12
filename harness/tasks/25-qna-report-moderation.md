@@ -60,14 +60,14 @@ Current migration protection supersedes the older baseline ranges below:001–03
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/25-qna-report-moderation
-- Last remote checkpoint SHA: 5e32c65da0773b4a11b9099d5b2a7d08f07aba82;040 repair checkpoint pushed and actual remote confirmed; base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c unchanged.
-- Last verified commit SHA: 5e32c65da0773b4a11b9099d5b2a7d08f07aba82; focused and actual F1 post-repair checks observed; full regressions and exact code/final CI still required. Independent REVIEW FAIL remains attached to reviewedf56cdb7.
-- Last completed milestone: Original and new automated039 native HTTP F1 FAIL reproduced;040 applied/repeated locally.17 focused tests, types/build and actual question/answer cross-case/current/history/child HTTP post-repair PASS. Original review files and001–039 preserved; detailed Evidence separates observations.
-- Next exact action: Finish general Edge browser regressions and final cleanup/build; publish the final code/test checkpoint and observe exact CI, then publish final metadata and its own exact HEAD CI before ready-for-review.
-- Blockers: Known High/P1 F1 blocks review readiness; its repair is explicitly approved. New material scope/security issues still require STOP.
-- Checks still required: Pre/post F1 regression; question/answer/current/history/child/ABA/retry/two-moderator/capability/image races;040 rollback/retry and001–039 integrity; full existing functional/quality regressions; exact code/final HEAD CI and clean remote handoff. Hosted CDN NOT_RUN.
+- Last remote checkpoint SHA: 47b6dce93e594fe8d3fbf93a8ada497f7d218427; final repair code/test checkpoint pushed and actual remote confirmed; main remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c.
+- Last verified commit SHA: 47b6dce93e594fe8d3fbf93a8ada497f7d218427; exact code CI38238019254 SUCCESS.180 tests, types, final Production build, Harness52, audits0 and actual security/regression/recovery observations are in Evidence.
+- Last completed milestone: Original039 REVIEW FAIL and automated F1 FAIL preserved;040 stale restore, global action ownership/version/ABA and two-moderator races PASS. All existing33 and new2 real integration entry points completed.001–039 and original reviewer records unchanged; fixtures cleaned, ledger40/backups retained and owned stack stopped.
+- Next exact action: Publish this documentation-only snapshot, observe its own exact HEAD CI/clean remote/OPEN Issue/no-PR receipt on Issue25, then STOP. This prepared ready-for-review handoff becomes effective only after that final receipt. A new independent reviewer must examine the repaired SHA; do not perform that review here.
+- Blockers: No known remaining F1 implementation failure from executor tests. Independent review pending. Hosted CDN and a fresh pre035 anon/auth issuer matrix remain NOT_RUN with the independent-review coverage limitation documented; no production access authorized.
+- Checks still required: At write time, this metadata snapshot cannot contain its own SHA/CI success. Confirm exact final HEAD CI and repository state after publication, record the observed receipt on Issue25, and stop. Do not create a PR, merge, close Issue, delete branch or deploy.
 
 ## Historical pre-review executor handoff
 
