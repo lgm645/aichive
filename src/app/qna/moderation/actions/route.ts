@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
       await reviewReconsideration(client, { request_id: form.get("request_id"), expected_version: form.get("expected_version"), operation: operation === "review_reconsideration" ? "review" : "close", safe_reason: form.get("safe_reason"), internal_reason: form.get("internal_reason") }); code = "reconsideration_updated";
     } else {
       const caseId = publicId(form.get("case_id")); destination = `/qna/moderation/${caseId}`;
-      const result = operation === "finalize_hide" ? await finalizeHide(client, { action_id: form.get("action_id"), expected_version: form.get("expected_version") }) : await moderateReport(client, { case_id: caseId, expected_version: form.get("expected_version"), operation, safe_reason: form.get("safe_reason"), internal_reason: form.get("internal_reason") });
+      const result = operation === "finalize_hide" ? await finalizeHide(client, { action_id: form.get("action_id"), expected_version: form.get("expected_version") }) : await moderateReport(client, { case_id: caseId, expected_version: form.get("expected_version"), operation, expected_visibility_version: form.get("expected_visibility_version"), hide_action_id: form.get("hide_action_id"), safe_reason: form.get("safe_reason"), internal_reason: form.get("internal_reason") });
       code = result.completion === "waiting" ? "moderation_waiting" : "moderation_updated";
     }
   } catch (error) { code = failureCode(error); }

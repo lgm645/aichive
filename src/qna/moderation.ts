@@ -44,6 +44,7 @@ export interface AuditItem {
 }
 export interface ModeratorAction extends Omit<OwnerAction, "reconsideration"> { actor_account_id: string; internal_reason: string | null; }
 export interface ModerationCase extends Omit<CaseSummary, "submission_count"> {
+  target_visibility_version: string | null; target_visibility: "visible" | "closing" | "hidden" | null; restore_action_id: string | null;
   reporter_lifecycle: "active" | "withdrawn"; target_lifecycle: "active" | "withdrawn"; submissions: ReportSubmission[];
   context: { available: boolean; questions: ModeratorContent[]; answers: ModeratorContent[] }; audit: AuditItem[]; actions: ModeratorAction[];
 }
@@ -134,6 +135,8 @@ export async function moderationQueue(client: Client, page?: unknown) {
 export async function moderationCase(client: Client, id: unknown): Promise<ModerationCase> {
   const r = row(await qnaRPC(client, "get_qna_moderation_case", { p_case_id: publicId(id) })), ctx = row(r.context);
   return { ...caseBase(r), reporter_lifecycle: values(r.reporter_lifecycle, ["active", "withdrawn"]), target_lifecycle: values(r.target_lifecycle, ["active", "withdrawn"]),
+    target_visibility_version: nullableId(r.target_visibility_version), restore_action_id: nullableId(r.restore_action_id),
+    target_visibility: r.target_visibility === null ? null : values(r.target_visibility, ["visible", "closing", "hidden"] as const),
     submissions: array(r.submissions, value => { const x = row(value); return { submission_id: publicId(x.submission_id),
       reason_code: values(x.reason_code, Object.keys(reportReasons) as (keyof typeof reportReasons)[]), explanation: text(x.explanation), context_kind: values(x.context_kind, contexts),
       context_id: publicId(x.context_id), context_snapshot: snapshot(x.context_snapshot), submitted_at: date(x.submitted_at) }; }),
@@ -145,9 +148,11 @@ export async function moderationCase(client: Client, id: unknown): Promise<Moder
     actions: array(r.actions, value => { const x = row(value), a = ownerAction({ ...x, reconsideration: null }); const { reconsideration: _r, ...base } = a;
       return { ...base, actor_account_id: publicId(x.actor_account_id), internal_reason: optionalText(x.internal_reason) }; }) };
 }
-export async function moderateReport(client: Client, value: { case_id: unknown; expected_version: unknown; operation: unknown; safe_reason?: unknown; internal_reason?: unknown }): Promise<ModerationResult> {
+export async function moderateReport(client: Client, value: { case_id: unknown; expected_version: unknown; operation: unknown; expected_visibility_version?: unknown; hide_action_id?: unknown; safe_reason?: unknown; internal_reason?: unknown }): Promise<ModerationResult> {
   const operation = input(value.operation, ["review", "escalate", "dismiss", "hide", "restore"]);
   return result(await qnaRPC(client, "moderate_qna_report", { p_case_id: publicId(value.case_id), p_expected_version: publicId(value.expected_version), p_operation: operation,
+    p_expected_visibility_version: ["hide", "restore"].includes(operation) ? publicId(value.expected_visibility_version) : null,
+    p_hide_action_id: operation === "restore" ? publicId(value.hide_action_id) : null,
     p_safe_reason: reason(value.safe_reason, 500, ["dismiss", "hide", "restore"].includes(operation)), p_internal_reason: reason(value.internal_reason, 2000) }));
 }
 function reason(value: unknown, max: number, required = false): string | null {

@@ -1,5 +1,11 @@
 # Task #25: Q&A reporting and auditable moderation
 
+## CURRENT HUMAN APPROVAL — cross-case stale restore repair,040+ (2026-10-12)
+
+The human accepts the independent REVIEW FAIL for reviewed HEAD f56cdb714064b81ebd75318fc13144598f32a562 and authorizes a forward-only040+ repair on the existing branch. F1 High/P1 permits an old case's restore to undo another case's latest hide; the actual PostgreSQL/native HTTP reviewer observation is fresh guest image404 ->200 with original digest. AC-4/AC-5 fail; the review also marks related AC-7/AC-8/AC-9 FAIL. The prior ready-for-review receipt and quality CI do not establish safety after this finding. Original review/probes/logs remain untouched in ignored .recon/issue25-independent-20261012; only redacted concise observations are committed.
+
+Protect all001–039 migration bytes/hashes and all earlier approvals/FAILs. PG-1–PG-6 and HTTP policy B are unchanged. Compare case version, canonical locked target visibility version and the exact owning hide action atomically in PostgreSQL; client tokens are preconditions, never authority. A stale cross-case request or content/case ABA must not publish current/history/child content or images. Preserve immutable action/audit history and legitimate retries without replaying stale mutations. No privilege expansion, PR, merge, Issue close, branch deletion or production/notice_all access. Reproduce on039 before repair, then actual PostgreSQL/Supabase/native HTTP/concurrency/migration recovery/regression/quality and exact code/final HEAD CI. Hosted CDN remains NOT_RUN. Stop at ready-for-review for a new independent reviewer after executor checks; do not perform that independent review here.
+
 ## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
 
 Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.
@@ -53,6 +59,17 @@ Current migration protection supersedes the older baseline ranges below:001–03
 - Evidence: ../evidence/25-qna-report-moderation.md
 
 ## Checkpoint
+
+- State: implementing
+- Branch: feat/25-qna-report-moderation
+- Last remote checkpoint SHA: f56cdb714064b81ebd75318fc13144598f32a562; local/actual remote confirmed at repair preflight; base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c unchanged.
+- Last verified commit SHA: f56cdb714064b81ebd75318fc13144598f32a562; independent REVIEW FAIL F1. Earlier exact CI SUCCESS remains a quality observation only.
+- Last completed milestone: Original and new automated039 native HTTP F1 FAIL reproduced;040 applied/repeated locally.17 focused tests, types/build and actual question/answer cross-case/current/history/child HTTP post-repair PASS. Original review files and001–039 preserved; detailed Evidence separates observations.
+- Next exact action: Run new two-moderator actual PostgreSQL races, complete remaining security/HTTP/Edge/migration/regression/quality gates, then publish exact code and final metadata CI receipts before ready-for-review.
+- Blockers: Known High/P1 F1 blocks review readiness; its repair is explicitly approved. New material scope/security issues still require STOP.
+- Checks still required: Pre/post F1 regression; question/answer/current/history/child/ABA/retry/two-moderator/capability/image races;040 rollback/retry and001–039 integrity; full existing functional/quality regressions; exact code/final HEAD CI and clean remote handoff. Hosted CDN NOT_RUN.
+
+## Historical pre-review executor handoff
 
 - State: ready-for-review
 - Branch: feat/25-qna-report-moderation

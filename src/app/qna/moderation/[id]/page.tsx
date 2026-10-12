@@ -28,8 +28,9 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         {["pending", "escalated"].includes(item.status) && <CaseForm item={item} operation="review" label="검토 시작" />}
         {item.target_kind === "user" && ["pending", "reviewing"].includes(item.status) && <CaseForm item={item} operation="escalate" label="별도 검토로 이관" />}
         {["reviewing", "escalated"].includes(item.status) && <CaseForm item={item} operation="dismiss" label="신고 종결" />}
-        {item.status === "reviewing" && item.target_kind !== "user" && <CaseForm item={item} operation="hide" label="콘텐츠 숨김" />}
-        {item.status === "action_taken" && item.target_kind !== "user" && <CaseForm item={item} operation="restore" label="콘텐츠 복구" />}
+        {["reviewing", "action_taken"].includes(item.status) && item.target_kind !== "user" && item.target_visibility === "visible" && <CaseForm item={item} operation="hide" label="콘텐츠 숨김" />}
+        {item.status === "action_taken" && item.restore_action_id && <CaseForm item={item} operation="restore" label="콘텐츠 복구" />}
+        {item.status === "action_taken" && item.target_kind !== "user" && !item.restore_action_id && <p>이 사건에서 복구할 현재 숨김 조치가 없습니다. 최신 처리 이력을 확인해 주세요.</p>}
         {item.target_kind === "user" && <p>사용자 신고는 별도 검토로 이관합니다. 신고 수에 따른 계정 자동 제재는 실행하지 않습니다.</p>}
       </>}</section>
       <h2>관리자 처리 이력</h2>{item.audit.map(event => <article className={styles.panel} key={event.event_id}><p>{event.operation} · <Time value={event.occurred_at} /></p><Status value={event.status} />{event.safe_reason && <p className={styles.body}>공개 사유: {event.safe_reason}</p>}{event.internal_reason && <p className={styles.body}>관리자 내부 사유: {event.internal_reason}</p>}</article>)}</>;

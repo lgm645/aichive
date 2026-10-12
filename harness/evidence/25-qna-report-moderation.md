@@ -1,5 +1,31 @@
 # Issue #25 observed evidence
 
+## CURRENT HUMAN APPROVAL — cross-case stale restore repair,040+ (2026-10-12)
+
+The human accepts the independent REVIEW FAIL for reviewed HEAD f56cdb714064b81ebd75318fc13144598f32a562 and authorizes a forward-only040+ repair on the existing branch. F1 High/P1 permits an old case's restore to undo another case's latest hide; the actual PostgreSQL/native HTTP reviewer observation is fresh guest image404 ->200 with original digest. AC-4/AC-5 fail; the review also marks related AC-7/AC-8/AC-9 FAIL. The prior ready-for-review receipt and quality CI do not establish safety after this finding. Original review/probes/logs remain untouched in ignored .recon/issue25-independent-20261012; only redacted concise observations are committed.
+
+Protect all001–039 migration bytes/hashes and all earlier approvals/FAILs. PG-1–PG-6 and HTTP policy B are unchanged. Compare case version, canonical locked target visibility version and the exact owning hide action atomically in PostgreSQL; client tokens are preconditions, never authority. A stale cross-case request or content/case ABA must not publish current/history/child content or images. Preserve immutable action/audit history and legitimate retries without replaying stale mutations. No privilege expansion, PR, merge, Issue close, branch deletion or production/notice_all access. Reproduce on039 before repair, then actual PostgreSQL/Supabase/native HTTP/concurrency/migration recovery/regression/quality and exact code/final HEAD CI. Hosted CDN remains NOT_RUN. Stop at ready-for-review for a new independent reviewer after executor checks; do not perform that independent review here.
+
+##040 implementation milestone — fresh post-repair observations
+
+Subject: reviewedf56cdb7 plus scoped040/DTO/form/test changes; publication follows. PASS actual isolated forward039->040 and repeat (PostgreSQL17.11);001–039 untouched. PASS17 focused model/form tests including question/answer cross-case ownership and content/case ABA; typecheck and Production build. An initial get-case local-variable/table-alias ambiguity was fixed before applying040; all focused checks then passed. A new regression's initial wrong edit helper import was corrected before its security observation.
+
+The automated cross-case-restore probe first ran with --baseline039 against the original HTTP build: FAIL/exit1, hidden->visible, fresh image200 and original bytes. The same regression on040/new HTTP build PASS for question and answer: legacy five-field native forms invalid_input, hidden remainshidden, fresh image404/no source bytes. A saved actual restore form conflicts, a still-valid old case version conflicts on stale global version, and submitting another case's fresh action/version still conflicts on ownership. Current/historical/child images remain404; sibling isolation, exact retry receipt, restore-to-hide audit identity and subsequent ABA rejection pass; original revisions unchanged. Original independent records are hash-preserved.
+
+Implemented seven-argument RPC with explicit target version and restore hide ID, canonical locks, server-owned case/target/action/version comparisons; legacy content RPC calls fail closed. Restore actions retain a new immutable link to their hide; old rows remain unchanged. Replays return a receipt only while its own completed action still matches current target visibility. Moderator DTO/forms expose only trusted scoped preconditions and omit obsolete restore controls. Existing PG/capabilities/Vault/039 response fencing unchanged.
+
+PASS actual040 two-case/two-moderator held PostgreSQL contention: one hide succeeds/one40001; one restore succeeds/one40001; same-actor replay adds no action, case-stable global ABA rejects, case ABA rejects, revoked moderator42501 and fresh hidden image404.
+
+Remaining: full existing security/HTTP/Edge/regression/migration recovery suites, complete quality/hashes/audits and exact code/final HEAD CI. No overall AC PASS or review-readiness claim yet. Hosted CDN NOT_RUN.
+
+## Executor reproduction — before040, actual039 FAIL
+
+Subject:f56cdb714064b81ebd75318fc13144598f32a562 plus documentation-only repair records. Node24.11.1/npm11.6.2 npm ci PASS; retained loopback Supabase PostgreSQL17.11 ledger39 startup/apply-repeat PASS without reset. Executed the unmodified reviewer cross-case-provider.ts against existing Production HTTP localhost33100. Observed beforehidden/image404; stale native restore303/moderation_updated; aftervisible/guest source returned; image200/original SHA matches. Security result FAIL (probe execution exit0 only). Owned synthetic fixtures cleaned; original reviewer records remain hash-preserved. New observation is isolated in ignored .recon/issue25-repair040/before039-http.log.040 and all repair acceptance checks NOT_RUN at this milestone.
+
+## Independent review finding received — unchanged039
+
+Subject:f56cdb714064b81ebd75318fc13144598f32a562. REVIEW FAIL, F1 High/P1. Read-only local review records exist. Reviewer observed two cases/two moderators: latest hide gives guest404; submitting the first case's saved restore form returns303/moderation_updated; visibility becomesvisible and guest image200 matches original SHA-256. This is a new server disclosure, not an approved cache/in-flight residual risk. Executor reproduction and040 repair checks are NOT_RUN at this record's write time. Original logs are not committed, rewritten or deleted.
+
 ## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
 
 Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.

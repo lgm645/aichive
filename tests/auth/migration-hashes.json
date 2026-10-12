@@ -37,5 +37,6 @@
   "202610110036_qna_report_moderation.sql": "4faacd169e903d860f6734558106ce39acd3f7ca1356a5271a95bff9e3a0ab0b",
   "202610110037_qna_moderation_public_boundary.sql": "e81e0c67638e8b7775a3831df5d6c98bbcb00be773ae8332ef76fc1da9c4e774",
   "202610110038_qna_hide_evidence_closure.sql": "04963006214c7b1c39ba08aa046f8295db09701a1aa790d0e99aae56fa36ff72",
-  "202610120039_qna_evidence_response_fence.sql": "a76028f97d9a9d50baf7e93f0ddeabfb271fda456e729f36c73844a1504a2deb"
+  "202610120039_qna_evidence_response_fence.sql": "a76028f97d9a9d50baf7e93f0ddeabfb271fda456e729f36c73844a1504a2deb",
+  "202610120040_qna_restore_action_fence.sql": "ceacf7d0809aa0c474050739f0dc06e43c97481e98317177d1529dc8a6439d4c"
 }

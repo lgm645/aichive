@@ -28,14 +28,48 @@ async function fixture() {
   const report = (kind = "answer", context = aid, explanation = "검토할 신고 사유", who: string | null = reporter, reason = "other", contextKind = kind === "question" ? "question" : "answer") =>
     query<Receipt>(who, "select public.submit_qna_report($1,$2,$3,$4,$5) value", [kind, contextKind, context, reason, explanation]);
   const cases = async () => (await f.db.query<Case>("select * from qna_private.report_cases order by submitted_at,case_id")).rows;
-  const moderate = (c: Case, op: string, safe: string | null = "공개해도 안전한 운영 사유", internal: string | null = "운영 검토 메모", who: string | null = moderator) =>
-    query<Result>(who, "select public.moderate_qna_report($1,$2,$3,$4,$5) value", [c.case_id, c.version, op, safe, internal]);
+  const observations = new Map<string, { target_visibility_version: string | null; restore_action_id: string | null }>();
+  const moderate = async (c: Case, op: string, safe: string | null = "공개해도 안전한 운영 사유", internal: string | null = "운영 검토 메모", who: string | null = moderator) => {
+    let v = null, action = null;
+    if (["hide", "restore"].includes(op)) {
+      if (!observations.has(c.version)) observations.set(c.version, await query(moderator, "select public.get_qna_moderation_case($1) value", [c.case_id]));
+      const d = observations.get(c.version)!; v = d.target_visibility_version; action = op === "restore" ? d.restore_action_id : null;
+    }
+    return query<Result>(who, "select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value", [c.case_id, c.version, op, safe, internal, v, action]);
+  };
   const finalize = (r: Result, who: string | null = moderator) => query<Result>(who, "select public.finalize_qna_hide($1,$2) value", [r.action_id, r.version]);
   const count = async (table: string) => Number((await f.db.query<{ count: number }>(`select count(*) count from qna_private.${table}`)).rows[0].count);
   const access = (who: string | null) => query<{ can_report: boolean; is_moderator: boolean }>(who, "select public.get_my_qna_reporting_access() value");
   const visibility = async (kind: string, id: string) => (await f.db.query<{ state: string }>("select state from qna_private.content_visibility where kind=$1 and target_id=$2", [kind, id])).rows[0].state;
   return { ...f, query, account, aAccount, bAccount, reporterAccount, moderatorAccount, qid, aid, self, report, cases, moderate, finalize, count, access, visibility };
 }
+
+for (const kind of ["question", "answer"]) test(`Cross-case ${kind} restore binds canonical latest visibility and owning hide; old case and content ABA deny`, async () => {
+  const f = await fixture();
+  try {
+    const id = kind === "question" ? f.qid : f.aid;
+    await f.report(kind, id); await f.report(kind, id, "독립 신고자", userA);
+    const cases = await f.cases();
+    let first = await f.moderate(cases[0], "review"), second = await f.moderate(cases[1], "review");
+    first = await f.moderate(first, "hide"); const oldHide = first.action_id;
+    first = await f.moderate(first, "restore");
+    const observed = await f.query<{ target_visibility_version: string }>(moderator, "select public.get_qna_moderation_case($1) value", [first.case_id]);
+    second = await f.moderate(second, "hide");
+    const current = await f.query<{ target_visibility_version: string }>(moderator, "select public.get_qna_moderation_case($1) value", [second.case_id]);
+    const stale = [first.case_id, first.version, "restore", "이전 사건 복구", null, observed.target_visibility_version, oldHide];
+    const invoke = (args: unknown[]) => f.query<Result>(moderator, "select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value", args);
+    await assert.rejects(invoke(stale), /Moderation conflict/);
+    await assert.rejects(invoke([...stale.slice(0, 5), current.target_visibility_version, second.action_id]), /Moderation conflict/, "Fresh global tokens cannot confer another case's action ownership");
+    assert.equal(await f.visibility(kind, id), "hidden");
+    const request = [second.case_id, second.version, "restore", "정상 복구", null, current.target_visibility_version, second.action_id];
+    const restored = await invoke(request); assert.deepEqual(await invoke(request), restored);
+    assert.equal((await f.db.query<{ restores_action_id: string }>("select restores_action_id from qna_private.moderation_actions where action_id=$1", [restored.action_id])).rows[0].restores_action_id, second.action_id);
+    const newer = await f.moderate(restored, "hide");
+    await assert.rejects(invoke(request), /Moderation conflict/);
+    await assert.rejects(invoke([...request.slice(0, 5), current.target_visibility_version, newer.action_id]), /Moderation conflict/);
+    assert.equal(await f.visibility(kind, id), "hidden");
+  } finally { await f.db.close(); }
+});
 
 test("Reports use active confirmed unrestricted identity, independent of verification/profile; capability is explicit", async () => {
   const f = await fixture();
@@ -276,7 +310,7 @@ test("All new private moderation tables/helper functions deny browser roles; mod
       await assert.rejects(f.asUser(who, tx => tx.query(`delete from qna_private.${table}`)), /permission denied/);
     }
     for (const table of tables) assert.equal((await f.db.query<{ allowed: boolean }>("select has_table_privilege('service_role',$1::regclass,'SELECT,INSERT,UPDATE,DELETE') allowed", [`qna_private.${table}`])).rows[0].allowed, false);
-    for (const signature of ["public.submit_qna_report(text,text,uuid,text,text)", "public.moderate_qna_report(uuid,uuid,text,text,text)", "public.finalize_qna_hide(uuid,uuid)", "public.get_qna_moderation_case(uuid)", "public.request_qna_reconsideration(uuid,text)"]) {
+    for (const signature of ["public.submit_qna_report(text,text,uuid,text,text)", "public.moderate_qna_report(uuid,uuid,text,text,text,uuid,uuid)", "public.finalize_qna_hide(uuid,uuid)", "public.get_qna_moderation_case(uuid)", "public.request_qna_reconsideration(uuid,text)"]) {
       assert.equal((await f.db.query<{ allowed: boolean }>("select has_function_privilege('service_role',$1::regprocedure,'EXECUTE') allowed", [signature])).rows[0].allowed, false);
       assert.equal((await f.db.query<{ allowed: boolean }>("select has_function_privilege('authenticated',$1::regprocedure,'EXECUTE') allowed", [signature])).rows[0].allowed, true);
     }

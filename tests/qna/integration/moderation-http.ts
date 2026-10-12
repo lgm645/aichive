@@ -25,7 +25,10 @@ async function run() {
   const report = (kind: string, context: string, id: string, explanation = "새로운 신고 맥락") => form({ operation: "report", target_kind: kind, context_kind: context, context_id: id, reason_code: "privacy", explanation });
   const caseRow = async (id: string) => (await sql`select * from qna_private.report_cases where case_id=${id}`)[0];
   const moderate = async (id: string, operation: string, safe_reason = "안전한 공개 사유", internal_reason = "관리자 내부 비밀") => {
-    const row = await caseRow(id); return cm.request("/qna/moderation/actions", form({ operation, case_id: id, expected_version: row.version, safe_reason, internal_reason }));
+    const row = await caseRow(id), detail = await rpc(m.client, "get_qna_moderation_case", { p_case_id: id });
+    return cm.request("/qna/moderation/actions", form({ operation, case_id: id, expected_version: row.version, safe_reason, internal_reason,
+      ...(["hide", "restore"].includes(operation) ? { expected_visibility_version: detail.target_visibility_version } : {}),
+      ...(operation === "restore" ? { hide_action_id: detail.restore_action_id } : {}) }));
   };
   try {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id, b.account_id]}::uuid[])`;
@@ -72,7 +75,7 @@ async function run() {
     const before = await caseRow(c.case_id);
     assert.equal(message(await ca.request("/qna/moderation/actions", form({ operation: "review", case_id: c.case_id, expected_version: before.version }))), "forbidden");
     assert.equal(message(await moderate(c.case_id, "review", "", "검토 시작")), "moderation_updated");
-    assert.equal(message(await cm.request("/qna/moderation/actions", form({ operation: "hide", case_id: c.case_id, expected_version: before.version, safe_reason: "이전 화면 사유", internal_reason: "" }))), "conflict");
+    assert.equal(message(await cm.request("/qna/moderation/actions", form({ operation: "hide", case_id: c.case_id, expected_version: before.version, safe_reason: "이전 화면 사유", internal_reason: "" }))), "invalid_input");
     const moderatorHtml = await (await cm.request(`/qna/moderation/${c.case_id}`)).text(); assert.ok(load(moderatorHtml)('article').text().includes(body)); assert.equal(load(moderatorHtml)('article script,[onerror]').length, 0);
     for (const user of f.users) for (const privateValue of [user.id, user.email]) assert.ok(!moderatorHtml.includes(privateValue));
     const userCase = (await sql`select * from qna_private.report_cases where reporter_account_id=${a.account_id} and target_kind='user'`)[0];

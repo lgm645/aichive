@@ -1,3 +1,4 @@
+import { moderationRPC } from "./moderation-preconditions";
 // New 2026-10-12 HTTP policy B. The original strict probe remains unchanged.
 import assert from "node:assert/strict";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -23,7 +24,7 @@ async function run() {
     assert.fail("Bounded concurrency observation timed out at " + stage);
   };
   const rpc = async (client: typeof a.client, name: string, args: Record<string, unknown>) => {
-    const r = await client.rpc(name, args);
+    const r = await moderationRPC(client, name, args);
     if (r.error) console.error(JSON.stringify({check:"policy B probe RPC",name,code:r.error.code,detailsSuppressed:true}));
     assert.equal(r.error?.code ?? null, null, name); return r.data;
   };

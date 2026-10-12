@@ -1,3 +1,4 @@
+import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
@@ -19,7 +20,7 @@ async function run() {
   const ownCase = async (account = u.account_id, kind = "answer", target = aid) => (await sql<Case[]>`select * from qna_private.report_cases
     where reporter_account_id=${account} and target_kind=${kind} and target_id=${target} order by submitted_at desc limit 1`)[0];
   const moderate = (c: Case, op: string, safe: string | null = "소유자에게 공개할 안전 사유", internal: string | null = "공개하지 않을 내부 사유", client = m.client) =>
-    client.rpc("moderate_qna_report", { p_case_id: c.case_id, p_expected_version: c.version, p_operation: op, p_safe_reason: safe, p_internal_reason: internal });
+    moderationRPC(client, "moderate_qna_report", { p_case_id: c.case_id, p_expected_version: c.version, p_operation: op, p_safe_reason: safe, p_internal_reason: internal });
   const completed = async (c: Case, op: string) => { const r = await moderate(c, op); assert.equal(r.error, null); return r.data as Result; };
   const asUser = <T>(id: string, action: (tx: postgres.TransactionSql) => Promise<T>) => sql.begin(async tx => {
     await tx.unsafe("set local role authenticated"); await tx`select set_config('request.jwt.claim.sub',${id},true)`; return action(tx);
@@ -132,7 +133,7 @@ async function run() {
     });
     await admissionReady.promise;
     const heldHide = asUser(m.id, async tx => {
-      waiting = (await tx`select public.moderate_qna_report(${reviewing.case_id},${reviewing.version},'hide','소유자에게 공개할 안전 사유','공개하지 않을 내부 사유') value`)[0].value;
+      waiting = (await tx`select public.moderate_qna_report(${reviewing.case_id},${reviewing.version},'hide','소유자에게 공개할 안전 사유','공개하지 않을 내부 사유',(public.get_qna_moderation_case(${reviewing.case_id})->>'target_visibility_version')::uuid,null) value`)[0].value;
       hideReady.release(); await hideRelease.promise;
     });
     let lateAdmission: Awaited<ReturnType<typeof f.admin.rpc>>;

@@ -1,3 +1,4 @@
+import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -228,7 +229,7 @@ async function run() {
     await assert.rejects(openQnaEvidenceDelivery(f.env, anon, answer, randomUUID()), e => e instanceof EvidenceDeliveryError && e.code === "not_found");
     await sql`insert into auth_private.account_capabilities values(${moderator.account_id},'qna_moderator')`;
     const moderate = async (value: { case_id: string; version: string }, operation: string) => {
-      const response = await moderator.client.rpc("moderate_qna_report", { p_case_id: value.case_id, p_expected_version: value.version,
+      const response = await moderationRPC(moderator.client, "moderate_qna_report", { p_case_id: value.case_id, p_expected_version: value.version,
         p_operation: operation, p_safe_reason: "Safe synthetic reason", p_internal_reason: "Private synthetic reason" });
       assert.equal(response.error, null); return response.data;
     };

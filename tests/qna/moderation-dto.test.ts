@@ -12,7 +12,7 @@ test("Moderator answer history composes its trusted question context and rejects
   const history = { answer_id: id, revision_id: id, body: "보존된 과거 답변", answer_type: "opinion", evidence_upload_id: null };
   const answer = { ...history, question_id: other, author_account_id: id, revision_number: 1, created_at: date, visibility: "visible", history: [history] };
   const detail = { case_id:id, target_kind:"answer", target_id:id, reporter_account_id:id, target_account_id:id, status:"reviewing", version:id, submitted_at:date,
-    pending_hide_id:null, reporter_lifecycle:"active", target_lifecycle:"active", submissions:[], context:{available:true,questions:[],answers:[answer]}, audit:[],actions:[] };
+    pending_hide_id:null, target_visibility_version:id, target_visibility:"visible", restore_action_id:null, reporter_lifecycle:"active", target_lifecycle:"active", submissions:[], context:{available:true,questions:[],answers:[answer]}, audit:[],actions:[] };
   assert.equal((await moderationCase(client(detail),id)).context.answers[0].history[0].question_id,other);
   for(const bad of [{...history,question_id:id},{...history,answer_id:other}]) await assert.rejects(moderationCase(client({...detail,context:{...detail.context,answers:[{...answer,history:[bad]}]}}),id),/unavailable/);
 });

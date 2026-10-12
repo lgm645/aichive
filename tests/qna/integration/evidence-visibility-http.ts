@@ -1,3 +1,4 @@
+import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { qnaFixtures, png, jpeg } from "./fixture";
@@ -11,7 +12,7 @@ const digest=(b:Uint8Array)=>createHash("sha256").update(b).digest("hex");
 async function run(){
   const f=await qnaFixtures(),{sql,target,users:[a,b,u,m]}=f;
   let edge:Awaited<ReturnType<typeof disposableEdge>>|undefined;
-  const rpc=async(client:typeof a.client,name:string,args:Record<string,unknown>)=>{const r=await client.rpc(name,args);assert.equal(r.error?.code??null,null,name);return r.data;};
+  const rpc=async(client:typeof a.client,name:string,args:Record<string,unknown>)=>{const r=await moderationRPC(client, name,args);assert.equal(r.error?.code??null,null,name);return r.data;};
   const moderate=async(c:any,op:string)=>rpc(m.client,"moderate_qna_report",{p_case_id:c.case_id,p_expected_version:c.version,p_operation:op,p_safe_reason:"안전한 합성 사유",p_internal_reason:"공개하지 않는 검증 기록"});
   const hide=async(kind:string,id:string)=>{
     const receipt=await rpc(u.client,"submit_qna_report",{p_target_kind:kind,p_context_kind:kind,p_context_id:id,p_reason_code:"privacy",p_explanation:"HTTP 근거 경계 검증"});

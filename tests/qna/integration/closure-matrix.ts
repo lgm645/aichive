@@ -1,3 +1,4 @@
+import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { qnaFixtures, png, jpeg } from "./fixture";
@@ -10,12 +11,12 @@ let stage="startup";
 const hash=(bytes:Uint8Array)=>createHash("sha256").update(bytes).digest("hex");
 async function run(){
   const f=await qnaFixtures(),{sql,admin,users:[a,b,u,m]}=f,urls:{url:string;digest:string}[]=[];
-  const rpc=async(client:typeof a.client,name:string,args:Record<string,unknown>)=>{const r=await client.rpc(name,args);assert.equal(r.error?.code??null,null,name);return r.data;};
+  const rpc=async(client:typeof a.client,name:string,args:Record<string,unknown>)=>{const r=await moderationRPC(client, name,args);assert.equal(r.error?.code??null,null,name);return r.data;};
   const review=async(kind:string,id:string)=>{const receipt=await rpc(u.client,"submit_qna_report",{p_target_kind:kind,p_context_kind:kind,p_context_id:id,p_reason_code:"privacy",p_explanation:"합성 완료조건 검증"});const c=(await sql`select case_id,version from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0];return rpc(m.client,"moderate_qna_report",{p_case_id:c.case_id,p_expected_version:c.version,p_operation:"review",p_safe_reason:null,p_internal_reason:null});};
   const moderate=(c:any,operation:string)=>rpc(m.client,"moderate_qna_report",{p_case_id:c.case_id,p_expected_version:c.version,p_operation:operation,p_safe_reason:"안전한 검증 사유",p_internal_reason:null});
   const finish=(c:any)=>rpc(m.client,"finalize_qna_hide",{p_action_id:c.action_id,p_expected_version:c.version});
   try{
-    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,39);
+    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,40);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
     const p=await pendingConversionFixture(f);
