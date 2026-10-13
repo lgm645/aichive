@@ -5,7 +5,7 @@
 - Issue: https://github.com/lgm645/aichive/issues/28
 - Parent policy: https://github.com/lgm645/aichive/issues/27
 - Deferred administrator capability governance: https://github.com/lgm645/aichive/issues/29
-- Product decisions: docs/product/SPEC.md D-01, D-05, D-06, D-07, D-17; precise approved Stage A policy and exceptions in Issue #28.
+- Product requirement/decision: docs/product/SPEC.md D-01, D-05, D-06, D-07, D-17; precise approved Stage A policy and exceptions in Issue #28.
 - Outcome: Scoped account_sanction_manager may issue non-restricting warnings, manually apply/lift a single community-wide activity restriction, and process affected users' appeals. Actor/target/action/reason/timestamps and original history are private and immutable; restricted users retain account/self-remedy/read rights. No auto-sanctions or login bans.
 - Base commit: 78bf0c589be065482b1e260c872d132a96a3b2f9
 - Branch: feat/28-account-sanctions
@@ -33,10 +33,10 @@
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: 78bf0c589be065482b1e260c872d132a96a3b2f9 (branch starting basis; subsequent documentation commits must be independently confirmed).
+- Last remote checkpoint SHA: 30981e24c6c633a37b216013460bffe286e9e76b (actual origin branch confirmed during approved safe transition).
 - Last verified commit SHA: none for new #28 feature code.
-- Last completed milestone: Human-approved A policy, bounded Issue and initial branch-scoped docs.
-- Next exact action: Fresh Codex Executor preflight; inspect exact local/remote refs and all existing restricted/capability checks and release/appeal paths; update plan with permission matrix and immutable schema/lock proposal. STOP for unexpected privilege/PII/privileged-target scope; then implement narrow 041+ in stages with isolated tests.
+- Last completed milestone: Safe branch transition and M0 SQL/RPC/Next authorization inventory with actor/action/resource matrix and concrete forward design in ExecPlan.
+- Next exact action: Implement the bounded 041+ sanction state/audit/appeal/referral interfaces and missing restricted administrator gates; verify memory and actual isolated provider security before UI completion. Preserve the explicit no-bootstrap/no-privileged-target boundary.
 - Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. No actual new feature checks have run.
 - Checks still required: All implementation, real provider/HTTP/Edge/races/rollback, quality/audits, precise checkpoint CI, independent Reviewer; PR/merge/deployment separately authorized.
 
@@ -44,5 +44,6 @@
 
 - 2026-10-13: Existing operational_restrictions.restricted and account_capabilities live in auth_private. Current #25 user reports do not sanction accounts automatically.
 - 2026-10-13: D-17 approve-by-function capability model and revoke/sanction separation; capability administration is separately gated by Issue #29.
+- 2026-10-13: Existing writer/reporter/notice-request account locks can serialize new sanctions; reviewer, notice-manager, Q&A moderator and both service-only moderator evidence delivery checks omit actor restriction. Own content recourse deliberately permits restricted active owners. Exact paths and proposed remedies are in ExecPlan M0.
 
 See docs/development/WORKFLOW.md. Do not record secrets, private log bodies, raw proofs or invented test results.
