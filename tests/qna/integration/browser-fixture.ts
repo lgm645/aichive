@@ -23,7 +23,7 @@ async function protocol(url: string) {
 
 // Installed Edge, a generated profile and isolated contexts. No personal tabs,
 // cookies or credentials; only bounded public screenshots enter ignored .recon.
-export async function disposableEdge(issue: 21 | 23 = 21) {
+export async function disposableEdge(issue: 21 | 23 | 25 = 21) {
   const executable = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
   if (!executable) throw new Error("Installed Edge required");
   const profile = await mkdtemp(path.join(tmpdir(), "aichive-issue21-browser-"));
@@ -70,7 +70,7 @@ export async function disposableEdge(issue: 21 | 23 = 21) {
       };
       const viewport = (width: number) => connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
       const screenshot = async (kind: string, width: number) => {
-        assert.match(kind, /^(member|guest|history)$/); const output = path.resolve(`.recon/issue${issue}-edge-${kind}-${width}.png`); await mkdir(path.dirname(output), { recursive: true });
+        assert.match(kind, /^(member|guest|history|report|moderation|owner)$/); const output = path.resolve(`.recon/issue${issue}-edge-${kind}-${width}.png`); await mkdir(path.dirname(output), { recursive: true });
         const result = await connection.call("Page.captureScreenshot", { format: "png", captureBeyondViewport: false }, sessionId); await writeFile(output, Buffer.from(result.data, "base64"));
       };
       return { evaluate, wait, navigate, submit, submitSelector, vote, click, keyboard, viewport, screenshot };

@@ -17,10 +17,15 @@ export async function qnaFixtures() {
   const providerIds: string[] = [];
   const cleanup = async () => {
     const accounts = users.map(u => u.account_id);
+    const upgraded = (await sql`select to_regclass('qna_private.evidence_object_map') is not null ready`)[0].ready;
     try {
       if (accounts.length) {
         const uploads = await sql`select upload_id from qna_private.evidence_uploads where author_account_id=any(${accounts}::uuid[])`;
         if (uploads.length) assert.equal((await admin.storage.from("qna-evidence").remove(uploads.map(u => u.upload_id))).error, null);
+        if (upgraded && uploads.length) {
+          const objects = await sql`select vault_path from qna_private.evidence_object_map where evidence_id=any(${uploads.map(u => u.upload_id)}::uuid[])`;
+          if (objects.length) assert.equal((await admin.storage.from("qna-evidence-vault").remove(objects.map(o => o.vault_path))).error, null);
+        }
         await sql.begin(async tx => {
           const foreign = await tx`select a.answer_id from qna_private.answers a join qna_private.questions q using(question_id)
             where q.author_account_id=any(${accounts}::uuid[]) and not a.author_account_id=any(${accounts}::uuid[])`;
@@ -31,6 +36,49 @@ export async function qnaFixtures() {
           const foreignCurrentness = await tx`select e.event_id from qna_private.currentness_events e join qna_private.answers a using(answer_id)
             where a.author_account_id=any(${accounts}::uuid[]) and not e.actor_account_id=any(${accounts}::uuid[])`;
           assert.equal(foreignCurrentness.length, 0, "Preserve non-fixture information evaluations rather than deleting them");
+          if (upgraded) {
+            const foreignReports = await tx`select case_id from qna_private.report_cases
+              where (reporter_account_id=any(${accounts}::uuid[]) or target_account_id=any(${accounts}::uuid[]))
+                and not (reporter_account_id=any(${accounts}::uuid[]) and target_account_id=any(${accounts}::uuid[]))`;
+            assert.equal(foreignReports.length, 0, "Preserve non-fixture allegations and targets");
+            const ownedCases = await tx`select case_id from qna_private.report_cases where reporter_account_id=any(${accounts}::uuid[])`;
+            const ids = ownedCases.map(c => c.case_id);
+            if (ids.length) {
+              const foreignActors = await tx`select actor_account_id from qna_private.moderation_events where case_id=any(${ids}::uuid[]) and not actor_account_id=any(${accounts}::uuid[])`;
+              assert.equal(foreignActors.length, 0, "Preserve non-fixture moderation activity");
+              const foreignOwners = await tx`select r.request_id from qna_private.reconsideration_requests r join qna_private.moderation_actions a using(action_id)
+                where a.case_id=any(${ids}::uuid[]) and not r.owner_account_id=any(${accounts}::uuid[])`;
+              assert.equal(foreignOwners.length, 0, "Preserve non-fixture reconsideration requests");
+              const guarded = [
+                ["reconsideration_events", "qna_reconsideration_event_immutable"], ["reconsideration_requests", "qna_reconsideration_request_immutable"],
+                ["moderation_actions", "qna_moderation_action_immutable"], ["moderation_hide_requests", "qna_hide_request_immutable"],
+                ["moderation_events", "qna_moderation_event_immutable"], ["report_submissions", "qna_report_submission_immutable"],
+              ];
+              // Exclusive transactional locks; generated owners/cases only. The
+              // public RPC surface has no trigger bypass or hard-delete action.
+              for (const [table, trigger] of guarded) await tx.unsafe(`alter table qna_private.${table} disable trigger ${trigger}`);
+              await tx`delete from qna_private.reconsideration_events where request_id in (select r.request_id from qna_private.reconsideration_requests r join qna_private.moderation_actions a using(action_id) where a.case_id=any(${ids}::uuid[]))`;
+              await tx`delete from qna_private.reconsideration_state where request_id in (select r.request_id from qna_private.reconsideration_requests r join qna_private.moderation_actions a using(action_id) where a.case_id=any(${ids}::uuid[]))`;
+              await tx`delete from qna_private.reconsideration_requests where action_id in (select action_id from qna_private.moderation_actions where case_id=any(${ids}::uuid[]))`;
+              await tx`delete from qna_private.moderation_actions where case_id=any(${ids}::uuid[])`;
+              await tx`delete from qna_private.moderation_hide_requests where case_id=any(${ids}::uuid[])`;
+              await tx`delete from qna_private.moderation_events where case_id=any(${ids}::uuid[])`;
+              await tx`delete from qna_private.report_submissions where case_id=any(${ids}::uuid[])`;
+              await tx`delete from qna_private.report_cases where case_id=any(${ids}::uuid[])`;
+              for (const [table, trigger] of guarded) await tx.unsafe(`alter table qna_private.${table} enable trigger ${trigger}`);
+            }
+            const unfinished = await tx`select p.permit_id from qna_private.evidence_serving_permits p
+              join qna_private.answers a using(answer_id) where a.author_account_id=any(${accounts}::uuid[]) and p.finished_at is null`;
+            assert.equal(unfinished.length, 0, "Prove owned worker/response stop before recovering an orphan permit");
+            await tx`delete from qna_private.evidence_serving_permits where answer_id in (select answer_id from qna_private.answers where author_account_id=any(${accounts}::uuid[]))`;
+            await tx`delete from qna_private.evidence_conversion_journal where evidence_id=any(${uploads.map(u => u.upload_id)}::uuid[])`;
+            await tx`delete from qna_private.evidence_object_map where evidence_id=any(${uploads.map(u => u.upload_id)}::uuid[])`;
+            // Permanent reservations are intentionally retained, even after
+            // generated fixture content is removed: old tokens cannot revive.
+            await tx`delete from qna_private.content_visibility where
+              (kind='question' and target_id in (select question_id from qna_private.questions where author_account_id=any(${accounts}::uuid[])))
+              or (kind='answer' and target_id in (select answer_id from qna_private.answers where author_account_id=any(${accounts}::uuid[])))`;
+          }
           const evaluations = await tx`select event_id from qna_private.currentness_events where actor_account_id=any(${accounts}::uuid[])`;
           if (evaluations.length) {
             await tx`delete from qna_private.currentness_state where actor_account_id=any(${accounts}::uuid[])`;

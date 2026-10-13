@@ -1,10 +1,50 @@
 # AICHIVE product specification
 
+## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
+
+Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.
+
+The prior SO_RCVBUF4096/FIONREAD4696393-byte observation remains a FAIL of its original strict criterion, never rewritten as PASS or as browser-cache risk. New policy B observations are recorded separately. The18 historical warmed browser-cache FAILs retain the separately approved device-copy residual-risk disposition. Current/history/child protection, old Signed URL fresh-origin denial, private vault and server authorization, explicit moderator capability, no-store, exact byte/logical-ID/history preservation and permanent old-path nonreuse remain mandatory. PG-1–PG-3/PG-5–PG-6 are unchanged. All001–038 SQL and existing hashes are immutable; additional SQL starts039. No production/notice_all access, independent review, PR, merge, Issue close, branch deletion or deployment is authorized.
+
+Retain Next.js. A conservative durable permit fences all pre-start, handed-off/possibly-started and unconfirmed responses until the server response closes; there is no early release based on a DB "started" bit. Next after(callback) is server-close evidence, not client-receipt evidence. A second service-only check after the private download rejects a newly closing target before response handoff; if hide follows that check, the still-active permit prevents completion until the server closes. A synchronous closed/abort guard invalidates any suspended download before permit release. Worker/finish failure remains unresolved indefinitely until proven worker stop and scoped recovery. An external transport server is not required by this plan.
+
+Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial, B admission-before-start/hide, C closing, D hidden, E disconnect, F worker failure, G hide/restore/version/capability and H old Signed URL fresh denial. Continue remaining AC-1–AC-10 only after those security gates; unobserved checks are NOT_RUN. Stop at ready-for-review only after all acceptance gates, exact code/final HEAD CI and clean remote checkpoint; a new significant security/architecture issue still requires concrete evidence/proposal and STOP.
+
+## 현재 승인 — Issue #25 forward038 보안 수정 (2026-10-11)
+
+사람이 ExecPlan의 “Concrete forward repair proposal — 038+ only”를 명시적으로 승인했다.001–037 SQL과 기존 해시는 보존하고038+에서 수정한다. 모든 현재·과거 revision·하위 답변 근거의 소유관계와 Vault 매핑, SHA-256·크기·MIME 검증, 이전 객체·노출 버전 폐쇄, 완료된 journal, 경로 재사용 방지, 진행 중 일반 응답 종료, 관리자 권한·예상 버전이 모두 충족되어야 숨김을 완료한다. 미완료 시 closing/waiting을 유지하고 관리자에게 이전 이미지 경로 폐쇄 미완료를 명확히 표시한다. 단순 만료시간이나 실패 무시로 성공 처리하지 않는다.
+
+과거 미완료 전환 보안 STOP은 승인 전 기록으로 보존한다. 이번 승인은 수정 구현을 허용하며 기존 실제 FAIL을 PASS로 바꾸지 않는다. PG-4 B의 장치 캐시 잔여 위험과 서버·Storage 새 접근 실패는 구분한다. 수정 후 실제 격리 Storage·HTTP 동시성 및 나머지 AC-1~AC-10을 검증하고 ready-for-review에서 STOP한다. 새 중요한 보안 문제는 다시 STOP하며 Production·notice_all·독립 리뷰·PR·merge·Issue 종료·브랜치 삭제는 승인되지 않았다.
+
+## 과거 Issue #25 보안 STOP — 진행 중 HTTP 전송 (2026-10-11)
+
+승인된038은 미완료 Storage 전환의 숨김 완료를 막으며 실제 단계별 검증을 통과했다. 이후 Production HTTP 동시성 검증에서 새로운 실패가 관측됐다. 수신 TCP 버퍼를4096 bytes로 제한한 합성 이미지 요청에서, 아직 수신 가능한 데이터가4096 bytes뿐인데 일반 응답 permit이0으로 감소하고 숨김이complete/hidden으로 완료됐다. 그 후 수신을 재개하면 원본4696393 bytes 전체가 동일 해시로 전달됐다. 브라우저 캐시를 사용하지 않았다. 이는 현재 응답 종료 증명이 충분하지 않음을 보이며 B의 장치 캐시 예외로 분류하지 않는다.
+
+AC-5는 FAIL이다. 새 중대한 보안 문제의 STOP 지시에 따라 추가 기능 구현을 중단하고 [ExecPlan](../exec-plans/25-qna-report-moderation.md)에 전송 완료를 실제로 확인하는 서버 구조 보완 제안을 기록한다. Next after 콜백만으로 전송 종료를 증명하지 않으며 정책 완화·독립 리뷰·PR·배포는 수행하지 않는다. 기존 승인·실패·038 수정 결과를 모두 보존한다.
+
+## 과거 Issue #25 구현 보안 STOP — 미완료 전환 (2026-10-11)
+
+격리 Supabase의 실제 검증에서 이전 이미지 전환이 blocked/retire_failed인 상태인데도 숨김이 complete/hidden으로 완료되고, 이전 Signed URL의 새로운 원본 요청이 HTTP200과 동일 이미지 bytes를 반환했다. 이는 B안의 장치 캐시 예외에 포함되지 않는 서버·Storage 실패이며 AC-5는 FAIL이다. 승인된 정책을 완화하지 않으며 새 중대한 보안 문제의 STOP 지시에 따라 구현을 중단한다. 과거 18건 Edge 캐시 FAIL과 기존 승인 이력은 유지한다.
+
+수정 제안은 이미 적용한035–037을 보존하고038+에서 모든 현재·과거·하위 답변 이미지의 검증된 Vault 준비, 이전 물리 경로 폐쇄/재사용 금지와 진행 중인 일반 응답 종료를 숨김 완료의 필수조건으로 함께 검사하는 것이다. 전환 미완료 시 closing/waiting 상태로 남기고 UI에도 Storage 접근 차단 미완료를 정확히 알린다. 제안은 미구현·미검증이며 [ExecPlan](../exec-plans/25-qna-report-moderation.md)과 [Evidence](../../harness/evidence/25-qna-report-moderation.md)에 구체적인 수정안과 실제 실패를 기록한다. ready-for-review 상태가 아니다.
+
+## 현재 적용하는 인간 승인 — Issue #25 PG-4 B (2026-10-11)
+
+사람이 PG-4의 B안을 명시적으로 승인하여 Issue #25 구현을 계속하도록 했다. 이미 사용자 장치로 전달된 bytes인 기존 브라우저 캐시·다운로드 파일·스크린샷·로컬 메모리는 즉시 회수할 수 없는 잔여 위험으로 받아들이며, 그 범위만 새로운 접근 차단 요구에서 제외한다. 과거의 18회 Edge 캐시 재사용 관측은 당시 엄격한 캐시 조건의 FAIL로 그대로 보존한다. 이 승인은 해당 bytes를 기술적으로 회수했다거나 그 검증이 PASS로 바뀌었다는 의미가 아니다.
+
+현재 AC-5는 숨김 완료 후 AICHIVE 서버·Storage·해당되는 통제 가능한 CDN에서 일반 사용자에게 원본 bytes를 **새로 전달하지 않는 것**을 요구한다. 기존 Anonymous/Authenticated/Bulk Signed URL도 fresh network 요청에서는 원본을 반환하지 않아야 하며, 일반 Storage 목록·다운로드·서명과 클라이언트에 보이는 Signed URL은 허용하지 않는다. 모든 현재·과거 revision·상위 질문/하위 답변·근거 이미지의 공개 상태·소유 관계·권한 검증과 숨김 완료 후 오래된 권한 판단으로 새 bytes를 반환하지 않는 엄격한 응답 동시성 조건은 유지한다. 권한 있는 qna_moderator의 별도 경로와 다른 관리자 capability의 접근 금지 역시 유지한다.
+
+향후 이미지 응답은 `Cache-Control: private, no-store, max-age=0`, `Pragma: no-cache`, `Expires: 0`, `X-Content-Type-Options: nosniff`를 제공한다. 해당되는 통제 가능한 CDN의 invalidation/동작은 실제 환경에서 검증하며, 로컬 구성만으로 hosted CDN 검증을 PASS로 주장하지 않는다. 영구적인 이전 경로 재사용 금지, byte/ID/이력 보존, 안전한 전환·복구와 나머지 AC-1~AC-10은 그대로 요구한다. 만료 대기나 새로운 서명 발급 차단만으로 fresh network 차단을 대체하지 않는다. 이 B 승인만이 아래의 이전 엄격한 장치 캐시 조건과 승인 대기를 대체하며 PG-1/PG-2/PG-3/PG-5/PG-6, 제한된 Vault/서버 Adapter/전환 범위와 Production 금지는 유지한다. 정책 승인만으로 새 기능 검증·완료·리뷰·배포를 주장하지 않는다.
+
 이 문서는 승인된 제품 행동과 우선순위의 정식 기록이다. 대상 사용자와 우선순위는 2026-10-02 승인 내용이며, D-01~D-07은 2026-10-03 승인 정책과 D-05/D-06 정정을 보존하며, 2026-10-06 사람이 제공한 상세 정책과 두 보완사항을 함께 기록한다. 보완사항은 30일 미처리 인증 신청의 만료·미인증 복귀·증빙 삭제·재신청, 그리고 탈퇴 후 공개 attribution이 남은 닉네임의 reservation이다. 각 D-01~D-07의 핵심 요약과 승인된 상세 정책을 함께 적용하며 기존 승인 의미를 약화시키지 않는다. D-08~D-13 및 D-17은 2026-10-06 추가 승인 원문을 구조화한 **HUMAN_APPROVED** 정책이며, D-14~D-16은 첫 MVP 밖으로 명시적으로 미룬 **DEFERRED** 결정이다. 전체 열일곱 결정 그룹 중 HUMAN_APPROVED는 열네 개, DEFERRED는 세 개이며 UNDECIDED 그룹은 없다. Product Spec은 PR #4를 통해 main에 squash merge되었고 Issue #3는 CLOSED(completed)이다. 이 문서는 canonical product policy이며, 정책 승인과 Issue 완료는 기능 구현 승인·완료 또는 release/deployment를 뜻하지 않는다.
 
 추가로 2026-10-06 사람이 승인한 두 보완사항을 기록한다. D-04는 회원의 현재 인증 상태와 개별 인증 신청의 처리 상태를 별도 축으로 명확히 구분하며, D-09는 정상 평가자의 탈퇴 후에도 해당 revision의 평가·집계·기존 평가 시점을 보존한다. 기존 상세 정책과 결정 상태는 유지하며 exact DB enum/schema나 탈퇴 후 개인정보 연결·보존 구현은 확정하지 않는다.
 
 2026-10-10 Issue #21 구현 전 사람이 승인한 정책 변경: 첫 답변 등록 이후 질문의 일반 수정·삭제를 금지한다. 답변은 채택·평가 이후에도 수정할 수 있으며, 실제 저장 내용이 변경되면 오타·표현 수정도 새 revision으로 기록하고 새 revision의 평가를 0부터 시작한다. 정규화 후 동일한 내용의 재저장은 revision과 평가를 유지한다. 이전 내용·근거·평가는 공개 revision history에 보존하고 새 평가는 현재 revision에만 허용한다. 채택은 유지하며 채택 당시 revision과 이후 변경 표시를 보존한다. 아래 D-07~D-11의 관련 문구는 이 승인으로 대체되었으며, D-09 기능 구현 자체는 Issue #21의 범위가 아니다.
+
+2026-10-11 Issue #25 구현 전 사람이 최종 승인한 PG-1~PG-6을 D-06/D-07/D-17에 기록한다. 신고는 로그인·이메일 소유 확인·활성 계정·운영상 제한 없음의 네 조건을 충족하면 허용하며 학생/member verification과 프로필 완료를 필수조건으로 두지 않는다. 일반 Q&A 작성·채택·평가 권한은 그대로 유지한다. 자기 콘텐츠 신고, 중복 사건·보충·제한·상태 정책, 작성자의 앱 내 재검토 경로와 최소 정보 공개를 승인했다. 숨김은 현재·과거 내용, 연결 답변과 근거 이미지의 모든 일반 공개 경로를 차단하는 조건부 승인이다. 실제 Supabase Storage에서 숨김 전에 발급한 Signed URL의 숨김 후 접근을 검증해야 하며, 접근이 유지되면 해결 전 AC-5 PASS 판정은 금지한다. 추가 아키텍처·권한·Storage 구조 변경이 필요하면 구체적인 해결안을 제시하고 승인을 위해 STOP한다. 이 정책 승인만으로 기능 구현·검증·독립 리뷰·PR·merge·Issue 종료·배포를 완료하거나 승인한 것으로 보지 않는다.
+
+같은 날 실제 Storage의 기존 Signed URL 접근 유지가 관측된 뒤 사람이 Issue #25의 Concrete Storage Closure Proposal을 조건부 승인했다. 승인 범위는 Q&A 전용 Private Evidence Vault, 제한된 서버 이미지 읽기 Adapter/HTTP Proxy, 모든 현재·과거 근거 이미지의 안전한 물리 경로 전환과 기존 URL 차단이다. 이전 아키텍처 승인 대기는 이 추가 승인으로 해소하지만 실제 즉시 URL·캐시 차단과 권한 판단/응답 동시성 안전성을 입증해야 한다. Production 객체 이동·Bucket 변경·DB migration·배포는 허용하지 않으며 전환·복구 계획은 문서로만 작성한다. 아래 추가 승인 조건과 기존 PG-1~PG-6을 함께 적용한다.
 
 실제 main/배포 기능은 [PROJECT_STATE](../PROJECT_STATE.md), 작업 범위와 다음 행동은 [Issue #3 Task Contract](../../harness/tasks/3-mvp-product-spec.md), 관측한 검증 결과는 [evidence](../../harness/evidence/3-mvp-product-spec.md)가 소유한다. 과거 handoff, 이전 예시, 승인되지 않은 기본값은 제품 정책의 근거로 사용하지 않는다.
 
@@ -946,14 +986,17 @@ raw proof와 최소 audit metadata를 반드시 구분한다.
 | 질문·답변 작성 | 불허 | 불허 | 허용 |
 | 답변 채택 | 불허 | 불허 | 자신의 질문에서만 허용 |
 | 도움됨·정보 상태 반응/제보 | 불허 | 불허 | 허용; 상세 행동은 D-09/D-11을 따름 |
+| Q&A 질문·답변·사용자 신고 | 불허 | 로그인·이메일 소유 확인·활성·운영상 제한 없음이면 허용 | 동일한 네 조건을 충족하면 허용 |
 | 신규 공지 출처 요청 | 불허 | 불허 | 허용; 상세 workflow는 D-13을 따름 |
 | 관리자 기능 | 불허 | 불허 | 인증 회원 자격만으로는 불허 |
 
-Verified Member는 허용된 신고 기능을 사용할 수 있다. 다른 사람 콘텐츠의 임의 수정, 다른 사람 질문의 답변 채택, 학생 인증 승인, 공지 출처 승인, 관리자 기능 접근은 인증 회원이라는 이유만으로 허용되지 않는다.
+Q&A 신고 자격은 로그인 완료, 이메일 소유 확인 완료, 활성 계정, 운영상 제한되지 않은 계정의 네 조건으로 정한다. 학생/member verification과 프로필 완료는 신고 필수조건이 아니므로 조건을 충족한 미인증·인증 취소 회원도 신고할 수 있다. Guest, 운영상 제한된 회원, 탈퇴 회원은 신고할 수 없다. 신고 검토·조치는 별도의 명시적 qna_moderator capability가 있어야 한다. 다른 사람 콘텐츠의 임의 수정, 다른 사람 질문의 답변 채택, 학생 인증 승인, 공지 출처 승인, 관리자 기능 접근은 인증 회원이라는 이유만으로 허용되지 않는다. 기존 일반 Q&A 작성·채택·평가 권한은 변경하지 않는다.
 
 질문 작성자는 그 질문의 Owner, 답변 작성자는 그 답변의 Owner다. 질문 작성자만 자신의 질문에서 답변을 채택할 수 있고 다른 사람 콘텐츠를 수정할 수 없다. 작성자의 수정·삭제 lifecycle은 D-07을 따른다.
 
 Restricted Member의 회원 인증과 운영 제재는 별개다. 인증 자격 문제가 없는 계정의 인증 상태를 제거하지 않고 활동을 제한할 수 있다. 기본적으로 공개 콘텐츠 읽기는 가능하고 질문·답변 등 write action과 도움됨·상태 제보·출처 요청 등 참여 기능은 제한할 수 있다. 구체적인 제한 유형·해제는 **HUMAN_APPROVED인 D-17**을 따르며, 정확한 제재 기간은 후속 운영정책에서 별도로 결정한다.
+
+Issue #25 최종 승인에 따라 운영상 제한된 회원의 신규 신고는 불허한다. 본인에게 적용된 관리자 조치의 앱 내 재검토 요청은 별도 권한이며 활성 계정이라면 학생 인증 취소·활동 제한 상태에도 허용한다. 탈퇴 계정의 로그인은 다시 허용하지 않는다.
 
 인증 취소는 인증 자격 자체의 신뢰성이 깨진 경우 사용한다. 취소되면 기본적으로 미인증 Member 수준의 권한으로 돌아간다.
 
@@ -1019,6 +1062,8 @@ Guest는 로그인하지 않은 사용자다.
 - 출처 요청
 - 관리자 기능
 
+Issue #25의 Q&A 신고와 관리자 조치 재검토 요청도 Guest에게 허용하지 않는다.
+
 특히: profile 관리와 verification 신청은 로그인 필요 기능이다.
 
 #### 미인증 로그인 Member
@@ -1032,6 +1077,8 @@ Guest는 로그인하지 않은 사용자다.
 - 내 공지 이용
 - 전체 공지 탐색
 
+Issue #25의 네 가지 신고 자격 조건을 모두 충족하면 Q&A 신고도 허용한다. 자신의 관리자 조치에 대한 앱 내 재검토 요청은 D-17의 활성 작성자 권한을 따른다.
+
 불허:
 
 - 일반 Q&A 질문 작성
@@ -1042,7 +1089,7 @@ Guest는 로그인하지 않은 사용자다.
 - D-13 새 출처 요청
 - admin 기능
 
-즉 미인증 회원도 공지 개인화는 사용할 수 있지만 community contribution 권한은 verification 이후 부여한다.
+즉 미인증 회원도 공지 개인화와 조건을 충족한 Q&A 신고를 사용할 수 있다. 일반 Q&A 작성·채택·D-09/D-11 평가·새 출처 요청 권한은 기존과 같이 verification 이후 부여하며, 본인 조치의 재검토는 별도 권한이다.
 
 #### Verified Member
 
@@ -1057,7 +1104,7 @@ Guest는 로그인하지 않은 사용자다.
 - D-09 정보 평가
 - D-11 도움 평가
 - D-13 공지 출처 요청
-- 신고
+- 신고 — Issue #25의 로그인·이메일 소유 확인·활성·운영상 제한 없음 조건 적용
 - 자기 resource의 허용된 수정
 
 그러나 verification되었다는 이유만으로:
@@ -1176,6 +1223,35 @@ server-side authorization / RLS도 이 Product Policy보다 넓은 접근을 허
 첫 MVP에서 질문, 답변, 사용자를 신고할 수 있어야 한다. 사유에는 개인정보/민감정보 노출, 스팸/도배, 욕설/괴롭힘/부적절한 표현, 악의적/허위 콘텐츠, 운영정책 위반, 기타 등이 포함될 수 있다. 이 예시는 최종 사유 목록을 확정하지 않는다.
 
 신고 접수만으로 자동 숨김·삭제·계정 제한을 하지 않는다. 신고는 관리자 moderation queue로 들어가고 관리자가 검토한 뒤 필요한 조치를 결정한다. 오래되었거나 현재 사실과 달라졌다는 제보는 일반 abuse/content 신고와 구분하며 **HUMAN_APPROVED인 D-09**를 따른다.
+
+### Issue #25 최종 승인 정책 (2026-10-11, PG-1~PG-6)
+
+첫 승인 정책의 기록을 보존한다. PG-1/PG-2/PG-3/PG-5/PG-6과 콘텐츠 숨김·보존 범위는 유지하며, PG-4의 이미 전달된 장치 캐시 처리는 문서 상단의 현재 B 승인이 우선한다. 아래 최초 캐시 조건·추가 설계 승인 기록은 당시 의미로 읽는다.
+
+- PG-1: D-06의 네 조건을 충족한 회원은 학생/member verification이나 프로필 완료 여부와 관계없이 신고할 수 있다. 검토·조치는 명시적인 qna_moderator capability를 요구하며 다른 관리자 capability가 이 권한이나 인증자료 접근을 자동 부여하지 않는다. 기존 일반 작성·평가 권한은 유지한다.
+- PG-2: 자기 질문·답변 신고는 허용하고 자기 계정 신고는 불허한다. 사용자 신고 대상 계정은 공개 Q&A 맥락에서 안전하게 식별하며 임의의 비공개 계정 탐색이나 호출자가 지정한 actor ID를 신뢰하지 않는다. 탈퇴 작성자의 남아 있는 공개 콘텐츠도 안전한 대상 맥락이 될 수 있다.
+- PG-3: 미처리 상태에서 신고자와 안정적인 대상 종류/ID가 같으면 하나의 사건으로 관리한다. pending/reviewing/escalated는 미처리 상태다. 새로운 사유·설명·공개 맥락은 원 신고를 보존하는 불변 보충 기록으로 추가하고 다른 신고자는 별도 사건을 가진다. 신규 신고와 보충 제출은 계정별 rolling 10분 5건/24시간 20건을 합산하여 원자적으로 제한한다. 동일 요청 재전송·동시 중복·no-op은 새 기록이나 제한 횟수로 계산하지 않는다. 종결된 사건에는 같은 제한 아래 새 신고를 허용하며 평생 금지나 대상 cooldown을 추가하지 않는다. 상태는 pending → reviewing → dismissed/action_taken이며 사용자 사건은 제재를 실행했다고 주장하지 않고 escalated로 운영 후속 처리를 기다릴 수 있다. 신고자 탈퇴는 caller 접근을 제거하되 사건·보충·audit와 안정적인 archive identity를 보존하고, 관리자 권한 회수·탈퇴는 이후 접근·조치를 막되 과거 audit를 보존한다. 없거나 삭제된 대상은 비공개 unavailable 맥락을 보존하여 기각/상위 처리할 수 있지만 숨김·복구하거나 제재 완료로 표시하지 않는다. 신고 수만으로 콘텐츠 숨김·계정 제재를 실행하지 않는다.
+- PG-4 — 조건부 승인: 질문 숨김은 질문의 현재·과거 revision, 모든 연결 답변의 현재·과거 revision 및 근거 이미지의 일반 공개 접근을 차단한다. 답변 숨김은 해당 답변의 현재·과거 revision과 근거 이미지 접근을 차단한다. 작성자도 일반 공개 경로로 숨겨진 내용에 접근하지 못하며 직접 URL, 모든 공개 RPC, 목록·검색, 채택 내용, HTTP와 Storage에 같은 정책을 적용한다. 숨겨진 질문은 목록·검색에서 제외하고 숨겨진 답변은 일반 순위·집계·pin에서 제외한다. 직접 링크에는 필요한 opaque ID/대상 종류/일반 숨김 상태만 담은 Tombstone을 제공하고 작성자·학번대·제목·본문·근거·태그·평가·개인정보·조치 사유를 공개하지 않는다. 원본·채택·평가·시각·이력은 보존하며 복구 시 기존 기록을 유지하고 별도로 숨긴 하위 답변은 공개하지 않는다. 필요한 숨김 자료는 별도의 권한 있는 관리자 경로에서만 제공한다.
+- PG-5: 작성자는 자신의 각 관리자 조치에 대해 앱 내 비공개 조치/상태 목록과 재검토 요청 경로를 사용한다. 활성 계정이면 미인증·학생 인증 취소·활동 제한 상태에도 허용하되 탈퇴 계정의 로그인은 다시 허용하지 않는다. 조치/작성자별 하나의 제한된 요청을 접수하고 재전송은 종결 후에도 같은 접수 결과를 반환한다. 이후의 별도 조치는 새로운 최초 재검토 권리를 가지며 전역 quota로 막지 않는다. 요청은 신규 신고와 구분하여 같은 Q&A 관리자 queue로 전달한다. 관리자 접수/검토/종결에는 안전한 작성자 공개 사유를 제공하고 복구는 독립된 audit 조치로 수행한다. 정교한 appeal platform, 응답 기한, 계정 제재 권한이나 가상의 외부 연락처를 추가하지 않는다.
+- PG-6: 신고자는 자신의 접수 여부·접수 시각과 접수됨/검토 중/처리 완료의 개략적 상태만 확인한다. escalated는 검토 중으로 표시한다. 신고자 신원과 내부 메모는 공개하지 않는다. 작성자는 본인 조치의 종류·시각·안전한 공개 사유와 재검토 경로를 확인하며 신고자 신원·원문 주장에는 접근하지 않는다. 일반 공개 화면은 최소 Tombstone만 제공한다. 관리자 내부 사유와 작성자에게 표시할 제한된 길이의 비어 있지 않은 안전한 사유를 구분한다. 관리자에게 필요한 신고/콘텐츠/이력/audit 맥락만 제공하고 무관한 이메일·인증자료·비공개 프로필은 제공하지 않는다. 신고·audit의 새로운 보존기간은 정하지 않는다.
+
+**최초 PG-4 필수 보안 조건 — 역사적 기록:** 실제로 격리된 Supabase Storage에서 숨김 전에 발급한 Signed URL로 숨김 후 이미지 접근이 가능한지 검증한다. 기존 Signed URL 접근이 유지되면 해당 문제 해결 전까지 AC-5를 PASS로 판정하지 않는다. 즉각적인 차단에 추가 아키텍처·권한·Storage 구조 변경이 필요하면 구체적인 해결안을 제시하고 승인 전에 STOP한다. 이 조건은 완화할 수 없다. 최초 PG-4 정책 승인은 해결안 자체를 승인하지 않았으며, 이후의 추가 승인은 다음의 한정된 구조와 조건에만 적용한다. 공개 revision history와 채택 당시 revision 열람은 이 숨김 정책을 항상 따른다.
+
+### Issue #25 PG-4 추가 보안 설계 조건부 승인 (2026-10-11)
+
+Q&A Private Evidence Vault + Server-side Evidence Proxy + Legacy Storage Object Conversion을 Issue #25의 구현과 격리 검증에 한정하여 승인한다. 기존 신고·작성·평가·재검토 정책은 변경하지 않는다. 이 승인만으로 실제 Storage 차단·AC-5·전체 기능이 검증됐다고 보지 않는다.
+
+승인된 구조·권한·전환 순서·Production 경계는 현재도 유효하다. 아래에 보존한 장치 캐시까지 즉시 회수해야 한다는 최초 조건과 승인 대기만 이후의 현재 PG-4 B가 대체한다. 기존 FAIL 관측은 변경하지 않는다.
+
+- 일반 사용자는 Storage 객체 목록·이미지 다운로드·Signed URL 발급을 직접 수행할 수 없다. 이미지 응답은 AICHIVE의 승인된 HTTP 경로로 제공하며 Storage Secret Key나 Privileged Client를 클라이언트에 제공하지 않는다. 확대된 권한은 Q&A 이미지 읽기에 필요한 제한된 서버 전용 Adapter뿐이다. 범용 Privileged API, 임의 Bucket 읽기, 포괄 관리자/다른 회원 개인정보/Verification Proof/Auth 관리/Notices 관리 접근 확대와 권한 우회 함수·RPC는 금지한다.
+- 응답 전에 요청자 신원, 질문·답변의 현재 공개 상태, 상위 질문 숨김, 요청 Answer Revision, 근거 이미지의 실제 소유 관계와 관리자 접근 권한을 검증한다. 숨겨진 상위 질문의 모든 답변·과거 revision 이미지도 일반 접근을 차단한다. 관리자 전용 이미지는 명시적인 qna_moderator capability만 허용하며 다른 관리자 capability로 접근할 수 없다. 요청자의 Storage 경로·객체 이름을 신뢰하지 않고 신뢰 가능한 DB 매핑으로만 물리 경로를 결정한다.
+- 권한 검증과 이미지 응답 사이의 동시성을 검증한다. 오래된 권한 판단으로 숨김 완료 이후 이미지를 새로 반환하는 경쟁 조건을 방지해야 하며, 이 안전성을 입증하지 못하면 STOP한다.
+- 모든 현재·과거 근거 이미지를 보존한다. 논리적 Evidence ID, Answer ID, Revision ID, 원본 bytes, MIME Type, 이미지 크기, 수정 이력, D-10 채택, D-09 정보 평가와 D-11 도움 평가를 유지하고 물리 경로만 전환한다. 일부 최신 이미지만 전환하지 않는다.
+- 전환 순서는 **기존 Q&A Evidence inventory → 신뢰 가능한 논리 ID/물리 경로 확인 → 새 Private Vault 복사 → 원본/복사본 SHA-256 비교 → 크기/MIME 검증 → DB 매핑 기록 → 새 경로 접근 검증 → 이전 물리 경로 폐쇄 → 기존 Signed URL 차단 확인 → 최종 전환 완료 기록**이다. 실패·부분 완료 단계와 재시도 가능한 작업 journal을 유지하며 DB/Storage 작업을 하나의 원자적 transaction으로 가정하지 않는다. 복사·검증에 실패하면 기존 객체를 삭제하지 않고, 부분 완료·중복 재시도에서도 잘못된 객체를 공개하지 않는다. 이전 물리 경로를 영구히 재사용하지 않아 오래된 URL이 다시 유효해지지 않게 한다.
+- 실제 격리 Supabase Storage에서 기존 Anonymous/Authenticated/Bulk Signed URL을 독립적으로 검증한다. HTTP status, response bytes, Cache-Control, CDN/cache behavior, 이전 URL 재사용, 객체 경로 재사용, 전환 직후·숨김 후·복구 후 접근을 확인한다. 기존 URL·캐시가 원본 bytes를 반환하면 AC-5는 FAIL/BLOCKED다. 새로운 Signed URL 발급 차단만으로 통과시키거나 짧은 만료시간·만료 대기를 해결로 주장하지 않는다. 즉시 기존 URL·캐시 차단을 충족하지 못하면 남은 위험·대안을 설명하고 STOP한다.
+- 이전 URL로 이미 전달되어 브라우저에 저장된 원본 bytes와 서버/CDN에서 새로 전달하는 bytes를 구분하여 검증한다. 원본 경로 폐쇄·영구 경로 재사용 금지·CDN purge·향후 Proxy의 private/no-store는 이미 존재하는 브라우저 캐시를 전역 회수했다는 증명이 아니다. 현재 승인은 기존 브라우저 캐시를 요구사항에서 제외하거나 만료 대기·사용자 cache clearing을 해결로 받아들이지 않는다. 즉시 차단 조건을 충족할 수 없는 경계는 남은 위험과 대안을 제시하여 STOP하고 명시적인 인간 정책 결정을 받아야 하며, 임의로 완화하지 않는다.
+- Forward-only 035+와 새로운 비공개 물리 매핑/전환 기록을 사용하고 기존 001~034 및 hash를 변경하지 않는다. 독립 Synthetic Scratch DB와 격리 Storage에서 기존 데이터/실패 시 원본 보존, SHA/크기/MIME, 재시도·중복 방지, 이전 경로 폐쇄, 복구 후 기존 공개/숨김 상태 유지, Dump/Restore, Rollback/Retry를 검증한다. 실제 사용자 데이터나 기존 개발 DB를 초기화하지 않는다.
+- Production Storage 이동, Production Bucket 변경, Production DB migration과 배포는 승인하지 않는다. Production 전환·복구 계획은 문서로만 작성하며 실제 적용은 별도 승인을 요구한다. 추가 아키텍처·권한 확대·개인정보 위험이 발생하면 범위를 임의로 확대하지 않고 STOP한다. 모든 AC-1~AC-10과 기존 필수 검증이 관측되어 통과한 뒤 ready-for-review에서 STOP하며, 독립 리뷰·PR·Squash merge·Issue 종료·브랜치 삭제·배포는 승인하지 않는다.
 
 Moderation의 승인된 제품 방향은 문제 없음/신고 기각, 경고·안내, 콘텐츠 숨김, 필요한 범위의 콘텐츠 제거, 사용자 활동 제한, 필요한 경우 계정 제한이다. 세부 결과·권한·운영 절차는 **HUMAN_APPROVED인 D-17**을 따른다.
 
@@ -1923,7 +1999,7 @@ D-09는 커뮤니티가 정보를 판단할 수 있도록 제공하는 신호다
 
 예: 질문자 채택 수정됨 · 채택 이후 내용이 변경되었습니다.
 
-현재 revision과 채택 당시 revision이 다르면 오타·표현 수정도 변경 사실을 표시한다. 정규화 후 동일한 재저장은 이 표시를 새로 만들지 않는다. 채택 당시 내용을 언제든 확인할 수 있어야 한다.
+현재 revision과 채택 당시 revision이 다르면 오타·표현 수정도 변경 사실을 표시한다. 정규화 후 동일한 재저장은 이 표시를 새로 만들지 않는다. 채택 당시 내용은 일반 공개가 허용되는 동안 확인할 수 있어야 하며, Issue #25 PG-4의 숨김은 현재·채택 당시 revision 모두의 일반 공개 접근을 차단한다.
 
 ### D-09와 관계
 
@@ -2794,6 +2870,8 @@ hard delete 또는 본문 자체 제거는:
 
 예: Q&A 작성 기능이 제한되었습니다. 사유: 반복적인 스팸 게시.
 
+Issue #25 PG-6에 따라 활성 콘텐츠 작성자는 본인 조치의 종류·시각·안전한 공개 사유를 확인한다. 신고자 신원·원문 주장·내부 메모는 공개하지 않고 관리자 내부 사유와 작성자 공개 사유를 구분한다. 신고자는 자기 접수 여부와 개략적 처리 상태만 확인하며 일반 공개 화면에는 개인정보 없는 최소 Tombstone을 제공한다. 숨김·복구·재검토 종결의 작성자 공개 사유는 제한된 길이의 비어 있지 않은 안전한 설명이어야 한다.
+
 ### 복구 가능성
 
 가능한 관리 조치는 원칙적으로 복구 또는 해제가 가능하도록 한다.
@@ -2812,6 +2890,8 @@ hard delete 또는 본문 자체 제거는:
 첫 MVP에서 별도의 정교한 appeal-ticket 시스템을 필수로 구현하지 않는다.
 
 그러나: 관리자 조치가 잘못되었다고 생각하는 사용자가 운영상 재검토를 요청할 수 있는 경로는 제공한다.
+
+Issue #25 PG-5는 앱 내 비공개 작성자 조치/상태 목록과 조치별 재검토 접수 경로를 승인한다. Tombstone에서 이 목록을 찾을 수 있게 하며 SQL에서 숨김 공개 DTO와 별개로 소유관계를 확인한다. 활성 작성자는 학생 인증 취소·미인증·활동 제한 상태에도 본인 조치에 대한 재검토를 요청할 수 있고 탈퇴 계정의 로그인은 허용하지 않는다. 조치/작성자별 하나의 요청과 동일 요청 재전송은 같은 접수 결과를 사용하되 이후의 별도 조치에는 최초 요청 기회를 보장한다. 신규 신고의 quota로 이 최초 재검토를 막지 않는다. 새로운 신고와 구분하여 비공개 Q&A queue에서 접수/검토/종결하고 안전한 작성자 사유를 제공하며, 복구는 별도의 audit 조치로 남긴다.
 
 ### 공지 출처 관리
 
@@ -2999,6 +3079,8 @@ D-09/D-11 vs revision:
 - 새로운 현재 revision은 새 평가 집계
 - 오타·표현 수정도 새 revision에서 평가 시작; 정규화 후 동일한 재저장만 기존 revision·평가 유지
 - 현재 revision에만 신규 평가 허용, 과거 revision 내용·근거·평가 집계는 공개 열람
+
+공개된 현재·과거 revision 열람에는 Issue #25 PG-4의 완전한 숨김 정책이 우선한다. 숨김은 저장된 내용·근거·평가·채택·이력을 삭제하거나 새 revision을 만드는 동작이 아니며 모든 일반 공개 경로를 차단한다.
 
 D-10 vs revision:
 

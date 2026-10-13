@@ -53,7 +53,7 @@ async function run() {
       (select count(*)::int from qna_private.answers where question_id=${qid}) answers,
       (select count(*)::int from qna_private.evidence_uploads where author_account_id=${userB.account_id}) slots,
       (select count(*)::int from qna_private.answers where question_id=${qid} and evidence_upload_id is not null) relations,
-      (select count(*)::int from storage.objects where bucket_id='qna-evidence') objects`)[0];
+      (select count(*)::int from storage.objects where bucket_id in ('qna-evidence','qna-evidence-vault')) objects`)[0];
     const beforeInvalid = await artifacts();
     for (const invalid of invalidImages) {
       image.set("evidence", new File([invalid.bytes], "synthetic-invalid", { type: invalid.mimeType }));

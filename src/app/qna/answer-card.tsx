@@ -23,6 +23,8 @@ export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAcc
     <CurrentnessControls answer={answer} mine={currentness} canVote={canEdit} sort={sort} />
     {answer.revision_number > 1 && <p className={styles.muted}>수정된 답변 · 버전 {answer.revision_number}의 평가입니다. <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>이전 버전 평가 확인</Link></p>}
     <div className={styles.actions}><Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>답변 수정 이력</Link>
+      <Link href={`/qna/reports/new?target_kind=answer&context_kind=answer&context_id=${answer.answer_id}`}>답변 신고</Link>
+      <Link href={`/qna/reports/new?target_kind=user&context_kind=answer&context_id=${answer.answer_id}`}>작성자 신고</Link>
       {canEdit && answer.is_mine && <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/edit`}>답변 수정</Link>}
       {canAccept && <form action="/qna/actions" method="post"><input type="hidden" name="operation" value={accepted ? "cancel_acceptance" : "accept_answer"} />
         <input type="hidden" name="question_id" value={answer.question_id} /><input type="hidden" name="expected_event_id" value={token ?? ""} />

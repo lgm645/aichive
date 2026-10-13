@@ -6,7 +6,7 @@ import { editAnswer } from "../../../src/qna/revisions";
 import { setHelpfulness } from "../../../src/qna/helpfulness";
 import { answerDetail, answerRevision, answerHistory, questionDetail } from "../../../src/qna/read";
 import { evidenceStorage } from "../../../src/platform/qna/evidence-storage";
-import { publicEvidence } from "../../../src/qna/evidence";
+import { proxyEvidence } from "./evidence-fixture";
 import type { Helpfulness } from "../../../src/qna/public";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -170,7 +170,7 @@ async function run() {
     const first = await answerDetail(anon, official); await request(official, first.revision_id, "helpful");
     const replaced = await editAnswer(b.client, { question_id: qid, answer_id: official, expected_revision_id: first.revision_id, body: "공식 답변", answer_type: "official", source_description: "원 출처" }, { bytes: jpeg, mimeType: "image/jpeg" }, storage);
     assert.equal((await stats(official)).helpful_count, 0); assert.equal((await answerRevision(anon, official, qid, first.revision_id)).helpful_count, 1);
-    assert.deepEqual((await publicEvidence(anon, official, first.revision_id)).bytes, png); assert.deepEqual((await publicEvidence(anon, official, replaced)).bytes, jpeg);
+    assert.deepEqual((await proxyEvidence(f.env, anon, official, first.revision_id)).bytes, png); assert.deepEqual((await proxyEvidence(f.env, anon, official, replaced)).bytes, jpeg);
     pass("evidence-only replacement creates fresh evaluation; previous PNG/current JPEG exact bytes and prior votes preserved");
 
     stage = "global pages/navigation";

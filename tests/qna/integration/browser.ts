@@ -96,7 +96,7 @@ async function run() {
     const artifacts = async () => (await sql`select
       (select count(*)::int from qna_private.answers where question_id=${qid}) answers,
       (select count(*)::int from qna_private.evidence_uploads where author_account_id=${userB.account_id}) slots,
-      (select count(*)::int from storage.objects where bucket_id='qna-evidence') objects`)[0];
+      (select count(*)::int from storage.objects where bucket_id in ('qna-evidence','qna-evidence-vault')) objects`)[0];
     const beforeInvalid = await artifacts();
     await attach(invalidImages[0].bytes, "image/png");
     await b.submit("answer", { body: `손상 자료 ${tag}`, source_description: "합성 손상 자료" });

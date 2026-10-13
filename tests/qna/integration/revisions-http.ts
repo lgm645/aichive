@@ -63,7 +63,7 @@ async function run() {
     const official = new FormData(); for (const [key, value] of Object.entries({ operation: "edit_answer", question_id: qid, answer_id: aid, expected_revision_id: av, body: "공식 답변으로 수정", answer_type: "official", source_description: "학사공지" })) official.set(key, value);
     const artifacts = async () => (await sql`select (select count(*)::int from qna_private.answer_revisions where answer_id=${aid}) revisions,
       (select count(*)::int from qna_private.evidence_uploads where author_account_id=${userB.account_id}) slots,
-      (select count(*)::int from storage.objects where bucket_id='qna-evidence') objects`)[0];
+      (select count(*)::int from storage.objects where bucket_id in ('qna-evidence','qna-evidence-vault')) objects`)[0];
     const before = await artifacts();
     for (const invalid of invalidImages) { official.set("evidence", new File([invalid.bytes], "synthetic-invalid", { type: invalid.mimeType })); assert.ok(["invalid_input", "invalid_evidence"].includes(message(await b.request("/qna/actions", official)) ?? "")); assert.deepEqual(await artifacts(), before); }
     official.set("evidence", new File([png], "synthetic.png", { type: "image/png" })); assert.equal(message(await b.request("/qna/actions", official)), "answer_updated");
