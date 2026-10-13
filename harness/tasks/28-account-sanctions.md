@@ -33,11 +33,11 @@
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: 30981e24c6c633a37b216013460bffe286e9e76b (actual origin branch confirmed during approved safe transition).
+- Last remote checkpoint SHA: ae76c2eb0332cb50d244a072c789c0bf3de62f40 (M0 committed, pushed and actual remote SHA confirmed).
 - Last verified commit SHA: none for new #28 feature code.
-- Last completed milestone: Safe branch transition and M0 SQL/RPC/Next authorization inventory with actor/action/resource matrix and concrete forward design in ExecPlan.
+- Last completed milestone: M0 inventory checkpoint and first M1 SQL implementation/memory validation; actual provider acceptance remains pending.
 - Next exact action: Implement the bounded 041+ sanction state/audit/appeal/referral interfaces and missing restricted administrator gates; verify memory and actual isolated provider security before UI completion. Preserve the explicit no-bootstrap/no-privileged-target boundary.
-- Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. No actual new feature checks have run.
+- Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. Memory checks only have run; all actual security/race acceptance is pending.
 - Checks still required: All implementation, real provider/HTTP/Edge/races/rollback, quality/audits, precise checkpoint CI, independent Reviewer; PR/merge/deployment separately authorized.
 
 ## Implementation discoveries

@@ -52,3 +52,14 @@ Follow-up: `node scripts/check-harness.mjs --fixtures` under the same safe envir
 - Exact code/final HEAD CI, fresh Reviewer, PR/merge/deploy: NOT_RUN.
 
 Use actual observed commands, exact commit SHAs, exits and limitations for each future record. Preserve historical FAIL evidence. Never present the planning receipt as a feature PASS.
+
+## M1 SQL memory checks (partial implementation)
+
+recorded_at: 2026-10-13T21:05:17+09:00
+subject_commit: ae76c2eb0332cb50d244a072c789c0bf3de62f40 plus 041/042 and tests in the following M1 checkpoint
+check: memory guards, lifecycle/authority, warnings/retraction/restriction/release, appeals, replay/ABA, private DTOs, immutable records and populated migration failure/retry
+command: node --import tsx --test tests/auth/sanctions.test.ts tests/auth/sanction-guards.test.ts tests/auth/migration.test.ts
+result: PASS (memory only; 10 tests, exit 0 after repair)
+acceptance_criteria: [AC-2, AC-3, AC-5, AC-6, AC-7]
+observed: Initial added actor-restriction ABA test FAILED with missing expected rejection. Added actor restriction incarnation precondition and target capability transition versioning; repaired run passed. Exact warning/restriction/release retries, changed payload rejection, per-restriction appeals and immutable/owner-safe history passed. Protected migration hash checks and memory rollback/restore passed. Added action-ID correction detail tests await the checkpoint rerun.
+limitations: PGlite does not establish multi-connection race safety or real provider behavior. UI, HTTP, migration CLI/dump restore, complete regression/quality/audit and CI remain NOT_RUN. Existing legacy states are observed with unknown original actor/time/reason; no production/bootstrap/privileged-target action occurred.
