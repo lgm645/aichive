@@ -1,5 +1,27 @@
 # Issue #25 observed evidence
 
+## PR #26 documentation consistency — 2026-10-13
+
+The human accepted the second independent REVIEW PASS and successful PR CI, then authorized only a pre-merge documentation correction and independent verification of that documentation delta. The prior application/SQL review scope stays anchored at5c202e3353a9cad76353ec50c22f06ea95f0c5d1. No application, SQL, test, dependency or workflow change is authorized.
+
+```yaml
+recorded_at: 2026-10-13T09:51:47+09:00
+subject_commit: 5c202e3353a9cad76353ec50c22f06ea95f0c5d1 plus PROJECT_STATE and matching Task/Evidence documentation-only delta
+environment: Node24.11.1/npm11.6.2; local Git/read-only GitHub metadata; safe memory Harness; no DB/Storage/Production access
+check: merge-ready documentation consistency and immutable implementation scope
+command: git status/diff --check; git fetch/ls-remote; GitHub PR/main/merged-PR/workflow/deployment GET; scoped Git blob/hash/link/ancestry verification; npm run check:harness -- --fixtures
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-8, AC-10]
+observed: Main and all merged-PR ancestry agree at7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c; PR26 remains OPEN/unmerged at the reviewed subject before this documentation commit. PROJECT_STATE distinguishes implemented main through PR24, conditional PR26 additions, unimplemented scope, D14-D16 DEFERRED, Production NOT_VERIFIED and Hosted CDN NOT_RUN. Harness13/52 fixtures and local links pass. The permitted delta contains only PROJECT_STATE/Task/Evidence; all40 migration blobs/hashes, reviewed application/tests/config and prior independent report are unchanged.
+evidence: https://github.com/lgm645/aichive/pull/26
+limitations: New documentation commit/PR CI and independent documentation scope verification are NOT_RUN at write time and must be observed after publication; PR26 will hold their exact-SHA receipt. Prior PR CI38282289042 SUCCESS is not substituted for the new HEAD. No fresh application integration/audit or Production deployment is claimed.
+```
+
+The second independent review at the subject SHA separately established REVIEW PASS, including96 fresh pre035 anon/auth single/bulk URL denials. Its sanitized summary and original code/HEAD CI links are published on PR26; older executor NOT_RUN and first REVIEW FAIL records below retain their original scope. This documentation work does not repeat or enlarge that application review.
+
+Main's exact Harness quality run38065458522 is SUCCESS. Its scheduled collection run38322293556 is FAIL; this is recorded as an existing operational limitation, without diagnosing/rerunning the collector or accessing its target. GitHub returned0 deployment records, which is not proof that no external deployment exists. No deployed SHA or Production DB/Storage/CDN acceptance is established.
+
 ## CURRENT HUMAN APPROVAL — cross-case stale restore repair,040+ (2026-10-12)
 
 The human accepts the independent REVIEW FAIL for reviewed HEAD f56cdb714064b81ebd75318fc13144598f32a562 and authorizes a forward-only040+ repair on the existing branch. F1 High/P1 permits an old case's restore to undo another case's latest hide; the actual PostgreSQL/native HTTP reviewer observation is fresh guest image404 ->200 with original digest. AC-4/AC-5 fail; the review also marks related AC-7/AC-8/AC-9 FAIL. The prior ready-for-review receipt and quality CI do not establish safety after this finding. Original review/probes/logs remain untouched in ignored .recon/issue25-independent-20261012; only redacted concise observations are committed.

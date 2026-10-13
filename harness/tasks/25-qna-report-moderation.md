@@ -1,5 +1,9 @@
 # Task #25: Q&A reporting and auditable moderation
 
+## CURRENT HUMAN APPROVAL — PR #26 documentation consistency (2026-10-13)
+
+The human accepts the second independent REVIEW PASS and successful PR #26 CI, and authorizes a documentation-only consistency update before merge. Reconcile PROJECT_STATE with inspected main and conditionally describe the behavior PR #26 will add; separate unimplemented scope, D-14–D-16 DEFERRED, Production deployment and Hosted CDN verification. Follow WORKFLOW's merge-ready documentation rule. Keep application code, SQL, tests, dependency manifests and workflows identical to independently reviewed HEAD5c202e3353a9cad76353ec50c22f06ea95f0c5d1. Update the Task/Evidence records without rewriting earlier approvals or failures. Publish a documentation-only commit on the existing branch, confirm its new PR head and actual PR CI SUCCESS, obtain independent verification of the documentation delta/scope, record the result on PR #26 and STOP. No squash merge, Issue closure, branch deletion, Production deployment, DB migration or Storage change is authorized.
+
 ## CURRENT HUMAN APPROVAL — cross-case stale restore repair,040+ (2026-10-12)
 
 The human accepts the independent REVIEW FAIL for reviewed HEAD f56cdb714064b81ebd75318fc13144598f32a562 and authorizes a forward-only040+ repair on the existing branch. F1 High/P1 permits an old case's restore to undo another case's latest hide; the actual PostgreSQL/native HTTP reviewer observation is fresh guest image404 ->200 with original digest. AC-4/AC-5 fail; the review also marks related AC-7/AC-8/AC-9 FAIL. The prior ready-for-review receipt and quality CI do not establish safety after this finding. Original review/probes/logs remain untouched in ignored .recon/issue25-independent-20261012; only redacted concise observations are committed.
@@ -59,6 +63,17 @@ Current migration protection supersedes the older baseline ranges below:001–03
 - Evidence: ../evidence/25-qna-report-moderation.md
 
 ## Checkpoint
+
+- State: ready-for-review
+- Branch: feat/25-qna-report-moderation
+- Last remote checkpoint SHA: 5c202e3353a9cad76353ec50c22f06ea95f0c5d1; local, GitHub PR #26 and actual remote confirmed; main remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. The next checkpoint is documentation-only.
+- Last verified commit SHA: 5c202e3353a9cad76353ec50c22f06ea95f0c5d1; second independent REVIEW PASS, exact HEAD CI38239008127 and PR CI38282289042 SUCCESS. The reviewed application/code checkpoint remains47b6dce93e594fe8d3fbf93a8ada497f7d218427. Sanitized independent review and PR receipts are on PR #26.
+- Last completed milestone: PR #26 created and verified with no merge conflict. Second review resolved the earlier pre035 anon/auth single/bulk coverage limitation with96 fresh denials; older NOT_RUN and FAIL records remain historical. Inspected merged PRs #8–#24/current main source and corrected PROJECT_STATE's obsolete implementation claims, separating the pending PR #26 additions, remaining scope, intentional deferrals and unverified deployment/CDN state.
+- Next exact action: Verify this three-document delta, commit/push, confirm exact new PR head CI and independent documentation/scope verification, append the observed receipt to PR #26 and STOP. This prepared handoff is not a preclaim of the new metadata SHA's CI or review.
+- Blockers: No known application finding remains from the second independent review. Hosted CDN and Production acceptance remain unverified deployment gates. The existing scheduled collector failure is recorded as an operational limitation, not investigated or changed in this documentation task.
+- Checks still required: New documentation commit publication, exact PR CI, independent documentation/scope verification and final clean/remote confirmation. Those results cannot be recorded before observation; PR #26 owns the resulting exact-SHA receipt. No further application/SQL implementation, merge, Issue closure or release is authorized.
+
+## Historical 040 executor checkpoint — before second review and PR creation
 
 - State: ready-for-review
 - Branch: feat/25-qna-report-moderation
