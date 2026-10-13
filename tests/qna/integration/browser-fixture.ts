@@ -23,7 +23,7 @@ async function protocol(url: string) {
 
 // Installed Edge, a generated profile and isolated contexts. No personal tabs,
 // cookies or credentials; only bounded public screenshots enter ignored .recon.
-export async function disposableEdge(issue: 21 | 23 | 25 = 21) {
+export async function disposableEdge(issue: 21 | 23 | 25 | 28 = 21) {
   const executable = ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find(existsSync);
   if (!executable) throw new Error("Installed Edge required");
   const profile = await mkdtemp(path.join(tmpdir(), "aichive-issue21-browser-"));

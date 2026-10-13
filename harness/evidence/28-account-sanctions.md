@@ -63,3 +63,19 @@ result: PASS (memory only; 10 tests, exit 0 after repair)
 acceptance_criteria: [AC-2, AC-3, AC-5, AC-6, AC-7]
 observed: Initial added actor-restriction ABA test FAILED with missing expected rejection. Added actor restriction incarnation precondition and target capability transition versioning; repaired run passed. Exact warning/restriction/release retries, changed payload rejection, per-restriction appeals and immutable/owner-safe history passed. Protected migration hash checks and memory rollback/restore passed. Added action-ID correction detail tests await the checkpoint rerun.
 limitations: PGlite does not establish multi-connection race safety or real provider behavior. UI, HTTP, migration CLI/dump restore, complete regression/quality/audit and CI remain NOT_RUN. Existing legacy states are observed with unknown original actor/time/reason; no production/bootstrap/privileged-target action occurred.
+
+## M2/M3 observed checks — partial, not ready for review
+
+recorded_at: 2026-10-14T01:43:24+09:00
+subject_commit: f85ddc065a8752cd182e5beff3081640d55432aa plus native UI/tests and 043 in the following checkpoint
+check: focused tests/typecheck/build and actual generated isolated Supabase 17.11/PostgREST security
+result: PASS for the explicitly listed repaired checks only; historical failures below retained
+acceptance_criteria: [AC-2, AC-3, AC-4, AC-5, AC-6, AC-8]
+observed:
+- f85ddc0 focused sanctions/guards: 7 tests PASS exit 0. New request/DTO and adjusted verification-review tests: 4 tests PASS exit 0. Typecheck initially failed on an untyped test row; typed row fix passed.
+- First full npm test: FAIL exit 1, 186/187 pass; old verification fixture restricted its reviewer then expected a decision. Added explicit denial followed by reviewer-only synthetic lift; focused regression passes, full rerun pending.
+- Production build first FAIL: sandbox denied Turbopack junction creation (OS error 5). Same npm run build in safe memory environment with filesystem elevation PASS exit 0, all new dynamic routes listed.
+- Generated fresh isolated stack starts successfully; no existing development volumes reused/reset. Actual confirmed synthetic provider fixture, 43 tracked migrations at that point including test-only notice baseline, PostgreSQL 17.11, clean fixture cleanup PASS.
+- node --import tsx tests/auth/integration/sanctions.ts: first FAIL from missing required existing moderate_qna_report arguments in the test fixture; corrected arguments then PASS exit 0, six actual provider groups (including real PostgreSQL lock wait observation, competing managers and appeal uniqueness), owned fixture cleanup PASS.
+- First sanctions HTTP run: first group PASS, second group FAIL on has_verification_reviewer RPC. Reproduced actual error 25006 (FOR SHARE in read-only transaction); forward-only 043 applies PASS via pinned CLI. HTTP rerun now passes both HTTP groups; Edge still in progress at this receipt.
+limitations: Production browser mobile results, full rerun, all existing regressions, populated migration/recovery, audits, exact code/final-head CI and independent security review remain outstanding. No production/capability bootstrap/privileged-subject sanction occurred.

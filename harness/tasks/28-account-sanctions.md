@@ -33,11 +33,11 @@
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: ae76c2eb0332cb50d244a072c789c0bf3de62f40 (M0 committed, pushed and actual remote SHA confirmed).
-- Last verified commit SHA: none for new #28 feature code.
-- Last completed milestone: M0 inventory checkpoint and first M1 SQL implementation/memory validation; actual provider acceptance remains pending.
-- Next exact action: Implement the bounded 041+ sanction state/audit/appeal/referral interfaces and missing restricted administrator gates; verify memory and actual isolated provider security before UI completion. Preserve the explicit no-bootstrap/no-privileged-target boundary.
-- Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. Memory checks only have run; all actual security/race acceptance is pending.
+- Last remote checkpoint SHA: f85ddc065a8752cd182e5beff3081640d55432aa (M1 SQL checkpoint pushed; remote SHA confirmed).
+- Last verified commit SHA: f85ddc065a8752cd182e5beff3081640d55432aa (7 focused memory tests; subsequent provider/UI work is separately recorded, not full acceptance).
+- Last completed milestone: M1 SQL memory/actual six-group provider verification; M2 native UI/server implementation, typecheck and Production build. First real HTTP exposed read-only reviewer RPC; forward-only 043 repairs it.
+- Next exact action: Finish HTTP/Edge 390/320; populated 040-to-043 rollback/repeat/dump-restore; complete actual regression and final quality/audits/CI. Preserve the no-bootstrap/no-privileged-target boundary.
+- Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. No production work is needed. Remaining checks below are incomplete.
 - Checks still required: All implementation, real provider/HTTP/Edge/races/rollback, quality/audits, precise checkpoint CI, independent Reviewer; PR/merge/deployment separately authorized.
 
 ## Implementation discoveries

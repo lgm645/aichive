@@ -37,7 +37,7 @@ async function fixture() {
 test("Warnings, compensated retraction, manual restriction/release and per-action appeals preserve independent axes", async () => {
   const f = await fixture();
   try {
-    const originalVerification = (await f.db.query("select * from auth_private.member_verifications where account_id=$1", [f.owner])).rows;
+    const originalVerification = (await f.db.query<{ state: string }>("select * from auth_private.member_verifications where account_id=$1", [f.owner])).rows;
     const originalQna = (await f.db.query("select * from qna_private.questions where question_id=$1", [f.qid])).rows;
     const initial = await f.args("warn"), warning = await f.invoke(initial);
     assert.deepEqual(await f.invoke(initial), warning);
@@ -160,8 +160,8 @@ test("Saved sanction forms fail after actor restriction ABA and target capabilit
 test("Populated legacy restriction gets a truthful observation and first appeal; failed forward and repeat preserve baseline", async () => {
   const f = await databaseFixture({ applyMigrations: false });
   try {
-    const last = f.migrations.at(-1)!; assert.match(last.name, /042/);
-    for (const m of f.migrations.slice(0, -1)) await f.db.exec(m.sql);
+    const position = f.migrations.findIndex(m => m.name.includes("0042_")), last = f.migrations[position]; assert.ok(position > 0);
+    for (const m of f.migrations.slice(0, position)) await f.db.exec(m.sql);
     await f.asUser(userA, tx => tx.query("select public.ensure_my_account()"));
     await f.db.exec("update auth_private.operational_restrictions set restricted=true");
     const before = (await f.db.query("select * from auth_private.operational_restrictions")).rows;
