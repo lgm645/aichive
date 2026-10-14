@@ -41,6 +41,8 @@ M5 — pinned npm ci, Harness52 fixtures, typecheck, all tests, production build
 
 ## Plan updates
 
+2026-10-14 M3/M4: Actual provider concurrency, sanctions HTTP/native Edge and 390/320 verification passed after repairing a screenshot-discovered contrast defect. Full 189 automatic tests and existing provider/HTTP/Edge regressions passed. New populated 041/042/043 failure/retry/repeat plus pre/post backup restoration passed. Historical recovery fixtures must compare their original fields while the new recovery test checks complete incarnation/audit rows; unconverted pre-Vault official evidence remains explicitly denied. Remaining #25 transport tests use their existing guarded 33100/33101 origins. Evidence preserves failures and distinguishes completed checks from pending reruns. No existing migration, dependency or production boundary changes are needed.
+
 2026-10-13: Initial planning document prepared. No application changes or new tests yet.
 
 ## M0 inventory and concrete design — 2026-10-13

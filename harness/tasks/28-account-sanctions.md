@@ -33,12 +33,12 @@
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: f85ddc065a8752cd182e5beff3081640d55432aa (M1 SQL checkpoint pushed; remote SHA confirmed).
-- Last verified commit SHA: f85ddc065a8752cd182e5beff3081640d55432aa (7 focused memory tests; subsequent provider/UI work is separately recorded, not full acceptance).
-- Last completed milestone: M1 SQL memory/actual six-group provider verification; M2 native UI/server implementation, typecheck and Production build. First real HTTP exposed read-only reviewer RPC; forward-only 043 repairs it.
-- Next exact action: Finish HTTP/Edge 390/320; populated 040-to-043 rollback/repeat/dump-restore; complete actual regression and final quality/audits/CI. Preserve the no-bootstrap/no-privileged-target boundary.
-- Blockers: Production bootstrap/grant, sanctions against privileged subjects, and Stage B root are not authorized. No production work is needed. Remaining checks below are incomplete.
-- Checks still required: All implementation, real provider/HTTP/Edge/races/rollback, quality/audits, precise checkpoint CI, independent Reviewer; PR/merge/deployment separately authorized.
+- Last remote checkpoint SHA: fe111cf055e322c12cbb7f9ce7e63a0d63525668 (M2 checkpoint pushed; remote SHA confirmed).
+- Last verified commit SHA: fe111cf055e322c12cbb7f9ce7e63a0d63525668 plus the following M3/M4 test/CSS diff (explicit partial verification, not full acceptance; see Evidence).
+- Last completed milestone: Full 189 tests, Harness52, typecheck, Production build and both audits pass. Actual sanctions provider/HTTP/Edge including 390/320 pass; existing provider, HTTP9 and browser9 regressions pass. Populated 041/042/043 failure/retry/repeat and pre/post dump restoration pass.
+- Next exact action: Re-run repaired historical Auth/Notices/D09/D11 recovery fixtures and #25 security suites; then freeze code, run exact code CI, update handoff documents and verify final HEAD CI.
+- Blockers: Docker was stopped on session resume; restart only the generated isolated stack. No production work is needed or authorized. Remaining checks below are incomplete.
+- Checks still required: Four historical migration suite reruns; #25 Vault/closure/restore ledger fixture reruns and policy-B transport test on its guarded 33100 origin; final integrity/typecheck/Harness, exact code/final-head CI, independent fresh Reviewer. PR/merge/deployment separately authorized.
 
 ## Implementation discoveries
 

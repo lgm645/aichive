@@ -56,16 +56,17 @@ async function run() {
     console.log("PASS production sanctions HTTP: restricted member login/read/profile/verification/subscriptions/content recourse retained, source request denied and own appeal idempotent");
 
     stage = "Edge native forms and 390/320";
+    const contrast = `(() => {const rgb=s=>s.match(/[0-9.]+/g).slice(0,3).map(Number).map(n=>n/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);const lum=s=>rgb(s).reduce((a,n,i)=>a+n*[.2126,.7152,.0722][i],0);const x=lum(getComputedStyle(document.querySelector('main')).color),y=lum(getComputedStyle(document.body).backgroundColor);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5;})()`;
     edge = await disposableEdge(28); const a = await edge.context(), m = await edge.context(), stale = await edge.context();
     for (const [ctx, user] of [[a, owner], [m, manager], [stale, manager]] as const) { await ctx.navigate(target.origin + "/login"); await ctx.submit("login", { email: user.email, password: f.password, next: "/account/profile" }); await ctx.wait("location.pathname==='/account/profile'"); }
-    for (const width of [390, 320]) { await m.viewport(width); await m.navigate(target.origin + detailPath); assert.equal(await m.evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('form button')].every(b=>b.getBoundingClientRect().height>=44)"), true); await m.screenshot("moderation", width); }
+    for (const width of [390, 320]) { await m.viewport(width); await m.navigate(target.origin + detailPath); assert.equal(await m.evaluate("document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll('form button')].every(b=>b.getBoundingClientRect().height>=44)"), true); assert.equal(await m.evaluate(contrast), true, "Readable main text contrast"); await m.screenshot("moderation", width); }
     await stale.navigate(target.origin + detailPath);
     await m.submit("warn", { safe_reason: "화면 경고 <script>window.sanctionXss=1</script>", internal_reason: "화면 내부 비밀" });
     await m.wait("location.search.includes('updated')");
     await stale.submit("warn", { safe_reason: "오래된 경고", internal_reason: "오래된 근거" }); await stale.wait("location.search.includes('conflict')");
     await m.navigate(target.origin + detailPath); await m.submit("restrict", { safe_reason: "화면 활동 제한", internal_reason: "화면 내부 비밀" }); await m.wait("location.search.includes('updated')");
     await sql`update auth_private.member_verifications set state='revoked',verified_cohort=null where account_id=${owner.account_id}`;
-    for (const width of [390, 320]) { await a.viewport(width); await a.navigate(target.origin + "/account/sanctions"); assert.equal(await a.evaluate("document.documentElement.scrollWidth<=innerWidth && document.body.innerText.includes('화면 활동 제한') && !!document.querySelector('[value=appeal]') && !document.body.innerText.includes('화면 내부 비밀') && window.sanctionXss===undefined && [...document.querySelectorAll('form button')].every(b=>b.getBoundingClientRect().height>=44)"), true); await a.screenshot("owner", width); }
+    for (const width of [390, 320]) { await a.viewport(width); await a.navigate(target.origin + "/account/sanctions"); assert.equal(await a.evaluate("document.documentElement.scrollWidth<=innerWidth && document.body.innerText.includes('화면 활동 제한') && !!document.querySelector('[value=appeal]') && !document.body.innerText.includes('화면 내부 비밀') && window.sanctionXss===undefined && [...document.querySelectorAll('form button')].every(b=>b.getBoundingClientRect().height>=44)"), true); assert.equal(await a.evaluate(contrast), true, "Readable owner text contrast"); await a.screenshot("owner", width); }
     await a.submit("appeal", { explanation: "화면에서 재검토 요청" }); await a.wait("location.search.includes('appealed') && !document.querySelector('[value=appeal]')");
     await m.navigate(target.origin + "/admin/account-sanctions");
     // Two independent appeals are present. Process the browser-created one.

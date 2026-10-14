@@ -1,10 +1,16 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { localIntegrationTarget } from "./target";
 
 export const projectRoot = process.cwd();
 export const cliEntry = path.resolve(projectRoot, "node_modules/supabase/dist/supabase.js");
+export function canonicalLocalMigrationVersions() {
+  const versions = readdirSync(path.join(projectRoot, "supabase/migrations")).filter(n => n.endsWith(".sql")).sort().map(n => n.split("_")[0]);
+  // Only the separately generated stack records the existing notice bootstrap.
+  if (process.env.AUTH_TEST_STACK) { stackLocation(); versions.unshift("202610060000"); }
+  return versions;
+}
 // Optional, freshly generated Issue 28 stack; never select an arbitrary project
 // or reuse the developer's existing database volumes.
 export function stackLocation() {

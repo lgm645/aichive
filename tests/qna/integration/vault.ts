@@ -5,7 +5,7 @@ import { readFile, readdir } from "node:fs/promises";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { qnaFixtures, png, jpeg } from "./fixture";
 import { proxyEvidence } from "./evidence-fixture";
-import { pinnedCli } from "../../auth/integration/local-stack";
+import { pinnedCli, canonicalLocalMigrationVersions } from "../../auth/integration/local-stack";
 import { createAnswer, createQuestion } from "../../../src/qna/write";
 import { editAnswer } from "../../../src/qna/revisions";
 import { answerDetail } from "../../../src/qna/read";
@@ -53,7 +53,7 @@ async function run() {
     assert.equal(historical.at(-1), "202610100034_qna_currentness_reads.sql");
     for (const name of historical) assert.equal(digest(new TextEncoder().encode((await readFile(`supabase/migrations/${name}`, "utf8")).replace(/\r\n/g, "\n"))), hashes[name]);
     const ledger = (await sql`select version from supabase_migrations.schema_migrations order by version`).map(r => r.version);
-    assert.deepEqual(ledger, (upgrade ? historical : files).map(n => n.split("_")[0]));
+    assert.deepEqual(ledger, upgrade ? historical.map(n => n.split("_")[0]) : canonicalLocalMigrationVersions());
     if (!upgrade) assert.equal((await sql`select count(*)::int n from qna_private.evidence_conversion_journal where state<>'closed'`)[0].n, 0,
       "Never operate on an unrelated incomplete conversion during a fixture run");
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[author.account_id, voter.account_id]}::uuid[])`;
@@ -135,7 +135,7 @@ async function run() {
       stage = "local migration cutover";
       const pushed = pinnedCli(["db", "push", "--local"]);
       assert.equal(pushed.status, 0, "Isolated local migration push must succeed; raw logs suppressed");
-      assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(r => r.version), files.map(n => n.split("_")[0]));
+      assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(r => r.version), canonicalLocalMigrationVersions());
     } else {
       await sql.begin(async tx => {
         await tx`insert into qna_private.evidence_object_map(evidence_id,state) select upload_id,'legacy' from qna_private.evidence_uploads where upload_id=any(${uploads.map(e => e.upload_id)}::uuid[])`;

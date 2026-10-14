@@ -1,3 +1,4 @@
+import { canonicalLocalMigrationVersions } from "../../auth/integration/local-stack";
 import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -16,7 +17,7 @@ async function run() {
     const r = await moderationRPC(client, name,args); assert.equal(r.error?.code ?? null,null,name); return r.data;
   };
   try {
-    assert.equal((await sql`select count(*)::int n from supabase_migrations.schema_migrations`)[0].n,40);
+    assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(r=>r.version),canonicalLocalMigrationVersions());
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
     const qid=await createQuestion(a.client,{title:`중단 변환 보안 검증 ${f.tag}`,body:"생성한 합성 질문",category:"academic"});

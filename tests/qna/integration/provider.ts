@@ -14,7 +14,9 @@ async function run() {
   const questionArgs = { p_title: "질문", p_body: "본문", p_category: "academic" };
   try {
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
-    assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(v => v.version), files.map(n => n.split("_")[0]));
+    // Fresh Issue 28 stack records the existing notice schema as a test-only bootstrap.
+    const expected = files.map(n => n.split("_")[0]); if (process.env.AUTH_TEST_STACK) expected.unshift("202610060000");
+    assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(v => v.version), expected);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id, b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${ordinary.account_id},'admin'),(${u.account_id},'verification_reviewer')`;
     const qid = await createQuestion(a.client, { title: `수강신청 일정 ${tag}`, body: `장학금 신청 한글 본문 ${tag}`, category: "courses" });

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import type postgres from "postgres";
 import { sanctionFixture } from "./sanction-fixture";
 
@@ -85,6 +86,28 @@ async function run() {
     const pending = apply(revokeArgs); try { await blocked("manage_account_sanction"); } finally { finish.release(); } await revoker; assert.equal((await pending).error?.code, "42501");
     await sql`insert into auth_private.account_capabilities(account_id,capability) values(${manager.account_id},'account_sanction_manager')`;
     console.log("PASS actual sanctions: existing session revoke/regrant, actor restriction ABA, privileged target ABA, revoke-first real lock wait denies");
+
+    stage = "authorized action before revoke and restricted administrator gates";
+    const win = await input("warn"), actionHeld = latch(), finishAction = latch();
+    const winning = asUser(manager.id, async tx => {
+      const value = await tx`select public.manage_account_sanction(${win.p_reference_id},${win.p_expected_version},${win.p_expected_grant_version},${win.p_expected_actor_version},${win.p_operation},${win.p_safe_reason},${win.p_internal_reason},${win.p_expected_referral_version})`;
+      actionHeld.release(); await finishAction.promise; return value;
+    }); await actionHeld.promise;
+    const losingRevoke = sql`delete from auth_private.account_capabilities where account_id=${manager.account_id} and capability='account_sanction_manager'`.execute();
+    try { await blocked("delete from auth_private.account_capabilities"); } finally { finishAction.release(); } await winning; await losingRevoke;
+    assert.equal((await apply(win)).error?.code, "42501", "Committed action may finish first, but no replay after revoke");
+    for (const cap of ["account_sanction_manager", "verification_reviewer", "notice_source_manager", "qna_moderator"]) await sql`insert into auth_private.account_capabilities(account_id,capability) values(${manager.account_id},${cap})`;
+    assert.equal(await rpc(manager.client, "has_verification_reviewer"), true);
+    await sql`update auth_private.operational_restrictions set restricted=true where account_id=${manager.account_id}`;
+    assert.equal(await rpc(manager.client, "has_verification_reviewer"), false);
+    assert.equal((await rpc(manager.client, "my_notice_access")).can_manage, false);
+    assert.equal((await rpc(manager.client, "get_my_qna_reporting_access")).is_moderator, false);
+    assert.equal((await rpc(manager.client, "my_account_sanction_access")).can_manage, false);
+    for (const name of ["reviewer_verifications", "get_notice_default_sources", "get_qna_moderation_queue", "get_account_sanction_queue"]) assert.equal((await manager.client.rpc(name)).error?.code, "42501", name);
+    assert.equal((await f.admin.rpc("begin_qna_evidence_delivery", { p_answer_id: f.answer, p_revision_id: null, p_auth_user_id: manager.id, p_mode: "moderator", p_worker_id: randomUUID() })).error?.code, "42501");
+    assert.equal((await sql`select count(*)::int n from auth_private.account_capabilities where account_id=${manager.account_id}`)[0].n, 4);
+    await sql`update auth_private.operational_restrictions set restricted=false where account_id=${manager.account_id}`;
+    console.log("PASS actual sanctions: action-first capability lock holds revoke until commit, replay then denied; all four restricted admin roles and service moderator delivery denied without removing grants");
 
     stage = "withdrawal race and immutable history";
     const withdrawalArgs = await input("warn"), heldWithdrawal = latch(), finishWithdrawal = latch();

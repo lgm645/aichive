@@ -1,3 +1,4 @@
+import { canonicalLocalMigrationVersions } from "../../auth/integration/local-stack";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { load } from "cheerio";
@@ -46,7 +47,7 @@ async function run() {
   };
   try {
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
-    assert.equal(ledger.length, baseline ? 39 : 40);
+    if (baseline) assert.equal(ledger.length, 39); else assert.deepEqual(ledger.map(r=>r.version), canonicalLocalMigrationVersions());
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m1.account_id},'qna_moderator'),(${m2.account_id},'qna_moderator')`;
     const qid = await rpc(a.client, "create_qna_question", { p_title: "다중 사건 원본", p_body: "새 숨김 이후 공개 금지", p_category: "academic" });

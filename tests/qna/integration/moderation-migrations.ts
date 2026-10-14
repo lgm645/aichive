@@ -33,7 +33,8 @@ async function run() {
   const newTables = ["qna_private.content_visibility", "qna_private.evidence_object_map", "qna_private.evidence_conversion_journal", "qna_private.retired_evidence_paths", "qna_private.evidence_serving_permits",
     "qna_private.report_cases", "qna_private.report_submissions", "qna_private.moderation_events", "qna_private.moderation_hide_requests", "qna_private.moderation_actions",
     "qna_private.reconsideration_requests", "qna_private.reconsideration_state", "qna_private.reconsideration_events"];
-  const snapshot = (db: ReturnType<typeof postgres>, tables = priorTables) => Promise.all(tables.map(table => db.unsafe(`select to_jsonb(t) value from ${table} t order by to_jsonb(t)::text`)));
+  // Preserve every pre-041 field; Issue 28 recovery separately compares full new incarnation rows.
+  const snapshot = (db: ReturnType<typeof postgres>, tables = priorTables) => Promise.all(tables.map(table => db.unsafe(`select ${table === "auth_private.operational_restrictions" ? "to_jsonb(t)-'sanction_version'" : "to_jsonb(t)"} value from ${table} t order by to_jsonb(t)::text`)));
   try {
     await mkdir(path.join(scratch, "supabase", "migrations"), { recursive: true });
     await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));

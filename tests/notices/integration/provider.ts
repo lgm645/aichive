@@ -153,6 +153,8 @@ async function run() {
     for (const helper of helpers) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_function_privilege(${role},${helper.oid}::oid,'EXECUTE') allowed`)[0].allowed, false);
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
     const versions = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort().map(n => n.split("_")[0]);
+    // The separately generated Issue 28 stack has one known test-only notice bootstrap.
+    if (process.env.AUTH_TEST_STACK) versions.unshift("202610060000");
     assert.deepEqual(ledger.map(r => r.version), versions);
     pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and canonical forward-migration ledger");
 
