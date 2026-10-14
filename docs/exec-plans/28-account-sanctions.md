@@ -8,7 +8,7 @@ Implement Stage A only, linked to ../Task through ../../harness/tasks/28-account
 
 main 78bf0c589be065482b1e260c872d132a96a3b2f9, feature branch feat/28-account-sanctions. Migrations 001–040 exist and cannot be modified. auth_private.accounts, operational_restrictions(restricted Boolean) and account_capabilities exist. Q&A writer and report gates read restriction. Issue #25 provides user-report context without account-sanction power; its content-only recourse must survive restriction.
 
-## Technical approach — hypotheses pending initial inventory
+## Technical approach — implemented and verified below
 
 - Use a dedicated account_sanction_manager capability, never generic admin or existing qna_moderator; deny privileged operation if account is withdrawn/restricted or the specific capability is revoked. Do not create or grant real privileged accounts in a running environment.
 - Derive ordinary target from a trusted report-context/referral mapping; do not expose a general member/email/proof search or allow client-supplied subject truth. If the appropriate narrow referral boundary cannot be built without leaking moderator private details, STOP for approval of the minimal contract.
@@ -129,3 +129,30 @@ Native owner and manager pages now use allowlisted DTOs and bounded same-origin 
 Actual PostgREST found a 25006 regression absent in memory: the old STABLE `has_verification_reviewer` RPC is executed read-only by PostgREST but 041 now takes authorization locks. Forward-only 043 marks only that existing Boolean RPC VOLATILE, preserving signature/grants. The first full automated suite also exposed an old fixture restricting both applicant and reviewer before allowing a decision; the test now explicitly verifies reviewer denial, lifts only the synthetic reviewer restriction, and retains the original restricted-applicant/reapplication assertions. No approved behavior is weakened.
 
 Six actual provider groups pass: raw permissions/forged authority/DTO, warning and competing restriction, restricted community actions/owner remedies, concurrent appeal review and release/restriction ABA, current-session revoke/regrant and actual waiting lock, and withdrawal-first waiting lock/immutable history. Actual HTTP/member/admin Edge and broader regressions remain in progress. Production build initially hit Windows sandbox junction denial; identical safe build outside that filesystem restriction passed. No dependency/runtime/workflow changes are needed.
+
+## M4/M5 completion and independent review entry — 2026-10-14 KST
+
+Code checkpoint `912f97fb75b914df867f7afdd5208aa967d5daf1` completes implementation and self-verification. A seventh actual provider group verifies action-before-revoke ordering and every restricted administrator gate. New sanctions HTTP/native Edge (390/320 and contrast), existing provider8/HTTP9/browser9/migrations8/security8, full automatic189, Harness52, typecheck, build, full/production audit, protected40 and exact code CI all pass. See Evidence for repaired failures, exact scope, receipts and CI. Final document-only checkpoint must also pass CI; its SHA/result is reported after commit without a self-referential record.
+
+Review the full diff from `78bf0c589be065482b1e260c872d132a96a3b2f9`, including the pre-implementation contract setup at30981e2. Main/released state is unchanged. Inspect041 gate replacements and043 PostgREST volatility;042 target adapters, account/capability/restriction locks, incarnation transitions, immutable action/appeal events and least privileges; then the native routes and strict request/DTO boundaries. Audit old-form correction after hidden context, subject privilege/withdrawal, revoke ordering, ABA and self-remedy exceptions. `src/proxy.ts` changes only the new private-route matcher. No unrelated dependencies, collection logic or workflows changed.
+
+### Reproducing actual checks safely
+
+Use pinned Node/npm and the workflow memory environment for `npm ci`, `npm run check:harness -- --fixtures`, `npm run typecheck`, `npm test`, `npm run build`, `npm audit` and `npm audit --omit=dev`. Stop any server sharing `.next` before building. Actual tests additionally need local Linux Docker, the repository-pinned Supabase CLI and disposable Edge; local ports54321/54322/54324 must be available. Never substitute hosted credentials or reset an existing development project.
+
+For a fresh isolated stack, generate a new 12-hex tag `issue28-<hex>` and an unused `.recon/<tag>/supabase/migrations` directory. Copy the repository's `supabase/config.toml` with only `project_id` replaced by `aichive-<tag>`. Copy `db/schema.sql` to that new directory as `202610060000_notice_baseline.sql`, then copy all canonical043 migration files unchanged. This test-only existing notice schema bootstrap explains the extra local migration ledger row; it is not a production migration. Set `AUTH_TEST_STACK=<tag>`; `stackLocation()` rejects other tag/path/project combinations. Keep generated credentials in the helper's process environment, never in reports. The current session's isolated tag is `issue28-226a3e3771e5`, stopped with data retained; existing development volumes were never reused.
+
+Invoke exported `pinnedCli()` from `tests/auth/integration/local-stack.ts` with `['start','--exclude','studio,realtime,imgproxy,edge-runtime,logflare,vector,supavisor']`; check its status without printing credential-bearing output. Run `node --import tsx tests/auth/integration/sanctions.ts` for actual SQL/PostgREST races. Set `AUTH_TEST_APP_ORIGIN=http://localhost:33100` and start `node --import tsx tests/qna/integration/serve.ts` for the Production HTTP/native UI suites;33100 also satisfies the existing policy-B transport receiver and33101 worker guard. With the same environment run:
+
+```text
+node --import tsx tests/auth/integration/sanctions-http-browser.ts
+node --import tsx tests/auth/integration/sanctions-regression.ts provider
+node --import tsx tests/auth/integration/sanctions-regression.ts http
+node --import tsx tests/auth/integration/sanctions-regression.ts browser
+node --import tsx tests/auth/integration/sanctions-regression.ts migrations
+node --import tsx tests/auth/integration/sanctions-regression.ts security
+```
+
+Run groups sequentially: security tests temporarily change a local transport grant and restore it. The runner optionally accepts one listed suite for focused reruns, preserves nonzero exits and stores concise redacted receipts. Migration suites use newly generated scratch DBs; the new sanctions suite retains unique pre/post dump files and compares complete new history/version rows. Keep those archives and existing .recon records. Fixture cleanup is guarded by exact synthetic ownership, with immutable triggers re-enabled transactionally; it is test machinery, not an application deletion route. Finish by checking no owned fixtures/permits remain, stopping owned servers and calling `pinnedCli(['stop'])` for only the selected generated project, retaining all volumes.
+
+Ready-for-review is the stopping point. A new independent reviewer session is mandatory before any PR. Hosted CDN and all production/bootstrap/capability-governance actions remain excluded; no independent review, PR, merge, Issue closure, branch deletion or release occurred here.

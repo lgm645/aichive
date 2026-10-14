@@ -82,7 +82,7 @@ limitations: Production browser mobile results, full rerun, all existing regress
 
 ## M3/M4 actual verification and regression repairs
 
-recorded_at: 2026-10-14T02:22:00+09:00
+recorded_at: 2026-10-14T11:34:44+09:00
 subject_commit: fe111cf055e322c12cbb7f9ce7e63a0d63525668 plus test/recovery fixtures and sanctions contrast repair in the following checkpoint
 environment: Windows, Node 24.11.1/npm 11.6.2; ordinary checks in memory; dedicated generated loopback Supabase/PostgreSQL 17.11 and Production Next/Edge for actual checks
 check: full quality, new security/UI/recovery and existing behavior regressions
@@ -101,3 +101,35 @@ observed:
 - #25 cross-case races, response fencing races and evidence-visibility HTTP PASS. Vault/partial-conversion/closure/cross-case restoration require rerun after fixing hardcoded old migration ledger expectations. Policy-B receiver initially failed its loopback origin guard (default 3100 versus required 33100); rerun on its approved local test port pending, not a transport-security PASS.
 - All 40 protected canonical Git blobs, normalized worktree migrations and baseline hash entries matched; protected diff empty. Scoped secret scan found no changes containing secrets. Dependencies, lockfile, runtime and workflows unchanged.
 limitations: Remaining historical migration/security reruns, exact code/final-head CI and independent fresh security review are NOT_RUN at this checkpoint. Session resume found Docker stopped; first rerun attempt BLOCKED before DB connections (healthy Linux Docker guard). Restarting the same generated isolated stack preserves all prior volumes. Hosted CDN, Production/notice_all, bootstrap, privileged-subject sanctions, PR/merge remain untested and unauthorized.
+
+## Final code verification and review handoff
+
+recorded_at: 2026-10-14T11:40:06+09:00
+subject_commit: 912f97fb75b914df867f7afdd5208aa967d5daf1
+environment: Windows / Node24.11.1 / npm11.6.2; dedicated generated loopback Supabase/PostgreSQL17.11, Production Next and disposable Edge; separate ubuntu-latest CI with pinned runtime and memory DB
+check: repaired actual regressions, code CI, integrity, cleanup and final acceptance mapping
+command: AUTH_TEST_STACK=issue28-226a3e3771e5 node --import tsx tests/auth/integration/sanctions-regression.ts migrations <auth/migrations|notices/migrations|qna/helpfulness-migrations|qna/currentness-migrations>; AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --import tsx tests/auth/integration/sanctions-regression.ts security <qna/vault|qna/partial-conversion-guard|qna/closure-matrix|qna/cross-case-restore|qna/evidence-concurrency-policy-b>; npm run typecheck; npm run check:harness -- --fixtures; exact-ref ci.yml workflow_dispatch; canonical hash/scoped diff checks; isolated fixture-count/trigger/grant queries; pinned CLI stop (data retained)
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10]
+observed:
+- All four repaired historical migration suites pass at this SHA, including pre-feature restore-forward/repeat, post-feature history restore and strict original-field preservation. Together with the prior Revision, D10, Moderation and new Sanctions suites, all eight migration/recovery suites pass. No SQL001–040 was changed to make a fixture pass.
+- All five remaining #25 security suites pass at this SHA. Policy B proves no body after denied post-fetch revalidation, already admitted transfer behavior, abort/fetch fencing, persistent failed-finish denial, verified worker exit and scoped orphan recovery. Combined with the prior cross-case/response-fence/visibility runs, all eight current security suites pass. This does not claim hosted CDN invalidation or client download revocation.
+- Final code includes exactly the runtime sources tested in the previous successful sanctions provider/HTTP/Edge, full automatic, build and audit runs; intervening changes repaired historical test assumptions and documented results. The complete provider8/HTTP9/browser9/migrations8/security8 regression set passed, plus the new sanctions provider and HTTP/native UI suites. Earlier partial batches remain FAIL history above.
+- Exact code CI [Harness quality #38501797344](https://github.com/lgm645/aichive/actions/runs/38501797344): completed/success, head_sha exactly 912f97fb75b914df867f7afdd5208aa967d5daf1. It runs pinned npm ci, Harness, typecheck, full automatic tests and Production build with no production secrets. Separate final local typecheck and Harness52 pass at the same SHA.
+- Final integrity PASS: 40 baseline Git blobs/current Git blobs/CRLF-normalized worktree hashes and original hash entries equal; only041/042/043 added. Dependencies/lock/runtime/workflows diff empty. Scoped added-line secret-pattern and tracked artifact checks pass; this bounded scan is not an independent security audit. Branch remote matches code SHA, remote main remains78bf0c589be065482b1e260c872d132a96a3b2f9, local main remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c.
+- Cleanup query PASS: zero generated Auth users/accounts/capabilities, sanction actions/appeals/events, Q&A questions/answers/report cases and serving permits. All three immutable history triggers enabled; original service_role finish(uuid,uuid) execute grant restored. A read-only cleanup helper first failed before connecting due to CJS top-level-await syntax, then queried a wrong one-argument function signature (42883); corrected actual signature passed without any DB mutation.
+- Owned test server and dedicated new Supabase stopped; no listeners remain on3100/33100/33101/54321/54322. Original three development volumes and new two isolated volumes retained. No .recon record or previous backup deleted. New before/after archive pair25ece971aad4a3bb retained: SHA256 fbe8cafda021b04898d3f3410e873b14ce936cf72c1f13c4378ddab1ae7c2d2c / 9bd183cad0b99248e0ac1e82f58f3c1f261a670ae5f2be59253679c12fd34574.
+evidence: concise local rerun receipts issue28-regression-migrations-1791945270039.json, -1791945285157.json, -1791945334206.json, -1791945374199.json; issue28-regression-security-1791945268846.json, -1791945274658.json, -1791945281747.json, -1791945292500.json, -1791945301810.json. Files contain summaries only and remain ignored; committed observations and CI link provide the durable receipt.
+limitations: This is implementation self-verification, not independent review or merge approval. Hosted CDN, initial real capability grant, administrator-target sanctions, Stage B bootstrap, Production/notice_all and PR/merge/deploy are NOT_RUN. No automatic sanctions were added. Final evidence-only HEAD cannot be self-recorded here; inspect its exact successful workflow run on [the assigned branch](https://github.com/lgm645/aichive/actions/workflows/ci.yml?query=branch%3Afeat%2F28-account-sanctions) and the final handoff report. Final HEAD CI must pass before the implementation session reports STOP.
+
+| Acceptance | Observed verification / disposition |
+| --- | --- |
+| AC-1 | SQL/RPC/Next inventory, actor/action/resource matrix and concrete locks/DTOs in ExecPlan; public/self-service exceptions exercised. |
+| AC-2/3/6 | Dedicated capability, ordinary trusted targets, warning neutrality/retraction, explicit release, live revoke/ABA/replay/withdrawal, two-manager races and private DTO tests pass. No grants or sanctions on real privileged users. |
+| AC-4 | Actual restricted Q&A/report/evaluation/source-request/admin denial plus Auth/profile/subscription/verification/public read/content recourse regression pass. |
+| AC-5 | First appeal per restriction, immutable exact retry, concurrent review/closure without automatic release and owner outcomes; keyboard/390/320 checks pass. |
+| AC-7 | Forward041–043, least privileges/RLS/immutable history, populated failure/retry/repeat/pre-post restore and protected40 hashes pass. |
+| AC-8 | Actual provider, HTTP, Edge and existing Auth/Verification/Notices/Q&A/Revision/D09-D11/#25 suites pass; no PGlite-only race claim. |
+| AC-9 | Pinned install/Harness52/tests189/types/build/audits/scans/code CI pass; final document-head CI checked after commit; independent Reviewer deliberately deferred. |
+| AC-10 | All approval boundaries respected. Ready-for-review only; no PR, merge, Issue closure, branch deletion or production action. |

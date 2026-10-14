@@ -31,14 +31,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: fe111cf055e322c12cbb7f9ce7e63a0d63525668 (M2 checkpoint pushed; remote SHA confirmed).
-- Last verified commit SHA: fe111cf055e322c12cbb7f9ce7e63a0d63525668 plus the following M3/M4 test/CSS diff (explicit partial verification, not full acceptance; see Evidence).
-- Last completed milestone: Full 189 tests, Harness52, typecheck, Production build and both audits pass. Actual sanctions provider/HTTP/Edge including 390/320 pass; existing provider, HTTP9 and browser9 regressions pass. Populated 041/042/043 failure/retry/repeat and pre/post dump restoration pass.
-- Next exact action: Re-run repaired historical Auth/Notices/D09/D11 recovery fixtures and #25 security suites; then freeze code, run exact code CI, update handoff documents and verify final HEAD CI.
-- Blockers: Docker was stopped on session resume; restart only the generated isolated stack. No production work is needed or authorized. Remaining checks below are incomplete.
-- Checks still required: Four historical migration suite reruns; #25 Vault/closure/restore ledger fixture reruns and policy-B transport test on its guarded 33100 origin; final integrity/typecheck/Harness, exact code/final-head CI, independent fresh Reviewer. PR/merge/deployment separately authorized.
+- Last remote checkpoint SHA: 912f97fb75b914df867f7afdd5208aa967d5daf1 (code checkpoint pushed; exact remote SHA confirmed).
+- Last verified commit SHA: 912f97fb75b914df867f7afdd5208aa967d5daf1 (local/actual verification in Evidence; exact Linux CI success: https://github.com/lgm645/aichive/actions/runs/38501797344).
+- Last completed milestone: M0–M5 implementation and required self-verification complete: 189 tests, Harness52, typecheck, build, both zero-vulnerability audits, actual sanctions/HTTP/Edge 390/320, all provider/HTTP/browser/migration/security regression suites, protected001–040 and cleanup checks. Code CI passes; this next checkpoint changes only the three task documents.
+- Next exact action: Push the evidence-only checkpoint, verify CI at its exact final HEAD, then STOP ready-for-review. The next development session must be an independent security review of base 78bf0c589be065482b1e260c872d132a96a3b2f9 through the final remote branch HEAD, using this contract, ExecPlan and Evidence.
+- Blockers: None for completed self-verification. Production bootstrap/capability grants and privileged-target sanctions remain excluded, not prerequisite work. Generated isolated services are stopped with volumes/backups preserved.
+- Checks still required: Final document-head CI is checked after this commit and reported with its exact SHA; a document cannot contain its own resulting SHA/CI receipt. Independent fresh-context security review remains NOT_RUN and required. Hosted CDN is NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
 
 ## Implementation discoveries
 
