@@ -205,3 +205,20 @@ observed_cleanup: All synthetic Auth users/accounts/capabilities, sanctions/appe
 observed_integrity: Protected001–043 bytes and original43 hash entries equal failingf35fc969; canonical044 hash matches. Original reviewer53 file hashes match the pre-repair manifest. Full main and repair scope scans find no changed dependency/lock/runtime/workflow/scraper/bootstrap schema and no suspect tracked artifact/credential pattern. Local main remains7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c; origin/main remains78bf0c589be065482b1e260c872d132a96a3b2f9. No force/reset/clean, real role grant, production/notice_all or PR operation occurred.
 evidence: [Exact code CI SUCCESS](https://github.com/lgm645/aichive/actions/runs/38703964662); .recon/issue28-admin-freshness-rpc-1792052167093.json; issue28-admin-freshness-http-1792052198791.json; issue28-admin-freshness-browser-1792052040623.json; issue28-regression-browser-1792052116964.json; issue28-admin-freshness-races-1792051748677.json; generated final-state/integrity receipts. Full repair inventory and reproduction commands are in ExecPlan.
 limitations: This is ready-for-review/ready-for-re-review only. Original independent REVIEW FAIL is not superseded by these self-tests; a new independent session is mandatory. Hosted CDN and all production/bootstrap/privileged-target/capability-governance changes remain NOT_RUN. The next commit changes only Task/Evidence/ExecPlan; its resulting SHA cannot be included in itself. Executor must inspect exact final HEAD CI SUCCESS after push and report its SHA/link before stopping. No PR, merge, Issue closure, branch deletion or deploy is authorized.
+
+## 2026-10-16 external independent re-review receipt (reported; source-limited)
+
+```yaml
+recorded_at: 2026-10-16
+subject_commit: 2fa9168c9c5ae0864b5a89ecd43f9572c29e6c1c
+environment: separate Codex Reviewer session, reviewer-generated isolated synthetic PostgreSQL/Supabase/HTTP/Edge stacks as reported; original local review files not remotely mounted
+check: independent re-review of original F-01 P2 stale administrator form ABA and full Issue #28 scope after 044 repair
+result: NOT_RUN
+exit_code: null
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13, AC-14]
+observed: "The independent Codex Reviewer reported REVIEW PASS at exactly 2fa9168c9c5ae0864b5a89ecd43f9572c29e6c1c, with 246 independently authored RPC checks, 42 existing regression suites, 193 automated tests, and AC-1 through AC-14 PASS. Reviewer reported reproducing the earlier P2 at f35fc9691da715a2bb5df3c3e6328800f5863714 and denying saved RPC/native HTTP forms after both grant and restriction ABA cycles at the repaired SHA while accepting fresh forms. Reviewer also reported session/lock/deadlock, migration, image/Policy-B, source integrity and cleanup checks; Hosted CDN NOT_RUN."
+evidence: "User-provided final Codex Reviewer transcript; original ignored local .recon/issue28-independent-rereview-20261015/REVIEW.md. GitHub code CI 38703964662 and final reviewed HEAD CI 38739648338 independently confirmed successful at their exact SHAs."
+limitations: "This line is an external reviewer outcome receipt, NOT an additional assistant-run independent security test or a submitted GitHub PR approval. The original complete REVIEW.md and scripts were not mounted/accessed during PR preparation, so the 246/42/193 and AC verdicts are recorded as reviewer-reported only. Preserve prior REVIEW FAIL and remediation evidence without replacement. Human should inspect the actual original report before promoting Draft PR to merge-ready if it becomes accessible. No production/hosted CDN validation and no merge/release authorization."
+```
+
+The `result: NOT_RUN` above applies specifically to **this assistant's independent rerun**, not to the external Reviewer's reported PASS. Exact same-SHA GitHub CI is corroborated, but the local reviewer artifact remains separate and inaccessible from the GitHub connector. No implicit merge or production readiness is asserted.
