@@ -41,12 +41,12 @@ Issue #28's top CURRENT HUMAN APPROVAL and the user's explicit repair request su
 
 - State: ready-for-review
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: a1eaeb42da6b268724c62452904e152e3977a0c2 (R3 code checkpoint pushed and exact remote confirmed).
-- Last verified commit SHA: a1eaeb42da6b268724c62452904e152e3977a0c2 (Executor verification; code CI38703964662 SUCCESS, not independent review acceptance).
-- Last completed milestone: R4 exact-code RPC115/HTTP104/mobileABA12/proofUI9, typecheck/Harness and code CI PASS; R3 full193 automatic/52 fixtures/42 regression suites, PostgreSQL races19/image9, populated044 recovery and both audits PASS. Final reviewer contrast inspected. Protected43/reviewer53 integrity and zero fixture/permit/disabled-trigger residue confirmed. Owned services stopped; all10 volumes and retained archives preserved.
-- Next exact action: Commit/push this documentation-only handoff, confirm its exact remote SHA and CI SUCCESS, then STOP. New independent Reviewer must inspect the full main range and repair delta and reproduce the documented matrix in a fresh session/isolated stack.
-- Blockers: No implementation/self-verification blocker. Historical independent REVIEW FAIL remains authoritative until a new independent review passes; this state means ready-for-re-review, not merge-ready.
-- Checks still required: Executor must confirm final documentation HEAD CI before reporting STOP (a commit cannot record its own resulting SHA). Independent re-review remains a separate gate. Hosted CDN remains NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
+- Last remote checkpoint SHA: 003e82e31998ef0f723fde256f0316acecb47fea (docs-only pre-PR preparation checkpoint; this next Task file commit will produce a newer SHA that must be verified externally).
+- Last verified commit SHA: a1eaeb42da6b268724c62452904e152e3977a0c2 (Executor code checks and CI #38703964662 success); independent Reviewer separately **reported** REVIEW PASS at 2fa9168c9c5ae0864b5a89ecd43f9572c29e6c1c, with original report accessible only from ignored local .recon, not yet submitted as a GitHub review.
+- Last completed milestone: Human-requested post-review PR preparation: GitHub Draft [PR #30](https://github.com/lgm645/aichive/pull/30) created against main, 96 changed files across the full task range, corrected main-vs-branch PROJECT_STATE snapshot, and Evidence appended with a provenance-limited independent re-review report receipt. Code and prior final-head CIs success; new exact PR-head CI is a separate check.
+- Next exact action: Confirm current remote Draft PR head and **its exact successful pull_request CI** after this metadata-only commit, inspect full PR diff/scope and branch base, then obtain/review the redacted local independent REVIEW.md receipt (if available) before marking ready. **STOP awaiting separate human authorization for Ready-for-Review / merge.**
+- Blockers: No reported implementation blocker; independent REVIEW PASS is reviewer-reported from local .recon and not itself a submitted GitHub review. Historical FAIL must remain preserved. Hosted CDN and Production are NOT_RUN.
+- Checks still required: New exact PR-head CI, durable review corroboration, final full-range PR check and separate human merge approval. No Issue closure, branch deletion, production/notice_all/deploy authorization.
 
 ## Implementation discoveries
 
