@@ -21,8 +21,9 @@ test('Pending withdrawal targets immediate deletion, denies further review and r
     const a=await f.application();
     await f.asUser(userA,tx=>tx.query("select public.set_my_nickname('Retained')"));
     await f.db.query("update auth_private.archive_identity set public_attribution='retained' where account_id=(select account_id from auth_private.accounts where auth_user_id=$1)",[userA]);
+    const saved=(await f.asUser(userB,tx=>tx.query<{v:any}>("select public.reviewer_verifications($1)->0->'management' v",[a.application_id]))).rows[0].v;
     await f.asUser(userA,tx=>tx.query('select public.withdraw_my_account()'));
-    await assert.rejects(f.asUser(userB,tx=>tx.query(freshAdminSQL("select public.decide_verification($1,'approved','eligible',26)"),[a.application_id])),/unavailable/);
+    await assert.rejects(f.asUser(userB,tx=>tx.query("select public.decide_verification($1,'approved','eligible',26,$2,$3,$4)",[a.application_id,saved.grant_version,saved.restriction_version,saved.resource_version])),/unavailable/);
     assert.equal((await f.db.query<{due:boolean}>('select delete_by<=clock_timestamp() due from auth_private.verification_proofs')).rows[0].due,true);
     assert.equal((await f.db.query<{state:string}>('select state from auth_private.verification_applications')).rows[0].state,'applicant-cancelled');
     assert.equal((await f.db.query<{nickname:string}>('select nickname from public.account_profiles')).rows[0].nickname,'Retained');

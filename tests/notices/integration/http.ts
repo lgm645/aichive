@@ -1,3 +1,4 @@
+import {freshAdminForm} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { createServerClient } from "@supabase/ssr";
@@ -76,7 +77,7 @@ async function run() {
     const originalSubscriptions = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existingAccounts}::uuid[]) order by account_id,source_id`;
     for (const selected of [[special.ascii], [special.comma], [special.ascii, special.comma], pair, [special.astral], [special.percent], []]) {
       const expected = [...selected].sort();
-      assert.deepEqual((await setDefaults(userU.client, { source_ids: selected, reason: `HTTP prepare ${f.tag}` })).sort(), expected);
+      assert.deepEqual((await setDefaults(userU.client, {...await freshAdminForm(userU.client,'set_notice_default_sources',{}), source_ids: selected, reason: `HTTP prepare ${f.tag}` })).sort(), expected);
       assert.deepEqual(await renderedDefaults(), expected);
       for (const reason of [`HTTP unchanged ${f.tag}`, `HTTP reason-only ${f.tag}`]) {
         const response = await u.request("/notices/actions", defaultsForm(await renderedDefaults(), reason));
@@ -91,7 +92,7 @@ async function run() {
     }
     pass("N1/N2 production GET/render/unchanged POST/DB/service-read/reload and second reason-only 303 saved retain ASCII/comma/multiple/NFC-NFD/78-point emoji/literal-percent/empty; comma defaults initialize two new accounts exactly and existing preferences never backfill");
 
-    await setDefaults(userU.client, { source_ids: [special.comma], reason: `HTTP deny baseline ${f.tag}` });
+    await setDefaults(userU.client, {...await freshAdminForm(userU.client,'set_notice_default_sources',{}), source_ids: [special.comma], reason: `HTTP deny baseline ${f.tag}` });
     const deniedDefaults = await storedDefaults();
     for (const selected of [[special.comma, special.comma], [`unknown-${f.tag}`], [special.inactive], [special.unregistered], ["😀".repeat(129)], ["bad\nID"], [""], Array.from({ length: 51 }, (_, i) => String(i))]) {
       assert.equal(message(await u.request("/notices/actions", defaultsForm(selected, `HTTP denied ${f.tag}`))), "invalid_input");
@@ -162,7 +163,7 @@ async function run() {
     pass("guest/member NFC/NFD and colon/percent/slash exact source+notice URLs, percent representations and double-encoding non-aliasing; pair subscriptions/feed/unsubscribe, cross-account isolation and NFD manager/defaults/request link persist exactly in DB");
 
     const catalog = await f.seedCatalog(), firstId = catalog.entries[0].id, outsideId = catalog.entries[50].id;
-    await setDefaults(userU.client, { source_ids: [], reason: `N3 empty ${f.tag}` });
+    await setDefaults(userU.client, {...await freshAdminForm(userU.client,'set_notice_default_sources',{}), source_ids: [], reason: `N3 empty ${f.tag}` });
     const editor = load(await (await u.request("/notices/manage")).text());
     assert.equal(editor('button[data-catalog-next]').length, 1, "N3 regression: old editor has no catalog navigation");
     assert.equal(editor('select[data-default-catalog] option').length, 50);

@@ -47,7 +47,7 @@ export function freshAdminSQL(sql: string): string {
   let context: string;
   if (['decide_verification', 'revoke_verification'].includes(name)) context = `(public.reviewer_verifications(${first})->0->'management')`;
   else if (name === 'manage_notice_source') context = `(public.get_my_notice_source(${first})->'management')`;
-  else if (name === 'review_notice_source_request') context = `(select x->'management' from jsonb_array_elements(public.list_notice_source_requests(1,50,true)->'requests') x where x->>'request_id'=(${first})::text)`;
+  else if (name === 'review_notice_source_request') context = `(case when (public.my_notice_access()->>'can_manage')::boolean then (select x->'management' from jsonb_array_elements(public.list_notice_source_requests(1,50,true)->'requests') x where (x->>'request_id')::uuid=(${first})::uuid) end)`;
   else if (name === 'set_notice_default_sources') context = `(public.my_notice_access()->'management')`;
   else context = `(public.get_qna_moderation_queue(1,1)->'management')`;
   const tokens = ['grant_version', 'restriction_version', ...(!name.includes('qna') ? ['resource_version'] : [])].map(k => `(${context}->>'${k}')::uuid`);

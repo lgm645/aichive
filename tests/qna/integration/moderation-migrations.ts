@@ -1,3 +1,4 @@
+import {freshAdminSQL} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -131,20 +132,20 @@ async function run() {
     }
     const legacyReceipt = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${aid},'privacy','미완료 전환 신고') value`))[0].value;
     const legacyCase = (await db`select * from qna_private.report_cases where receipt_id=${legacyReceipt.receipt_id}`)[0];
-    const legacyReview = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${legacyCase.case_id},${legacyCase.version},'review',null,null) value`))[0].value;
-    const waiting = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${legacyCase.case_id},${legacyReview.version},'hide','완료 대기',null,(public.get_qna_moderation_case(${legacyCase.case_id})->>'target_visibility_version')::uuid,null) value`))[0].value;
+    const legacyReview = (await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'review',null,null) value"),[legacyCase.case_id,legacyCase.version])))[0].value;
+    const waiting = (await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'hide','완료 대기',null,(public.get_qna_moderation_case($3)->>'target_visibility_version')::uuid,null) value"),[legacyCase.case_id,legacyReview.version,legacyCase.case_id])))[0].value;
     assert.equal(waiting.completion, "waiting");
     assert.equal((await db`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state, "closing");
     const receipt = (await asUser(reporter, tx => tx`select public.submit_qna_report('answer','answer',${imageFree},'privacy','보존할 비공개 신고') value`))[0].value;
     let c = (await db`select * from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0];
-    c = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${c.case_id},${c.version},'review',null,null) value`))[0].value;
-    const hidden = (await asUser(moderator, tx => tx`select public.moderate_qna_report(${c.case_id},${c.version},'hide','안전한 숨김 안내','보존할 내부 메모',(public.get_qna_moderation_case(${c.case_id})->>'target_visibility_version')::uuid,null) value`))[0].value;
+    c = (await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'review',null,null) value"),[c.case_id,c.version])))[0].value;
+    const hidden = (await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'hide','안전한 숨김 안내','보존할 내부 메모',(public.get_qna_moderation_case($3)->>'target_visibility_version')::uuid,null) value"),[c.case_id,c.version,c.case_id])))[0].value;
     assert.equal(hidden.completion, "complete");
     await asUser(answerer, tx => tx`select public.request_qna_reconsideration(${hidden.action_id},'보존할 소유자 재검토')`);
     const rs = (await db`select * from qna_private.reconsideration_state`)[0];
-    const reviewed = (await asUser(moderator, tx => tx`select public.review_qna_reconsideration(${rs.request_id},${rs.version},'review',null,null) value`))[0].value;
-    await asUser(moderator, tx => tx`select public.review_qna_reconsideration(${rs.request_id},${reviewed.version},'close','안전한 종료 안내','보존할 종료 내부 메모')`);
-    await asUser(moderator, tx => tx`select public.moderate_qna_report(${hidden.case_id},${hidden.version},'restore','안전한 복구 안내','복구 내부 메모',(public.get_qna_moderation_case(${hidden.case_id})->>'target_visibility_version')::uuid,(public.get_qna_moderation_case(${hidden.case_id})->>'restore_action_id')::uuid)`);
+    const reviewed = (await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.review_qna_reconsideration($1,$2,'review',null,null) value"),[rs.request_id,rs.version])))[0].value;
+    await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.review_qna_reconsideration($1,$2,'close','안전한 종료 안내','보존할 종료 내부 메모')"),[rs.request_id,reviewed.version]));
+    await asUser(moderator, tx => tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'restore','안전한 복구 안내','복구 내부 메모',(public.get_qna_moderation_case($3)->>'target_visibility_version')::uuid,(public.get_qna_moderation_case($4)->>'restore_action_id')::uuid)"),[hidden.case_id,hidden.version,hidden.case_id,hidden.case_id]));
     assert.deepEqual(await snapshot(db), baseline);
     const allTables = [...priorTables, ...newTables], complete = await snapshot(db, allTables), postBackup = archive("pg_dump", names[0]);
     const historyDB = postgres(urlFor(names[2]), { max: 2 }); connections.push(historyDB); archive("pg_restore", names[2], postBackup); migrate(names[2]);

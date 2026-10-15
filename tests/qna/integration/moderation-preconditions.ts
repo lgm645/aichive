@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { freshAdminArgs } from "../../auth/admin-form-fixture";
 
 /** Capture a form's target preconditions once per observed case version.
  * Replays reuse that observation; they must not silently refresh stale forms. */
@@ -21,9 +22,15 @@ export function moderationPreconditions(client: Pick<SupabaseClient, "rpc">) {
 }
 
 const clients = new WeakMap<object, ReturnType<typeof moderationPreconditions>>();
+const saved = new WeakMap<object, Map<string, Promise<Record<string, unknown>>>>();
 export async function moderationRPC(client: Pick<SupabaseClient, "rpc">, name: string, args: Record<string, unknown> = {}) {
-  if (name !== "moderate_qna_report") return client.rpc(name, args);
+  if (!["moderate_qna_report", "finalize_qna_hide", "review_qna_reconsideration"].includes(name)) return client.rpc(name, args);
+  let cache = saved.get(client); if (!cache) { cache = new Map(); saved.set(client, cache); }
+  const key = name + JSON.stringify(args);
+  if (!cache.has(key)) cache.set(key, freshAdminArgs(client, name, args));
+  const authority = await cache.get(key)!;
+  if (name !== "moderate_qna_report") return client.rpc(name, { ...authority, ...args });
   let prepare = clients.get(client);
   if (!prepare) { prepare = moderationPreconditions(client); clients.set(client, prepare); }
-  return client.rpc(name, await prepare(args));
+  return client.rpc(name, { ...authority, ...await prepare(args) });
 }

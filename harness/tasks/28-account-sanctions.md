@@ -41,10 +41,10 @@ Issue #28's top CURRENT HUMAN APPROVAL and the user's explicit repair request su
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: deb3210357df50d5e2619c57091cad6e37f69128 (R0 reproduction/design pushed and remote confirmed).
+- Last remote checkpoint SHA: 2e8c2cfb1ed91500e536b707a95841dd97248c1f (R1 implementation WIP pushed and remote confirmed).
 - Last verified commit SHA: f35fc9691da715a2bb5df3c3e6328800f5863714 (independent REVIEW FAIL; Executor reproduced F-01 RPC6/HTTP6 failures before repair, not an acceptance PASS).
-- Last completed milestone: R1 WIP SQL044 and eight mutation/form/service preconditions implemented; memory migration3 and typecheck pass. Regression fixtures are being adapted explicitly to new forms; complete security acceptance remains unverified.
-- Next exact action: Finish new adversarial tests and regression fixture adaptation, apply044 to the generated repair stack, run actual ABA/legacy bypass/HTTP/concurrency and full required regressions. Preserve original and baseline FAIL evidence.
+- Last completed milestone: R2 actual044 applied; raw RPC115, native HTTP104, PostgreSQL lock-race19 checks PASS, plus memory ABA4 and targeted regression42. Production build PASS. Original independent FAIL preserved.
+- Next exact action: Complete all provider/HTTP/browser/security/migration regressions, populated043-to044 backup/restore, final unit/typecheck/build/audits/integrity and exact code/final HEAD CI. Current provider run has one Q&A verification-proof fixture adaptation pending rerun; other seven suites pass.
 - Blockers: No implementation blocker. Prior REVIEW FAIL remains authoritative until a new independent review passes. No production or real grant work is needed.
 - Checks still required: All repair-specific implementation/retests, regression/quality/audits/044 recovery/protected43 checks, exact new code/final-head CI and independent re-review. Hosted CDN remains NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
 

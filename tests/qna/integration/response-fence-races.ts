@@ -1,3 +1,4 @@
+import {freshAdminSQL} from '../../auth/admin-form-fixture';
 import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -68,7 +69,7 @@ async function run() {
     for(const rid of [first,revision]) assert.equal((await f.admin.rpc("begin_qna_evidence_delivery",{p_answer_id:aid,p_revision_id:rid,p_auth_user_id:null,p_mode:"public",p_worker_id:worker})).error?.code,"P0002");
     c=await done(hidden.data,"restore");
     stage="hide commits before author edit";
-    const heldHide=await held("authenticated",m.id,tx=>tx`select public.moderate_qna_report(${c.case_id},${c.version},'hide','합성 안전 사유',null,(public.get_qna_moderation_case(${c.case_id})->>'target_visibility_version')::uuid,null) value`);
+    const heldHide=await held("authenticated",m.id,tx=>tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'hide','합성 안전 사유',null,(public.get_qna_moderation_case($3)->>'target_visibility_version')::uuid,null) value"),[c.case_id,c.version,c.case_id]));
     const lateEdit=b.client.rpc("edit_qna_answer",{p_answer_id:aid,p_expected_revision_id:revision,p_body:"뒤늦은 수정",p_answer_type:"official",p_source_description:"출처",p_experience_period:null,p_evidence_upload_id:null}).then(r=>r);
     await blocked("edit_qna_answer");await heldHide.release();const denied=await lateEdit;
     console.log(JSON.stringify({check:"hide-first edit result",code:denied.error?.code ?? null,revisionChanged:(await sql`select revision_id from qna_private.answers where answer_id=${aid}`)[0].revision_id!==revision,visibility:(await sql`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state}));

@@ -159,3 +159,17 @@ exit_code: 0
 acceptance_criteria: [AC-11, AC-14]
 observed: Three memory migration tests passed, including complete 001–044 apply, hashes, atomic failure/rollback and memory backup/restore. Typecheck passed after form/service changes. No real044 migration or repaired security behavior is claimed at this checkpoint.
 limitations: Full unit run and fixture adaptation ongoing; remaining actual RPC/HTTP/browser/concurrency/recovery/regression/audits/codeCI/finalCI NOT_RUN for repaired code. Original independent REVIEW FAIL and R0 reproduced FAIL remain preserved.
+
+## R2 — Executor repair security verification
+
+recorded_at: 2026-10-15T14:52:00+09:00
+subject_commit: 2e8c2cfb1ed91500e536b707a95841dd97248c1f plus R2 scoped working tree (checkpoint follows)
+environment: dedicated loopback stack issue28-c6716f6d6a9f, actual PostgreSQL/Supabase/PostgREST and rebuilt Production Next localhost33100
+check: direct legacy mutation bypass, grant/restriction ABA, native form replay and multi-connection ordering
+command: AUTH_TEST_STACK=issue28-c6716f6d6a9f AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --import tsx tests/auth/integration/admin-freshness.ts; admin-freshness-http.ts; admin-freshness-races.ts (same directory/environment)
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-11, AC-12, AC-13]
+observed: RPC115, HTTP104 and actual lock-race19 assertions pass. All8 exposed mutation overloads are singular and authenticated-only; tokenless/null/forged/mixed-actor requests fail. Both ABA cycles deny old requests on all3 legacy roles, new requests succeed, account_sanction_manager remains protected. Private read/proof denials and no-store remain. Both revoke/restrict orderings, two distinct administrators, withdrawal-first ordering and notice source/default stale overwrite were checked with observed lock waits and persisted state/audit assertions. Memory ABA4 and targeted regression42 also pass; corrected Production build passes. Full Provider run:7/8 pass; Q&A provider fixture lacked proof metadata for its synthetic approved application and is adapted for rerun.
+evidence: .recon/issue28-admin-freshness-rpc-1792042680090.json; .recon/issue28-admin-freshness-http-1792043178006.json; .recon/issue28-admin-freshness-races-1792043428391.json. Original reviewer53-file manifest and R0 FAIL remain preserved. New tracked scripts reproduce repair checks without relying on the original reviewer checkout.
+limitations: These are Executor checks on a working tree, not independent review or final exact-SHA acceptance. Final full regressions, populated043 recovery, complete quality/audits/integrity and code/final CI still pending. Hosted CDN NOT_RUN. Initial fixture/build/HTTP-start failures are retained and described in ExecPlan R2; no unsuccessful run is counted as PASS.

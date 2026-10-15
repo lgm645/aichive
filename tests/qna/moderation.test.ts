@@ -311,7 +311,7 @@ test("All new private moderation tables/helper functions deny browser roles; mod
       await assert.rejects(f.asUser(who, tx => tx.query(`delete from qna_private.${table}`)), /permission denied/);
     }
     for (const table of tables) assert.equal((await f.db.query<{ allowed: boolean }>("select has_table_privilege('service_role',$1::regclass,'SELECT,INSERT,UPDATE,DELETE') allowed", [`qna_private.${table}`])).rows[0].allowed, false);
-    for (const signature of ["public.submit_qna_report(text,text,uuid,text,text)", "public.moderate_qna_report(uuid,uuid,text,text,text,uuid,uuid)", "public.finalize_qna_hide(uuid,uuid)", "public.get_qna_moderation_case(uuid)", "public.request_qna_reconsideration(uuid,text)"]) {
+    for (const signature of ["public.submit_qna_report(text,text,uuid,text,text)", "public.moderate_qna_report(uuid,uuid,text,text,text,uuid,uuid,uuid,uuid)", "public.finalize_qna_hide(uuid,uuid,uuid,uuid)", "public.get_qna_moderation_case(uuid)", "public.request_qna_reconsideration(uuid,text)"]) {
       assert.equal((await f.db.query<{ allowed: boolean }>("select has_function_privilege('service_role',$1::regprocedure,'EXECUTE') allowed", [signature])).rows[0].allowed, false);
       assert.equal((await f.db.query<{ allowed: boolean }>("select has_function_privilege('authenticated',$1::regprocedure,'EXECUTE') allowed", [signature])).rows[0].allowed, true);
     }

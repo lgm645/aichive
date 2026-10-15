@@ -1,3 +1,4 @@
+import {freshAdminRPC} from '../../auth/admin-form-fixture';
 import { canonicalLocalMigrationVersions } from "../../auth/integration/local-stack";
 import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
@@ -82,7 +83,7 @@ async function run(){
     stage="verified copy survives source deletion failure";assert.deepEqual((await fault("/storage/v1/object/qna-evidence","DELETE")).failures,["retire_failed","retire_failed","retire_failed"]);await fresh(false);await waiting(stage);
     stage="source closed but journal unfinished";assert.deepEqual((await fault("/rest/v1/rpc/close_qna_evidence_conversion","POST")).failures,["closure_failed","closure_failed","closure_failed"]);await fresh(true);await waiting(stage);
     await sql`delete from auth_private.account_capabilities where account_id=${m.account_id} and capability='qna_moderator'`;
-    assert.equal((await m.client.rpc("finalize_qna_hide",{p_action_id:parent.action_id,p_expected_version:parent.version})).error?.code,"42501");
+    assert.equal((await freshAdminRPC(m.client,"finalize_qna_hide",{p_action_id:parent.action_id,p_expected_version:parent.version})).error?.code,"42501");
     await sql`insert into auth_private.account_capabilities values(${m.account_id},'qna_moderator')`;
     stage="retry and concurrent repeated finalization";
     const [conversion]=await Promise.all([convertQnaEvidenceVault(f.env,50),finish(parent)]);assert.deepEqual(conversion,{converted:3,blocked:0,failures:[]});

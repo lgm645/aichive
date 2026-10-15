@@ -1,3 +1,4 @@
+import {freshAdminRPC} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -139,7 +140,8 @@ async function run() {
     stage = "revoke/withdrawal"; const application = randomUUID(); await sql`insert into auth_private.account_capabilities values(${userU.account_id},'verification_reviewer')`;
     await sql`insert into auth_private.verification_applications(application_id,account_id,eligibility,state,submitted_at,expires_at,decided_at,reviewer_account_id,reason)
       values(${application},${userA.account_id},'current_student','approved',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '29 days',clock_timestamp(),${userU.account_id},'eligible')`;
-    assert.equal((await userU.client.rpc("revoke_verification", { p_application_id: application, p_reason: "wrong_approval" })).error, null);
+    await sql`insert into auth_private.verification_proofs(application_id,object_name,mime_type,byte_size,uploaded_at,delete_by) values(${application},${application},'image/png',8,clock_timestamp(),clock_timestamp()+interval '7 days')`;
+    assert.equal((await freshAdminRPC(userU.client,"revoke_verification",{ p_application_id: application, p_reason: "wrong_approval" })).error, null);
     await login(a, userA, `/qna/${qid}`); await a.wait("document.body.innerText.includes('회원 인증이 취소되어')"); assert.equal(await a.evaluate("!!document.querySelector('form[aria-label=\"답변 작성\"]')"), false);
     const before = (await sql`select count(*)::int n from qna_private.answers where question_id=${qid}`)[0].n;
     const denied = await a.evaluate(`(async()=>{const r=await fetch('/qna/actions',{method:'POST',body:new URLSearchParams({operation:'answer',question_id:${JSON.stringify(qid)},body:'forged write',answer_type:'opinion'})});return new URL(r.url).searchParams.get('message');})()`);

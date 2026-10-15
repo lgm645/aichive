@@ -113,6 +113,7 @@ export async function qnaFixtures() {
           await tx`delete from qna_private.questions where author_account_id=any(${accounts}::uuid[])`;
           await tx`delete from qna_private.write_windows where account_id=any(${accounts}::uuid[])`;
           await tx`delete from auth_private.archive_nickname_reservations where account_id=any(${accounts}::uuid[])`;
+          await tx`delete from auth_private.verification_proofs where application_id in(select application_id from auth_private.verification_applications where account_id=any(${accounts}::uuid[]))`;
           await tx`delete from auth_private.verification_events where subject_account_id=any(${accounts}::uuid[]) or actor_account_id=any(${accounts}::uuid[])`;
           await tx`delete from auth_private.verification_applications where account_id=any(${accounts}::uuid[])`;
           await tx`delete from auth_private.password_recoveries where account_id=any(${accounts}::uuid[])`;

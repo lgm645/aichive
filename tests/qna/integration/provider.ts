@@ -1,3 +1,4 @@
+import {freshAdminRPC} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
@@ -115,7 +116,8 @@ async function run() {
     const application = randomUUID();
     await sql`insert into auth_private.verification_applications(application_id,account_id,eligibility,state,submitted_at,expires_at,decided_at,reviewer_account_id,reason)
       values(${application},${b.account_id},'current_student','approved',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '29 days',clock_timestamp(),${u.account_id},'eligible')`;
-    assert.equal((await u.client.rpc("revoke_verification", { p_application_id: application, p_reason: "wrong_approval" })).error, null);
+    await sql`insert into auth_private.verification_proofs(application_id,object_name,mime_type,byte_size,uploaded_at,delete_by) values(${application},${application},'image/png',8,clock_timestamp(),clock_timestamp()+interval '7 days')`;
+    assert.equal((await freshAdminRPC(u.client,"revoke_verification",{ p_application_id: application, p_reason: "wrong_approval" })).error, null);
     assert.ok((await b.client.rpc("create_qna_question", questionArgs)).error); assert.ok((await b.client.rpc("create_qna_answer", answerArgs)).error);
     assert.equal((await sql`select restricted from auth_private.operational_restrictions where account_id=${b.account_id}`)[0].restricted, false);
     const historical = await questionDetail(anon, qid); assert.equal(historical.answers.length, 13);

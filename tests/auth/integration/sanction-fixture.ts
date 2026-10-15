@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { qnaFixtures } from "../../qna/integration/fixture";
+import { freshAdminArgs } from "../admin-form-fixture";
 
 export async function sanctionFixture() {
   const f = await qnaFixtures(), { sql, users: [owner, peer, manager, moderator] } = f;
@@ -27,7 +28,7 @@ export async function sanctionFixture() {
     const answer = await rpc(peer.client, "create_qna_answer", { p_question_id: question, p_body: "공개 답변 원본", p_answer_type: "opinion" });
     const receipt = await rpc(peer.client, "submit_qna_report", { p_target_kind: "user", p_context_kind: "question", p_context_id: question, p_reason_code: "other", p_explanation: "신고자만의 비공개 주장" });
     const c = (await sql`select case_id,version from qna_private.report_cases where receipt_id=${receipt.receipt_id}`)[0];
-    await rpc(moderator.client, "moderate_qna_report", { p_case_id: c.case_id, p_expected_version: c.version, p_operation: "escalate", p_safe_reason: null, p_expected_visibility_version: null, p_hide_action_id: null, p_internal_reason: "모더레이터만의 비공개 근거" });
+    await rpc(moderator.client, "moderate_qna_report", { ...await freshAdminArgs(moderator.client, "moderate_qna_report"), p_case_id: c.case_id, p_expected_version: c.version, p_operation: "escalate", p_safe_reason: null, p_expected_visibility_version: null, p_hide_action_id: null, p_internal_reason: "모더레이터만의 비공개 근거" });
     const input = async (op: string, reference = c.case_id, client = manager.client) => {
       const d = await rpc(client, "get_account_sanction_case", { p_referral_id: c.case_id }), a = await rpc(client, "my_account_sanction_access");
       return { p_reference_id: reference, p_expected_version: d.version, p_expected_grant_version: a.grant_version, p_expected_actor_version: a.restriction_version, p_operation: op,

@@ -1,3 +1,4 @@
+import {freshAdminSQL,freshAdminRPC} from '../../auth/admin-form-fixture';
 import { moderationRPC } from "./moderation-preconditions";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -133,7 +134,7 @@ async function run() {
     });
     await admissionReady.promise;
     const heldHide = asUser(m.id, async tx => {
-      waiting = (await tx`select public.moderate_qna_report(${reviewing.case_id},${reviewing.version},'hide','소유자에게 공개할 안전 사유','공개하지 않을 내부 사유',(public.get_qna_moderation_case(${reviewing.case_id})->>'target_visibility_version')::uuid,null) value`)[0].value;
+      waiting = (await tx.unsafe(freshAdminSQL("select public.moderate_qna_report($1,$2,'hide','소유자에게 공개할 안전 사유','공개하지 않을 내부 사유',(public.get_qna_moderation_case($3)->>'target_visibility_version')::uuid,null) value"),[reviewing.case_id,reviewing.version,reviewing.case_id]))[0].value;
       hideReady.release(); await hideRelease.promise;
     });
     let lateAdmission: Awaited<ReturnType<typeof f.admin.rpc>>;
@@ -146,12 +147,12 @@ async function run() {
     assert.equal(lateAdmission.error?.code, "P0002"); assert.equal(waiting.completion, "waiting");
     assert.equal((await sql`select state from qna_private.content_visibility where kind='answer' and target_id=${aid}`)[0].state, "closing");
     assert.equal((await f.admin.rpc("begin_qna_evidence_delivery", { p_answer_id: aid, p_revision_id: revision, p_auth_user_id: null, p_mode: "public", p_worker_id: randomUUID() })).error?.code, "P0002");
-    assert.equal((await m.client.rpc("finalize_qna_hide", { p_action_id: waiting.action_id, p_expected_version: waiting.version })).data.completion, "waiting");
+    assert.equal((await freshAdminRPC(m.client,"finalize_qna_hide",{ p_action_id: waiting.action_id, p_expected_version: waiting.version })).data.completion, "waiting");
     assert.ok((await f.admin.rpc("finish_qna_evidence_delivery", { p_permit_id: permitId, p_worker_id: randomUUID() })).error);
     assert.equal((await f.admin.rpc("finish_qna_evidence_delivery", { p_permit_id: permitId, p_worker_id: worker })).error, null);
-    const finalized = await m.client.rpc("finalize_qna_hide", { p_action_id: waiting.action_id, p_expected_version: waiting.version });
+    const finalized = await freshAdminRPC(m.client,"finalize_qna_hide",{ p_action_id: waiting.action_id, p_expected_version: waiting.version });
     assert.equal(finalized.error, null); const hidden = finalized.data as Result; assert.equal(hidden.completion, "complete");
-    assert.deepEqual((await m.client.rpc("finalize_qna_hide", { p_action_id: waiting.action_id, p_expected_version: waiting.version })).data, hidden);
+    assert.deepEqual((await freshAdminRPC(m.client,"finalize_qna_hide",{ p_action_id: waiting.action_id, p_expected_version: waiting.version })).data, hidden);
     const publicHidden = (await anon.rpc("get_public_qna_answer", { p_answer_id: aid })).data;
     assert.doesNotMatch(JSON.stringify(publicHidden), /영구 원본|author|revision|source|evidence|cohort|helpful|currentness|reason/);
     assert.equal((await sql`select count(*)::int n from qna_private.moderation_actions where case_id=${c.case_id}`)[0].n, 1);
@@ -166,9 +167,9 @@ async function run() {
     assert.deepEqual((await b.client.rpc("request_qna_reconsideration", { p_action_id: hidden.action_id, p_explanation: "반복해도 원본 유지" })).data, recourse.data);
     assert.equal((await a.client.rpc("request_qna_reconsideration", { p_action_id: hidden.action_id, p_explanation: "위조 소유자" })).error?.code, "P0002");
     const request = (await sql`select s.* from qna_private.reconsideration_state s join qna_private.reconsideration_requests r using(request_id) where r.action_id=${hidden.action_id}`)[0];
-    const requestReview = await m.client.rpc("review_qna_reconsideration", { p_request_id: request.request_id, p_expected_version: request.version, p_operation: "review", p_safe_reason: null, p_internal_reason: null });
+    const requestReview = await freshAdminRPC(m.client,"review_qna_reconsideration",{ p_request_id: request.request_id, p_expected_version: request.version, p_operation: "review", p_safe_reason: null, p_internal_reason: null });
     assert.equal(requestReview.error, null);
-    const closed = await m.client.rpc("review_qna_reconsideration", { p_request_id: request.request_id, p_expected_version: requestReview.data.version, p_operation: "close", p_safe_reason: "안전한 종료 안내", p_internal_reason: "소유자 비공개 기록" }); assert.equal(closed.error, null);
+    const closed = await freshAdminRPC(m.client,"review_qna_reconsideration",{ p_request_id: request.request_id, p_expected_version: requestReview.data.version, p_operation: "close", p_safe_reason: "안전한 종료 안내", p_internal_reason: "소유자 비공개 기록" }); assert.equal(closed.error, null);
     assert.equal((await b.client.rpc("request_qna_reconsideration", { p_action_id: hidden.action_id, p_explanation: "종료 뒤 재시도" })).data.status, "closed");
     const restored = await completed(hidden, "restore");
     assert.equal((await b.client.rpc("request_qna_reconsideration", { p_action_id: restored.action_id, p_explanation: "다른 조치 별도 권리" })).error, null);

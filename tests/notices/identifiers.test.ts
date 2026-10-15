@@ -24,12 +24,14 @@ test("Every source-ID service boundary preserves distinct Unicode, spaces, case 
     await sourceDetail(client, id); await mySource(client, id);
     await setSubscription(client, { source_id: id, subscribed: true }); await setSubscription(client, { source_id: id, subscribed: false });
     await publicFeed(client, { source: id }); await myFeed(client, { source: id });
-    await manageSource(client, { source_id: id, display_name: "  가  ", public_url: null, description: "설명", category: "학사", state: "active", reason: "정비" });
-    await reviewRequest(client, { request_id: userA, state: "supported", source_id: id, public_reason: "등록" });
-    await setDefaults(client, { source_ids: [id], reason: "기본" });
+    await manageSource(client, {...saved, source_id: id, display_name: "  가  ", public_url: null, description: "설명", category: "학사", state: "active", reason: "정비" });
+    await reviewRequest(client, {...saved, request_id: userA, state: "supported", source_id: id, public_reason: "등록" });
+    await setDefaults(client, {...saved, source_ids: [id], reason: "기본" });
     assert.equal(calls.length, 9);
     for (const call of calls) assert.deepEqual(call.name === "set_notice_default_sources" ? call.args.p_source_ids : call.args.p_source_id, call.name === "set_notice_default_sources" ? [id] : id);
     assert.equal(calls.find(c => c.name === "manage_notice_source")!.args.p_display_name, "가", "Human display text still normalizes and trims");
   }
-  assert.deepEqual(await setDefaults(client, { source_ids: ["가", "가"], reason: "기본" }), ["가", "가"]);
+  assert.deepEqual(await setDefaults(client, {...saved, source_ids: ["가", "가"], reason: "기본" }), ["가", "가"]);
 });
+
+const saved={expected_grant_version:userA,expected_restriction_version:userA,expected_resource_version:userA};

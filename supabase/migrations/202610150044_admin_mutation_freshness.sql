@@ -405,12 +405,17 @@ end;
 $$;
 
 create or replace function notice_private.request_dto(r notice_private.source_requests,p_owner uuid,p_manager boolean default false) returns jsonb
-language sql volatile set search_path='' as $$
-  select jsonb_build_object('request_id',r.request_id,'name',r.name,'state',r.state,'created_at',r.created_at,
+language plpgsql volatile set search_path='' as $$
+begin
+  -- The caller's aggregate may have selected an older tuple. Lock and reread
+  -- the request before pairing its displayed decision with the audit version.
+  if p_manager then select x.* into r from notice_private.source_requests x where x.request_id=r.request_id for share; end if;
+  return jsonb_build_object('request_id',r.request_id,'name',r.name,'state',r.state,'created_at',r.created_at,
     'public_reason',r.public_reason,'source_id',r.source_id,'own',coalesce(r.requester_id=p_owner,false),
     'requester_cancelled',r.requester_cancelled_at is not null)
     || case when p_manager or r.requester_id=p_owner then jsonb_build_object('url',notice_private.safe_http_url(r.candidate_url),'reason',r.reason,'notes',r.notes) else '{}'::jsonb end
     || case when p_manager then jsonb_build_object('management',auth_private.admin_form_context('notice_source_manager')||jsonb_build_object('resource_version',notice_private.management_version('review_request',r.request_id::text))) else '{}'::jsonb end;
+end;
 $$;
 
 create or replace function public.get_my_notice_source(p_source_id text) returns jsonb

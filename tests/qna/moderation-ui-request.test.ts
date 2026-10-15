@@ -8,7 +8,7 @@ const report = "operation=report&target_kind=answer&context_kind=answer&context_
 test("Content moderation requires target version and restore identity; pre040 and duplicate-token forms fail closed", async () => {
   const old = "operation=restore&case_id=a&expected_version=b&safe_reason=reason";
   for (const body of [old, old + "&expected_visibility_version=c", old + "&hide_action_id=d"]) await assert.rejects(moderationForm(form(body), "moderator"), QnaError);
-  const current = old + "&expected_visibility_version=c&hide_action_id=d";
+  const current = old + "&expected_visibility_version=c&hide_action_id=d&expected_grant_version=11111111-1111-4111-8111-111111111111&expected_restriction_version=22222222-2222-4222-8222-222222222222";
   assert.equal((await moderationForm(form(current), "moderator")).get("hide_action_id"), "d");
   for (const field of ["expected_visibility_version", "hide_action_id"]) await assert.rejects(moderationForm(form(current + `&${field}=forged`), "moderator"), QnaError);
 });
