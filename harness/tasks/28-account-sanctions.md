@@ -11,7 +11,7 @@
 - Branch: feat/28-account-sanctions
 - Dependencies: Merged Auth/Verification/Notices/Q&A through Issue #25 and migrations 001–040.
 - Allowed modification areas: This Task, Evidence, ExecPlan, narrowly corresponding approved SPEC clarification; limited src/auth, src/app/account, new src/admin and src/app/admin as needed; minimal src/qna and src/notices guard/referral changes only after path inventory; scoped tests/auth, tests/qna and tests/notices; new supabase/migrations/041+ and additive migration hash entries.
-- Forbidden modification areas: Existing migrations 001–040 and their hash entries; unrelated Auth, Verification, Notices, Q&A semantics; notice scraper/source IDs/first_seen_at/links/cooldown; dependencies/lockfile/runtime/GitHub workflows without a new approval; Production/notice_all, personal databases, existing backups, full raw logs, service-role client access. No reset/force-push/destructive cleanup.
+- Forbidden modification areas: Existing migrations 001–043 and their hash entries (2026-10-15 repair baseline); unrelated Auth, Verification, Notices, Q&A semantics; notice scraper/source IDs/first_seen_at/links/cooldown; dependencies/lockfile/runtime/GitHub workflows without a new approval; Production/notice_all, personal databases, existing backups, full raw logs, service-role client access. No reset/force-push/destructive cleanup. Independent review originals under .recon/issue28-independent-20261014 are immutable.
 - Non-goals: Automatic restriction from reports/warnings/votes; timed/expiring or permanent bans; login suspension; granular permission matrix; administrator capability grant/revoke interface; unrestricted member/email search; user hard deletion; sanctions directed at privileged/capability-holding accounts pending separate approval; Production deployment.
 - Acceptance criteria:
   - AC-1: Inventory every actual existing restriction/capability check and write across SQL, RPC, HTTP, UI, Auth, Q&A/Revision/D09-D11/Issue25, Notices and administrator routes. Produce complete actor x action x resource permission matrix.
@@ -24,21 +24,29 @@
   - AC-8: Actual isolated Supabase/PostgreSQL and Next HTTP/Edge positive/negative, revoke, concurrent sanction/appeal, session, replay and ABA tests. Complete regressions for Auth, Verification, Notices, Q&A revisions/images, D09/D10/D11 and #25 moderation.
   - AC-9: Pinned npm ci/Harness fixtures/full tests/typecheck/build/full+production audit, scoped secrets/hash scans, exact code SHA and final HEAD SHA CI, clean remote checkpoint and truthful Evidence; independent fresh-context security review before PR.
   - AC-10: Explicit STOP for unapproved privilege/PII/architecture change, ability to sanction admins, bootstrap/recovery, retention-deletion or deployment. Hosted CDN remains NOT_RUN until separately tested.
+  - AC-11 (2026-10-15 approved F-01 repair): Reproduce independent P2 FAIL at f35fc9691da715a2bb5df3c3e6328800f5863714. For verification_reviewer, notice_source_manager and qna_moderator, every existing administrator mutation must compare form-snapshotted grant_version and sanction_version under live DB authority/locks. Both ABA sequences reject saved forms; fresh forms work. Preserve current scoped reads and self-remedies.
+  - AC-12: No tokenless/old-signature/overload EXECUTE bypass. Reject absent, malformed, duplicated, swapped, mixed or stale tokens without state/audit changes; resource/action preconditions prevent overwriting subsequent administrator work. Preserve #25 visibility/hide-action fences and approved Policy B. Test live revoke/restrict/withdrawal and competing actors with actual PostgreSQL and HTTP.
+  - AC-13: Forward044+ only, unchanged001–043/hash entries/role assignments/data. Recheck STABLE/VOLATILE, populated failure/retry/restore, current regression groups, pinned quality/2 audits/scans and exact code/final document HEAD CI.
+  - AC-14: Preserve historical REVIEW FAIL and reviewer originals; record repair results separately. Stop ready-for-review (ready-for-re-review in the Issue) for a new independent Reviewer. Self-verification cannot supersede REVIEW FAIL; no PR/merge/production authorization.
 - Required verification: Safe DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL unset, telemetry disabled for ordinary checks. Actual guarded loopback synthetic Supabase/PostgreSQL and browser for security; no production or notice_all.
 - Approval boundaries: Stage A policy is human-approved, but privileged-target sanctions, operator grant of initial account_sanction_manager, capability_manager bootstrap/recovery, scope expansion, exact retention policy, production actions and PR/merge remain separate gates. Stop and request approval if encountered.
 - ExecPlan: ../../docs/exec-plans/28-account-sanctions.md
 - Evidence: ../evidence/28-account-sanctions.md
 
+## Approved F-01 repair scope — 2026-10-15
+
+Issue #28's top CURRENT HUMAN APPROVAL and the user's explicit repair request supersede the earlier narrow modification limits for this repair. Existing Verification/Notices/Q&A administrator mutations, their SQL/DTO/adapters/native forms/POST validation, relevant tests and these three task documents may change. No new role, grant API, broad public API redesign, PII access, privileged-target sanction or production change is authorized. Read-only proof authorization's existing audit side effect and service-only Vault delivery are not new administrator decisions; retain their current authority checks and contracts. Exact mutation/read inventory and lock/resource-token design are in ExecPlan.
+
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: 912f97fb75b914df867f7afdd5208aa967d5daf1 (code checkpoint pushed; exact remote SHA confirmed).
-- Last verified commit SHA: 912f97fb75b914df867f7afdd5208aa967d5daf1 (local/actual verification in Evidence; exact Linux CI success: https://github.com/lgm645/aichive/actions/runs/38501797344).
-- Last completed milestone: M0–M5 implementation and required self-verification complete: 189 tests, Harness52, typecheck, build, both zero-vulnerability audits, actual sanctions/HTTP/Edge 390/320, all provider/HTTP/browser/migration/security regression suites, protected001–040 and cleanup checks. Code CI passes; this next checkpoint changes only the three task documents.
-- Next exact action: Push the evidence-only checkpoint, verify CI at its exact final HEAD, then STOP ready-for-review. The next development session must be an independent security review of base 78bf0c589be065482b1e260c872d132a96a3b2f9 through the final remote branch HEAD, using this contract, ExecPlan and Evidence.
-- Blockers: None for completed self-verification. Production bootstrap/capability grants and privileged-target sanctions remain excluded, not prerequisite work. Generated isolated services are stopped with volumes/backups preserved.
-- Checks still required: Final document-head CI is checked after this commit and reported with its exact SHA; a document cannot contain its own resulting SHA/CI receipt. Independent fresh-context security review remains NOT_RUN and required. Hosted CDN is NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
+- Last remote checkpoint SHA: f35fc9691da715a2bb5df3c3e6328800f5863714 (2026-10-15 clean preflight, fetch and exact remote confirmation).
+- Last verified commit SHA: f35fc9691da715a2bb5df3c3e6328800f5863714 (independent REVIEW FAIL; Executor reproduced F-01 RPC6/HTTP6 failures before repair, not an acceptance PASS).
+- Last completed milestone: R0 approval/read-only inventory and actual independent-case reproduction; original reviewer53-file hash manifest preserved. Pinned npm ci and baseline build pass. Fresh isolated repair stack only; previous stacks/backups unchanged.
+- Next exact action: Implement044 and all eight affected mutation RPC/form/service preconditions per ExecPlan, then focused actual ABA/legacy bypass/concurrency tests before full regressions.
+- Blockers: No implementation blocker. Prior REVIEW FAIL remains authoritative until a new independent review passes. No production or real grant work is needed.
+- Checks still required: All repair-specific implementation/retests, regression/quality/audits/044 recovery/protected43 checks, exact new code/final-head CI and independent re-review. Hosted CDN remains NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
 
 ## Implementation discoveries
 

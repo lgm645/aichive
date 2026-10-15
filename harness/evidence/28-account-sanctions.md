@@ -133,3 +133,17 @@ limitations: This is implementation self-verification, not independent review or
 | AC-8 | Actual provider, HTTP, Edge and existing Auth/Verification/Notices/Q&A/Revision/D09-D11/#25 suites pass; no PGlite-only race claim. |
 | AC-9 | Pinned install/Harness52/tests189/types/build/audits/scans/code CI pass; final document-head CI checked after commit; independent Reviewer deliberately deferred. |
 | AC-10 | All approval boundaries respected. Ready-for-review only; no PR, merge, Issue closure, branch deletion or production action. |
+
+## R0 — accepted independent REVIEW FAIL and pre-repair reproduction
+
+recorded_at: 2026-10-15T09:59:54+09:00
+subject_commit: f35fc9691da715a2bb5df3c3e6328800f5863714
+environment: Windows/Node24.11.1/npm11.6.2, new generated loopback Supabase/PostgreSQL and Production Next33100; synthetic fixtures only
+check: P2 F-01 independently reported administrator authority ABA, before any runtime/SQL repair
+command: git status/refs/fetch; npm ci; safe-memory npm run build; AUTH_TEST_STACK=issue28-c6716f6d6a9f AUTH_TEST_APP_ORIGIN=http://localhost:33100 node --import tsx .recon/issue28-aba-repair-20261015/role-matrix.ts; same environment http-adversarial.ts
+result: FAIL (confirmed security defect; reproduction completed)
+exit_code: 1 for each attack script; 0 for clean preflight, install, baseline build and new stack start
+acceptance_criteria: [AC-11, AC-14]
+observed: GitHub #28 top CURRENT HUMAN APPROVAL read; exact local/origin feature HEAD f35fc9691da715a2bb5df3c3e6328800f5863714, main78bf0c589be065482b1e260c872d132a96a3b2f9, clean worktree/index. Original REVIEW.md/RESULTS.json and 51 independent probe/receipt files hashed without mutation; copied role-matrix/http-adversarial changed only their output directory. RPC39 PASS/6 FAIL and HTTP38 PASS/6 FAIL reproduce both grant revoke/regrant and restrict/lift ABA on all three legacy capabilities. Old verification form changes pending→rejected, notice request reviewing→rejected, Q&A case escalated→reviewing; 303 success plus DB mutation observed. account_sanction_manager denies both saved forms with no action row. Current revoked/restricted authority and private reads correctly deny. Fixtures cleaned by owned helpers. npm ci installed80 packages; baseline build passes. These quality results do not negate F-01.
+evidence: Original .recon/issue28-independent-20261014/REVIEW.md remains REVIEW FAIL; repair copies and concise receipts role-matrix-1792025890195.json, http-adversarial-1792025916560.json and reviewer-original-sha256.json under .recon/issue28-aba-repair-20261015. No original review file/log/result or prior backup was overwritten.
+limitations: Repair and all post-repair checks are NOT_RUN at this receipt. Prior self-verification and CI successes remain historical; they did not cover this legacy administrator ABA matrix. New independent re-review is mandatory before REVIEW FAIL may be superseded. No production, real role grant, new privileged API or PR occurred.
