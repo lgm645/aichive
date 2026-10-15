@@ -39,14 +39,14 @@ Issue #28's top CURRENT HUMAN APPROVAL and the user's explicit repair request su
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: d3ba596a29cda43b2b761a71cc3475201808bf76 (R2 security tests pushed and remote confirmed).
-- Last verified commit SHA: f35fc9691da715a2bb5df3c3e6328800f5863714 (independent REVIEW FAIL; Executor reproduced F-01 RPC6/HTTP6 failures before repair, not an acceptance PASS).
-- Last completed milestone: R3 full automatic193, Harness52, types/build, two zero-vulnerability audits, all42 existing regression suites after documented fixture repairs; actual populated043-to044 failure/retry/pre-post recovery; image authority9 and sanctions RPC/HTTP/Edge regression PASS. Mobile native ABA12 PASS; screenshot inspection identified unreadable inherited reviewer text, now scoped to the existing body color and rebuilt, pending visual rerun.
-- Next exact action: Commit/push R3; rerun mobile ABA/contrast on the final build and corrected race cleanup, run exact code SHA CI, verify fixture cleanup and preserved43/reviewer53 integrity, then document-only final HEAD CI and STOP ready-for-review.
-- Blockers: No implementation blocker. Prior REVIEW FAIL remains authoritative until a new independent review passes. No production or real grant work is needed.
-- Checks still required: Final built reviewer contrast/mobile rerun and clean fixture state; exact new code/final-head CI and final integrity confirmation. Independent re-review is required separately; Hosted CDN remains NOT_RUN. PR/merge/Issue closure/branch deletion/production remain unauthorized.
+- Last remote checkpoint SHA: a1eaeb42da6b268724c62452904e152e3977a0c2 (R3 code checkpoint pushed and exact remote confirmed).
+- Last verified commit SHA: a1eaeb42da6b268724c62452904e152e3977a0c2 (Executor verification; code CI38703964662 SUCCESS, not independent review acceptance).
+- Last completed milestone: R4 exact-code RPC115/HTTP104/mobileABA12/proofUI9, typecheck/Harness and code CI PASS; R3 full193 automatic/52 fixtures/42 regression suites, PostgreSQL races19/image9, populated044 recovery and both audits PASS. Final reviewer contrast inspected. Protected43/reviewer53 integrity and zero fixture/permit/disabled-trigger residue confirmed. Owned services stopped; all10 volumes and retained archives preserved.
+- Next exact action: Commit/push this documentation-only handoff, confirm its exact remote SHA and CI SUCCESS, then STOP. New independent Reviewer must inspect the full main range and repair delta and reproduce the documented matrix in a fresh session/isolated stack.
+- Blockers: No implementation/self-verification blocker. Historical independent REVIEW FAIL remains authoritative until a new independent review passes; this state means ready-for-re-review, not merge-ready.
+- Checks still required: Executor must confirm final documentation HEAD CI before reporting STOP (a commit cannot record its own resulting SHA). Independent re-review remains a separate gate. Hosted CDN remains NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
 
 ## Implementation discoveries
 

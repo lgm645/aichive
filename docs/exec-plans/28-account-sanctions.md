@@ -215,3 +215,11 @@ node --import tsx tests/auth/integration/admin-freshness-migrations.ts
 ```
 
 The repair stack is issue28-c6716f6d6a9f; use a new generated stack for independent review. No reviewer conversation or mutable .recon script is required by the tracked tests. Review from base78bf0c5 through finalHEAD, and additionally compare the repair against failingf35fc969. R4 remains exact code CI, post-build contrast/cleanup/integrity, final document HEAD CI, then ready-for-review STOP without superseding REVIEW FAIL.
+
+### R4 observed outcome and independent review boundary (2026-10-15)
+
+Codea1eaeb42da6b268724c62452904e152e3977a0c2 is pushed/remote-confirmed and [CI38703964662](https://github.com/lgm645/aichive/actions/runs/38703964662) is SUCCESS for every install/Harness/types/tests/build step. At this exact code SHA, rawRPC115, nativeHTTP104 and mobileABA12 pass; the affected proof-browser9 also passes. The rebuilt reviewer320px screenshot visibly shows the refresh message in the existing dark body color. R3 runtime/test changes are committed; subsequent changes are only these three documents. No further implementation work remains.
+
+All synthetic fixtures, pending permits/conversions and disabled triggers are absent; service-only finish grant is restored. The repair server and generated stack are stopped, all10 data volumes and all old/new backup artifacts retained. Migration001–043 and their original hash entries, reviewer53 raw files, dependency/runtime/workflow boundaries and secret-pattern scans pass. Do not use existing retained volumes for independent review; the preceding fresh-stack instructions avoid hidden test state.
+
+The Executor must now push this documentation snapshot and check its exact HEAD CI before final STOP. The independent reviewer must retain the historical FAIL, verify the full main range plus thef35fc969 repair delta, inspect all8 overloads/grants/locks and original form token forwarding, rerun both ABA cycles for all3roles, direct legacy/missing/forged/mixed tokens, concurrency/withdrawal, stale restore, private image/Policy B and populated044 recovery. Only that new independent result can supersede REVIEW FAIL. No PR, merge, Issue closure, branch deletion, privileged-target or production action is authorized.
