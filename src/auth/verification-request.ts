@@ -1,8 +1,9 @@
 import {AuthError} from './public';
+import {resourceAdminFields} from './admin-freshness';
 import {proofPolicy} from '../platform/auth/verification-config';
 
 const fields:Record<string,readonly string[]>={submit:['operation','eligibility','proof'],cancel:['operation','application_id'],
-  approve:['operation','application_id','cohort'],reject:['operation','application_id','reason'],revoke:['operation','application_id','reason']};
+  approve:['operation','application_id','cohort',...resourceAdminFields],reject:['operation','application_id','reason',...resourceAdminFields],revoke:['operation','application_id','reason',...resourceAdminFields]};
 export async function verificationForm(request:Request){
   const contentType=request.headers.get('content-type')??'';
   if(!/^multipart\/form-data;|^application\/x-www-form-urlencoded(?:;|$)/i.test(contentType)) throw new AuthError('invalid_input');

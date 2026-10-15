@@ -1,5 +1,6 @@
 import { QnaError } from "../../../qna/public";
 import { boundedBody } from "../../../qna/request";
+import { adminFields } from "../../../auth/admin-freshness";
 
 const operations = {
   report: ["target_kind", "context_kind", "context_id", "reason_code", "explanation"],
@@ -29,8 +30,8 @@ export async function moderationForm(request: Request, scope: keyof typeof scope
   } catch { throw new QnaError("invalid_input"); }
   const operation = form.get("operation") as Operation;
   if (!scopes[scope].includes(operation)) throw new QnaError("invalid_input");
-  const fields: readonly string[] = ["operation", ...operations[operation]];
+  const fields: readonly string[] = ["operation", ...operations[operation], ...(scope === "moderator" ? adminFields : [])];
   for (const field of form.keys()) if (!fields.includes(field) || form.getAll(field).length !== 1) throw new QnaError("invalid_input");
-  for (const field of fields) if (!["safe_reason", "internal_reason"].includes(field) && !form.has(field)) throw new QnaError("invalid_input");
+  for (const field of fields) if (!["safe_reason", "internal_reason"].includes(field) && !form.has(field)) throw new QnaError(field.startsWith("expected_") && adminFields.includes(field as typeof adminFields[number]) ? "conflict" : "invalid_input");
   return form;
 }

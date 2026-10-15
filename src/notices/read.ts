@@ -30,7 +30,7 @@ export function pagination(data: Record<string, unknown>) {
 export async function noticeRPC(client: NoticeClient, name: string, args?: Record<string, unknown>): Promise<unknown> {
   const { data, error } = await client.rpc(name, args);
   if (error) throw new NoticeError(error.code === "22023" || error.code === "22P02" ? "invalid_input" : error.code === "P0001" ? "rate_limited"
-    : error.code === "P0002" ? "not_found" : error.code === "23505" ? "duplicate_request" : error.code === "42501" ? "forbidden" : "unavailable");
+    : error.code === "40001" ? "stale_admin_form" : error.code === "P0002" ? "not_found" : error.code === "23505" ? "duplicate_request" : error.code === "42501" ? "forbidden" : "unavailable");
   return data as unknown;
 }
 export async function listSources(client: NoticeClient, input: { page?: unknown; activeOnly?: boolean } = {}): Promise<SourcePage> {

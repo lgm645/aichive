@@ -17,7 +17,7 @@ const messages: Record<string, string> = {
   invalid_input: "입력을 확인해 주세요. 허용된 대상과 항목만 제출할 수 있습니다.",
   not_found: "확인할 수 있는 대상이 없습니다.", hidden: "공개 접근이 제한된 내용입니다.",
   rate_limited: "신고와 보충 제출은 합산하여 10분에 5건, 24시간에 20건까지 가능합니다. 잠시 후 다시 시도해 주세요.",
-  conflict: "다른 변경이 먼저 반영되었습니다. 최신 상태를 확인한 뒤 다시 제출해 주세요.",
+  conflict: "권한 또는 처리 상태가 변경되었습니다. 페이지를 새로 열어 확인한 뒤 다시 제출해 주세요.",
   unavailable: "지금은 처리할 수 없습니다. 잠시 후 다시 시도해 주세요.",
 };
 export function failureCode(error: unknown): string {

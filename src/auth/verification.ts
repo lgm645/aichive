@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { requireAccount } from './account';
 import { AuthError } from './public';
+import { resourceAdminContext, resourceAdminMutationArgs, type AdminFormInput, type ResourceAdminContext } from './admin-freshness';
 import { proofPolicy } from '../platform/auth/verification-config';
 export { proofPolicy } from '../platform/auth/verification-config';
 
@@ -23,7 +24,7 @@ export function applicantDTO(value:unknown):ApplicationDTO {
 }
 export async function verificationRPC(client:Pick<SupabaseClient,'rpc'>,name:string,args?:Record<string,unknown>) {
   const {data,error}=await client.rpc(name,args);
-  if(error) throw new AuthError(error.code==='42501'?'forbidden':error.code==='23505'?'invalid_input':'unavailable');
+  if(error) throw new AuthError(error.code==='42501'?'forbidden':error.code==='40001'?'stale_admin_form':error.code==='23505'?'invalid_input':'unavailable');
   return data as unknown;
 }
 export async function applications(client:SupabaseClient) {
@@ -60,7 +61,7 @@ export async function reviewerProof(client:SupabaseClient,id:unknown,sign:(objec
   const data=await authorizedProof(client,id),signed_url=await sign(data.object_name);
   return {signed_url,mime_type:data.mime_type,expires_in:proofPolicy.signedSeconds};
 }
-export interface ReviewerDTO extends ApplicationDTO { nickname:string|null; member_verification:'unverified'|'verified'|'revoked'; }
+export interface ReviewerDTO extends ApplicationDTO { nickname:string|null; member_verification:'unverified'|'verified'|'revoked'; management:ResourceAdminContext; }
 export async function requireReviewer(client:SupabaseClient) {
   await requireAccount(client);
   if(await verificationRPC(client,'has_verification_reviewer')!==true) throw new AuthError('forbidden');
@@ -72,18 +73,18 @@ export async function reviewerApplications(client:SupabaseClient,id?:unknown):Pr
   return rows.map(row=>{
     const r=row as Record<string,unknown>,dto=applicantDTO(row);
     if(!(r.nickname===null||typeof r.nickname==='string')||!['unverified','verified','revoked'].includes(String(r.member_verification))) throw new AuthError('unavailable');
-    return {...dto,nickname:r.nickname,member_verification:r.member_verification as ReviewerDTO['member_verification']};
+    return {...dto,nickname:r.nickname,member_verification:r.member_verification as ReviewerDTO['member_verification'],management:resourceAdminContext(r.management,()=>new AuthError('unavailable'))};
   });
 }
-export async function decideApplication(client:SupabaseClient,id:unknown,decision:unknown,reason:unknown,cohort:unknown) {
+export async function decideApplication(client:SupabaseClient,id:unknown,decision:unknown,reason:unknown,cohort:unknown,expected:AdminFormInput) {
   await requireReviewer(client);
   if(!['approved','rejected'].includes(String(decision))) throw new AuthError('invalid_input');
   const value=decision==='approved'?Number(cohort):null;
   if(decision==='approved'&&(!Number.isInteger(value)||value===null||value<=0)) throw new AuthError('invalid_input');
-  await verificationRPC(client,'decide_verification',{p_application_id:applicationId(id),p_decision:decision,p_reason:reason,p_cohort:value});
+  await verificationRPC(client,'decide_verification',{p_application_id:applicationId(id),p_decision:decision,p_reason:reason,p_cohort:value,...resourceAdminMutationArgs(expected,()=>new AuthError('stale_admin_form'))});
 }
-export async function revokeVerification(client:SupabaseClient,id:unknown,reason:unknown){
+export async function revokeVerification(client:SupabaseClient,id:unknown,reason:unknown,expected:AdminFormInput){
   await requireReviewer(client);
   if(!['fraud','wrong_approval'].includes(String(reason))) throw new AuthError('invalid_input');
-  await verificationRPC(client,'revoke_verification',{p_application_id:applicationId(id),p_reason:reason});
+  await verificationRPC(client,'revoke_verification',{p_application_id:applicationId(id),p_reason:reason,...resourceAdminMutationArgs(expected,()=>new AuthError('stale_admin_form'))});
 }

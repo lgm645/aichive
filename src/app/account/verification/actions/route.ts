@@ -3,6 +3,7 @@ import {routeAuth} from '../../../auth/context';
 import {sameOriginMutation} from '../../../../auth/validation';
 import {requireAccount} from '../../../../auth/account';
 import {AuthError} from '../../../../auth/public';
+import {resourceAdminFields} from '../../../../auth/admin-freshness';
 import {verificationForm,validProofHeader} from '../../../../auth/verification-request';
 import {beginApplication,cancelApplication,finishUpload,decideApplication,revokeVerification,proofPolicy,applicationId} from '../../../../auth/verification';
 
@@ -27,10 +28,11 @@ export async function POST(request:NextRequest){
     }else if(operation==='cancel'){
       await cancelApplication(client,form.get('application_id'));destination+='?message=cancelled';
     }else{
-      const id=form.get('application_id');
-      if(operation==='revoke') await revokeVerification(client,id,form.get('reason'));
-      else await decideApplication(client,id,operation==='approve'?'approved':'rejected',operation==='approve'?'eligible':form.get('reason'),form.get('cohort'));
-      destination=`/account/verification/reviewer/${applicationId(id)}?message=decided`;
+      const id=applicationId(form.get('application_id')),expected=Object.fromEntries(resourceAdminFields.map(key=>[key,form.get(key)]));
+      destination=`/account/verification/reviewer/${id}`;
+      if(operation==='revoke') await revokeVerification(client,id,form.get('reason'),expected);
+      else await decideApplication(client,id,operation==='approve'?'approved':'rejected',operation==='approve'?'eligible':form.get('reason'),form.get('cohort'),expected);
+      destination+='?message=decided';
     }
   }catch(error){destination+='?message='+(error instanceof AuthError?error.code:'unavailable');}
   response.headers.set('Location',new URL(destination,origin).href);return response;

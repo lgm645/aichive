@@ -1,3 +1,4 @@
+import { freshAdminSQL } from "../auth/admin-form-fixture";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { databaseFixture, userA, userB, unconfirmed } from "../auth/database-fixture";
@@ -35,9 +36,9 @@ async function fixture() {
       if (!observations.has(c.version)) observations.set(c.version, await query(moderator, "select public.get_qna_moderation_case($1) value", [c.case_id]));
       const d = observations.get(c.version)!; v = d.target_visibility_version; action = op === "restore" ? d.restore_action_id : null;
     }
-    return query<Result>(who, "select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value", [c.case_id, c.version, op, safe, internal, v, action]);
+    return query<Result>(who, freshAdminSQL("select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value"), [c.case_id, c.version, op, safe, internal, v, action]);
   };
-  const finalize = (r: Result, who: string | null = moderator) => query<Result>(who, "select public.finalize_qna_hide($1,$2) value", [r.action_id, r.version]);
+  const finalize = (r: Result, who: string | null = moderator) => query<Result>(who, freshAdminSQL("select public.finalize_qna_hide($1,$2) value"), [r.action_id, r.version]);
   const count = async (table: string) => Number((await f.db.query<{ count: number }>(`select count(*) count from qna_private.${table}`)).rows[0].count);
   const access = (who: string | null) => query<{ can_report: boolean; is_moderator: boolean }>(who, "select public.get_my_qna_reporting_access() value");
   const visibility = async (kind: string, id: string) => (await f.db.query<{ state: string }>("select state from qna_private.content_visibility where kind=$1 and target_id=$2", [kind, id])).rows[0].state;
@@ -57,7 +58,7 @@ for (const kind of ["question", "answer"]) test(`Cross-case ${kind} restore bind
     second = await f.moderate(second, "hide");
     const current = await f.query<{ target_visibility_version: string }>(moderator, "select public.get_qna_moderation_case($1) value", [second.case_id]);
     const stale = [first.case_id, first.version, "restore", "이전 사건 복구", null, observed.target_visibility_version, oldHide];
-    const invoke = (args: unknown[]) => f.query<Result>(moderator, "select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value", args);
+    const invoke = (args: unknown[]) => f.query<Result>(moderator, freshAdminSQL("select public.moderate_qna_report($1,$2,$3,$4,$5,$6,$7) value"), args);
     await assert.rejects(invoke(stale), /Moderation conflict/);
     await assert.rejects(invoke([...stale.slice(0, 5), current.target_visibility_version, second.action_id]), /Moderation conflict/, "Fresh global tokens cannot confer another case's action ownership");
     assert.equal(await f.visibility(kind, id), "hidden");
@@ -267,11 +268,11 @@ test("Owner recourse exposes only safe actions, survives restriction/revocation,
     const first = await request(); assert.deepEqual(await request(), first);
     await assert.rejects(f.query(userA, "select public.request_qna_reconsideration($1,'소유자 아님') value", [hidden.action_id]), /Owner action unavailable/);
     let state = (await f.db.query<{ request_id: string; version: string }>("select * from qna_private.reconsideration_state")).rows[0];
-    const review = await f.query<{ request_id: string; version: string }>(moderator, "select public.review_qna_reconsideration($1,$2,'review',null,null) value", [state.request_id, state.version]);
-    await assert.rejects(f.query(moderator, "select public.review_qna_reconsideration($1,$2,'close',' ',null) value", [review.request_id, review.version]), /Invalid reconsideration action/);
-    const closed = await f.query<{ request_id: string; version: string; status: string }>(moderator, "select public.review_qna_reconsideration($1,$2,'close','안전한 종료 사유','비공개 검토 메모') value", [review.request_id, review.version]);
+    const review = await f.query<{ request_id: string; version: string }>(moderator, freshAdminSQL("select public.review_qna_reconsideration($1,$2,'review',null,null) value"), [state.request_id, state.version]);
+    await assert.rejects(f.query(moderator, freshAdminSQL("select public.review_qna_reconsideration($1,$2,'close',' ',null) value"), [review.request_id, review.version]), /Invalid reconsideration action/);
+    const closed = await f.query<{ request_id: string; version: string; status: string }>(moderator, freshAdminSQL("select public.review_qna_reconsideration($1,$2,'close','안전한 종료 사유','비공개 검토 메모') value"), [review.request_id, review.version]);
     assert.equal((await request()).status, "closed"); assert.equal((await request()).receipt_id, first.receipt_id);
-    assert.deepEqual(await f.query(moderator, "select public.review_qna_reconsideration($1,$2,'close','안전한 종료 사유','비공개 검토 메모') value", [review.request_id, review.version]), closed);
+    assert.deepEqual(await f.query(moderator, freshAdminSQL("select public.review_qna_reconsideration($1,$2,'close','안전한 종료 사유','비공개 검토 메모') value"), [review.request_id, review.version]), closed);
     assert.equal(await f.count("reconsideration_requests"), 1); assert.equal(await f.count("reconsideration_events"), 2);
     const owner = await f.query<unknown>(userB, "select public.get_my_qna_moderation_actions() value");
     assert.match(JSON.stringify(owner), /안전한 종료 사유/); assert.doesNotMatch(JSON.stringify(owner), /비공개 검토 메모|신고자 비밀/);

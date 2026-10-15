@@ -1,3 +1,4 @@
+import { freshAdminSQL } from "./admin-form-fixture";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {databaseFixture,userA,userB} from './database-fixture';
@@ -21,7 +22,7 @@ test('Pending withdrawal targets immediate deletion, denies further review and r
     await f.asUser(userA,tx=>tx.query("select public.set_my_nickname('Retained')"));
     await f.db.query("update auth_private.archive_identity set public_attribution='retained' where account_id=(select account_id from auth_private.accounts where auth_user_id=$1)",[userA]);
     await f.asUser(userA,tx=>tx.query('select public.withdraw_my_account()'));
-    await assert.rejects(f.asUser(userB,tx=>tx.query("select public.decide_verification($1,'approved','eligible',26)",[a.application_id])),/unavailable/);
+    await assert.rejects(f.asUser(userB,tx=>tx.query(freshAdminSQL("select public.decide_verification($1,'approved','eligible',26)"),[a.application_id])),/unavailable/);
     assert.equal((await f.db.query<{due:boolean}>('select delete_by<=clock_timestamp() due from auth_private.verification_proofs')).rows[0].due,true);
     assert.equal((await f.db.query<{state:string}>('select state from auth_private.verification_applications')).rows[0].state,'applicant-cancelled');
     assert.equal((await f.db.query<{nickname:string}>('select nickname from public.account_profiles')).rows[0].nickname,'Retained');
@@ -33,10 +34,10 @@ test('Decided withdrawal keeps seven-day deadline; reviewer revoke preserves acc
   for(const decision of ['approved','rejected']){
     const f=await ready();try{
       const a=await f.application();
-      await f.asUser(userB,tx=>tx.query('select public.decide_verification($1,$2,$3,$4)',[a.application_id,decision,decision==='approved'?'eligible':'insufficient_evidence',decision==='approved'?26:null]));
+      await f.asUser(userB,tx=>tx.query(freshAdminSQL('select public.decide_verification($1,$2,$3,$4)'),[a.application_id,decision,decision==='approved'?'eligible':'insufficient_evidence',decision==='approved'?26:null]));
       const before=(await f.db.query('select delete_by from auth_private.verification_proofs')).rows;
       if(decision==='approved'){
-        await f.asUser(userB,tx=>tx.query("select public.revoke_verification($1,'wrong_approval')",[a.application_id]));
+        await f.asUser(userB,tx=>tx.query(freshAdminSQL("select public.revoke_verification($1,'wrong_approval')"),[a.application_id]));
         assert.equal((await f.db.query<{lifecycle:string}>('select lifecycle from auth_private.accounts where auth_user_id=$1',[userA])).rows[0].lifecycle,'active');
         assert.equal((await f.db.query<{restricted:boolean}>('select restricted from auth_private.operational_restrictions limit 1')).rows[0].restricted,false);
         await assert.rejects(f.asUser(userA,tx=>tx.query("select public.create_my_verification('current_student','image/png',8)")),/Unverified/);
@@ -74,7 +75,7 @@ test('Fair cleanup fences stale claims, retries absent objects and failed old jo
 test('At 90 days withdrawn applicant/reviewer audit unlinks even failed raw deletion, while archive identity survives',async()=>{
   const f=await ready();try{
     const a=await f.application();
-    await f.asUser(userB,tx=>tx.query("select public.decide_verification($1,'approved','eligible',26)",[a.application_id]));
+    await f.asUser(userB,tx=>tx.query(freshAdminSQL("select public.decide_verification($1,'approved','eligible',26)"),[a.application_id]));
     await f.asUser(userB,tx=>tx.query('select public.withdraw_my_account()'));
     await f.db.query("update auth_private.accounts set withdrawn_at=now()-interval '91 days' where auth_user_id=$1",[userB]);
     await f.db.exec('select public.purge_withdrawn_verification_history()');

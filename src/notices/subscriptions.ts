@@ -1,10 +1,13 @@
 import { requireAccount, type AccountClient } from "../auth/account";
+import { resourceAdminContext } from "../auth/admin-freshness";
 import { NoticeError, pageSize, type SubscriptionPage, type SubscriptionSource } from "./public";
 import { boolean, noticeRPC, pagination, row, sourceDTO } from "./read";
 import { opaqueId, pageNumber, payload } from "./validation";
 
 export function subscriptionDTO(input: unknown): SubscriptionSource {
-  return { ...sourceDTO(input), subscribed: boolean(row(input).subscribed) };
+  const r = row(input);
+  return { ...sourceDTO(input), subscribed: boolean(r.subscribed),
+    ...(r.management === undefined ? {} : { management: resourceAdminContext(r.management, () => new NoticeError("unavailable")) }) };
 }
 export async function setSubscription(client: AccountClient, input: unknown): Promise<boolean> {
   await requireAccount(client);

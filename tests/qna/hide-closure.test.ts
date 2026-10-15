@@ -1,3 +1,4 @@
+import { freshAdminSQL } from "../auth/admin-form-fixture";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
@@ -13,10 +14,10 @@ test("038 completed hide requires closure of every current and historical legacy
   const report = async (kind: string, id: string) => {
     await user(userA, "select public.submit_qna_report($1,$1,$2,'privacy','합성 신고') value", [kind, id]);
     const c = (await f.db.query<{ case_id: string; version: string }>("select case_id,version from qna_private.report_cases where target_kind=$1 and target_id=$2", [kind, id])).rows[0];
-    return user(userB, "select public.moderate_qna_report($1,$2,'review',null,null) value", [c.case_id, c.version]);
+    return user(userB, freshAdminSQL("select public.moderate_qna_report($1,$2,'review',null,null) value"), [c.case_id, c.version]);
   };
-  const hide = (c: any) => user(userB, "select public.moderate_qna_report($1,$2,'hide','안전한 사유','내부 사유') value", [c.case_id,c.version]);
-  const finish = (c: any, who = userB) => user(who, "select public.finalize_qna_hide($1,$2) value", [c.action_id,c.version]);
+  const hide = (c: any) => user(userB, freshAdminSQL("select public.moderate_qna_report($1,$2,'hide','안전한 사유','내부 사유') value"), [c.case_id,c.version]);
+  const finish = (c: any, who = userB) => user(who, freshAdminSQL("select public.finalize_qna_hide($1,$2) value"), [c.action_id,c.version]);
   try {
     for (const name of ["202610110036_qna_report_moderation.sql", "202610110037_qna_moderation_public_boundary.sql", "202610110038_qna_hide_evidence_closure.sql"])
       await f.db.exec(await readFile("supabase/migrations/" + name, "utf8"));

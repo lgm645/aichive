@@ -147,3 +147,15 @@ acceptance_criteria: [AC-11, AC-14]
 observed: GitHub #28 top CURRENT HUMAN APPROVAL read; exact local/origin feature HEAD f35fc9691da715a2bb5df3c3e6328800f5863714, main78bf0c589be065482b1e260c872d132a96a3b2f9, clean worktree/index. Original REVIEW.md/RESULTS.json and 51 independent probe/receipt files hashed without mutation; copied role-matrix/http-adversarial changed only their output directory. RPC39 PASS/6 FAIL and HTTP38 PASS/6 FAIL reproduce both grant revoke/regrant and restrict/lift ABA on all three legacy capabilities. Old verification form changes pending→rejected, notice request reviewing→rejected, Q&A case escalated→reviewing; 303 success plus DB mutation observed. account_sanction_manager denies both saved forms with no action row. Current revoked/restricted authority and private reads correctly deny. Fixtures cleaned by owned helpers. npm ci installed80 packages; baseline build passes. These quality results do not negate F-01.
 evidence: Original .recon/issue28-independent-20261014/REVIEW.md remains REVIEW FAIL; repair copies and concise receipts role-matrix-1792025890195.json, http-adversarial-1792025916560.json and reviewer-original-sha256.json under .recon/issue28-aba-repair-20261015. No original review file/log/result or prior backup was overwritten.
 limitations: Repair and all post-repair checks are NOT_RUN at this receipt. Prior self-verification and CI successes remain historical; they did not cover this legacy administrator ABA matrix. New independent re-review is mandatory before REVIEW FAIL may be superseded. No production, real role grant, new privileged API or PR occurred.
+
+## R1 — implementation WIP, not security acceptance
+
+recorded_at: 2026-10-15T14:16:00+09:00
+subject_commit: deb3210357df50d5e2619c57091cad6e37f69128 plus scoped R1 working-tree changes (checkpoint commit follows)
+check: memory canonical migration/restore and TypeScript compilation
+command: node --import tsx --test tests/auth/migration.test.ts; npm run typecheck; git diff --check
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-11, AC-14]
+observed: Three memory migration tests passed, including complete 001–044 apply, hashes, atomic failure/rollback and memory backup/restore. Typecheck passed after form/service changes. No real044 migration or repaired security behavior is claimed at this checkpoint.
+limitations: Full unit run and fixture adaptation ongoing; remaining actual RPC/HTTP/browser/concurrency/recovery/regression/audits/codeCI/finalCI NOT_RUN for repaired code. Original independent REVIEW FAIL and R0 reproduced FAIL remain preserved.

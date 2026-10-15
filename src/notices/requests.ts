@@ -1,4 +1,5 @@
 import { requireAccount, type AccountClient } from "../auth/account";
+import { resourceAdminContext } from "../auth/admin-freshness";
 import { NoticeError, pageSize, requestStates, type NoticeAccess, type SourceRequest, type RequestPage } from "./public";
 import { boolean, date, noticeRPC, pagination, row, string } from "./read";
 import { multiline, pageNumber, payload, publicId, safeHttpUrl, text } from "./validation";
@@ -6,7 +7,8 @@ import { multiline, pageNumber, payload, publicId, safeHttpUrl, text } from "./v
 export async function noticeAccess(client: AccountClient): Promise<NoticeAccess> {
   await requireAccount(client);
   const r = row(await noticeRPC(client, "my_notice_access"));
-  return { can_request: boolean(r.can_request), can_view_requests: boolean(r.can_view_requests), can_manage: boolean(r.can_manage) };
+  return { can_request: boolean(r.can_request), can_view_requests: boolean(r.can_view_requests), can_manage: boolean(r.can_manage),
+    ...(r.management === undefined ? {} : { management: resourceAdminContext(r.management, () => new NoticeError("unavailable")) }) };
 }
 export function requestDTO(input: unknown): SourceRequest {
   const r = row(input), state = string(r.state);
@@ -14,6 +16,7 @@ export function requestDTO(input: unknown): SourceRequest {
   const result: SourceRequest = { request_id: publicId(r.request_id), name: string(r.name), state: state as SourceRequest["state"], created_at: date(r.created_at),
     public_reason: r.public_reason === null ? null : string(r.public_reason), source_id: r.source_id === null ? null : string(r.source_id), own: boolean(r.own), requester_cancelled: boolean(r.requester_cancelled) };
   if (Object.hasOwn(r, "url")) { result.url = safeHttpUrl(r.url); result.reason = string(r.reason); result.notes = string(r.notes); }
+  if (r.management !== undefined) result.management = resourceAdminContext(r.management, () => new NoticeError("unavailable"));
   return result;
 }
 export async function sourceRequests(client: AccountClient, page?: unknown, manage = false): Promise<RequestPage> {

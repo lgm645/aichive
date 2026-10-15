@@ -41,5 +41,6 @@
   "202610120040_qna_restore_action_fence.sql": "ceacf7d0809aa0c474050739f0dc06e43c97481e98317177d1529dc8a6439d4c",
   "202610130041_account_sanction_guards.sql": "d8930a397b10d6b350f3dadc1c8a7d6988f2ada0b163f98f2fcba5a388823962",
   "202610130042_account_sanctions.sql": "8497d1dcbc8e2812efe89f6e85478be00238864118259d54340f16683dea68f8",
-  "202610140043_account_sanction_reviewer_rpc.sql": "93da6e58f2c8ca2fef6dd2491be8ddc59ab0c45159997df35059a171b9b72b0c"
+  "202610140043_account_sanction_reviewer_rpc.sql": "93da6e58f2c8ca2fef6dd2491be8ddc59ab0c45159997df35059a171b9b72b0c",
+  "202610150044_admin_mutation_freshness.sql": "ddee5b7ff5fa32577b3673791ec2d0e57d36d20188dad3a8d8982573e7af998f"
 }

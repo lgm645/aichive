@@ -1,3 +1,4 @@
+import { freshAdminSQL } from "./admin-form-fixture";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { databaseFixture, userA, userB, unconfirmed } from "./database-fixture";
@@ -20,7 +21,7 @@ async function fixture() {
   const qid = await query<string>(userA, "select public.create_qna_question('검토할 공개 맥락','공개 질문 본문','academic') value");
   await query(userB, "select public.submit_qna_report('user','question',$1,'other','신고자만의비공개주장') value", [qid]);
   const c = (await f.db.query<{ case_id: string; version: string }>("select case_id,version from qna_private.report_cases")).rows[0];
-  await query(moderator, "select public.moderate_qna_report($1,$2,'escalate',null,'기존모더레이터비공개메모') value", [c.case_id, c.version]);
+  await query(moderator, freshAdminSQL("select public.moderate_qna_report($1,$2,'escalate',null,'기존모더레이터비공개메모') value"), [c.case_id, c.version]);
   const detail = () => query<Detail>(manager, "select public.get_account_sanction_case($1) value", [c.case_id]);
   const access = () => query<{ can_manage: boolean; grant_version: string; restriction_version: string }>(manager, "select public.my_account_sanction_access() value");
   const invoke = (args: unknown[], who: string | null = manager) => query<Action>(who, "select public.manage_account_sanction($1,$2,$3,$4,$5,$6,$7,$8) value", args);

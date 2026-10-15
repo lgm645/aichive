@@ -8,6 +8,7 @@ export const messages: Record<string, string> = {
   nickname_taken: "이미 사용 중이거나 보존 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.",
   invalid_recovery: "이 링크를 사용할 수 없습니다. 비밀번호 재설정 이메일을 다시 요청해 주세요.",
   forbidden: "요청을 처리할 수 없습니다. 페이지를 새로 열어 다시 시도해 주세요.",
+  stale_admin_form: "권한 또는 처리 상태가 변경되었습니다. 페이지를 새로 열어 확인한 뒤 다시 제출해 주세요.",
   signup_sent: "가입 가능한 주소라면 확인 이메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
   recovery_sent: "등록된 주소라면 재설정 이메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
   password_updated: "비밀번호를 변경했습니다. 새 비밀번호로 로그인해 주세요.",
