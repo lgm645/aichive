@@ -26,20 +26,23 @@ async function run() {
     };
     return { jar, sdk, request };
   };
-  const a = browser(), b = browser(), u = browser(), guest = browser(), form = (r: Record<string, string>) => new URLSearchParams(r);
+  const a = browser(), b = browser(), u = browser(), guest = browser(), form = async (r: Record<string, string>) => {
+    const name={review_request:'review_notice_source_request',source:'manage_notice_source',defaults:'set_notice_default_sources'}[r.operation];
+    return new URLSearchParams({...name?await freshAdminForm(userU.client,name,{p_request_id:r.request_id,p_source_id:r.source_id}):{},...r});
+  };
   const message = (r: Response) => { assert.equal(r.status, 303); return new URL(r.headers.get("location")!).searchParams.get("message"); };
   try {
     await f.seed();
-    for (const [ctx, user] of [[a, userA], [b, userB], [u, userU]] as const) assert.equal(new URL((await ctx.request("/auth/actions", form({ operation: "login", email: user.email, password: f.password, next: "/notices" }))).headers.get("location")!).pathname, "/notices");
+    for (const [ctx, user] of [[a, userA], [b, userB], [u, userU]] as const) assert.equal(new URL((await ctx.request("/auth/actions", await form({ operation: "login", email: user.email, password: f.password, next: "/notices" }))).headers.get("location")!).pathname, "/notices");
     const mutation = { operation: "subscribe", source_id: "cse" };
-    assert.equal(message(await guest.request("/notices/actions", form(mutation))), "unauthenticated");
-    for (let i = 0; i < 3; i++) assert.equal(message(await a.request("/notices/actions", form(mutation))), "subscribed");
+    assert.equal(message(await guest.request("/notices/actions", await form(mutation))), "unauthenticated");
+    for (let i = 0; i < 3; i++) assert.equal(message(await a.request("/notices/actions", await form(mutation))), "subscribed");
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id} and source_id='cse'`)[0].n, 1);
-    for (const key of ["account_id", "user_id", "email", "role", "url"]) assert.equal(message(await a.request("/notices/actions", form({ ...mutation, [key]: userB.account_id }))), "invalid_input");
-    assert.equal(message(await a.request("/notices/actions", form(mutation), "http://example.invalid")), "forbidden");
+    for (const key of ["account_id", "user_id", "email", "role", "url"]) assert.equal(message(await a.request("/notices/actions", await form({ ...mutation, [key]: userB.account_id }))), "invalid_input");
+    assert.equal(message(await a.request("/notices/actions", await form(mutation), "http://example.invalid")), "forbidden");
     for (const body of ["operation=subscribe&source_id=cse&source_id=see", "operation=subscribe&source_id=%C0%AF", "operation=subscribe&source_id=" + "x".repeat(32769)]) assert.equal(message(await a.request("/notices/actions", body, target.origin, "application/x-www-form-urlencoded")), "invalid_input");
     assert.equal(message(await a.request("/notices/actions", "{}", target.origin, "application/json")), "invalid_input");
-    assert.equal(message(await u.request("/notices/actions", form({ operation: "subscribe", source_id: "see" }))), "subscribed");
+    assert.equal(message(await u.request("/notices/actions", await form({ operation: "subscribe", source_id: "see" }))), "subscribed");
     pass("native login/303 subscription repeats, unverified eligibility, strict forged/duplicate/malformed/oversized/JSON forms and cross-origin denial; scoped private/no-store");
 
     const html = await (await a.request("/notices")).text();
@@ -50,20 +53,20 @@ async function run() {
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=${userA.account_id}`;
     await sql`insert into auth_private.account_capabilities values(${userU.account_id},'notice_source_manager')`;
     const request = { operation: "request", name: `HTTP 한국어 ${f.tag}`, url: candidate, reason: "추가 요청", notes: "" };
-    assert.equal(message(await b.request("/notices/actions", form(request))), "verification_required");
-    assert.equal(message(await a.request("/notices/actions", form(request))), "request_created");
+    assert.equal(message(await b.request("/notices/actions", await form(request))), "verification_required");
+    assert.equal(message(await a.request("/notices/actions", await form(request))), "request_created");
     const r = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id}`)[0]; f.requestIds.add(r.request_id);
-    assert.equal(message(await a.request("/notices/actions", form({ ...request, url: `http://169.254.169.254/${f.tag}` }))), "request_created");
+    assert.equal(message(await a.request("/notices/actions", await form({ ...request, url: `http://169.254.169.254/${f.tag}` }))), "request_created");
     for (const row of await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id}`) f.requestIds.add(row.request_id);
-    for (const url of ["file:///etc/passwd", "ftp://example.invalid/notice"]) assert.equal(message(await a.request("/notices/actions", form({ ...request, url }))), "invalid_input");
-    assert.equal(message(await u.request("/notices/actions", form({ operation: "review_request", request_id: r.request_id, state: "rejected", public_reason: "검토 반려 " + f.tag, source_id: "" }))), "saved");
-    assert.equal(message(await u.request("/notices/actions", form({ operation: "defaults", source_ids: "seeai", reason: "새 기본 " + f.tag }))), "saved");
+    for (const url of ["file:///etc/passwd", "ftp://example.invalid/notice"]) assert.equal(message(await a.request("/notices/actions", await form({ ...request, url }))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", await form({ operation: "review_request", request_id: r.request_id, state: "rejected", public_reason: "검토 반려 " + f.tag, source_id: "" }))), "saved");
+    assert.equal(message(await u.request("/notices/actions", await form({ operation: "defaults", source_ids: "seeai", reason: "새 기본 " + f.tag }))), "saved");
     assert.equal(touches, 0);
     pass("rendered HTML lacks provider/account/email identifiers; public guest CTA and normal management denial; actual candidate URL POST has zero sentinel fetches, schemes reject and source-capability review/defaults persist");
 
     const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
     const special = await f.seedDefaults();
-    const defaultsForm = (selected: string[], reason: string) => new URLSearchParams([["operation", "defaults"], ...selected.map(id => ["source_ids", id]), ["reason", reason]]);
+    const defaultsForm = async (selected: string[], reason: string) => new URLSearchParams([["operation", "defaults"], ...selected.map(id => ["source_ids", id]), ["reason", reason], ...Object.entries(await freshAdminForm(userU.client,"set_notice_default_sources"))]);
     const storedDefaults = async () => (await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort();
     const renderedDefaults = async () => {
       const response = await u.request("/notices/manage"); assert.equal(response.status, 200);
@@ -80,7 +83,7 @@ async function run() {
       assert.deepEqual((await setDefaults(userU.client, {...await freshAdminForm(userU.client,'set_notice_default_sources',{}), source_ids: selected, reason: `HTTP prepare ${f.tag}` })).sort(), expected);
       assert.deepEqual(await renderedDefaults(), expected);
       for (const reason of [`HTTP unchanged ${f.tag}`, `HTTP reason-only ${f.tag}`]) {
-        const response = await u.request("/notices/actions", defaultsForm(await renderedDefaults(), reason));
+        const response = await u.request("/notices/actions", await defaultsForm(await renderedDefaults(), reason));
         assert.equal(message(response), "saved"); assert.deepEqual(await storedDefaults(), expected);
         assert.deepEqual((await getDefaults(userU.client)).sort(), expected); assert.deepEqual(await renderedDefaults(), expected);
       }
@@ -95,28 +98,28 @@ async function run() {
     await setDefaults(userU.client, {...await freshAdminForm(userU.client,'set_notice_default_sources',{}), source_ids: [special.comma], reason: `HTTP deny baseline ${f.tag}` });
     const deniedDefaults = await storedDefaults();
     for (const selected of [[special.comma, special.comma], [`unknown-${f.tag}`], [special.inactive], [special.unregistered], ["😀".repeat(129)], ["bad\nID"], [""], Array.from({ length: 51 }, (_, i) => String(i))]) {
-      assert.equal(message(await u.request("/notices/actions", defaultsForm(selected, `HTTP denied ${f.tag}`))), "invalid_input");
+      assert.equal(message(await u.request("/notices/actions", await defaultsForm(selected, `HTTP denied ${f.tag}`))), "invalid_input");
       assert.deepEqual(await storedDefaults(), deniedDefaults);
     }
     for (const body of ["operation=defaults&source_ids[]=A&reason=denied", "operation=defaults&source_ids=%C0%AF&reason=denied", "operation=defaults&source_ids=%ZZ&reason=denied", "operation=defaults&reason=one&reason=two", "operation=defaults&source_ids=" + "x".repeat(32769)]) {
       assert.equal(message(await u.request("/notices/actions", body, target.origin, "application/x-www-form-urlencoded")), "invalid_input");
     }
     for (const key of ["account_id", "role", "capability"]) {
-      const body = defaultsForm([special.comma], `forged ${f.tag}`); body.append(key, userU.account_id);
+      const body = await defaultsForm([special.comma], `forged ${f.tag}`); body.append(key, userU.account_id);
       assert.equal(message(await u.request("/notices/actions", body)), "invalid_input");
     }
-    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], ""))), "invalid_input");
-    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], "x".repeat(501)))), "invalid_input");
-    assert.equal(message(await u.request("/notices/actions", defaultsForm([special.comma], "denied"), "http://example.invalid")), "forbidden");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm([special.comma], ""))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm([special.comma], "x".repeat(501)))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm([special.comma], "denied"), "http://example.invalid")), "forbidden");
     assert.equal(message(await u.request("/notices/actions", "{}", target.origin, "application/json")), "invalid_input");
-    assert.equal(message(await b.request("/notices/actions", defaultsForm([special.comma], "denied"))), "forbidden");
-    assert.equal(message(await guest.request("/notices/actions", defaultsForm([special.comma], "denied"))), "unauthenticated");
+    assert.equal(message(await b.request("/notices/actions", await defaultsForm([special.comma], "denied"))), "forbidden");
+    assert.equal(message(await guest.request("/notices/actions", await defaultsForm([special.comma], "denied"))), "unauthenticated");
     assert.deepEqual(await storedDefaults(), deniedDefaults);
     // A saved selection outside the active catalog must stay selected, so an
     // unchanged invalid configuration fails instead of silently clearing it.
     await sql`update notice_sources set state='paused' where source_id=${special.comma}`;
     assert.deepEqual(await renderedDefaults(), deniedDefaults);
-    assert.equal(message(await u.request("/notices/actions", defaultsForm(await renderedDefaults(), `inactive retained ${f.tag}`))), "invalid_input");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm(await renderedDefaults(), `inactive retained ${f.tag}`))), "invalid_input");
     assert.deepEqual(await storedDefaults(), deniedDefaults);
     await sql`update notice_sources set state='active' where source_id=${special.comma}`;
     pass("structured defaults duplicates/unknown/inactive/unregistered/over-limit/count/encoding/arrays/forged owner-role-capability/reason failures preserve DB; JSON/origin/guest/non-manager deny; saved selection absent from catalog stays selected and safely fails unchanged save");
@@ -133,32 +136,32 @@ async function run() {
       if (encodeURIComponent(entry.id) !== entry.id) assert.notEqual(load(await (await guest.request(sourcePath(encodeURIComponent(entry.id)))).text())("h1").first().text(), entry.name);
     }
     for (const id of pair) {
-      const result = await a.request("/notices/actions", form({ operation: "subscribe", source_id: id }));
+      const result = await a.request("/notices/actions", await form({ operation: "subscribe", source_id: id }));
       assert.equal(message(result), "subscribed"); assert.equal(new URL(result.headers.get("location")!).pathname, sourcePath(id));
       assert.deepEqual(await own(), [id]);
-      assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: id }))), "unsubscribed"); assert.deepEqual(await own(), []);
+      assert.equal(message(await a.request("/notices/actions", await form({ operation: "unsubscribe", source_id: id }))), "unsubscribed"); assert.deepEqual(await own(), []);
     }
-    for (const id of pair) assert.equal(message(await a.request("/notices/actions", form({ operation: "subscribe", source_id: id }))), "subscribed");
+    for (const id of pair) assert.equal(message(await a.request("/notices/actions", await form({ operation: "subscribe", source_id: id }))), "subscribed");
     assert.deepEqual(await own(), [...pair].sort());
     for (const id of pair) {
       const html = load(await (await a.request("/notices?source=" + encodeURIComponent(id))).text());
       assert.deepEqual(html("[data-notice]").map((_, el) => html(el).attr("data-notice")).get(), [`${id}:fixture`]);
     }
     assert.equal(load(await (await b.request("/notices?source=" + encodeURIComponent(ids.nfd))).text())("[data-notice]").length, 0);
-    assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: ids.nfd }))), "unsubscribed"); assert.deepEqual(await own(), [ids.nfc]);
-    assert.equal(message(await a.request("/notices/actions", form({ operation: "unsubscribe", source_id: ids.nfc }))), "unsubscribed");
+    assert.equal(message(await a.request("/notices/actions", await form({ operation: "unsubscribe", source_id: ids.nfd }))), "unsubscribed"); assert.deepEqual(await own(), [ids.nfc]);
+    assert.equal(message(await a.request("/notices/actions", await form({ operation: "unsubscribe", source_id: ids.nfc }))), "unsubscribed");
     const nfcBefore = (await sql`select * from notice_sources where source_id=${ids.nfc}`)[0];
     const management = { operation: "source", source_id: ids.nfd, display_name: "NFD HTTP source", public_url: "", description: "", category: "학사", state: "paused", reason: "exact HTTP " + f.tag };
-    assert.equal(message(await u.request("/notices/actions", form(management))), "saved");
+    assert.equal(message(await u.request("/notices/actions", await form(management))), "saved");
     assert.equal((await sql`select state from notice_sources where source_id=${ids.nfd}`)[0].state, "paused");
     assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
-    assert.equal(message(await u.request("/notices/actions", form({ ...management, state: "active" }))), "saved");
-    assert.equal(message(await b.request("/notices/actions", form(management))), "forbidden");
-    assert.equal(message(await u.request("/notices/actions", defaultsForm(pair, "exact HTTP " + f.tag))), "saved");
+    assert.equal(message(await u.request("/notices/actions", await form({ ...management, state: "active" }))), "saved");
+    assert.equal(message(await b.request("/notices/actions", await form(management))), "forbidden");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm(pair, "exact HTTP " + f.tag))), "saved");
     assert.deepEqual((await sql`select source_id from notice_private.default_sources order by source_id`).map(r => r.source_id).sort(), [...pair].sort());
-    assert.equal(message(await a.request("/notices/actions", form({ ...request, name: "Exact request " + f.tag, url: candidate + "/exact" }))), "request_created");
+    assert.equal(message(await a.request("/notices/actions", await form({ ...request, name: "Exact request " + f.tag, url: candidate + "/exact" }))), "request_created");
     const exact = (await sql`select request_id from notice_private.source_requests where requester_id=${userA.account_id} and candidate_url=${candidate + "/exact"}`)[0]; f.requestIds.add(exact.request_id);
-    for (const [state, source_id] of [["planned", ""], ["supported", ids.nfd]]) assert.equal(message(await u.request("/notices/actions", form({ operation: "review_request", request_id: exact.request_id, state, source_id, public_reason: "exact HTTP " + f.tag }))), "saved");
+    for (const [state, source_id] of [["planned", ""], ["supported", ids.nfd]]) assert.equal(message(await u.request("/notices/actions", await form({ operation: "review_request", request_id: exact.request_id, state, source_id, public_reason: "exact HTTP " + f.tag }))), "saved");
     assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exact.request_id}`)[0].source_id, ids.nfd);
     pass("guest/member NFC/NFD and colon/percent/slash exact source+notice URLs, percent representations and double-encoding non-aliasing; pair subscriptions/feed/unsubscribe, cross-account isolation and NFD manager/defaults/request link persist exactly in DB");
 
@@ -183,15 +186,15 @@ async function run() {
     assert.equal((await guest.request("/notices/manage/catalog?page=2")).status, 401); assert.equal((await b.request("/notices/manage/catalog?page=2")).status, 403);
     for (const selected of [[outsideId], [firstId, outsideId], [outsideId], [firstId, outsideId], [firstId]]) {
       const expected = [...selected].sort();
-      assert.equal(message(await u.request("/notices/actions", defaultsForm(selected, `N3 selection ${f.tag}`))), "saved");
+      assert.equal(message(await u.request("/notices/actions", await defaultsForm(selected, `N3 selection ${f.tag}`))), "saved");
       assert.deepEqual(await storedDefaults(), expected); assert.deepEqual(await renderedDefaults(), expected);
-      assert.equal(message(await u.request("/notices/actions", defaultsForm(await renderedDefaults(), `N3 reason-only ${f.tag}`))), "saved");
+      assert.equal(message(await u.request("/notices/actions", await defaultsForm(await renderedDefaults(), `N3 reason-only ${f.tag}`))), "saved");
       assert.deepEqual(await storedDefaults(), expected);
     }
     const fifty = catalog.entries.slice(0, 50).map(s => s.id);
-    assert.equal(message(await u.request("/notices/actions", defaultsForm(fifty, `N3 fifty ${f.tag}`))), "saved");
+    assert.equal(message(await u.request("/notices/actions", await defaultsForm(fifty, `N3 fifty ${f.tag}`))), "saved");
     for (const [ctx, selected, denial] of [[u, [...fifty, outsideId], "invalid_input"], [u, [catalog.inactive], "invalid_input"], [b, [outsideId], "forbidden"]] as const) {
-      assert.equal(message(await ctx.request("/notices/actions", defaultsForm([...selected], `N3 denial ${f.tag}`))), denial); assert.deepEqual(await storedDefaults(), [...fifty].sort());
+      assert.equal(message(await ctx.request("/notices/actions", await defaultsForm([...selected], `N3 denial ${f.tag}`))), denial); assert.deepEqual(await storedDefaults(), [...fifty].sort());
     }
     assert.equal(touches, 0);
     pass("N3 actual production manager catalog navigation exposes beyond first50 via bounded deterministic public-only pages; invalid/forged queries and guest/member deny; exact two-page defaults/reload/reason-only/selective removal persist in DB, 50 save/51 and inactive deny, no metadata fetch");
@@ -203,8 +206,8 @@ async function run() {
     for (let i = 0; i * 3180 < encoded.length; i++) a.jar.set(encoded.length <= 3180 ? prefix : `${prefix}.${i}`, encoded.slice(i * 3180, (i + 1) * 3180));
     assert.equal((await a.request("/notices")).status, 200); assert.notEqual((await a.sdk.auth.getSession()).data.session?.refresh_token, session.refresh_token);
     const stale = browser(); for (const [name, value] of a.jar) stale.jar.set(name, value);
-    assert.equal(message(await a.request("/auth/actions", form({ operation: "withdraw", confirm: "withdraw" }))), "withdrawn_done");
-    assert.ok(["withdrawn", "unauthenticated"].includes(message(await stale.request("/notices/actions", form(mutation))) ?? ""));
+    assert.equal(message(await a.request("/auth/actions", await form({ operation: "withdraw", confirm: "withdraw" }))), "withdrawn_done");
+    assert.ok(["withdrawn", "unauthenticated"].includes(message(await stale.request("/notices/actions", await form(mutation))) ?? ""));
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
     assert.ok((await (await guest.request("/notices/all")).text()).includes("한국어 장학"));
     const rss = await fetch(target.origin + "/feed.xml?source=see", { signal: AbortSignal.timeout(20000) }); assert.equal(rss.status, 200); assert.match(rss.headers.get("cache-control") ?? "", /public.*max-age=300/); const xml = await rss.text();

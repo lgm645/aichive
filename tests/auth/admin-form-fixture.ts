@@ -22,8 +22,8 @@ export async function freshAdminArgs(client: Pick<SupabaseClient, 'rpc'>, name: 
   return { p_expected_grant_version: context?.grant_version ?? null, p_expected_restriction_version: context?.restriction_version ?? null,
     ...(!name.includes('qna') ? { p_expected_resource_version: context?.resource_version ?? null } : {}) };
 }
-export async function freshAdminForm(client: Pick<SupabaseClient, 'rpc'>, name: string, args: Record<string, unknown> = {}) {
-  return Object.fromEntries(Object.entries(await freshAdminArgs(client, name, args)).map(([k, v]) => [k.slice(2), v]));
+export async function freshAdminForm(client: Pick<SupabaseClient, 'rpc'>, name: string, args: Record<string, unknown> = {}): Promise<Record<string,string>> {
+  return Object.fromEntries(Object.entries(await freshAdminArgs(client, name, args)).map(([k, v]) => [k.slice(2), typeof v === 'string' ? v : '']));
 }
 export async function freshAdminRPC(client: Pick<SupabaseClient, 'rpc'>, name: string, args: Record<string, unknown> = {}) {
   return client.rpc(name, { ...await freshAdminArgs(client, name, args), ...args });

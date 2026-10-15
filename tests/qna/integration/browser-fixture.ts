@@ -69,8 +69,9 @@ export async function disposableEdge(issue: 21 | 23 | 25 | 28 = 21) {
         await connection.call("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 }, sessionId); await loaded(before);
       };
       const viewport = (width: number) => connection.call("Emulation.setDeviceMetricsOverride", { width, height: 844, deviceScaleFactor: 1, mobile: true }, sessionId);
-      const screenshot = async (kind: string, width: number) => {
-        assert.match(kind, /^(member|guest|history|report|moderation|owner)$/); const output = path.resolve(`.recon/issue${issue}-edge-${kind}-${width}.png`); await mkdir(path.dirname(output), { recursive: true });
+      const screenshot = async (kind: string, width: number, receipt?: string) => {
+        assert.match(kind, /^(member|guest|history|report|moderation|owner)$/); if (receipt) assert.match(receipt,/^[a-z0-9_-]+$/);
+        const output = path.resolve(`.recon/issue${issue}-edge-${receipt ?? kind}-${width}.png`); await mkdir(path.dirname(output), { recursive: true });
         const result = await connection.call("Page.captureScreenshot", { format: "png", captureBeyondViewport: false }, sessionId); await writeFile(output, Buffer.from(result.data, "base64"));
       };
       return { evaluate, wait, navigate, submit, submitSelector, vote, click, keyboard, viewport, screenshot };

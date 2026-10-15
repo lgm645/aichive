@@ -9,7 +9,7 @@ const receipts:any[]=[];
 const pass=(cap:string,check:string)=>{receipts.push({cap,check,result:'PASS'});console.log('PASS actual044 concurrency: '+cap+' '+check);};
 function latch(){let release!:()=>void;const promise=new Promise<void>(r=>release=r);return {promise,release};}
 async function runRole(cap:string){
-  const f=await sanctionFixture(),{sql,manager,moderator,peer,owner,rpc}=f,proofs:string[]=[],releases:(()=>void)[]=[];let sequence=0;
+  const f=await sanctionFixture(),{sql,manager,moderator,peer,owner,rpc}=f,proofs:string[]=[],releases:(()=>void)[]=[];let sequence=0;const ownedAuditIds:string[]=[];
   const grant=()=>sql`insert into auth_private.account_capabilities(account_id,capability) values(${manager.account_id},${cap})`;
   const capture=async(name:string,args:Record<string,unknown>,client=manager.client)=>({name,args:{...args,...await freshAdminArgs(client,name,args)}});
   const prepare=async()=>{
@@ -77,6 +77,7 @@ async function runRole(cap:string){
     }
     // Withdrawal first, existing JWT and a saved mutation wait on the canonical actor.
     const last=await prepare(),before=await fingerprint(),ready=latch(),release=latch();releases.push(release.release);
+    ownedAuditIds.push(...(await sql`select audit_id::text id from notice_private.source_audit where actor_id=any(${f.users.map(u=>u.account_id)}::uuid[])`).map(r=>r.id));
     const withdraw=sql.begin(async tx=>{await tx.unsafe('set local role authenticated');await tx`select set_config('request.jwt.claim.sub',${manager.id},true)`;await tx`select public.withdraw_my_account()`;ready.release();await release.promise;});
     await Promise.race([ready.promise,withdraw]);const pending=Promise.resolve(manager.client.rpc(last.name,last.args));try{await wait(last.name);}finally{release.release();}await withdraw;
     assert.equal((await pending).error?.code,'42501');assert.equal(await fingerprint(),before);pass(cap,'withdrawal-first / saved JWT mutation waits then denies with no audit');
@@ -84,7 +85,7 @@ async function runRole(cap:string){
     for(const release of releases)release();const ids=f.users.map(u=>u.account_id);
     if(proofs.length)assert.equal((await f.admin.storage.from('verification-proofs').remove(proofs)).error,null);
     await sql`delete from auth_private.verification_proofs where application_id in(select application_id from auth_private.verification_applications where account_id=any(${ids}::uuid[]))`;
-    await sql`delete from notice_private.source_audit where actor_id=any(${ids}::uuid[])`;
+    await sql`delete from notice_private.source_audit where actor_id=any(${ids}::uuid[]) or audit_id=any(${ownedAuditIds}::bigint[])`;
     await sql`delete from notice_private.source_requests where requester_id=any(${ids}::uuid[])`;
     await f.cleanup();
   }

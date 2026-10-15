@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { freshAdminRPC } from "../../auth/admin-form-fixture";
 import { createHash } from "node:crypto";
 import { qnaFixtures, png } from "./fixture";
 import { convertQnaEvidenceVault } from "../../../src/platform/qna/evidence-vault-conversion";
@@ -9,7 +10,7 @@ import { convertQnaEvidenceVault } from "../../../src/platform/qna/evidence-vaul
 export async function pendingConversionFixture(f: Awaited<ReturnType<typeof qnaFixtures>>) {
   const { sql, admin, users: [a, b, , m] } = f;
   const rpc = async (client: typeof a.client, name: string, args: Record<string, unknown>) => {
-    const result = await client.rpc(name, args); assert.equal(result.error?.code ?? null, null, name); return result.data;
+    const result = await freshAdminRPC(client, name, args); assert.equal(result.error?.code ?? null, null, name); return result.data;
   };
   assert.equal((await sql`select count(*)::int n from qna_private.evidence_conversion_journal where state<>'closed'`)[0].n, 0,
     "Do not run the conversion operator against unrelated pending work");

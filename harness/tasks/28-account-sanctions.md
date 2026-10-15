@@ -41,12 +41,12 @@ Issue #28's top CURRENT HUMAN APPROVAL and the user's explicit repair request su
 
 - State: implementing
 - Branch: feat/28-account-sanctions
-- Last remote checkpoint SHA: 2e8c2cfb1ed91500e536b707a95841dd97248c1f (R1 implementation WIP pushed and remote confirmed).
+- Last remote checkpoint SHA: d3ba596a29cda43b2b761a71cc3475201808bf76 (R2 security tests pushed and remote confirmed).
 - Last verified commit SHA: f35fc9691da715a2bb5df3c3e6328800f5863714 (independent REVIEW FAIL; Executor reproduced F-01 RPC6/HTTP6 failures before repair, not an acceptance PASS).
-- Last completed milestone: R2 actual044 applied; raw RPC115, native HTTP104, PostgreSQL lock-race19 checks PASS, plus memory ABA4 and targeted regression42. Production build PASS. Original independent FAIL preserved.
-- Next exact action: Complete all provider/HTTP/browser/security/migration regressions, populated043-to044 backup/restore, final unit/typecheck/build/audits/integrity and exact code/final HEAD CI. Current provider run has one Q&A verification-proof fixture adaptation pending rerun; other seven suites pass.
+- Last completed milestone: R3 full automatic193, Harness52, types/build, two zero-vulnerability audits, all42 existing regression suites after documented fixture repairs; actual populated043-to044 failure/retry/pre-post recovery; image authority9 and sanctions RPC/HTTP/Edge regression PASS. Mobile native ABA12 PASS; screenshot inspection identified unreadable inherited reviewer text, now scoped to the existing body color and rebuilt, pending visual rerun.
+- Next exact action: Commit/push R3; rerun mobile ABA/contrast on the final build and corrected race cleanup, run exact code SHA CI, verify fixture cleanup and preserved43/reviewer53 integrity, then document-only final HEAD CI and STOP ready-for-review.
 - Blockers: No implementation blocker. Prior REVIEW FAIL remains authoritative until a new independent review passes. No production or real grant work is needed.
-- Checks still required: All repair-specific implementation/retests, regression/quality/audits/044 recovery/protected43 checks, exact new code/final-head CI and independent re-review. Hosted CDN remains NOT_RUN; PR/merge/Issue closure/branch deletion/production remain unauthorized.
+- Checks still required: Final built reviewer contrast/mobile rerun and clean fixture state; exact new code/final-head CI and final integrity confirmation. Independent re-review is required separately; Hosted CDN remains NOT_RUN. PR/merge/Issue closure/branch deletion/production remain unauthorized.
 
 ## Implementation discoveries
 

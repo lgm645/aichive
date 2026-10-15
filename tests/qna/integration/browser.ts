@@ -140,7 +140,8 @@ async function run() {
     stage = "revoke/withdrawal"; const application = randomUUID(); await sql`insert into auth_private.account_capabilities values(${userU.account_id},'verification_reviewer')`;
     await sql`insert into auth_private.verification_applications(application_id,account_id,eligibility,state,submitted_at,expires_at,decided_at,reviewer_account_id,reason)
       values(${application},${userA.account_id},'current_student','approved',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '29 days',clock_timestamp(),${userU.account_id},'eligible')`;
-    await sql`insert into auth_private.verification_proofs(application_id,object_name,mime_type,byte_size,uploaded_at,delete_by) values(${application},${application},'image/png',8,clock_timestamp(),clock_timestamp()+interval '7 days')`;
+    await sql`insert into auth_private.verification_proofs(application_id,object_name,mime_type,byte_size,uploaded_at,delete_by)
+      select application_id,application_id::text,'image/png',8,decided_at,decided_at+interval '7 days' from auth_private.verification_applications where application_id=${application}`;
     assert.equal((await freshAdminRPC(userU.client,"revoke_verification",{ p_application_id: application, p_reason: "wrong_approval" })).error, null);
     await login(a, userA, `/qna/${qid}`); await a.wait("document.body.innerText.includes('회원 인증이 취소되어')"); assert.equal(await a.evaluate("!!document.querySelector('form[aria-label=\"답변 작성\"]')"), false);
     const before = (await sql`select count(*)::int n from qna_private.answers where question_id=${qid}`)[0].n;
