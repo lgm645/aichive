@@ -1,3 +1,5 @@
+import {freshAdminRPC} from '../../auth/admin-form-fixture';
+import { canonicalLocalMigrationVersions } from "../../auth/integration/local-stack";
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
 import { load } from "cheerio";
@@ -11,7 +13,7 @@ async function run() {
   const f = await qnaFixtures(), { sql, users: [a, b, m1, m2] } = f;
   const baseline = process.argv.includes("--baseline039");
   const rpc = async (client: typeof a.client, name: string, args: Record<string, unknown>) => {
-    const r = await client.rpc(name, args); assert.equal(r.error, null); return r.data;
+    const r = await freshAdminRPC(client,name,args); assert.equal(r.error, null); return r.data;
   };
   const detail = (c: any, client = m1.client) => rpc(client, "get_qna_moderation_case", { p_case_id: c.case_id });
   const args = async (c: any, op: string, client = m1.client) => {
@@ -46,7 +48,7 @@ async function run() {
   };
   try {
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
-    assert.equal(ledger.length, baseline ? 39 : 40);
+    if (baseline) assert.equal(ledger.length, 39); else assert.deepEqual(ledger.map(r=>r.version), canonicalLocalMigrationVersions());
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id,b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${m1.account_id},'qna_moderator'),(${m2.account_id},'qna_moderator')`;
     const qid = await rpc(a.client, "create_qna_question", { p_title: "다중 사건 원본", p_body: "새 숨김 이후 공개 금지", p_category: "academic" });
@@ -103,11 +105,11 @@ async function run() {
       // distinguishes this from the already-covered same-case version conflict.
       const staleArgs = { p_case_id: first.case_id, p_expected_version: first.version, p_operation: "restore", p_safe_reason: "과거 사건 재복구", p_internal_reason: null,
         p_expected_visibility_version: visibleA.target_visibility_version, p_hide_action_id: hiddenA.action_id };
-      assert.equal((await m1.client.rpc("moderate_qna_report", staleArgs)).error?.code, "40001");
-      assert.equal((await m1.client.rpc("moderate_qna_report", { ...staleArgs, p_expected_visibility_version: before.version, p_hide_action_id: second.action_id })).error?.code, "40001", "Forged fresh B action/version cannot authorize A");
+      assert.equal((await freshAdminRPC(m1.client,"moderate_qna_report",staleArgs)).error?.code, "40001");
+      assert.equal((await freshAdminRPC(m1.client,"moderate_qna_report",{ ...staleArgs, p_expected_visibility_version: before.version, p_hide_action_id: second.action_id })).error?.code, "40001", "Forged fresh B action/version cannot authorize A");
       const oldNative = await request("/qna/moderation/actions", realHiddenForm);
       assert.equal(new URL(oldNative.headers.get("location")!).searchParams.get("message"), "conflict");
-      assert.equal((await m1.client.rpc("finalize_qna_hide", { p_action_id: hiddenA.action_id, p_expected_version: hiddenA.version })).error?.code, "40001");
+      assert.equal((await freshAdminRPC(m1.client,"finalize_qna_hide",{ p_action_id: hiddenA.action_id, p_expected_version: hiddenA.version })).error?.code, "40001");
       await images(hiddenPaths, 404);
       if (kind === "answer") await images([`/qna/evidence/${sibling}`], 200);
       const restore = await args(second, "restore", m2.client);
@@ -115,9 +117,9 @@ async function run() {
       assert.deepEqual(await rpc(m2.client, "moderate_qna_report", restore), restored, "Exact same-moderator retry is a receipt, not another action");
       assert.equal((await sql`select restores_action_id from qna_private.moderation_actions where action_id=${restored.action_id}`)[0].restores_action_id, second.action_id);
       second = await act(restored, "hide", m2.client);
-      assert.equal((await m2.client.rpc("moderate_qna_report", restore)).error?.code, "40001", "Restore replay cannot undo hide-visible-hide ABA");
+      assert.equal((await freshAdminRPC(m2.client,"moderate_qna_report",restore)).error?.code, "40001", "Restore replay cannot undo hide-visible-hide ABA");
       const latest = await args(second, "restore", m2.client);
-      assert.equal((await m2.client.rpc("moderate_qna_report", { ...latest, p_hide_action_id: randomUUID() })).error?.code, "40001");
+      assert.equal((await freshAdminRPC(m2.client,"moderate_qna_report",{ ...latest, p_hide_action_id: randomUUID() })).error?.code, "40001");
       await images(hiddenPaths, 404);
       await act(second, "restore", m2.client);
       await images(paths, 200);

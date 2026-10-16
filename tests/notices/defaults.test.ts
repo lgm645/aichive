@@ -39,9 +39,9 @@ test("Defaults read/write DTOs accept canonical code points and retain ASCII, co
   const { client } = manager(), astral = "a".repeat(13) + "😀".repeat(65);
   assert.equal(Array.from(astral).length, 78); assert.equal(astral.length, 143);
   for (const ids of [["A"], ["A,B"], ["A", "A,B"], ["가", "가"], [astral], ["literal%2F"], []]) {
-    assert.deepEqual(await setDefaults(client, { source_ids: ids, reason: "설정" }), ids);
+    assert.deepEqual(await setDefaults(client, {...saved, source_ids: ids, reason: "설정" }), ids);
     assert.deepEqual(await getDefaults(client), ids);
-    assert.deepEqual(await setDefaults(client, { source_ids: await getDefaults(client), reason: "사유만 변경" }), ids);
+    assert.deepEqual(await setDefaults(client, {...saved, source_ids: await getDefaults(client), reason: "사유만 변경" }), ids);
   }
 });
 
@@ -55,9 +55,11 @@ test("Invalid defaults read DTOs fail as unavailable using the canonical identif
 test("Defaults write validation rejects malformed arrays, duplicate selections, invalid IDs/counts/reasons and forged capability before mutation", async () => {
   const f = manager();
   for (const source_ids of [null, "A,B", {}, ["A", "A"], [""], [3], ["😀".repeat(129)], ["bad\nID"], ["\ud800"], Array.from({ length: 51 }, (_, i) => String(i))]) {
-    await assert.rejects(setDefaults(f.client, { source_ids, reason: "변경" }), /invalid_input/);
+    await assert.rejects(setDefaults(f.client, {...saved, source_ids, reason: "변경" }), /invalid_input/);
   }
-  for (const reason of ["", " ", "x".repeat(501)]) await assert.rejects(setDefaults(f.client, { source_ids: ["A"], reason }), /invalid_input/);
-  for (const key of ["account_id", "role", "capability"]) await assert.rejects(setDefaults(f.client, { source_ids: ["A"], reason: "변경", [key]: "forged" }), /invalid_input/);
+  for (const reason of ["", " ", "x".repeat(501)]) await assert.rejects(setDefaults(f.client, {...saved, source_ids: ["A"], reason }), /invalid_input/);
+  for (const key of ["account_id", "role", "capability"]) await assert.rejects(setDefaults(f.client, {...saved, source_ids: ["A"], reason: "변경", [key]: "forged" }), /invalid_input/);
   assert.equal(f.writes(), 0);
 });
+
+const saved={expected_grant_version:userA,expected_restriction_version:userA,expected_resource_version:userA};

@@ -29,7 +29,8 @@ async function run() {
     "auth_private.member_verifications", "auth_private.operational_restrictions", "auth_private.verification_applications", "auth_private.verification_proofs",
     "auth_private.verification_events", "auth_private.archive_nickname_reservations", "qna_private.questions", "qna_private.answers", "qna_private.evidence_uploads", "qna_private.write_windows",
     "qna_private.question_revisions", "qna_private.answer_revisions", "storage.objects", "notice_private.subscriptions", "notice_private.subscription_initializations", "notice_private.source_requests"];
-  const snapshot = async (db: ReturnType<typeof postgres>) => Promise.all(tables.map(table => db.unsafe(`select to_jsonb(t) value from ${table} t order by to_jsonb(t)::text`)));
+  // Preserve every pre-041 field; Issue 28 recovery separately compares full new incarnation rows.
+  const snapshot = async (db: ReturnType<typeof postgres>) => Promise.all(tables.map(table => db.unsafe(`select ${table === "auth_private.operational_restrictions" ? "to_jsonb(t)-'sanction_version'" : "to_jsonb(t)"} value from ${table} t order by to_jsonb(t)::text`)));
   try {
     await mkdir(path.join(scratch, "supabase", "migrations"), { recursive: true }); await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();

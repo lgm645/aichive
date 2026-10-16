@@ -1,3 +1,4 @@
+import {freshAdminForm} from '../admin-form-fixture';
 import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
 import postgres from 'postgres';
@@ -70,7 +71,7 @@ async function run(){
     pass('actual bucket size ceiling and DB unsafe MIME allowlist reject direct bypass');
 
     for(const b of [ordinary,u,guest])assert.equal((await b.request('/account/verification/proof/'+a.application_id)).status,403);
-    await assert.rejects(reviewerApplications(ordinary.sdk));await assert.rejects(decideApplication(ordinary.sdk,a.application_id,'approved','eligible',26));
+    await assert.rejects(reviewerApplications(ordinary.sdk));await assert.rejects(decideApplication(ordinary.sdk,a.application_id,'approved','eligible',26,await freshAdminForm(ordinary.sdk,'decide_verification',{p_application_id:a.application_id})));
     const queue=await (await r.request('/account/verification/reviewer')).text();assert.match(queue,new RegExp(`v0_${tag}`));
     const detail=await (await r.request('/account/verification/reviewer/'+a.application_id)).text();assert.match(detail,/sandbox=""/);assert.doesNotMatch(detail,/allow-scripts|token=|storage\/v1\/object\/sign|service_role/);
     const own=await (await u.request('/account/verification')).text();assert.doesNotMatch(own,new RegExp(a.object_name));
@@ -85,7 +86,7 @@ async function run(){
     assert.ok((await u.sdk.rpc('create_my_verification',{p_eligibility:'current_student',p_mime_type:'image/png',p_byte_size:8,p_account_id:accounts[1]})).error);
     pass('actual PostgreSQL RLS/grants and forged direct PostgREST RPC arguments denied');
 
-    const race=await Promise.allSettled([decideApplication(r.sdk,a.application_id,'approved','eligible',26),decideApplication(r2.sdk,a.application_id,'rejected','insufficient_evidence',null)]);
+    const race=await Promise.allSettled([decideApplication(r.sdk,a.application_id,'approved','eligible',26,await freshAdminForm(r.sdk,'decide_verification',{p_application_id:a.application_id})),decideApplication(r2.sdk,a.application_id,'rejected','insufficient_evidence',null,await freshAdminForm(r2.sdk,'decide_verification',{p_application_id:a.application_id}))]);
     assert.equal(race.filter(x=>x.status==='fulfilled').length,1);assert.equal(race.filter(x=>x.status==='rejected').length,1);
     const decided=(await sql`select * from auth_private.verification_applications where application_id=${a.application_id}`)[0];
     assert.equal((await sql`select * from auth_private.verification_events where application_id=${a.application_id} and transition in ('approved','rejected')`).length,1);
@@ -95,12 +96,12 @@ async function run(){
 
     // Exercise both terminal outcomes through actual Next decision forms.
     const cc=await upload(c);
-    const rejected=await r.request('/account/verification/actions',new URLSearchParams({operation:'reject',application_id:cc.application_id,reason:'insufficient_evidence'}));assert.match(rejected.headers.get('location')??'',/decided/);
+    const rejected=await r.request('/account/verification/actions',new URLSearchParams({...await freshAdminForm(r.sdk,'decide_verification',{p_application_id:cc.application_id}),operation:'reject',application_id:cc.application_id,reason:'insufficient_evidence'}));assert.match(rejected.headers.get('location')??'',/decided/);
     assert.equal((await requireAccount(c.sdk)).member_verification,'unverified');const cc2=await upload(c);
-    const approved=await r.request('/account/verification/actions',new URLSearchParams({operation:'approve',application_id:cc2.application_id,cohort:'26'}));assert.match(approved.headers.get('location')??'',/decided/);
+    const approved=await r.request('/account/verification/actions',new URLSearchParams({...await freshAdminForm(r.sdk,'decide_verification',{p_application_id:cc2.application_id}),operation:'approve',application_id:cc2.application_id,cohort:'26'}));assert.match(approved.headers.get('location')??'',/decided/);
     assert.equal((await requireAccount(c.sdk)).member_verification,'verified');
     await sql`update auth_private.operational_restrictions set restricted=true where account_id=${accounts[2]}`;
-    await revokeVerification(r.sdk,cc2.application_id,'wrong_approval');assert.equal((await requireAccount(c.sdk)).member_verification,'revoked');
+    await revokeVerification(r.sdk,cc2.application_id,'wrong_approval',await freshAdminForm(r.sdk,'revoke_verification',{p_application_id:cc2.application_id}));assert.equal((await requireAccount(c.sdk)).member_verification,'revoked');
     await assert.rejects(beginApplication(c.sdk,'incoming_student','image/png',png.length));
     assert.equal((await sql`select restricted from auth_private.operational_restrictions where account_id=${accounts[2]}`)[0].restricted,true);
     assert.equal((await sql`select lifecycle from auth_private.accounts where account_id=${accounts[2]}`)[0].lifecycle,'active');
@@ -122,7 +123,7 @@ async function run(){
     assert.equal((await sql`select state from auth_private.verification_applications where application_id=${agedId}`)[0].state,'expired');
     const pending=await upload(v),stale=browser();for(const [k,value]of v.jar)stale.jar.set(k,value);
     await v.request('/auth/actions',new URLSearchParams({operation:'withdraw',confirm:'withdraw'}));
-    await assert.rejects(decideApplication(r.sdk,pending.application_id,'approved','eligible',26));
+    await assert.rejects(decideApplication(r.sdk,pending.application_id,'approved','eligible',26,await freshAdminForm(r.sdk,'decide_verification',{p_application_id:pending.application_id})));
     await assert.rejects(applications(stale.sdk));await maintainVerification(worker);assert.ok((await admin.storage.from(proofPolicy.bucket).download(pending.object_name)).error);
     pass('actual scheduled expiry/deletion/reapplication and pending withdrawal stale-JWT review/access denial');
 

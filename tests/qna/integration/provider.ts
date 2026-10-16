@@ -1,3 +1,4 @@
+import {freshAdminRPC} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
@@ -14,7 +15,9 @@ async function run() {
   const questionArgs = { p_title: "질문", p_body: "본문", p_category: "academic" };
   try {
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
-    assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(v => v.version), files.map(n => n.split("_")[0]));
+    // Fresh Issue 28 stack records the existing notice schema as a test-only bootstrap.
+    const expected = files.map(n => n.split("_")[0]); if (process.env.AUTH_TEST_STACK) expected.unshift("202610060000");
+    assert.deepEqual((await sql`select version from supabase_migrations.schema_migrations order by version`).map(v => v.version), expected);
     await sql`update auth_private.member_verifications set state='verified',verified_cohort=26 where account_id=any(${[a.account_id, b.account_id]}::uuid[])`;
     await sql`insert into auth_private.account_capabilities values(${ordinary.account_id},'admin'),(${u.account_id},'verification_reviewer')`;
     const qid = await createQuestion(a.client, { title: `수강신청 일정 ${tag}`, body: `장학금 신청 한글 본문 ${tag}`, category: "courses" });
@@ -113,7 +116,9 @@ async function run() {
     const application = randomUUID();
     await sql`insert into auth_private.verification_applications(application_id,account_id,eligibility,state,submitted_at,expires_at,decided_at,reviewer_account_id,reason)
       values(${application},${b.account_id},'current_student','approved',clock_timestamp()-interval '1 minute',clock_timestamp()+interval '29 days',clock_timestamp(),${u.account_id},'eligible')`;
-    assert.equal((await u.client.rpc("revoke_verification", { p_application_id: application, p_reason: "wrong_approval" })).error, null);
+    await sql`insert into auth_private.verification_proofs(application_id,object_name,mime_type,byte_size,uploaded_at,delete_by)
+      select application_id,application_id::text,'image/png',8,decided_at,decided_at+interval '7 days' from auth_private.verification_applications where application_id=${application}`;
+    assert.equal((await freshAdminRPC(u.client,"revoke_verification",{ p_application_id: application, p_reason: "wrong_approval" })).error, null);
     assert.ok((await b.client.rpc("create_qna_question", questionArgs)).error); assert.ok((await b.client.rpc("create_qna_answer", answerArgs)).error);
     assert.equal((await sql`select restricted from auth_private.operational_restrictions where account_id=${b.account_id}`)[0].restricted, false);
     const historical = await questionDetail(anon, qid); assert.equal(historical.answers.length, 13);

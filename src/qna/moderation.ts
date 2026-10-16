@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { QnaError } from "./public";
 import { qnaRPC } from "./read";
 import { normalizedText, pageNumber, publicId } from "./validation";
+import { adminContext, adminMutationArgs, type AdminContext, type AdminFormInput } from "../auth/admin-freshness";
 
 type Client = Pick<SupabaseClient, "rpc">;
 export const reportReasons = { spam: "스팸", harassment: "괴롭힘", privacy: "개인정보", misleading: "오해를 유발하는 내용", other: "기타" } as const;
@@ -44,6 +45,7 @@ export interface AuditItem {
 }
 export interface ModeratorAction extends Omit<OwnerAction, "reconsideration"> { actor_account_id: string; internal_reason: string | null; }
 export interface ModerationCase extends Omit<CaseSummary, "submission_count"> {
+  management: AdminContext;
   target_visibility_version: string | null; target_visibility: "visible" | "closing" | "hidden" | null; restore_action_id: string | null;
   reporter_lifecycle: "active" | "withdrawn"; target_lifecycle: "active" | "withdrawn"; submissions: ReportSubmission[];
   context: { available: boolean; questions: ModeratorContent[]; answers: ModeratorContent[] }; audit: AuditItem[]; actions: ModeratorAction[];
@@ -130,11 +132,11 @@ export async function moderationQueue(client: Client, page?: unknown) {
     reconsiderations: array(r.reconsiderations, value => { const x = row(value); return { request_id: publicId(x.request_id), action_id: publicId(x.action_id),
       owner_account_id: publicId(x.owner_account_id), explanation: text(x.explanation), submitted_at: date(x.submitted_at),
       status: values(x.status, reconsiderationStatuses), version: publicId(x.version), safe_reason: optionalText(x.safe_reason, 500) } satisfies ReconsiderationItem; }, 20),
-    page: integer(r.page), limit: integer(r.limit, 20) };
+    page: integer(r.page), limit: integer(r.limit, 20), management: adminContext(r.management, () => new QnaError("unavailable")) };
 }
 export async function moderationCase(client: Client, id: unknown): Promise<ModerationCase> {
   const r = row(await qnaRPC(client, "get_qna_moderation_case", { p_case_id: publicId(id) })), ctx = row(r.context);
-  return { ...caseBase(r), reporter_lifecycle: values(r.reporter_lifecycle, ["active", "withdrawn"]), target_lifecycle: values(r.target_lifecycle, ["active", "withdrawn"]),
+  return { ...caseBase(r), management: adminContext(r.management, () => new QnaError("unavailable")), reporter_lifecycle: values(r.reporter_lifecycle, ["active", "withdrawn"]), target_lifecycle: values(r.target_lifecycle, ["active", "withdrawn"]),
     target_visibility_version: nullableId(r.target_visibility_version), restore_action_id: nullableId(r.restore_action_id),
     target_visibility: r.target_visibility === null ? null : values(r.target_visibility, ["visible", "closing", "hidden"] as const),
     submissions: array(r.submissions, value => { const x = row(value); return { submission_id: publicId(x.submission_id),
@@ -148,9 +150,9 @@ export async function moderationCase(client: Client, id: unknown): Promise<Moder
     actions: array(r.actions, value => { const x = row(value), a = ownerAction({ ...x, reconsideration: null }); const { reconsideration: _r, ...base } = a;
       return { ...base, actor_account_id: publicId(x.actor_account_id), internal_reason: optionalText(x.internal_reason) }; }) };
 }
-export async function moderateReport(client: Client, value: { case_id: unknown; expected_version: unknown; operation: unknown; expected_visibility_version?: unknown; hide_action_id?: unknown; safe_reason?: unknown; internal_reason?: unknown }): Promise<ModerationResult> {
+export async function moderateReport(client: Client, value: AdminFormInput & { case_id: unknown; expected_version: unknown; operation: unknown; expected_visibility_version?: unknown; hide_action_id?: unknown; safe_reason?: unknown; internal_reason?: unknown }): Promise<ModerationResult> {
   const operation = input(value.operation, ["review", "escalate", "dismiss", "hide", "restore"]);
-  return result(await qnaRPC(client, "moderate_qna_report", { p_case_id: publicId(value.case_id), p_expected_version: publicId(value.expected_version), p_operation: operation,
+  return result(await qnaRPC(client, "moderate_qna_report", { ...adminMutationArgs(value, () => new QnaError("conflict")), p_case_id: publicId(value.case_id), p_expected_version: publicId(value.expected_version), p_operation: operation,
     p_expected_visibility_version: ["hide", "restore"].includes(operation) ? publicId(value.expected_visibility_version) : null,
     p_hide_action_id: operation === "restore" ? publicId(value.hide_action_id) : null,
     p_safe_reason: reason(value.safe_reason, 500, ["dismiss", "hide", "restore"].includes(operation)), p_internal_reason: reason(value.internal_reason, 2000) }));
@@ -159,16 +161,16 @@ function reason(value: unknown, max: number, required = false): string | null {
   if (value === undefined || value === null || value === "") { if (required) throw new QnaError("invalid_input"); return null; }
   return normalizedText(value, max);
 }
-export async function finalizeHide(client: Client, value: { action_id: unknown; expected_version: unknown }): Promise<ModerationResult> {
-  return result(await qnaRPC(client, "finalize_qna_hide", { p_action_id: publicId(value.action_id), p_expected_version: publicId(value.expected_version) }));
+export async function finalizeHide(client: Client, value: AdminFormInput & { action_id: unknown; expected_version: unknown }): Promise<ModerationResult> {
+  return result(await qnaRPC(client, "finalize_qna_hide", { ...adminMutationArgs(value, () => new QnaError("conflict")), p_action_id: publicId(value.action_id), p_expected_version: publicId(value.expected_version) }));
 }
 export async function myModerationActions(client: Client): Promise<OwnerAction[]> { return array(await qnaRPC(client, "get_my_qna_moderation_actions"), ownerAction); }
 export async function requestReconsideration(client: Client, value: { action_id: unknown; explanation: unknown }): Promise<ReconsiderationReceipt> {
   return recourseReceipt(await qnaRPC(client, "request_qna_reconsideration", { p_action_id: publicId(value.action_id), p_explanation: normalizedText(value.explanation, 2000) }));
 }
-export async function reviewReconsideration(client: Client, value: { request_id: unknown; expected_version: unknown; operation: unknown; safe_reason?: unknown; internal_reason?: unknown }) {
+export async function reviewReconsideration(client: Client, value: AdminFormInput & { request_id: unknown; expected_version: unknown; operation: unknown; safe_reason?: unknown; internal_reason?: unknown }) {
   const operation = input(value.operation, ["review", "close"]);
-  const r = row(await qnaRPC(client, "review_qna_reconsideration", { p_request_id: publicId(value.request_id), p_expected_version: publicId(value.expected_version), p_operation: operation,
+  const r = row(await qnaRPC(client, "review_qna_reconsideration", { ...adminMutationArgs(value, () => new QnaError("conflict")), p_request_id: publicId(value.request_id), p_expected_version: publicId(value.expected_version), p_operation: operation,
     p_safe_reason: reason(value.safe_reason, 500, operation === "close"), p_internal_reason: reason(value.internal_reason, 2000) }));
   return { request_id: publicId(r.request_id), status: values(r.status, reconsiderationStatuses), version: publicId(r.version) };
 }

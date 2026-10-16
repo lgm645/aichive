@@ -30,7 +30,8 @@ async function run() {
     "auth_private.verification_events", "auth_private.archive_nickname_reservations", "qna_private.questions", "qna_private.answers", "qna_private.evidence_uploads", "qna_private.write_windows",
     "qna_private.question_revisions", "qna_private.answer_revisions", "storage.objects", "notice_private.subscriptions", "notice_private.subscription_initializations", "notice_private.source_requests",
     "qna_private.acceptance_events", "qna_private.acceptance_state"];
-  const snapshot = async (db: ReturnType<typeof postgres>, selected = tables) => Promise.all(selected.map(table => db.unsafe(`select to_jsonb(t) value from ${table} t order by to_jsonb(t)::text`)));
+  // Preserve every pre-041 field; Issue 28 recovery separately compares full new incarnation rows.
+  const snapshot = async (db: ReturnType<typeof postgres>, selected = tables) => Promise.all(selected.map(table => db.unsafe(`select ${table === "auth_private.operational_restrictions" ? "to_jsonb(t)-'sanction_version'" : "to_jsonb(t)"} value from ${table} t order by to_jsonb(t)::text`)));
   try {
     await mkdir(path.join(scratch, "supabase", "migrations"), { recursive: true }); await writeFile(path.join(scratch, "supabase", "config.toml"), await readFile("supabase/config.toml"));
     const files = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort();
@@ -86,7 +87,10 @@ async function run() {
     const switchToken = (await evaluate(tx => tx`select public.set_qna_helpfulness(${aid},${oldRevision},'not_helpful',${first}) value`))[0].value;
     const cancelToken = (await evaluate(tx => tx`select public.set_qna_helpfulness(${aid},${oldRevision},null,${switchToken}) value`))[0].value;
     await evaluate(tx => tx`select public.set_qna_helpfulness(${aid},${oldRevision},'helpful',${cancelToken})`);
-    const revision = (await own(tx => tx`select public.edit_qna_answer(${aid},${oldRevision},'보존 수정 답변.','official','수정 출처') value`))[0].value;
+    // Post-035 legacy evidence has not been copied/attested in this SQL-only scratch DB.
+    // Preserve that denial and historical evidence; real Vault conversion runs separately.
+    await assert.rejects(own(tx => tx`select public.edit_qna_answer(${aid},${oldRevision},'보존 수정 답변.','official','수정 출처')`), (e: unknown) => (e as { code?: string }).code === '42501');
+    const revision = (await own(tx => tx`select public.edit_qna_answer(${aid},${oldRevision},'보존 수정 답변.','opinion',null) value`))[0].value;
     await evaluate(tx => tx`select public.set_qna_helpfulness(${aid},${revision},'not_helpful',null)`);
     const allTables = [...tables, "qna_private.helpfulness_events", "qna_private.helpfulness_state"], postFeature = await snapshot(db, allTables), postBackup = archive("pg_dump", names[0]);
     const historyDB = postgres(urlFor(names[2]), { max: 2 }); connections.push(historyDB); archive("pg_restore", names[2], postBackup); migrate(names[2]);

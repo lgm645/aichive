@@ -15,6 +15,7 @@ const messages: Record<string, string> = {
   restricted: "현재 출처 요청 기능이 제한되어 있습니다.", forbidden: "이 작업을 수행할 권한이 없습니다.",
   rate_limited: "변경이 많습니다. 잠시 후 다시 시도해주세요.", duplicate_request: "이미 등록되었거나 검토 중인 출처입니다. 출처 목록과 요청 현황을 확인해주세요.",
   unavailable: "공지를 불러올 수 없습니다. 잠시 후 다시 시도해주세요.",
+  stale_admin_form: "권한 또는 처리 상태가 변경되었습니다. 페이지를 새로 열어 확인한 뒤 다시 제출해 주세요.",
 };
 export function Message({ code }: { code: unknown }) {
   if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;

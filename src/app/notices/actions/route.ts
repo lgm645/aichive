@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { routeAuth } from "../../auth/context";
 import { requireAccount } from "../../../auth/account";
+import { resourceAdminFields } from "../../../auth/admin-freshness";
 import { sameOriginMutation } from "../../../auth/validation";
 import { noticeForm } from "../../../notices/request";
 import { setSubscription } from "../../../notices/subscriptions";
@@ -26,12 +27,12 @@ export async function POST(request: NextRequest) {
     } else if (operation === "cancel_request") {
       destination = "/notices/requests"; await cancelRequest(client, value(["request_id"])); message = "request_cancelled";
     } else if (operation === "review_request") {
-      destination = "/notices/manage"; await reviewRequest(client, value(["request_id", "state", "public_reason", "source_id"])); message = "saved";
+      destination = "/notices/manage"; await reviewRequest(client, value(["request_id", "state", "public_reason", "source_id", ...resourceAdminFields])); message = "saved";
     } else if (operation === "source") {
-      destination = sourcePath(opaqueId(form.get("source_id"), 128)); await manageSource(client, value(["source_id", "display_name", "public_url", "description", "category", "state", "reason"])); message = "saved";
+      destination = sourcePath(opaqueId(form.get("source_id"), 128)); await manageSource(client, value(["source_id", "display_name", "public_url", "description", "category", "state", "reason", ...resourceAdminFields])); message = "saved";
     } else if (operation === "defaults") {
       destination = "/notices/manage";
-      await setDefaults(client, { source_ids: form.getAll("source_ids"), reason: form.get("reason") }); message = "saved";
+      await setDefaults(client, { source_ids: form.getAll("source_ids"), reason: form.get("reason"), ...value([...resourceAdminFields]) }); message = "saved";
     } else throw new NoticeError("invalid_input");
   } catch (error) { message = messageCode(error); }
   const url = new URL(destination, origin); url.searchParams.set("message", message);

@@ -1,3 +1,4 @@
+import {freshAdminForm,freshAdminRPC} from '../../auth/admin-form-fixture';
 import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -65,22 +66,22 @@ async function run() {
     const metadata = await createRequest(a.client, { name: `참고 ${tag}`, url: `http://169.254.169.254/latest/${tag}`, reason: "참고 후보" }); f.requestIds.add(metadata.request_id);
     for (const url of ["file:///etc/passwd", "ftp://example.invalid/a"]) await assert.rejects(createRequest(a.client, { name: "x", url, reason: "need" }), /invalid_input/);
     await assert.rejects(createRequest(a.client, { name: "duplicate", url: candidate + "#x", reason: "need" }), /duplicate_request/);
-    await assert.rejects(reviewRequest(b.client, { request_id: r.request_id, state: "planned", public_reason: "plan" }), /forbidden/);
-    await reviewRequest(u.client, { request_id: r.request_id, state: "planned", public_reason: `검토 ${tag}` }); await cancelRequest(a.client, { request_id: r.request_id });
+    await assert.rejects(reviewRequest(b.client, {...await freshAdminForm(b.client,'review_notice_source_request',{p_request_id:r.request_id}), request_id: r.request_id, state: "planned", public_reason: "plan" }), /forbidden/);
+    await reviewRequest(u.client, {...await freshAdminForm(u.client,'review_notice_source_request',{p_request_id:r.request_id}), request_id: r.request_id, state: "planned", public_reason: `검토 ${tag}` }); await cancelRequest(a.client, { request_id: r.request_id });
     assert.equal((await sourceRequests(u.client, 1, true)).requests.find(item => item.request_id === r.request_id)!.state, "planned");
-    await reviewRequest(u.client, { request_id: r.request_id, state: "supported", source_id: "cse", public_reason: `등록 ${tag}` });
+    await reviewRequest(u.client, {...await freshAdminForm(u.client,'review_notice_source_request',{p_source_id:"cse",p_request_id:r.request_id}), request_id: r.request_id, state: "supported", source_id: "cse", public_reason: `등록 ${tag}` });
     assert.equal((await myCatalog(a.client, { view: "subscribed" })).sources.length, 0);
-    await reviewRequest(u.client, { request_id: metadata.request_id, state: "rejected", public_reason: `접근 검토 반려 ${tag}` });
-    await manageSource(u.client, { source_id: "cse", display_name: `한국어 <img src=x onerror="window.__notice_xss=3"> ${tag}`, public_url: candidate, description: "<script>window.__notice_xss=4</script>", category: "학사", state: "paused", reason: `정비 ${tag}` });
+    await reviewRequest(u.client, {...await freshAdminForm(u.client,'review_notice_source_request',{p_request_id:metadata.request_id}), request_id: metadata.request_id, state: "rejected", public_reason: `접근 검토 반려 ${tag}` });
+    await manageSource(u.client, {...await freshAdminForm(u.client,'manage_notice_source',{p_source_id:"cse"}), source_id: "cse", display_name: `한국어 <img src=x onerror="window.__notice_xss=3"> ${tag}`, public_url: candidate, description: "<script>window.__notice_xss=4</script>", category: "학사", state: "paused", reason: `정비 ${tag}` });
     await assert.rejects(setSubscription(a.client, { source_id: "cse", subscribed: true }), /invalid_input/);
     assert.equal((await myFeed(b.client)).notices[0].source.state, "paused");
-    await setDefaults(u.client, { source_ids: ["seeai"], reason: `신규 세트 ${tag}` }); assert.equal((await myCatalog(w.client, { view: "subscribed" })).sources.length, 4);
+    await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: ["seeai"], reason: `신규 세트 ${tag}` }); assert.equal((await myCatalog(w.client, { view: "subscribed" })).sources.length, 4);
     assert.equal(touches, 0);
     pass("actual verified metadata-only requests, capability review/rejection/support, planned cancellation, no auto-subscribe, private identity, paused history/default preservation and zero loopback sentinel fetches; file/FTP deny");
 
     const ids = await f.seedIdentifiers(), pair = [ids.nfc, ids.nfd];
     const direct = async (client: typeof a.client, name: string, args: Record<string, unknown>) => {
-      const result = await client.rpc(name, args); assert.equal(result.error, null); return result.data;
+      const result = await freshAdminRPC(client,name,args); assert.equal(result.error, null); return result.data;
     };
     const owned = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${a.account_id} and source_id=any(${pair}::text[]) order by source_id`).map(r => r.source_id).sort();
     for (const id of pair) {
@@ -103,15 +104,15 @@ async function run() {
     const manageArgs = { p_source_id: ids.nfd, p_display_name: "NFD direct RPC source", p_public_url: null, p_description: "", p_category: "학사", p_state: "paused", p_reason: `exact ${tag}` };
     assert.equal((await direct(u.client, "manage_notice_source", manageArgs)).source_id, ids.nfd);
     assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
-    assert.equal((await manageSource(u.client, { source_id: ids.nfd, display_name: "NFD service source", public_url: null, description: "", category: "학사", state: "active", reason: `exact ${tag}` })).source_id, ids.nfd);
+    assert.equal((await manageSource(u.client, {...await freshAdminForm(u.client,'manage_notice_source',{p_source_id:ids.nfd}), source_id: ids.nfd, display_name: "NFD service source", public_url: null, description: "", category: "학사", state: "active", reason: `exact ${tag}` })).source_id, ids.nfd);
     assert.deepEqual((await sql`select * from notice_sources where source_id=${ids.nfc}`)[0], nfcBefore);
     assert.deepEqual((await direct(u.client, "set_notice_default_sources", { p_source_ids: pair, p_reason: `exact ${tag}` })).sort(), [...pair].sort());
-    assert.deepEqual((await setDefaults(u.client, { source_ids: pair, reason: `exact ${tag}` })).sort(), [...pair].sort());
+    assert.deepEqual((await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: pair, reason: `exact ${tag}` })).sort(), [...pair].sort());
     const exactRequest = await createRequest(a.client, { name: `Exact source ${tag}`, url: candidate + "/exact", reason: "exact link" }); f.requestIds.add(exactRequest.request_id);
-    await reviewRequest(u.client, { request_id: exactRequest.request_id, state: "planned", public_reason: `exact ${tag}` });
-    const linked = await reviewRequest(u.client, { request_id: exactRequest.request_id, state: "supported", source_id: ids.nfd, public_reason: `exact ${tag}` });
+    await reviewRequest(u.client, {...await freshAdminForm(u.client,'review_notice_source_request',{p_request_id:exactRequest.request_id}), request_id: exactRequest.request_id, state: "planned", public_reason: `exact ${tag}` });
+    const linked = await reviewRequest(u.client, {...await freshAdminForm(u.client,'review_notice_source_request',{p_source_id:ids.nfd,p_request_id:exactRequest.request_id}), request_id: exactRequest.request_id, state: "supported", source_id: ids.nfd, public_reason: `exact ${tag}` });
     assert.equal(linked.source_id, ids.nfd); assert.equal((await sql`select source_id from notice_private.source_requests where request_id=${exactRequest.request_id}`)[0].source_id, ids.nfd);
-    await assert.rejects(manageSource(b.client, { source_id: ids.nfd }), /forbidden/);
+    await assert.rejects(manageSource(b.client, {...await freshAdminForm(b.client,'manage_notice_source',{p_source_id:ids.nfd}), source_id: ids.nfd }), /forbidden/);
     pass("distinct NFC/NFD source reads/subscriptions/unsubscribe/SQL feed filters via direct PostgREST RPC and services; DB rows coexist, other account denied, NFD manager state/defaults/request link preserve NFC exactly");
 
     const special = await f.seedDefaults();
@@ -120,9 +121,9 @@ async function run() {
     const beforeSettings = await sql`select account_id,source_id,subscribed_at from notice_private.subscriptions where account_id=any(${existing}::uuid[]) order by account_id,source_id`;
     for (const selected of [[special.ascii], [special.comma], [special.ascii, special.comma], pair, [special.astral], [special.percent], []]) {
       const expected = [...selected].sort();
-      assert.deepEqual((await setDefaults(u.client, { source_ids: selected, reason: `N1 N2 ${tag}` })).sort(), expected);
+      assert.deepEqual((await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: selected, reason: `N1 N2 ${tag}` })).sort(), expected);
       assert.deepEqual((await getDefaults(u.client)).sort(), expected); assert.deepEqual(await storedDefaults(), expected);
-      assert.deepEqual((await setDefaults(u.client, { source_ids: await getDefaults(u.client), reason: `reason-only ${tag}` })).sort(), expected);
+      assert.deepEqual((await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: await getDefaults(u.client), reason: `reason-only ${tag}` })).sort(), expected);
       if (selected.includes(special.comma) || selected.includes(special.astral) || selected.includes(ids.nfd)) {
         const fresh = await f.newDefaultAccount();
         const ownDefaults = async () => (await sql`select source_id from notice_private.subscriptions where account_id=${fresh.account_id} order by source_id`).map(r => r.source_id).sort();
@@ -136,13 +137,13 @@ async function run() {
 
     const unchangedDefaults = await storedDefaults();
     for (const selected of [[special.comma, special.comma], [`unknown-${tag}`], [special.inactive], [special.unregistered], ["😀".repeat(129)], ["bad\nID"], Array.from({ length: 51 }, (_, i) => `${tag}-${i}`)]) {
-      await assert.rejects(setDefaults(u.client, { source_ids: selected, reason: `denied ${tag}` }), /invalid_input/);
-      assert.ok((await b.client.rpc("set_notice_default_sources", { p_source_ids: selected, p_reason: `denied ${tag}` })).error);
+      await assert.rejects(setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: selected, reason: `denied ${tag}` }), /invalid_input/);
+      assert.ok((await freshAdminRPC(b.client,"set_notice_default_sources",{ p_source_ids: selected, p_reason: `denied ${tag}` })).error);
       assert.deepEqual(await storedDefaults(), unchangedDefaults);
     }
     for (const client of [anon, b.client]) {
       assert.ok((await client.rpc("get_notice_default_sources")).error);
-      assert.ok((await client.rpc("set_notice_default_sources", { p_source_ids: [special.comma], p_reason: `denied ${tag}` })).error);
+      assert.ok((await freshAdminRPC(client,"set_notice_default_sources",{ p_source_ids: [special.comma], p_reason: `denied ${tag}` })).error);
     }
     const tables = await sql`select c.oid,c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and (n.nspname='notice_private' or n.nspname='public' and c.relname in ('notices','notice_sources','app_meta'))`;
     assert.equal(tables.length, 11); assert.ok(tables.every(r => r.relrowsecurity));
@@ -153,6 +154,8 @@ async function run() {
     for (const helper of helpers) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_function_privilege(${role},${helper.oid}::oid,'EXECUTE') allowed`)[0].allowed, false);
     const ledger = await sql`select version from supabase_migrations.schema_migrations order by version`;
     const versions = (await readdir("supabase/migrations")).filter(n => n.endsWith(".sql")).sort().map(n => n.split("_")[0]);
+    // The separately generated Issue 28 stack has one known test-only notice bootstrap.
+    if (process.env.AUTH_TEST_STACK) versions.unshift("202610060000");
     assert.deepEqual(ledger.map(r => r.version), versions);
     pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and canonical forward-migration ledger");
 
@@ -178,17 +181,17 @@ async function run() {
 
       const first = catalog.entries[0].id, second = catalog.entries[50].id;
       for (const selected of [[], [second], [first, second], [second], [first, second], [first]]) {
-        assert.deepEqual((await setDefaults(u.client, { source_ids: selected, reason: `N3 selection ${tag}` })).sort(), [...selected].sort());
+        assert.deepEqual((await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: selected, reason: `N3 selection ${tag}` })).sort(), [...selected].sort());
         assert.deepEqual(await storedDefaults(), [...selected].sort());
-        await setDefaults(u.client, { source_ids: await getDefaults(u.client), reason: `N3 reason-only ${tag}` }); assert.deepEqual(await storedDefaults(), [...selected].sort());
+        await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: await getDefaults(u.client), reason: `N3 reason-only ${tag}` }); assert.deepEqual(await storedDefaults(), [...selected].sort());
       }
       const fifty = catalog.entries.slice(0, 50).map(s => s.id);
-      await setDefaults(u.client, { source_ids: fifty, reason: `N3 fifty ${tag}` }); assert.deepEqual(await storedDefaults(), [...fifty].sort());
-      assert.ok((await u.client.rpc("set_notice_default_sources", { p_source_ids: [...fifty, second], p_reason: `N3 51 ${tag}` })).error);
-      await assert.rejects(setDefaults(u.client, { source_ids: [catalog.inactive], reason: `N3 inactive ${tag}` }), /invalid_input/);
+      await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: fifty, reason: `N3 fifty ${tag}` }); assert.deepEqual(await storedDefaults(), [...fifty].sort());
+      assert.ok((await freshAdminRPC(u.client,"set_notice_default_sources",{ p_source_ids: [...fifty, second], p_reason: `N3 51 ${tag}` })).error);
+      await assert.rejects(setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: [catalog.inactive], reason: `N3 inactive ${tag}` }), /invalid_input/);
       assert.deepEqual(await storedDefaults(), [...fifty].sort());
       const final = [second, catalog.entries[51].id, catalog.entries[53].id, catalog.entries[54].id];
-      await setDefaults(u.client, { source_ids: final, reason: `N3 final ${tag}` });
+      await setDefaults(u.client, {...await freshAdminForm(u.client,'set_notice_default_sources',{}), source_ids: final, reason: `N3 final ${tag}` });
       const fresh = await f.newDefaultAccount(); await requireAccount(fresh.client);
       assert.deepEqual((await sql`select source_id from notice_private.subscriptions where account_id=${fresh.account_id}`).map(r => r.source_id).sort(), [...final].sort());
       assert.equal((await sql`select count(*)::int n from notice_private.subscription_initializations where account_id=${fresh.account_id}`)[0].n, 1);
