@@ -222,3 +222,65 @@ limitations: "This line is an external reviewer outcome receipt, NOT an addition
 ```
 
 The `result: NOT_RUN` above applies specifically to **this assistant's independent rerun**, not to the external Reviewer's reported PASS. Exact same-SHA GitHub CI is corroborated, but the local reviewer artifact remains separate and inaccessible from the GitHub connector. No implicit merge or production readiness is asserted.
+
+## 2026-10-16 original independent review inspection
+
+This later inspection resolves the preceding PR-preparation access limitation. That historical receipt, the original REVIEW FAIL and all earlier reproduction evidence remain unchanged. **Independent review original inspected** means artifact/source verification here; it does not mean another execution of the security tests.
+
+```yaml
+recorded_at: 2026-10-16T05:00:00+09:00
+subject_commit: f0eb88ec709de7c3ed63080fcee80003abd700d4
+environment: Windows; Node 24.11.1/npm 11.6.2; read-only local review artifacts and authenticated GitHub
+check: original review provenance, hashes, result reconciliation and current-code correspondence
+command: Get-FileHash SHA256; parse RESULTS.json/manifests/individual receipts and logs; compare Git blobs and detached checkout refs; git ls-remote/fetch; authenticated GitHub PR/CI/review reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13, AC-14]
+observed: Original re-review and historical failure reports are accessible locally; 81/81 re-review manifest entries and 53/53 historical artifact hashes match. Report, index, scripts, receipts, logs and reviewed source agree within the stated scope.
+limitations: Artifact inspection is not a new runtime security review, a signed reviewer identity attestation, a native GitHub approval or Production verification. No raw logs, local absolute paths, private fixture data or secrets are published.
+```
+
+Original sources, relative to the repository root:
+
+| Artifact | SHA-256 |
+| --- | --- |
+| `.recon/issue28-independent-rereview-20261015/REVIEW.md` | `76ac4f195751bad817fae1ba198e87d146b90f67f8b4700aa36468a4ea20a110` |
+| `.recon/issue28-independent-rereview-20261015/RESULTS.json` | `b8ea38cbee8f24f18a50b072f3fa52580a793451cbd8b7e2fe7ab2043eb125a5` |
+| `.recon/issue28-independent-20261014/REVIEW.md` | `f4f197f8697e72be7780809d21f9ccde4653afd6de74f13d560587794361d31a` |
+
+The source identifies its author as the independent Security Reviewer (the separately reported Codex Reviewer), reviewing on 2026-10-15–16 KST. Its final detached checkout is at `2fa9168c9c5ae0864b5a89ecd43f9572c29e6c1c`; its separate old checkout is at `f35fc9691da715a2bb5df3c3e6328800f5863714`; both remain clean. The report/runner/receipts describe distinct newly generated loopback synthetic stacks, not the Executor's retained DB. The preserved runner selects guarded local stack settings; ordinary quality checks use in-memory PGlite. These artifacts corroborate the stated independent execution context, without providing a cryptographic author signature.
+
+The reviewed code SHA `a1eaeb42da6b268724c62452904e152e3977a0c2`, reviewed final SHA, historical failing SHA and main baseline all exist in the fetched GitHub history and are ancestors of current HEAD. [GitHub comparison](https://github.com/lgm645/aichive/compare/2fa9168c9c5ae0864b5a89ecd43f9572c29e6c1c...f0eb88ec709de7c3ed63080fcee80003abd700d4) and local Git agree: four later commits affect only Task #28, Evidence #28 and PROJECT_STATE. No intervening source, SQL, test, dependency, runtime or workflow changes.
+
+| Retained execution evidence | Reconciled observation |
+| --- | --- |
+| `reviewer-matrix-1792071035788.json` and matching console log | 246/246 PASS rows, no FAIL/SKIP/BLOCKED; all 246 rows match the log. Counts by RPC: decide32, revoke32, request32, source33, defaults33, moderate28, finalize28, reconsideration28. These are observations including attacks, valid controls, idempotency and catalog checks, not 246 denied requests. |
+| Five `checkout/.recon/issue28-regression-*.json` receipts and corresponding logs | 42 suites: provider8, HTTP9, browser9, migrations8, security8; every suite exit0, every receipt at the reviewed SHA, index summaries identical. No failed/skipped/blocked suite mixed into this total. |
+| `test.log` | 193 tests / 193 pass / 0 fail / 0 cancelled / 0 skipped / 0 todo. This is a test count, distinct from the 42 integration suites. |
+| `reviewer-replay-old-1792090756348.json` | Six role/ABA combinations each reproduce stale RPC and native HTTP acceptance at failing SHA; FAIL_REPRODUCED, not security PASS. Original failure index separately retains RPC39 PASS/6 FAIL and HTTP38 PASS/6 FAIL. |
+| `reviewer-replay-final-1792087118779.json` | 36 PASS observations: all three roles under grant revoke/regrant and restriction/release reject saved RPC (40001) and HTTP forms without target-state changes; six fresh native forms commit after authority restoration. Other-account/resource/session exchanges also deny. |
+| `checkout/.recon/reviewer-replay.ts` in final and old checkouts | Identical SHA-256 `056de4e79d64f9c48f61728c0ed0ea45ff93fcb848d18ed68635ab60977426a3`; assertions compare actual pre/post DB state. Final log prints six fresh-control rows; the complete 36 observations are in the script-generated JSON. |
+| Reviewer race/migration receipts | Five independent concurrency observations and three migration failure/reapply observations PASS. Raw 044 reapplication intentionally errors with 42723 and rolls back; only the ledger-aware runner is recorded as skipping an already applied migration. |
+
+The report's AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, AC-12, AC-13 and AC-14 are **individually PASS**, matching all 14 `RESULTS.json.acceptanceCriteria` entries. These remain the original review's acceptance judgments, corroborated by this inspection rather than reissued as fresh runtime results.
+
+Source correspondence: Migration 044 compares original expected grant/restriction incarnations against DB-owned `grant_version`/`sanction_version` under live authority and ordered locks, replaces all eight old mutation signatures, rejects null/missing versions, and retains resource/visibility/hide-action checks. Native forms snapshot tokens; handlers/adapters forward submitted values instead of replacing them with current tokens. Receipt catalog assertions cover sole overloads, authenticated-only EXECUTE, definer/search_path and volatility. Existing `account_sanction_manager` protections and normal read/self-remedy flows are supported by the preserved sanctions and 42-suite regression logs. Protected 001–043 Git blobs match the failing baseline and recorded hashes; all 001–044 are unchanged since the independent reviewed SHA. No code/evidence mismatch or new blocking finding was identified.
+
+**Preserved failures/limits:** the initial independent replay fixture collision and interrupted race with incorrect isolation syntax remain recorded as unsuccessful attempts, excluded from final PASS totals. Historical F-01/P2 remains FAIL at its original SHA and is separately FIX_VERIFIED at the repaired SHA. Hash agreement proves retained-artifact consistency, not independent authentication of authorship or a new runtime execution. Hosted CDN/cache invalidation remains NOT_RUN; Production remains NOT_VERIFIED; operational grant/bootstrap, privileged-target sanctions and retention/deletion remain outside this review.
+
+**INDEPENDENT_RUNTIME_RERUN: NOT_RUN** — this task inspected existing PostgreSQL/HTTP/Edge evidence and source; it did not start those services or rerun attacks. At the pre-edit checkpoint PR #30 was OPEN / Ready for Review / NOT MERGED, 17 commits / 96 files, with [CI #38795639631 SUCCESS](https://github.com/lgm645/aichive/actions/runs/38795639631) on exact `f0eb88ec709de7c3ed63080fcee80003abd700d4`. PR history contains the repaired documentation P1 and the subsequent current-head no-major-findings review; no new unresolved security finding was present. Final documentation HEAD CI must be observed after push and recorded in PR/Issue metadata before READY_FOR_HUMAN_MERGE_APPROVAL. Separate explicit human Squash Merge authorization remains required.
+
+## 2026-10-16 documentation verification
+
+```yaml
+recorded_at: 2026-10-16T17:41:37+09:00
+subject_commit: f0eb88ec709de7c3ed63080fcee80003abd700d4 plus Task/Evidence documentation-only diff
+check: pinned installation and V0 document verification
+environment: Windows; Node 24.11.1/npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; telemetry disabled
+command: npm ci --no-audit --no-fund; npm run check:harness; git diff --check; explicit path and append-only evidence inspection
+result: PASS
+exit_code: 0
+observed: Installation retry added 80 packages; Harness passed 14 task contracts and 52 deterministic fixtures. Only Task/Evidence change; all prior Evidence content is an unchanged prefix. Protected migration hash entries 40/43 match main/failing baselines and all 44 current Git-blob hashes match their inventory.
+failed_attempt: Initial restricted-environment npm ci exited 1 with npm internal error "Exit handler never called!"; retry used the same pinned versions and safe DB settings and succeeded. No dependency or lockfile change.
+limitations: "Local typecheck/tests/build were not repeated for this documentation-only change; final exact-head PR CI must run those checks after push. This does not change INDEPENDENT_RUNTIME_RERUN: NOT_RUN."
+```
