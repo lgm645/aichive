@@ -78,14 +78,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/32-security-policy-contract
-- Last remote checkpoint SHA: none (새 문서 브랜치 생성; 검증된 origin/main 66d7684e0efa88d60423f2a5f1a2181e0f968690에서 시작)
-- Last verified commit SHA: none (이번 문서 V0 및 PR 최종 HEAD CI 대기)
-- Last completed milestone: 예상 원격 main 일치, #28 CLOSED/#29·#32 OPEN, PR33 병합/열린 PR 없음, clean worktree 및 기존 branch 보존 확인. ADR/구현 Task/ExecPlan 작성 중.
-- Next exact action: D1–D8 문서를 V0/보호 파일 검사한 뒤 commit/push·원격 SHA 확인; #32/#29 승인 상태 갱신과 중복 없는 Docs-only Draft PR 생성, 최종 HEAD CI/read-back을 Evidence에 기록한다.
-- Blockers: 문서 작업 차단 없음. 코드 구현은 독립 설계 리뷰 및 별도 사용자 승인 대기. Provider feasibility/추가 scope와 실운영 P8·Recovery 자격·Production Gate는 미완료.
-- Checks still required: npm ci/Harness/Diff/44개 hash·이력 보존, GitHub 갱신 read-back, 원격/PR HEAD 일치, 최종 CI. 새 독립 설계 리뷰·실제 보안 runtime 검증 NOT_RUN.
+- Last remote checkpoint SHA: 64cd5ab693da6caac04406018ea7565998bc7b4e (push/원격/PR34 HEAD 일치와 clean 확인; 이후 추적 메타데이터 commit의 최신 SHA는 PR/Issue checkpoint가 소유)
+- Last verified commit SHA: 64cd5ab693da6caac04406018ea7565998bc7b4e (같은 committed HEAD의 Harness16계약/52fixtures 및 전체 main...HEAD diff PASS; CI는 아래 별도 확인)
+- Last completed milestone: ADR/Task/12단계 ExecPlan/Evidence와 기존29 이력 연결 8개 Markdown 작성·push. [Docs-only Draft PR34](https://github.com/lgm645/aichive/pull/34) 생성/본문·8파일 read-back 확인. #32 본문에 새 정책 상태 추가·원문 전체 보존, [부모29 추적 댓글](https://github.com/lgm645/aichive/issues/29#issuecomment-6240894724) 확인. #29/#32 OPEN, 기존 branch 보존.
+- Next exact action: 이 추적 메타데이터의 V0/push/원격 및 최종 HEAD CI를 확인해 PR34와 #32 checkpoint에 결과 SHA/링크를 남기고 보고 후 STOP한다. 후속 독립 Reviewer는 최신 PR HEAD와 ADR/Task/ExecPlan/Evidence 및 #27/#29/#32를 검토한다. 리뷰 후에도 별도 사용자 구현 승인 전에는 코드 작업을 시작하지 않는다.
+- Blockers: 문서/추적 작성 차단 없음; 최종 CI는 완료 확인 대기. 코드 구현은 독립 설계 리뷰 및 별도 사용자 승인 대기. F01–F05 High/OPEN, provider feasibility/추가 scope 및 실운영 P8·실제 Recovery 자격·Production Gate 미완료.
+- Checks still required: 추적 메타데이터 V0/원격 확인 및 최종 PR HEAD CI. 최초 checkpoint CI39068557807은 당시 in_progress이며 PASS로 기록하지 않는다. 최종 결과는 PR34/Issue32 checkpoint에 추가한다. 새 독립 설계 리뷰와 모든 S 보안 runtime 검증 NOT_RUN.
 
 ## Implementation discoveries
 

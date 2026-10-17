@@ -96,3 +96,29 @@ acceptance_criteria: [AC-1, AC-7]
 observed: Fresh installation completed exit0, added80 packages in4m. Existing whatwg-encoding deprecation warning caused no dependency changes. Post-install Harness16 contracts/52 fixtures and diff check pass. Remote main66d7684e and old branchf0e93f60 unchanged; local branch has exactly the eight authorized Markdown changes, no staged or committed change yet.
 limitations: An earlier commit/push attempt was not executed because automatic approval review hit a usage-limit error, not an unsafe-action determination. User requested continuation; read-only remote retry succeeded. Commit/push/GitHub mutations/final CI still follow this receipt. No runtime/provider validation.
 ```
+
+## E5 — 원격 문서·Draft PR 및 승인 추적
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 64cd5ab693da6caac04406018ea7565998bc7b4e
+environment: Windows; pinned runtime and safe memory Harness; authenticated GitHub REST
+check: remote checkpoint, exact-HEAD V0, Draft PR and issue preservation/read-back
+command: git commit/push; git ls-remote; npm run check:harness; git diff --check origin/main...HEAD; GET all/head-filtered pulls; POST pulls(draft=true); GET pulls/34 and files; PATCH issues/32(body only); POST issues/29/comments; GET issue/comment bodies; GET actions/runs?head_sha=64cd5ab693da6caac04406018ea7565998bc7b4e
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+observed: Local/remote/PR HEAD equal64cd5ab693da6caac04406018ea7565998bc7b4e, main remains66d7684e and worktree clean. Exact committed HEAD Harness16/52 and full diff check pass. PR34 OPEN/Draft/main, exactly8 Markdown files/541 additions/0 deletions; body read-back exact and attached to task. Issue32 top status now policy-baseline-approved/design-review-blocked, original body retained in full. Parent29 body unchanged; new comment6240894724 body read-back exact. Both issues remain OPEN. No existing comment/evidence/branch deleted.
+evidence: https://github.com/lgm645/aichive/pull/34 ; https://github.com/lgm645/aichive/issues/29#issuecomment-6240894724 ; https://github.com/lgm645/aichive/issues/32
+limitations: CI39068557807 at this SHA was in_progress, not PASS at observation. This receipt/checkpoint is a later docs-only metadata update; final HEAD CI must be verified after push and its SHA/results appended to PR34/Issue32. No independent design/code review or S security behavior executed.
+```
+
+첫 PR 생성 준비는 PowerShell의 빈 응답 배열 래핑 때문에 중복 guard에서 중단되었고 POST는 실행되지 않았다. 읽기 재검사에서 실제 목록 0건을 확인하고 배열 처리를 바로잡은 뒤 PR34 하나만 생성했다. 보안 gate 우회나 중복 PR 생성이 아니다.
+
+## Reviewer 전달 범위
+
+- Repository: `lgm645/aichive`; Epic #27, Parent #29, Issue #32, Draft PR #34.
+- Base: `66d7684e0efa88d60423f2a5f1a2181e0f968690`. 첫 문서 검증 SHA는 E5. **최종 검토 HEAD는 PR34와 Issue32의 최종 checkpoint SHA/CI를 다시 대조**한다. 이후 commit은 추적 문서만인지 full diff로 확인한다.
+- 파일: ADR 0003, #32 Task, #32 ExecPlan, 이 Evidence 및 기존29 네 기록. 관련 canonical Rules/SPEC, Stage A Task/Evidence/ExecPlan/001–044와 [PR33 독립 리뷰 원문](https://github.com/lgm645/aichive/pull/33#issuecomment-6239382497).
+- 검토: 승인 P1–P6/P8 충실도와 P7 유예, S01–S14/F01–F05, threat/actor matrix, E1–E9 scope 미결, provider feasibility·원장/복구/잠금·전송 설계. 문서 자체 확인을 보안 runtime PASS로 확대하지 않는다.
+- 다음 실행: 독립 설계 리뷰 결과와 별도 사용자 코드 승인 전까지 구현 STOP. 이 문서 작업은 최종 HEAD CI/remote/read-back 확인 후 `ISSUE32_POLICY_CONTRACT_READY_FOR_INDEPENDENT_REVIEW` 또는 `ISSUE32_POLICY_CONTRACT_BLOCKED`로 보고한다.
