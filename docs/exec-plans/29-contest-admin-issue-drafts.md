@@ -2,6 +2,8 @@
 
 **PATH B SELECTED / A: #32 IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL / B·C: NOT CREATED**
 
+문서 변경은 [Docs-only Draft PR #33](https://github.com/lgm645/aichive/pull/33), 선택 기록은 [#29 체크포인트](https://github.com/lgm645/aichive/issues/29#issuecomment-6234564818)로 추적한다. PR은 Draft 유지이며 구현 승인을 포함하지 않는다.
+
 [범위 분석](29-contest-admin-scope.md)과 그 P1–P8/S-01–S-14가 근거다. 2026-10-17 후속 지시로 경로 B와 두 공동 창립자 구조, B-1 유예가 선택되었다. 초안 A만 [Issue #32](https://github.com/lgm645/aichive/issues/32)로 생성하여 #29에 연결했다. A/B/C는 문서 식별자다. B/C는 생성하지 않았다. 이번 문서 네 개의 Docs-only Draft PR만 승인되었으며 코드·Migration·실계정·Production은 승인되지 않았다.
 
 ## 계약 초안 A — 대회용 B-2 / Issue #32

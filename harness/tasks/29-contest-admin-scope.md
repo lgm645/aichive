@@ -29,14 +29,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/29-contest-admin-scope
-- Last remote checkpoint SHA: cb610d0c13fdd3cf7c69b7e2610abbc250821415 (이번 지시 시작 시 원격/로컬 일치와 clean worktree 확인). main은 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e 그대로다.
-- Last verified commit SHA: ed6e85a24a48d291ec4187e939e87dda7a6463f4 (정확한 문서 HEAD에서 Harness15계약·52fixtures, clean diff/status, main 대비 문서 4개만 추가 확인. 새 runtime/독립 보안 검증 아님).
-- Last completed milestone: 기준 SHA/clean tree 및 원격 중복 없음 확인. 초안 A를 구현 차단 Issue #32로 정확히 하나 생성하고 #29의 실제 sub-issue 연결/read-back 확인.
-- Next exact action: 네 문서의 경로 B 선택/P1–P8 및 #32 참조를 검증·push하고 Docs-only Draft PR과 #29 체크포인트를 기록한다. 최종 원격 SHA/CI 확인 뒤 보고하고 STOP한다.
+- Last remote checkpoint SHA: ddad6ca75237160c9b570bd027aa83f01e8b1c1a (경로 B 선택/정책 결정표/#32 반영 네 문서 push 후 원격 일치/clean 확인). main은 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e 그대로다. 이 메타데이터 commit 이후 최신 SHA는 PR #33와 #29 체크포인트에 기록한다.
+- Last verified commit SHA: ddad6ca75237160c9b570bd027aa83f01e8b1c1a (정확한 committed HEAD에서 Harness15계약·52fixtures 및 diff PASS. 문서 V0이며 독립 보안 검증 아님).
+- Last completed milestone: 경로 B 선택과 단계별 미승인 결정/추천·대안 반영. 중복 확인 후 #32 하나 생성 및 #29 sub-issue 연결. [Docs-only Draft PR #33](https://github.com/lgm645/aichive/pull/33)의 main base/정확히 네 파일/Draft 확인. [#29 체크포인트](https://github.com/lgm645/aichive/issues/29#issuecomment-6234564818) 게시/read-back 일치. B/C 미생성 및 기존 Evidence 보존.
+- Next exact action: 이 추적 메타데이터만 검증·push하고 최종 원격 SHA/PR HEAD CI를 #29 댓글과 PR에 기록한 뒤 CONTEST_ADMIN_PATH_B_TRACKED_DRAFT_PR 또는 CONTEST_ADMIN_SCOPE_UPDATE_BLOCKED로 보고하고 STOP. 다음 구현은 독립 리뷰·정책·명시적 사용자 승인 전에는 시작하지 않는다.
 - Blockers: 문서 준비 작업의 차단 사유 없음. #32 구현은 IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL이며 정책·독립 리뷰·명시적 구현 승인이 필요하다. 실운영은 별도 신원/MFA/양측 상실 복구/P8/실행 승인도 필요하다.
-- Checks still required: 이번 갱신의 V0, 원격 checkpoint, Draft PR 네 파일/최종 HEAD CI/#29 댓글 확인. 독립 리뷰와 실제 provider/DB/Storage/복구 증거는 NOT_RUN이며 미래 구현에서 별도 필요하다.
+- Checks still required: 마지막 추적 메타데이터의 Harness/Diff·원격 SHA와 최종 PR HEAD CI 확인. 결과는 자기 SHA를 파일에 쓰지 않고 #29 체크포인트/PR로 남긴다. 독립 리뷰와 실제 provider/DB/Storage/복구 증거는 NOT_RUN이며 미래 구현에서 별도 필요하다.
 
 ## Implementation discoveries
 

@@ -4,6 +4,8 @@
 
 [계획 작업 계약](../../harness/tasks/29-contest-admin-scope.md) · [관측 증거](../../harness/evidence/29-contest-admin-scope.md) · [#32 계약 및 미생성 B/C 초안](29-contest-admin-issue-drafts.md) · [Issue #29](https://github.com/lgm645/aichive/issues/29)
 
+추적: [구현 차단 Issue #32](https://github.com/lgm645/aichive/issues/32) · [Docs-only Draft PR #33](https://github.com/lgm645/aichive/pull/33) · [#29 경로 선택 체크포인트](https://github.com/lgm645/aichive/issues/29#issuecomment-6234564818). PR #33은 main 대상 문서 네 개만 포함하며 Draft를 유지한다.
+
 ## 1. 추천과 승인 상태
 
 **사용자가 경로 B를 최종 구현 방향으로 선택했다.** 두 개발자가 기존 네 업무 화면을 사용하도록 준비하고, 범용 권한 위임·회수 UI/API·일반 관리자 임명과 승인자 관리 제품은 후속으로 분리한다. 다만 Bootstrap·전체 관리자 긴급 차단·안전한 Recovery·마지막 관리자/탈퇴 경계는 대회용에서도 구현·검증 대상이다. 권한 테이블에 10행을 추가하는 작업만으로 끝낼 수 없다.

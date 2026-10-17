@@ -113,3 +113,19 @@ acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
 observed: npm ci added80 packages; Harness passed15 contracts and52 fixtures. Full main range contains exactly the four allowed Markdown documents. Existing44 migration hashes match; prior Evidence preserved as prefix and draftsB/C bodies unchanged. Current contract/plan/draftA all link32 and state implementation blocked. Diff whitespace check passed. Existing dependency deprecation warning did not lead to dependency/lockfile edits.
 limitations: This receipt is added after the observed Harness run and will be diff-checked before commit. PR/CI still pending here. No independent review, local runtime checks or actual provider/DB/Storage/production work. Recommended policy defaults, including5-minute freshness, remain unapproved proposals.
 ```
+
+## Draft PR 및 부모 선택 체크포인트
+
+```yaml
+recorded_at: 2026-10-17T22:40:23+09:00
+subject_commit: ddad6ca75237160c9b570bd027aa83f01e8b1c1a
+environment: Windows; pinned Node/npm safe memory Harness; GitHub REST
+check: remote document checkpoint, exact-HEAD Harness, Draft PR scope and parent checkpoint
+command: git push origin chore/29-contest-admin-scope; git ls-remote origin main-and-planning-refs; npm run check:harness; git diff --check; GET all-state pulls; POST pulls(draft=true,base=main); GET pulls/33/files; POST issues/29/comments; GET issues/comments/6234564818; GET actions/runs?head_sha=ddad6ca75237160c9b570bd027aa83f01e8b1c1a
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-3, AC-6, AC-7]
+observed: Remote/local HEAD equal ddad6ca75237160c9b570bd027aa83f01e8b1c1a, main unchanged and worktree clean. Exact committed HEAD Harness passed15 contracts/52 fixtures. No matching prior PR; created Draft PR33 at13:39:27Z with base main6dc69f2 and exactly the four approved Markdown files. Attached PR to this task. Created parent selection comment6234564818 at13:40:23Z; read-back equals submission. Child32 remains blocked by policy; B/C not created. CI39037460749 was in_progress, not PASS at observation time.
+evidence: https://github.com/lgm645/aichive/pull/33 ; https://github.com/lgm645/aichive/issues/29#issuecomment-6234564818
+limitations: This receipt and artifact links are a later documentation-only metadata change. Its resulting remote SHA and final exact-HEAD CI must be recorded in PR33/parent comment after push; no self-referential commit SHA. Current PASS covers V0/artifact tracking only. Independent review and actual provider/DB/Storage/identity/MFA/recovery remain NOT_RUN. No code/SQL/tests/real-account/Production/merge/ready activity.
+```
