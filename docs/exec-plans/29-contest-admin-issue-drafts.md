@@ -1,18 +1,18 @@
-# Issue #29 하위 작업 초안 — 생성되지 않음
+# Issue #29 하위 작업 계약 — A는 #32, B/C는 미생성 초안
 
-**DRAFT / NOT CREATED / IMPLEMENTATION NOT APPROVED**
+**PATH B SELECTED / A: #32 IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL / B·C: NOT CREATED**
 
-[범위 분석](29-contest-admin-scope.md)과 그 P1–P8/S-01–S-14가 근거다. 아래 번호 A/B/C는 문서 안의 초안 식별자이며 실제 GitHub Issue 번호가 아니다. 인간이 경로와 정책·계약을 승인한 뒤에만 번호/브랜치/담당자/정확한 파일 범위를 정한다. 다음 문구를 그대로 게시해 구현 승인으로 오인하게 하지 않는다.
+[범위 분석](29-contest-admin-scope.md)과 그 P1–P8/S-01–S-14가 근거다. 2026-10-17 후속 지시로 경로 B와 두 공동 창립자 구조, B-1 유예가 선택되었다. 초안 A만 [Issue #32](https://github.com/lgm645/aichive/issues/32)로 생성하여 #29에 연결했다. A/B/C는 문서 식별자다. B/C는 생성하지 않았다. 이번 문서 네 개의 Docs-only Draft PR만 승인되었으며 코드·Migration·실계정·Production은 승인되지 않았다.
 
-## 초안 A — 대회용 B-2 (추천 우선 작업)
+## 계약 초안 A — 대회용 B-2 / Issue #32
 
-**제목 후보:** `security(admin): provision two contest founders with audited bootstrap and emergency recovery`
+**생성한 Issue:** [#32 — security(admin): provision two contest founders with audited bootstrap and emergency recovery](https://github.com/lgm645/aichive/issues/32). **상태:** `IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL` (본문의 작업 계약 상태; 구현 승인이 아님).
 
 **Parent:** Issue #29, Epic #27. **기준 후보:** main `6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e`; 착수 시 재확인.
 
 **목적:** 서로 다른 두 개인 개발자 계정 각각에 다섯 capability를 통제된 방식으로 설정하고, 기존 네 업무를 이용하면서 탈취·권한 상실·탈퇴를 안전하게 처리한다. 경로 B의 제품 범위를 최소화하지만 보안 기준은 유지한다.
 
-**구현 시작 전 gate:** 경로 B 선택, P1–P6 및 P7의 B-1 유예 승인, P8의 모델/접근 최소화 결정, 정확한 코드·DB·도구 범위와 필요한 ADR. 모든 실행은 격리 합성 환경에 한정한다. 실계정/Production 승인과 분리한다.
+**구현 시작 전 gate:** 경로 B 및 P7의 B-1 유예는 선택 완료다. P1–P6, P8의 모델/접근 최소화·삭제 가능성, 정확한 코드·DB·도구 범위와 필요한 ADR은 승인 대기다. 독립 설계 리뷰와 명시적 사용자 구현 승인 후 별도 `feat/32-<slug>` 및 `harness/tasks/32-<slug>.md` 계약으로 시작한다. 향후 최초 실행은 승인된 격리 합성 환경에 한정하며, 지금은 그 실행도 하지 않는다. 실계정/Production 승인과 분리한다. 단계별 추천안/대안은 [계획 10절](29-contest-admin-scope.md#10-단계별-인간-결정--추천안과-대안도-미승인)을 따른다.
 
 **Allowed 후보:** 새 forward Migration 045+(착수 시 다음 번호), 새 hash entry; `src/auth`/`src/admin`/`src/platform/auth`의 최소 MFA·hold·lifecycle·operator 경계; 기존 기능별 gate/증빙 전송에 필요한 승인된 변경; 기존 account/MFA/탈퇴 안내와 최소 route; 운영 전용 도구/runbook; 관련 tests와 Task/Evidence/ExecPlan. exact path allowlist는 승인 때 확정한다.
 
@@ -25,12 +25,12 @@
 3. 기존 네 업무 화면·정상 RPC는 사용 가능하되, 숨겨진 권한관리 UI 상태와 무관하게 모든 보호 경로의 MFA/live authority가 집행된다.
 4. 한 명/두 명/마지막 관리자에 대한 전체 관리자 차단과 안전한 Recovery를 실제로 관측한다. root 한 행 회수나 session logout만으로 차단 완료 처리하지 않는다. 과거 Signed URL/이미지 경계가 입증되지 않으면 BLOCKED다.
 5. 일반 UI에서 자기/상대 root 및 보호된 창립자의 업무 권한을 바꿀 수 없다. restricted/withdrawn 상태를 Recovery가 자동 해제하지 않는다. 새 권한관리 인터페이스는 존재하지 않는다.
-6. 마지막 관리자 및 두 명 동시 탈퇴/cleanup에 승인된 처리가 적용되고 일반 사용자의 탈퇴/기존 self-remedy는 유지된다. 두 앱 계정 모두 잃은 합성 rehearsal이 성공하기 전 운영 준비 완료를 주장하지 않는다.
+6. 마지막 관리자 및 두 명 동시 탈퇴/cleanup에 승인된 처리가 적용되고 창립자 본인의 탈퇴권과 일반 사용자의 탈퇴/기존 self-remedy는 유지된다. 두 앱 계정 모두 잃은 합성 rehearsal이 성공하기 전 운영 준비 완료를 주장하지 않는다.
 7. 001–044와 Stage A/044 ABA/Vault/Policy B 회귀, 새 schema recovery, 최소 DTO/감사 불변성, exact-SHA CI 및 새로운 독립 리뷰가 확인된다. 기존 historical FAIL은 보존한다.
 
 **검증:** `.node-version` + safe memory quality checks, 새 격리 Supabase/PostgreSQL·HTTP·390/320 브라우저, 실제 MFA/Storage·두 실행자 동시성·backup/provider/external-receipt 복구 matrix. 구체적 명령과 증거 형식은 [계획 8절](29-contest-admin-scope.md#8-구현-순서격리-검증독립-리뷰-계획).
 
-**정지점:** 승인된 구현/격리 검증 완료 후 ready-for-review. 독립 리뷰·PR·merge·release 및 실계정 권한 부여는 각 승인 gate를 따른다. **현재는 초안이므로 착수하지 않는다.**
+**정지점:** 현재는 Issue 생성까지의 계약 초안이며 **착수하지 않는다**. 독립 설계 리뷰·정책·사용자 승인 이후 구현하고, 구현 결과에는 별도의 독립 코드/행동 리뷰와 exact-HEAD CI가 필요하다. merge·release·실계정 권한 부여는 각 승인 gate를 따른다. #32 생성 자체로 그 gate를 해제하지 않는다.
 
 ## 초안 B — 정식 운영 B-1 일반 capability 위임·회수
 
@@ -60,4 +60,4 @@
 
 ## 공통 재개 지침
 
-보고 후 사용자의 추가 지시를 기다린다. #29의 body에 미결 정책을 APPROVED로 바꾸지 않는다. 승인된 정확한 Issue만 생성하고, 그 Issue의 `harness/tasks/<issue>-<slug>.md`와 Evidence/ExecPlan 및 `feat/<issue>-<slug>`를 별도로 만든다. 이 초안의 scope 후보를 자동 확정하거나 이 문서 브랜치에서 구현하지 않는다.
+보고 후 사용자의 추가 지시를 기다린다. #29의 body에 미결 정책을 APPROVED로 바꾸지 않는다. #32만 생성했으며 B/C를 추가 생성하지 않는다. #32의 별도 Task/Evidence/ExecPlan과 구현 branch는 정책·독립 리뷰·구현 승인 후 만든다. 이 초안의 scope 후보를 자동 확정하거나 이 문서 브랜치에서 구현하지 않는다. 이번 Docs-only PR은 Draft로 유지하고 ready/merge 하지 않는다.

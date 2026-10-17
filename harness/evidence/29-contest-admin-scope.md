@@ -80,3 +80,36 @@ limitations: New branch CI/independent security review/runtime/provider/producti
 ```
 
 이 receipt의 시각은 댓글 생성 시각이며, 정확한 문서 HEAD의 Harness 확인은 그 뒤에 완료했다. 중간 도구 갱신으로 결과가 반환되지 않은 1회 재확인은 PASS 근거에 넣지 않았고, 정상 재실행 exit0를 위 결과로 사용했다. 후속 메타데이터 commit의 최신 SHA는 [문서 branch](https://github.com/lgm645/aichive/tree/chore/29-contest-admin-scope)와 [제안 댓글](https://github.com/lgm645/aichive/issues/29#issuecomment-6234338698)에서 확인한다. 분석/하위 Issue 초안 내용은 첫 체크포인트와 동일하게 보존한다.
+
+## 경로 B 선택 후 준비 — 이전 receipt 보존
+
+2026-10-17 후속 지시로 경로 B, 두 동등한 공동 창립자 구조, P7의 B-1 유예와 문서/Issue/Draft PR 준비가 승인되었다. 위의 미선택·새 Issue/PR NOT_RUN은 이전 요청 당시 관측 이력이다. P1–P6/P7 후속 세부/P8은 미승인이며 실제 신원/MFA 확인, 코드·Migration·합성 계정 실행·실계정 grant·Production은 승인되지 않았다.
+
+```yaml
+recorded_at: 2026-10-17T22:31:56+09:00
+subject_commit: cb610d0c13fdd3cf7c69b7e2610abbc250821415
+environment: Windows; read-only local Git; authenticated GitHub REST; no DB/account access
+check: expected baseline, duplicate prevention, exactly one blocked child Issue
+command: git status --porcelain=v1; git branch --show-current; git rev-parse HEAD; git ls-remote origin refs/heads/main refs/heads/chore/29-contest-admin-scope; GET issues27/28/29 and all issues/pulls; POST issues; GET new issue; GET/POST/GET issues/29/sub_issues
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-3, AC-6, AC-7]
+observed: Expected main6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e and planning HEADcb610d0c13fdd3cf7c69b7e2610abbc250821415 match remote/local; worktree clean. Issue27/29 OPEN,28 CLOSED. Remote all-state issue/pull inventory contained no matching child/PR before creation. Created exactly Issue32 at13:31:33Z with IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL; fetched body exactly matches submission. Actual parent29 sub-issue listing contains32. DraftsB/C not created. Parent body/state and prior comment unchanged.
+evidence: https://github.com/lgm645/aichive/issues/32
+limitations: GitHub draft-contract creation only. No implementation approval, policy approval, independent review or runtime/identity/MFA/DB/Storage verification. Docs-only Draft PR and current-diff V0 still pending at this receipt.
+```
+
+## 경로 선택 문서 V0
+
+```yaml
+recorded_at: 2026-10-17
+subject_commit: cb610d0c13fdd3cf7c69b7e2610abbc250821415 plus the four scoped document updates for Path B and Issue32
+environment: Windows; Node24.11.1/npm11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1
+check: pinned install, Harness, full diff scope and historical preservation
+command: npm ci --no-audit --no-fund; npm run check:harness; git diff --check; git diff --name-only main-SHA; Git-blob SHA256 inventory comparison; prior Evidence prefix and draftsB/C content comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+observed: npm ci added80 packages; Harness passed15 contracts and52 fixtures. Full main range contains exactly the four allowed Markdown documents. Existing44 migration hashes match; prior Evidence preserved as prefix and draftsB/C bodies unchanged. Current contract/plan/draftA all link32 and state implementation blocked. Diff whitespace check passed. Existing dependency deprecation warning did not lead to dependency/lockfile edits.
+limitations: This receipt is added after the observed Harness run and will be diff-checked before commit. PR/CI still pending here. No independent review, local runtime checks or actual provider/DB/Storage/production work. Recommended policy defaults, including5-minute freshness, remain unapproved proposals.
+```
