@@ -1,3 +1,5 @@
+> **2026-10-18 후속 정책 기록:** 이 #29 문서 작업은 PR #33으로 병합되었다(main `66d7684e0efa88d60423f2a5f1a2181e0f968690`). 아래 Contract/Checkpoint는 그 작업 당시 이력으로 보존한다. 새 사용자 승인 P1–P6/P8은 [ADR 0003](../../docs/decisions/0003-contest-admin-security-policy.md), 현재 실행 checkpoint는 [#32 Task](32-security-policy-contract.md)가 소유한다. #32는 `POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW`: 독립 설계 리뷰와 별도 코드 구현 승인 대기다. 실제 Recovery 기반·P8 운영 보존/폐기·Production Gate 및 P7 유예는 유지된다.
+
 # Task #29: 경로 B 선택 추적과 구현 차단 계약 준비
 
 **PATH_B_SELECTED — 경로 선택과 문서/Issue/Draft PR 준비만 승인. 구현은 IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL.**

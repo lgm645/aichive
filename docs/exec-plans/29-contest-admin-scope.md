@@ -1,3 +1,5 @@
+> **2026-10-18 후속 승인:** P1–P6/P8의 구현용 기본 정책은 [ADR 0003](../decisions/0003-contest-admin-security-policy.md)으로 승인되었다. 현재 #32 상태는 `POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW`이며, [새 Task](../../harness/tasks/32-security-policy-contract.md)와 [세부 ExecPlan](32-security-policy-contract.md)을 따른다. 독립 설계 리뷰 후에도 별도 사용자 코드 구현 승인이 필요하다. 실운영 P8·실제 Recovery 자격/책임·Production은 미확정이다. PR #33은 main `66d7684e0efa88d60423f2a5f1a2181e0f968690`에 병합되었다. **아래는 PR #33 당시의 역사적 계획·미승인·Draft 기록을 그대로 보존한 본문**이며 새 정책 승인이나 설계 PASS를 소급 적용하지 않는다.
+
 # Issue #29 — 경로 B 선택과 대회용 관리자 구현 준비
 
 **PATH_B_SELECTED · 2026-10-17 KST · IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL**

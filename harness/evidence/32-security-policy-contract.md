@@ -1,0 +1,98 @@
+# Issue #32 — 정책·계약 문서 관측 증거
+
+[Task](../tasks/32-security-policy-contract.md) · [ADR](../../docs/decisions/0003-contest-admin-security-policy.md) · [ExecPlan](../../docs/exec-plans/32-security-policy-contract.md)
+
+문서 AC와 미래 보안 S 기준의 결과를 분리한다. 이번 문서 작성자는 독립 Reviewer가 아니다. P1–P6/P8 정책 승인으로 F-01–F-05가 해결되었다고 하지 않는다.
+
+## E0 — read-only preflight / 2026-10-18 KST
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690
+environment: Windows; Git/GitHub REST; no DB or account access
+check: baseline, issue/PR lifecycle, duplicate and branch checks
+command: git status --porcelain=v1; git branch -a -vv; git ls-remote --heads origin; GET commits/main, issues/27,28,29,32, pulls/33, pulls?state=open, issues/29,32,33/comments, pulls/33/reviews; git fetch origin; git switch -c chore/32-security-policy-contract origin/main
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1]
+observed: Git remote and GitHub commit API equal expected main66d7684e0efa88d60423f2a5f1a2181e0f968690. Initial branch chore/29-contest-admin-scope at f0e93f60fc7557cd5a24c9a968ef50535cab4b26 was clean and matches its preserved remote. Issue27/29/32 OPEN,28 CLOSED. PR33 merged=true,closed, merge SHA equals main. Open PR inventory empty. New docs branch starts from exact fetched main; no existing branch deleted.
+evidence: https://github.com/lgm645/aichive/pull/33#issuecomment-6239382497
+limitations: Source/GitHub metadata only. Historical PR33 REVIEW_PASS covers its documentation; no new independent design/runtime review.
+```
+
+`gh` was unavailable. Initial sandbox git remote read failed to start DNS resolution; approved read-only retry succeeded. GitHub REST used the existing Git credential only in process memory and did not print/store it. No account identity, user table, Supabase project or production secret was inspected.
+
+## E1 — static contract inventory
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690
+environment: tracked source/docs and official Supabase documentation; no provider execution
+check: policy/source/Stage A boundary inventory for design review
+command: Get-Content/rg on AGENTS, SPEC, PROJECT_STATE, WORKFLOW, PLANS, Architecture, DB/Security Rules, four29 records, Stage A Task/Evidence/ExecPlan, migrations001/004/010/012/039/041/042/043/044 and Auth/Admin/Notices/QnA service/routes
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-3, AC-4, AC-5]
+observed: Proof uses60-second Signed URL redirect; Vault service RPC receives getUser identity without MFA context. Different account/capability/restriction/permit lock orders exist. Withdrawal commits withdrawn and cleanup job without last-manager policy. Existing8 legacy administrator mutations and separate sanction mutations require existing incarnations. New contract maps these to E1-E9, S01-S14, F01-F05 and V1-V12; runtime behavior not tested here.
+evidence: ExecPlan source inventory and official-provider section; Stage A Evidence original-independent-review-inspection; PR33 review receipt
+limitations: PASS means static inventory completed, not security feasibility or S acceptance. Supabase documentation confirms API concepts only; manifest5-minute binding, current-factor invalidation, actual Recovery/Storage/CDN and exact proposed SQL locks remain unverified.
+```
+
+## E2 — installation attempt history
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690 plus new documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1
+check: pinned npm installation in restricted environment
+command: npm ci --no-audit --no-fund
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-7]
+observed: npm reported Exit handler never called. Same-command elevated retry was started but its terminal completion result was lost on tool reconnection and is not counted as PASS. A fresh identical installation is required for observed completion.
+limitations: No dependency/lock/runtime edits. No raw npm log or credentials committed. Application/DB/scraping not run.
+```
+
+## 실행하지 않은 검증
+
+| Check | Result | Reason |
+| --- | --- | --- |
+| S-01–S-14 new security behavior / V1–V12 provider scenarios | NOT_RUN | 문서 작성만 승인. 합성 Bootstrap/계정 생성·MFA 설정·DB/Storage 실행 금지 |
+| F-01–F-05 resolution | BLOCKED | 새 설계 리뷰/별도 구현 승인 및 실제 검증 필요. High 유지 |
+| New independent design review | NOT_RUN | 이번 산출물을 후속 Reviewer에게 전달하는 단계 |
+| New independent code/behavior review | NOT_RUN | 구현 자체 미승인·미실행 |
+| Local typecheck/tests/build/audits | NOT_RUN | V0 docs-only task; 최종 HEAD의 기존 PR CI 결과는 별도 기록 |
+| Real identity/operator credentials, Recovery availability, P8 operational periods/disposal | BLOCKED | 실제 책임/자격·운영 보존 정책 미확정, 이번 작업 승인 아님 |
+| Production/migration/Storage/real grants, notice_all, Ready/merge/issue closure | NOT_RUN | 이번 사용자 명시 금지 |
+
+최종 원격 checkpoint/PR/CI는 관측 후 아래에 추가한다. 이 문서의 SHA 필드는 작성 시 이미 확인한 commit만 기록한다.
+
+## E3 — 문서 V0 및 보호 범위
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690 plus D1-D8 documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; safe memory DB settings; no DB connection
+check: Harness, documentation scope, protected hashes and history
+command: npm run check:harness; git diff --check; git diff --stat; read-only Node Git-blob SHA256 and historical-body comparisons
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-7]
+observed: Harness passed16 task contracts and52 deterministic boundary fixtures. Diff whitespace clean. All44 migration Git-blob hashes match inventory; source/SQL/tests/scripts/dependencies/runtime/workflows/SPEC/PROJECT_STATE and Stage A records unchanged. Three29 historical document bodies remain intact suffixes; prior29 Evidence remains an intact prefix. Four new documents contain14 S criteria and5 F mappings. Full staged/final-HEAD check follows at checkpoint.
+limitations: Installation completion and post-install exact-HEAD check still pending at this receipt. PASS is document self-check, not independent design review or provider behavior. No code/Migration/account/DB/Storage/Production execution.
+```
+
+## E4 — 설치 재시도 완료와 재개 확인
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690 plus D1-D8 documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; safe memory DB settings
+check: observed installation completion, post-install Harness, resume baseline
+command: npm ci --no-audit --no-fund; npm run check:harness; git diff --check; git status --short --branch; git ls-remote --heads origin
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-7]
+observed: Fresh installation completed exit0, added80 packages in4m. Existing whatwg-encoding deprecation warning caused no dependency changes. Post-install Harness16 contracts/52 fixtures and diff check pass. Remote main66d7684e and old branchf0e93f60 unchanged; local branch has exactly the eight authorized Markdown changes, no staged or committed change yet.
+limitations: An earlier commit/push attempt was not executed because automatic approval review hit a usage-limit error, not an unsafe-action determination. User requested continuation; read-only remote retry succeeded. Commit/push/GitHub mutations/final CI still follow this receipt. No runtime/provider validation.
+```
