@@ -29,12 +29,12 @@
 
 - State: ready-for-review
 - Branch: chore/29-contest-admin-scope
-- Last remote checkpoint SHA: none; 이 문서 전용 브랜치의 최초 push 전. 확인한 원격 main은 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e.
-- Last verified commit SHA: 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e (원격·트리·44개 Migration hash·기존 main CI 읽기 확인만; 새 runtime 검증 아님).
-- Last completed milestone: Stage A/Issue #29/코드 정적 조사, 경로 A/B 비교·보안 수용 기준·미승인 하위 Issue 초안 작성 및 pinned install/Harness15계약·52fixtures/V0 통과.
-- Next exact action: 문서 V0와 원격 체크포인트/Issue #29 댓글을 확인한 뒤 CONTEST_ADMIN_SCOPE_PROPOSED를 보고하고 STOP. 다음 실행자는 사용자의 추가 지시를 먼저 확인한다.
+- Last remote checkpoint SHA: ed6e85a24a48d291ec4187e939e87dda7a6463f4 (문서 4개 push 후 git ls-remote 일치). 원격 main은 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e 그대로다. 이 메타데이터 갱신 뒤 최신 SHA는 branch와 Issue 댓글에서 확인한다.
+- Last verified commit SHA: ed6e85a24a48d291ec4187e939e87dda7a6463f4 (정확한 문서 HEAD에서 Harness15계약·52fixtures, clean diff/status, main 대비 문서 4개만 추가 확인. 새 runtime/독립 보안 검증 아님).
+- Last completed milestone: 경로 A/B 비교·코드 근거·보안 수용 기준·P1–P8·미생성 하위 Issue 초안 및 문서 V0 완료; 원격 문서 체크포인트와 Issue #29 제안 댓글 등록/read-back 일치 확인.
+- Next exact action: 이 체크포인트 메타데이터만 저장하고 최종 원격 SHA/댓글 참조를 확인한 뒤 CONTEST_ADMIN_SCOPE_PROPOSED로 보고하고 STOP. 추가 지시 없이는 Issue 생성·구현·Migration·PR·Production으로 진행하지 않는다.
 - Blockers: 분석 제안 작성의 차단 사유는 없음. 구현/실운영은 경로 선택 및 관련 P1–P8 미승인, 실계정 신원/MFA 미검증, 양측 접근 상실 복구 미입증으로 진행 불가.
-- Checks still required: 문서 원격 push SHA 및 Issue #29 댓글 확인. V0는 PASS; 미래 구현은 새로운 exact-SHA CI·격리 provider/HTTP/브라우저/복구 검증·독립 리뷰가 모두 필요하다.
+- Checks still required: 마지막 메타데이터 diff/원격 SHA 확인만 남음. 계획 브랜치 CI·runtime·독립 리뷰는 NOT_RUN이며 실행 계획만 제공. 미래 구현은 관련 정책 승인 뒤 새로운 exact-SHA CI·격리 provider/HTTP/브라우저/복구 검증·독립 리뷰가 모두 필요하다.
 
 ## Implementation discoveries
 

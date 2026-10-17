@@ -63,4 +63,20 @@ observed: npm ci added80 packages and exited0; existing dependency deprecation w
 limitations: Documentation self-check only. No new branch CI, independent review, runtime tests, actual MFA/DB/Storage, new Issue/PR or production activity. The earlier Harness invocation also passed but the post-install completed run is the final applicable result.
 ```
 
-문서 체크포인트 SHA 및 Issue #29 댓글 read-back은 확인 후 추가한다. 그 뒤의 메타데이터만 바뀐 최종 SHA는 원격 branch와 댓글에서 확인하며 self-referential SHA를 쓰지 않는다.
+## 원격 문서와 Issue 제안 댓글 확인
+
+```yaml
+recorded_at: 2026-10-17T22:17:13+09:00
+subject_commit: ed6e85a24a48d291ec4187e939e87dda7a6463f4
+environment: Windows; pinned Node/npm; safe memory settings for Harness; authenticated GitHub REST
+check: remote documentation checkpoint, exact-document-HEAD V0, authorized Issue comment read-back
+command: git push -u origin chore/29-contest-admin-scope; git ls-remote origin refs/heads/chore/29-contest-admin-scope refs/heads/main; npm run check:harness; git diff --check; git status --porcelain=v1; git diff --name-status main-SHA HEAD; POST issues/29/comments; GET issues/comments/6234338698
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7]
+observed: Exact remote document branch is ed6e85a24a48d291ec4187e939e87dda7a6463f4; main remains 6dc69f2ea96b558cf10bdfec9f5d4a6717e1b73e. Exact committed HEAD Harness passed15 contracts and52 fixtures; status/diff clean and complete main range adds only the four planned Markdown files. Issue comment6234338698 was created at13:17:13Z and fetched body exactly matched the submitted proposal, including undecided-policy gates and STOP. No Issue body/state update or new Issue/PR was made.
+evidence: https://github.com/lgm645/aichive/issues/29#issuecomment-6234338698
+limitations: New branch CI/independent security review/runtime/provider/production remain NOT_RUN. The final follow-up commit changes only Task/Evidence checkpoint metadata; it must be diff-checked and pushed/remote-confirmed, with its resulting SHA recorded in the comment rather than its own file.
+```
+
+이 receipt의 시각은 댓글 생성 시각이며, 정확한 문서 HEAD의 Harness 확인은 그 뒤에 완료했다. 중간 도구 갱신으로 결과가 반환되지 않은 1회 재확인은 PASS 근거에 넣지 않았고, 정상 재실행 exit0를 위 결과로 사용했다. 후속 메타데이터 commit의 최신 SHA는 [문서 branch](https://github.com/lgm645/aichive/tree/chore/29-contest-admin-scope)와 [제안 댓글](https://github.com/lgm645/aichive/issues/29#issuecomment-6234338698)에서 확인한다. 분석/하위 Issue 초안 내용은 첫 체크포인트와 동일하게 보존한다.
