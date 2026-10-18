@@ -158,3 +158,68 @@ limitations: This observed local V0 result is not a new automatic-review or CI P
 ```
 
 E0–E5 및 위의 과거 NOT_RUN/금지 범위는 각 기록 시점의 이력으로 보존한다. 이번 Ready/조건부 merge 허용은 Task AC-9와 사용자 후속 승인에 한정하며, 구현·실운영·Issue 종료를 허용하지 않는다.
+
+## TD0 — Technical Design Resolution preflight
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb
+environment: Windows; Git/GitHub REST; source/docs only; no provider execution
+check: new design baseline, issue/review provenance, docs allowlist
+command: git status --short --branch; git branch -a -vv; git ls-remote origin; GitHub GET issues/29,32,28 and comments, pulls/34 and reviews/comments, open pulls, actions/runs/39136523981; git fetch origin; git switch -c chore/32-technical-design-resolution origin/main
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Remote main equals expected f77815f1777e5afad14dd121a6a9eb075dc366cb. Original clean branch chore/32-security-policy-contract local/remote a9ba761ac46485cb88e136984fabef8915dc38aa preserved; PR34 merged to expected main; main CI39136523981 completed/success at exact main SHA. Issue29/32 OPEN,28 CLOSED; open PR inventory empty. New docs branch created from fetched main. Exact TD1-TD8 Markdown allowlist fixed before design edits.
+evidence: https://github.com/lgm645/aichive/pull/34#issuecomment-6251196491 ; https://github.com/lgm645/aichive/actions/runs/39136523981
+limitations: Initial sandbox git network lookup failed; read-only escalation succeeded. gh is unavailable, so existing Git credential was used only in memory for GitHub REST. No credentials printed/stored. PR34 R01-R06/N01 provenance is the attributed user-supplied independent-review receipt; original full reviewer report was not supplied there. This author does not reissue that review.
+```
+
+## TD1 — pinned installation attempts
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD documentation work in progress
+environment: Windows; Node24.11.1/npm11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1
+check: pinned installation
+command: npm ci --no-audit --no-fund
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-16]
+observed: Initial sandbox attempt failed EPERM while creating node_modules/@noble/ciphers. No dependency/runtime/lockfile change requested.
+limitations: Installation failure is not a security runtime result. Raw npm log not committed.
+```
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD documentation work in progress
+environment: Windows; same pinned runtime and safe memory environment
+check: installation retry
+command: npm ci --no-audit --no-fund
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-16]
+observed: Same-command approved escalation completed; added80 packages in2m. Existing whatwg-encoding deprecation warning only.
+limitations: No application/Auth/SQL/Storage execution. Harness/scoped diff/final HEAD CI follow separately.
+```
+
+## TD2 — static findings and unresolved tests
+
+Source inspection confirms the current60-second verification302/Signed URL, service-only Vault caller-ID boundary,041 R-before-C versus044 C-before-R and042 R-before-C paths,042 capability trigger C-before-R, proof reviewer-before-subject and041 permit-before-account paths. Additional static candidates are012 purge account order and037 create_qna_answer's Q SHARE followed by025 trigger parent UPDATE; neither is a newly observed runtime deadlock. Details are in the new Surface/Lock Graph documents.
+
+Official Supabase MFA/challenge/verify/JWT/session/Storage/CDN documents and Auth source were read, not executed. Provider master source is not the installed image's schema proof. Current Auth reset/factor invalidation,300-second clock boundary, old object/CDN closure, credential/role separation, external CAS/restore and multi-connection PostgreSQL behavior remain **NOT_RUN**. R-01–R-06 and F-01–F-05 remain High/OPEN. New independent design review is NOT_RUN. Scope/interface choices are DESIGN_SELECTED_FEASIBILITY_PENDING; no code allowlist is opened.
+
+## TD3 — first design checkpoint V0
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD1-TD8 documentation draft
+environment: Windows; pinned Node/npm; safe memory settings; no DB connection
+check: harness, exact docs scope, migration and evidence protection
+command: npm run check:harness; git diff --check; read-only Node git-blob SHA256/allowlist/evidence-prefix comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10, AC-15, AC-16]
+observed: Harness16 task contracts/52 deterministic fixtures PASS; whitespace check clean. Exactly8 allowed Markdown files changed/added. All44 migration baseline Git-blob SHA256 values match tracked inventory and current normalized Git content; all non-allowlist tracked files unchanged. Existing32 Evidence is an intact prefix. N01 adds V5 to S08 without changing its policy text.
+limitations: E1-E9/PF contract completion and final review handoff are still in progress at this checkpoint. This is author V0, not independent review or Provider security acceptance. Final committed-head CI follows the Draft PR.
+```

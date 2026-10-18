@@ -1,5 +1,7 @@
 # Issue #32 — 공동 관리자 보안 구현 ExecPlan
 
+현재 기술 설계 해결 작업은 [새 실행 계획](#기술-설계-해결--현재-실행-계획)을 따른다. 그 절의 정확한 E1–E9는 아래 PR34 당시 후보 표를 이번 설계에서 구체화한 것이며, 어떤 코드도 구현 승인하지 않는다. 이전12단계·정책·위험·검증 이력은 보존한다.
+
 [Task / S-01–S-14](../../harness/tasks/32-security-policy-contract.md) · [승인 정책 ADR 0003](../decisions/0003-contest-admin-security-policy.md) · [Evidence](../../harness/evidence/32-security-policy-contract.md)
 
 **POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW**. 아래는 독립 리뷰에 제출하는 **미구현 설계**다. 정책 기본안은 승인되었지만 설계 선택의 타당성, 정확한 코드 범위와 코드 실행은 아직 승인되지 않았다. 이번 작업은 문서/추적/Draft PR에서 끝난다. 코드 또는 SQL 예제를 실행 지시로 제공하지 않는다.
