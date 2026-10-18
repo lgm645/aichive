@@ -45,12 +45,14 @@
 
 - State: blocked
 - Branch: chore/32-technical-design-resolution
-- Last remote checkpoint SHA: 364a1dfb44e6a5fd746e5bc1abec65d36571d4a7 (새 문서 브랜치 첫 checkpoint push 완료)
-- Last verified commit SHA: f77815f1777e5afad14dd121a6a9eb075dc366cb (main CI39136523981 success; 새 설계 검증 아님)
-- Last completed milestone: ADR2개/Surface/Lock Graph/Storage 절차와 E1–E9 exact files/PF-01–PF-06/S-V 인계표 작성. 첫 checkpoint push. pinned 설치 재시도, Harness16/52, diff,44 migration hash 및 비허용 파일·과거 Evidence 보존 확인.
-- Next exact action: 완성 문서의 source/경로/상호 참조·보호 범위를 재검증하고 push한다. Draft PR 하나와 Issue32를 갱신하고 최종 HEAD CI/원격 read-back을 기록한다.
+- Last remote checkpoint SHA: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82 (완성 설계 push/remote/PR head 일치. 이 이후 최종 추적 commit의 SHA/CI는 아래 GitHub receipt에서 확인)
+- Last verified commit SHA: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82 (committed-head local Harness16/52·diff PASS; Provider/독립 리뷰 PASS 아님)
+- Last completed milestone: TD1–TD8 문서·정확한 E1–E9/PF 계약 작성과 정적 검증 완료. Draft PR35 생성·첨부, Issue32에 정확한 차단 상태 추가 후 기존 본문 보존/read-back 확인. 44 migration/hash와 과거 기록 보존.
+- Next exact action: 최종 추적 commit을 push한 뒤 같은 HEAD CI/remote/8-file diff를 PR35·Issue32 최종 receipt에 기록하고 STOP한다. 후속 Reviewer는 그 exact HEAD의 독립 설계 리뷰와 PF 제한 실험 승인 범위를 판정한다. 구현은 시작하지 않는다.
 - Blockers: R-01–R-06 및 F-01–F-05 High/OPEN. Provider/운영 신뢰 미검증, 독립 설계 리뷰·사용자 구현 승인 없음.
-- Checks still required: 문서 정적 검증/보호 파일/최종 HEAD CI·원격 확인. 모든 실제 보안 S/V 검증 NOT_RUN.
+- Checks still required: 최종 추적 commit의 CI/원격 read-back은 PR35·Issue32 receipt가 권위다. PF-01–PF-06/보안 S-V/새 독립 리뷰 NOT_RUN, 실제 운영 신뢰·P8 기간 미확인.
+
+[Draft PR35와 최종 SHA/CI receipt](https://github.com/lgm645/aichive/pull/35) · [Issue32 현재 상태/인계 receipt](https://github.com/lgm645/aichive/issues/32). 문서 내부의 이전 관측 SHA를 이 이후 commit의 PASS로 확대하지 않는다.
 
 ## PR34 정책 계약 이력
 

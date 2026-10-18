@@ -244,3 +244,21 @@ limitations: These are author static checks, not independent security review, Pr
 첫 상호 참조 검증 스크립트는 `S01/02` 표기의02를 읽지 못해 `S2->V1` assertion으로 exit1했다. 문서의 mapping 오류가 아니라 일회 read-only 검사 parser 오류였다. 축약된 S 표기를 모두 펼치도록 검사식을 수정한 재실행에서14개 S/12개 V의 양방향 전체 edge가 일치했다. 이 실패를 실제 보안 테스트 FAIL/PASS로 해석하지 않는다.
 
 정적 자체 검토에서 실제 존재하지 않는 단수 `reviewer_verification` 표기를 제거하고 실제 nullable UUID RPC를 명시했다. Factor 집합 INSERT phantom/Provider 내부 writer lock, verifier-origin의 동일 session 전달, 사전 ledger permit과 dispatch certificate의 구별 및 dispatch gateway 침해 경계를 추가했다. 이 보완도 PF 지원 여부를 입증하지 않으며 설계 미결을 숨기지 않는다.
+
+## TD5 — committed design, Draft PR and Issue32 handoff
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82
+environment: Windows; pinned Node/npm safe memory V0; GitHub REST metadata only
+check: committed-head V0, remote checkpoint, authorized Draft PR and issue read-back
+command: npm run check:harness; git diff --check f77815f1777e5afad14dd121a6a9eb075dc366cb; git status; git push/ls-remote; POST pulls draft=true; PATCH issues/32; GET pulls/35/files, issues/29,32, actions/runs/39164585551/jobs
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10, AC-15, AC-16, AC-17]
+observed: Commit89eb312 local/remote/PR head match, clean worktree. Local Harness16/52 and full-base diff PASS. PR35 OPEN/Draft with exactly8 allowed Markdown files, basef77815f unchanged. PR attached to task. Issue32 top status now technical-design-blocked-pending-feasibility; read-back body exact and prior full body retained. Issues29/32 OPEN. Existing branches and review/evidence history retained. Independent design review and all Provider security behavior remain NOT_RUN.
+evidence: https://github.com/lgm645/aichive/pull/35 ; https://github.com/lgm645/aichive/issues/32 ; https://github.com/lgm645/aichive/actions/runs/39164585551
+limitations: CI39164585551 at this SHA was in_progress: install/Harness/typecheck success, tests running, build pending at observation. This is not a completed CI PASS. Final tracking metadata changes follow this receipt; after pushing them, exact final HEAD/remote/CI will be recorded on PR35 and Issue32 without another self-referential evidence commit. No Ready/merge/issue closure or security implementation performed.
+```
+
+최종 Reviewer packet은 [PR35 diff·최종 receipt](https://github.com/lgm645/aichive/pull/35), 현재 Task/ExecPlan, ADR0004/0005, Surface/Lock Graph/Storage 전환 절차, TD0–TD5와 기존 ADR0003/Stage A/PR34 리뷰 출처다. 문서 작업의 완료와 R/F 보안 Finding의 해결은 다른 판정이다. 최종 상태는 **ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY**이며 제한 실험·코드 구현·Production은 각각 별도 승인 대기다.

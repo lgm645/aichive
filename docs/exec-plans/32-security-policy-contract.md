@@ -393,7 +393,7 @@ N-01 이후의 정확한 mapping은 다음과 같다. S01 표기는 Task의 S-01
 
 1. TD0–TD3: 기준/원격/리뷰 출처/Doc Allowlist 고정, 두 ADR·Surface·Lock Graph·runbook 초안, pinned 설치와 V0. 첫 문서 checkpoint `364a1dfb44e6a5fd746e5bc1abec65d36571d4a7`를 push했다. 이 SHA의 E1–E9 appendix는 아직 미완성이므로 최종 인계 SHA와 구별한다.
 2. 현재 문서 완료: 이 appendix와 정확한 파일 존재/신규 구분, S/V 양방향, R별10항목·실제 소스 일치, 과거 기록/44 migration 보호를 author 정적으로 검사한다. 관측 결과만 Evidence에 append한다.
-3. GitHub 인계: **Docs-only Draft PR 하나**, Issue32 현재 상태·남은 Gate와 최종 HEAD를 기록한다. 최종 evidence/checkpoint 포함 commit을 push 후 원격·PR head·해당 HEAD CI를 다시 조회한다. CI 완료 영수증은 PR/Issue에 남겨 자기 SHA를 기록하려고 무한 metadata commit하지 않는다.
+3. GitHub 인계: **[Docs-only Draft PR35](https://github.com/lgm645/aichive/pull/35) 하나**를 생성했고 [Issue32](https://github.com/lgm645/aichive/issues/32) 현재 상태·남은 Gate를 기록하면서 이전 본문을 보존했다. 최종 evidence/checkpoint 포함 commit을 push 후 원격·PR head·해당 HEAD CI를 다시 조회한다. CI 완료 영수증은 PR/Issue에 남겨 자기 SHA를 기록하려고 무한 metadata commit하지 않는다.
 4. 새 독립 Reviewer는 main→최종 HEAD diff의 TD1–TD8, 기존 ADR0003/SPEC/Rules/Stage A, PR34의 [전달된 독립 리뷰 receipt](https://github.com/lgm645/aichive/pull/34#issuecomment-6248060530), 새 Evidence와 CI를 받는다. 원문 보고서를 받은 것처럼 표현하지 않는다. 이 작성자의 정적 검토는 독립 리뷰가 아니다.
 
 Reviewer가 먼저 판정할 것은 선택한 신뢰 경계·300초/commit 의미·live Provider 지원·old URL closure·실제 authority/외부 fence·전체 lock order의 충족 가능성이다. PF 통과 여부, `SCOPE_REVIEW_REQUIRED` 파일/아키텍처 해소, 사용자 코드 승인, 실제 구현 행동 리뷰는 각각 따로 기록한다. 독립 설계 리뷰가 문서를 수용해도 미실행 PF 또는 실제 운영 조건을 PASS로 바꾸지 않는다.
