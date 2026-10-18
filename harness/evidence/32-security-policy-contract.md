@@ -223,3 +223,24 @@ acceptance_criteria: [AC-10, AC-15, AC-16]
 observed: Harness16 task contracts/52 deterministic fixtures PASS; whitespace check clean. Exactly8 allowed Markdown files changed/added. All44 migration baseline Git-blob SHA256 values match tracked inventory and current normalized Git content; all non-allowlist tracked files unchanged. Existing32 Evidence is an intact prefix. N01 adds V5 to S08 without changing its policy text.
 limitations: E1-E9/PF contract completion and final review handoff are still in progress at this checkpoint. This is author V0, not independent review or Provider security acceptance. Final committed-head CI follows the Draft PR.
 ```
+
+## TD4 — technical contract completion and author static verification
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: 364a1dfb44e6a5fd746e5bc1abec65d36571d4a7 plus completed TD documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; safe memory settings; source/docs only
+check: complete E1-E9/PF contract, reciprocal acceptance references, source/paths/history/migration protection
+command: npm run check:harness; git diff --check f77815f1777e5afad14dd121a6a9eb075dc366cb; read-only Node Git-blob/SHA256/history/path/link/S-V assertions; source-only SQL function-definition inventory; git ls-remote origin and GitHub open-pull GET
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-11, AC-12, AC-13, AC-14, AC-15, AC-16]
+observed: Harness16 contracts/52 fixtures and diff PASS. Exactly8 allowed Markdown files. All44 baseline migration hashes and normalized Git content unchanged; no non-allowlist tracked changes. Existing Evidence prefix intact; historical ExecPlan body intact; historical Task differs only by current/historical headings and authorized S08 V5 reference. S01-S14 and V1-V12 reciprocal edges agree. All46 local documentation links/anchors resolve. Current E appendix has98 unique repository path references,63 existing and35 explicitly proposed new paths, including5 uncreated forward migration candidates. Source function latest-definition inventory agrees with reviewed Lock Graph migration provenance. Remote design checkpoint364a1df and mainf77815f unchanged; no open PR before creation.
+limitations: These are author static checks, not independent security review, Provider behavior or deadlock-free proof. PF01-PF06 and all actual security S/V experiments remain NOT_RUN. E scope is still SCOPE_REVIEW_REQUIRED; R03 PROVIDER_FEASIBILITY_BLOCKED and all R/F High/OPEN.
+```
+
+첫 체크포인트의 commit/push 승인 검토는 사용량 제한으로 한 차례 실행되지 않았다. 사용자의 계속 진행 지시 후 같은 작업을 다시 승인받아364a1df를 push했고 원격 SHA를 확인했다. 자동 위험 판정을 우회한 실행은 없다.
+
+첫 상호 참조 검증 스크립트는 `S01/02` 표기의02를 읽지 못해 `S2->V1` assertion으로 exit1했다. 문서의 mapping 오류가 아니라 일회 read-only 검사 parser 오류였다. 축약된 S 표기를 모두 펼치도록 검사식을 수정한 재실행에서14개 S/12개 V의 양방향 전체 edge가 일치했다. 이 실패를 실제 보안 테스트 FAIL/PASS로 해석하지 않는다.
+
+정적 자체 검토에서 실제 존재하지 않는 단수 `reviewer_verification` 표기를 제거하고 실제 nullable UUID RPC를 명시했다. Factor 집합 INSERT phantom/Provider 내부 writer lock, verifier-origin의 동일 session 전달, 사전 ledger permit과 dispatch certificate의 구별 및 dispatch gateway 침해 경계를 추가했다. 이 보완도 PF 지원 여부를 입증하지 않으며 설계 미결을 숨기지 않는다.

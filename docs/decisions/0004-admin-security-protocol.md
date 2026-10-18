@@ -52,6 +52,8 @@ R-01에는 **앱과 분리된 Confirmation Verifier + DB confirmation inbox**, R
 
 서버가 요청마다 새 user-scoped client로 **직접** challenge와 verify를 호출한다. 브라우저가 전달한 성공 JSON, `aal2=true`, JWT decode 결과, OTP 성공 스크린샷은 증거가 아니다. `getUser(token)`으로 사용자/이메일 확인 후 Provider 서명·issuer·audience·exp·nbf와 session_id를 검증하고, verify가 반환한 사용자/세션/사용 factor가 서버의 challenge record와 같은지 확인한다. `amr` 시각은 검증 보조이며 manifest 동의 시각으로 쓰지 않는다. 성공 토큰/OTP/refresh token은 로그·Receipt에 저장하지 않는다.
 
+user_access_token은 TLS 요청의 Authorization header로만 verifier에 전달하고 URL/query/fragment/HTML hidden field/로그에 넣지 않는다. verifier가 받아들이는 origin·CSRF·세션 handoff와 브라우저 credential 보관은 PF-01의 필수 설계 검증이다. 별도 verifier에서 독립 로그인하여 다른 session_id가 생겼다면 기존 앱 세션 확인으로 치환하지 않는다. 같은 세션을 안전하게 결합할 수 없으면 해당 앱 작업 확인 UX는 SCOPE_REVIEW_REQUIRED로 유지한다.
+
 공식 [MFA 개요](https://supabase.com/docs/guides/auth/auth-mfa), [challenge](https://supabase.com/docs/reference/javascript/auth-mfa-challenge), [verify](https://supabase.com/docs/reference/javascript/auth-mfa-verify), [JWT claims](https://supabase.com/docs/guides/auth/jwt-fields)는 API/claim 개념의 근거다. 이 문서만으로 최신 설치의 session/factor binding·재사용 동작을 확인했다고 하지 않는다. 정확한 응답 필드·challenge 만료·SDK session 변경은 PF-01에서 저장소 pin과 실제 Auth 이미지에 대해 확인한다.
 
 ### 2.3 인터페이스와 상태 전이
@@ -98,6 +100,8 @@ R-01에는 **앱과 분리된 Confirmation Verifier + DB confirmation inbox**, R
 
 PF-02에서 live row 잠금과 삭제/reset의 직렬화, not_after/inactivity/timebox/provider ban, AAL/factor/AMR 의미, 직접 API·admin API의 모든 reset fingerprint를 입증해야 한다. Provider가 별도 DB거나 projection/잠금을 지원하지 않거나 reset의 흔적을 누락하면 **PROVIDER_FEASIBILITY_BLOCKED**. 매 요청 `getUser/listFactors`만 추가해 DB effect까지의 TOCTOU가 해결됐다고 하지 않는다. 대안인 모든 인증 변경의 외부 gateway 강제는 직접 Supabase API를 실제 차단할 수 있는 별도 아키텍처 승인이 있어야 검토한다.
 
+fingerprint는 선택 factor 한 행뿐 아니라 정렬된 현재 factor 집합·종류·상태·enrollment 세대와 검증에 필요한 session 정책을 포함한다. 기존 factor row의 SHARE lock만으로 새 factor INSERT phantom을 막을 수 없다. 모든 Provider writer가 같은 parent lock/fence를 먼저 취득한다는 실제 근거 또는 동등한 직렬화 보장이 필요하다. 추가/삭제 후 원상복귀, 관리 API reset, 설정 변경의 흔적을 놓치면 PF-02 FAIL이다. 임의 auth trigger 설치나 serializable 격리라는 이름만으로 그 보장을 대체하지 않는다.
+
 ### 3.2 Service-on-behalf permit
 
 `create_admin_request_permit(resource,operation,expected_versions)`는 **검증된 사용자 JWT의 DB 세션**에서 공통 guard를 수행한다. 반환은 추측 불가능한 handle이며 권한 데이터는 private DB 행에 있다. 저장 필드: permit_id/nonce_hash, install/instance/restore_generation, account/Auth/session/binding/factor/epoch, capability/grant_version/restriction_version, resource kind/id/revision/visibility/version, operation/http_method, request_id, authorized_worker_class, issued_at/deadline, state, claimed_worker/claimed_at/finished_at. 특정 proof read 또는 moderator image read 등 정확히 한 목적이다. read permit을 mutation/root/다른 객체에 쓸 수 없다.
@@ -105,6 +109,8 @@ PF-02에서 live row 잠금과 삭제/reset의 직렬화, not_after/inactivity/t
 App Runtime은 user JWT로 발급 요청 후 handle만 service worker에 전달한다. `claim_delivery(permit_handle,worker_identity)`는 전용 worker credential로 호출하고 DB 행을 잠가 현재 guard/resource/version을 재확인한 뒤 ISSUED→CLAIMED를 원자적으로 전이한다. caller user_id/MFA flag/현재 epoch 입력으로 권한을 만들지 않는다. descriptor의 path/MIME/size/hash는 서버에만 반환한다. 같은 handle의 두 번째 worker claim은 거부한다. app service_role의 옛 `p_auth_user_id` 경로는 제거/EXECUTE revoke한다. public Q&A는 별도의 비관리 permit이며 moderator fallback 금지다.
 
 예정 request permit 발급 기한은 **최대30초**, 명시 변경작업 재확인은 **최대300초/정확한 operation digest**다. 이는 개인정보 보존기간이 아니며 PF에서 엄격한 경계를 확인할 기술 후보값이다. 전달이 시작된 뒤 permit의 단순 시간 만료는 drain/해제 근거가 아니다. 모든 RPC mutation은 저장된 폼의 epoch/binding/grant/restriction/resource 버전과 별도 작업 승인 digest를 함께 검사한다. handler가 현재 토큰으로 바꿔 끼우지 않는다.
+
+업무 변경용 `AdminActionManifestV1`은 Bootstrap core와 다른 타입이다. install/instance/restore_generation, action_id/nonce, 검증된 actor/account/session/binding/epoch, 정확한 한 capability/RPC signature, resource ID와 기존 버전, 모든 변경 인자의 canonical digest, grant/restriction 버전, DB slot/deadline을 고정한다. 같은 verifier의 `beginActionConfirmation`→서버 challenge/verify+명시 POST→제한 inbox 등록으로 `ActionConfirmationReceiptV1`을 발급한다. 이 확인은 **해당 업무 actor 한 명**의 재확인이며 Bootstrap의 두 사람 정족수 또는 root 승인으로 사용할 수 없다. 최종 RPC는 저장된 인자에서 digest를 다시 계산하고 이 receipt를 업무 효과·성공 audit와 같은 transaction에서 한 번 소비한다. 잘못된 타입/audience·session·인자/기한이면 업무 변경0이다. 사용자에게 OTP를 반복 제출시키거나 verifier origin 간 세션을 임의 교체하는 구현은 PF-01/E2·E6 검증 없이 허용하지 않는다.
 
 ### 3.3 무효화와 실패
 
@@ -129,7 +135,7 @@ App Runtime은 user JWT로 발급 요청 후 handle만 service worker에 전달�
 | 일반 앱 사용자 | 기존 본인/공개 기능 | 자기 계정·공개 자료 | Supabase user JWT + 기존 RLS/RPC | 관리자 permit/root 호출 |
 | 공동 최고 관리자 | 개별 기능·작업별 확인 | 해당 capability의 구체 대상 | user JWT+AAL2+binding+DB guard; 운영 작업은 별도 자격 | ID 우회, 암묵 capability, self-grant |
 | Bootstrap Verifier | open/challenge/verify/register confirmation | 등록된 operation의 두 대상 중 현재 본인 슬롯 | 별도 signing key + confirmation_writer DB TLS principal; Auth verify | grant/Hold clear/ledger dispatch/임의 대상 열거 |
-| Bootstrap Executor | prepare/status/apply-bootstrap | 한 설치·operation/digest | issuer의 operation-bound execution credential; gateway/DB role 확인 | inbox 작성, 자유 DML/SQL, 반복 bootstrap |
+| Bootstrap Executor | prepare/status/request-dispatch | 한 설치·operation/digest | issuer의 operation-bound execution credential; gateway 확인. DB apply 자격은 gateway에만 존재 | inbox 작성, 직접 DB apply/SQL, 반복 bootstrap |
 | Emergency Deny Operator | deny/deny-status | 현재 founder roster의 지정 상대/침해 대상 | 각 창립자의 독립 strong credential + 현재 issuer registry | grant, release, reset, audit 삭제. 마지막 관리자 차단은 허용 |
 | Recovery Executor | status/apply-recovery | 승인 incident/manifest/대상 | 신규 operation-bound recovery credential + quorum receipts | withdrawn/restriction 해제, roster 자동 대체 |
 | Credential Issuer / Recovery Authority | 자격 발급·폐기, 독립 신뢰 재확인 | 등록된 사람/작업/설치 | 앱 밖의 실제 소유권·보관 자격, issuer registry 서명 | 앱 최고 권한만으로 발급, self-declaration |
@@ -164,6 +170,8 @@ App Runtime은 user JWT로 발급 요청 후 handle만 service worker에 전달�
 
 `LedgerPermitV1`: typ/issuer/kid/issuer_generation/audience, install/env/instance/restore_generation, operation_id/kind/sequence/digest, pair_receipt_ids, expected_root_version, dispatch_nonce, permit_id, issued_at/not_after, disposal_generation. 외부 Ledger Authority가 ES256 서명한다. ledger import gateway가 pinned issuer/generation과 signature를 검증하고 `admin_ledger_importer`로 DB private inbox에 한 번 등록한다. Executor/App은 import 불가. root apply는 arbitrary JSON/boolean을 허가로 받지 않고 이미 등록된 permit handle만 받는다. connection role과 typed fields까지 검사한다.
 
+사전 등록 permit은 PREPARED이며 그것만으로 apply할 수 없다. 외부 CAS의 DISPATCHED 전이 성공 뒤에만 Authority가 `DispatchCertificateV1(permit_id,permit_digest,dispatch_nonce,operation_sequence,instance,restore_generation,dispatcher_identity,issuer_generation,not_after)`를 서명한다. importer가 같은 issuer/operation/permit과 대조해 이를 등록하고, DB apply는 현재 certificate까지 요구한다. 일반 CLI Executor에는 DB login/dispatch key를 주지 않는다. 신뢰된 dispatch gateway가 외부 fence를 먼저 소비한 작업당 정확히 한 DB 호출을 수행하고, 재시작/응답 유실에는 status만 제공한다. gateway/그 DB login 자체의 침해는 이 at-most-once 전제의 침해이므로 해당 credential 폐기·설치 격리 대상이며 별도 PF-05 검증과 운영 보호가 필요하다.
+
 ### 5.2 순서와 비원자성
 
 | 단계 / 상태 | 입력→출력 | 실패 시 |
@@ -171,7 +179,7 @@ App Runtime은 user JWT로 발급 요청 후 handle만 service worker에 전달�
 | RESERVE / RESERVED | 설치·세대·manifest digest·현재 root의 CAS. 기존 동일 operation은 status만, 다른 digest 충돌 | 원장 불통/occupied/ever_committed면 새 grant 금지 |
 | CONFIRM / CONFIRMED | §2의 두 receipt 고정. stale/expired/quorum 부족 거부 | 예약을 시간만으로 풀지 않음 |
 | ISSUE / PERMIT_ISSUED | Authority가 operation-bound permit 발급, importer가 DB inbox 등록 | 발급/등록 불명은 RESULT_UNKNOWN; 새 permit 자동 발급 금지 |
-| CONSUME / DISPATCHED | 외부 CAS로 permit을 한 번 소비한 후 gateway가 정확히 한 DB apply 호출. dispatch_nonce/instance fence 고정 | gateway crash도 consumed 유지; 재dispatch 금지 |
+| CONSUME / DISPATCHED | 외부 CAS로 permit을 한 번 소비→DispatchCertificate 등록→gateway의 정확히 한 DB apply 호출. dispatch_nonce/instance fence 고정 | gateway crash도 consumed 유지; 재dispatch 금지 |
 | DB APPLY / DB_COMMITTED | root lock→현재 generation/receipt/시간/양측 상태→신규 grant+10 outcome audit+pair/permit consume+batch receipt+bootstrap marker를 한 transaction | 부분 commit 금지. known rollback도 외부 소비를 되돌리지 않음 |
 | FINALIZE / FINALIZED | DB의 최소 result/operation/digest/sequence/commit receipt를 전용 status reader로 읽어 외부 permit과 대조, CAS finalization | DB 성공을 실패로 덮지 않음. 외부 failure면 RESULT_UNKNOWN/QUARANTINED |
 | ACTIVATE / ACTIVE | 일치하는 external finalization certificate를 importer가 등록하고 DB가 같은 결과/현재 상태를 재검사. 새 binding만 활성화 | 경계 불명 동안 ROOT_PENDING_FINALIZATION으로 모든 관리자 grant 효력 닫힘 |

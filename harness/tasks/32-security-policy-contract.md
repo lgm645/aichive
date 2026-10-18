@@ -1,6 +1,6 @@
 # Task #32: 공동 관리자 기술 설계 해결 계약
 
-**TECHNICAL_DESIGN_IN_PROGRESS — IMPLEMENTATION_BLOCKED** · 2026-10-18 KST
+**ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY — IMPLEMENTATION_BLOCKED** · 2026-10-19 KST
 
 이번 사용자 지시는 R-01–R-06의 인터페이스·신뢰 경계·상태 전이·검증 계약을 문서로 구체화하고 N-01을 보완하는 것이다. 아래 현재 Contract/Checkpoint가 이번 작업을 소유한다. PR34 당시 계약·승인·실패·리뷰 기록은 뒤에 보존하며, 그때의 Ready/조건부 merge 승인은 새 PR에 적용하지 않는다. 승인된 정책 P1–P6/P8과 P7 유예, S-01–S-14의 행동 기준은 유지한다.
 
@@ -45,10 +45,10 @@
 
 - State: blocked
 - Branch: chore/32-technical-design-resolution
-- Last remote checkpoint SHA: none (새 문서 브랜치; 기준 origin/main f77815f1777e5afad14dd121a6a9eb075dc366cb 확인)
+- Last remote checkpoint SHA: 364a1dfb44e6a5fd746e5bc1abec65d36571d4a7 (새 문서 브랜치 첫 checkpoint push 완료)
 - Last verified commit SHA: f77815f1777e5afad14dd121a6a9eb075dc366cb (main CI39136523981 success; 새 설계 검증 아님)
-- Last completed milestone: TD1–TD8 고정 후 ADR2개/Surface/Lock Graph/Storage 절차 초안 작성. pinned 설치 재시도, Harness16/52, diff,44 migration hash 및 비허용 파일·과거 Evidence 보존 확인.
-- Next exact action: 첫 문서 checkpoint를 push/확인하고 Draft PR 하나를 생성한다. E1–E9 exact files/PF-01–PF-06 제한 실험 계약, R/F/N 인계표를 완성한 뒤 문서 검증·최종 HEAD CI를 기록한다.
+- Last completed milestone: ADR2개/Surface/Lock Graph/Storage 절차와 E1–E9 exact files/PF-01–PF-06/S-V 인계표 작성. 첫 checkpoint push. pinned 설치 재시도, Harness16/52, diff,44 migration hash 및 비허용 파일·과거 Evidence 보존 확인.
+- Next exact action: 완성 문서의 source/경로/상호 참조·보호 범위를 재검증하고 push한다. Draft PR 하나와 Issue32를 갱신하고 최종 HEAD CI/원격 read-back을 기록한다.
 - Blockers: R-01–R-06 및 F-01–F-05 High/OPEN. Provider/운영 신뢰 미검증, 독립 설계 리뷰·사용자 구현 승인 없음.
 - Checks still required: 문서 정적 검증/보호 파일/최종 HEAD CI·원격 확인. 모든 실제 보안 S/V 검증 NOT_RUN.
 
