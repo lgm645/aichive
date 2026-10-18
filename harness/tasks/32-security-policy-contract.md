@@ -13,8 +13,8 @@
 - Outcome: 정확한 두 개인 계정의 최종 2×5 capability, Bootstrap/Hold/MFA/탈퇴/Recovery/감사 요구를 독립 설계 리뷰 가능한 계약으로 기록하고 #29/#32 및 문서 전용 Draft PR 하나로 추적한다. 미래 구현은 S-01–S-14 실제 관측 후에만 수용한다.
 - Base commit: 66d7684e0efa88d60423f2a5f1a2181e0f968690
 - Dependencies: 병합 PR #33의 네 문서, CLOSED Stage A #28의 Task/Evidence/ExecPlan 및 001–044, [Architecture](../../docs/architecture/OVERVIEW.md), [DB Rules](../../docs/database/RULES.md), [Security Rules](../../docs/security/RULES.md). 과거 리뷰 PASS는 이번 설계/구현 PASS가 아니다.
-- Allowed modification areas: 이번 문서 실행은 아래 D1–D8만. GitHub는 #32 본문에 최신 정책 상태를 추가하면서 원문 보존, #29 추적 댓글, 같은 브랜치의 Draft PR 하나 및 그 증거 갱신만. 미래 코드 후보 E1–E9는 ExecPlan에 있으며 전부 구현 Gate 대기다.
-- Forbidden modification areas: 모든 앱/서버/테스트 코드, SQL/Migration/기존 hash inventory, dependencies/package-lock/runtime/workflows, SPEC/PROJECT_STATE 및 다른 canonical 문서, 기존 Stage A 문서/리뷰 원본/실패 이력. 실제 사용자 조회·등록·grant, 합성 Bootstrap, 운영 credential 발급/회전, Supabase DB/Storage 쓰기, Production/notice_all 접근, 기존 branch/evidence 삭제, Ready/merge 및 #29/#32 종료 금지.
+- Allowed modification areas: 기존 D1–D8에 사용자 2026-10-18 후속 승인으로 D9 Security Rules의 정책 연결만 추가하여 최대 Markdown 9개. 이번 P2 수정은 D9와 #32 Task/Evidence 추적에 한정한다. GitHub는 기존 PR34의 원본 리뷰 답변·새 HEAD 재리뷰 요청·상태 기록, #29/#32 추적을 허용한다. 최종 HEAD 검증/CI·P2 해소·추가 Finding 없음·정상 보호/승인 조건 충족 시에만 PR34 docs-only Squash Merge 및 main CI 확인을 승인한다. 미래 코드 후보 E1–E9는 전부 구현 Gate 대기다.
+- Forbidden modification areas: 모든 앱/서버/테스트 코드, SQL/Migration/기존 hash inventory, dependencies/package-lock/runtime/workflows, SPEC/PROJECT_STATE 및 D9 이외 canonical 문서, 기존 Stage A 문서/리뷰 원본/실패 이력. 실제 사용자 조회·등록·grant, 합성 Bootstrap, 운영 credential 발급/회전, Supabase DB/Storage 쓰기, Production/notice_all 접근, 기존 branch/evidence 삭제, 다른 PR 병합 및 #29/#32 종료 금지. 조건 미충족 시 PR34도 병합 금지.
 - Non-goals: B-1 범용 위임·회수, 조직/학생회/학과사무실 임명·자동 승계, master_admin·ID 예외, D-09 관리자 평가 기능, 보존기간 숫자 확정, 실제 운영 신뢰 기반 검증 완료 선언, 새 독립 리뷰 PASS 발급.
 - Acceptance criteria:
   - AC-1: 원격 main/Issue/PR/작업 트리를 확인하고 예상 기준 일치, Stage A CLOSED, 기존 branch 보존, 중복 PR 없음과 문서 전용 범위를 기록한다.
@@ -25,6 +25,7 @@
   - AC-6: 기존 승인/리뷰/FAIL을 보존하고 #32의 blanket 정책 미승인 상태를 새 상태로 갱신한다. #29 추적과 Docs-only Draft PR 하나의 본문/read-back이 일치한다.
   - AC-7: pinned npm ci, Harness, 전체 main...HEAD diff/보호 파일 검사, 원격 SHA 확인과 최종 HEAD CI가 관측되어 있다. 설계·코드/행동 독립 리뷰는 별도 대기 상태로 정확히 기록한다.
   - AC-8: 최종 문서 경로·SHA·PR·F별 Gate를 Reviewer에게 전달하고 ISSUE32_POLICY_CONTRACT_READY_FOR_INDEPENDENT_REVIEW 또는 ISSUE32_POLICY_CONTRACT_BLOCKED로 보고 후 STOP한다. 구현·Migration·계정·Production 변경이 없어야 한다.
+  - AC-9 (P2 후속 승인): D9 Feature authorization에 ADR0003/Issue32/상세 계약 링크와 승인 정책 요약만 추가하고 기존 Auth/Stage A 기준을 보존한다. 9개 범위·001–044 bytes/hash·역사 보존·설치/Harness/diff·최종 HEAD CI·새 자동 리뷰를 확인한다. 원본 P2 스레드에 정확한 수정 SHA를 답변하고 결과로 해소를 확인한다. 추가 Finding/미완료 리뷰 시 STOP; 정상 조건에서만 PR34 Squash Merge/main CI 및 #29/#32 OPEN을 확인하고 PR34_P2_FIXED_DOCS_MERGED_IMPLEMENTATION_BLOCKED 또는 PR34_P2_REVIEW_OR_MERGE_BLOCKED로 보고 후 STOP한다.
 - Required verification: 현재 V0는 .node-version(Node24.11.1)/npm11.6.2, npm ci --no-audit --no-fund, npm run check:harness, git diff --check 및 보호된 Git blob/hash 확인. DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL unset, NEXT_TELEMETRY_DISABLED=1. PR 최종 HEAD의 기존 Harness quality CI(설치/Harness/typecheck/test/build)를 확인한다. 실제 보안 검증은 S 표/ExecPlan의 미래 별도 승인 범위다.
 - Approval boundaries: P1–P6/P8 기본 정책은 승인. 독립 설계 리뷰, E1–E9의 정확한 범위/추가 ADR 및 사용자 코드 구현 승인 전 모든 구현 차단. 기술 불가능/불명확 시 정책을 낮추지 말고 차이·대안을 보고. 실제 사람/P8 기간·폐기/Recovery 자격·담당자/Production 실행은 별도 Gate.
 - ExecPlan: ../../docs/exec-plans/32-security-policy-contract.md
@@ -42,6 +43,7 @@
 | D6 | `docs/exec-plans/29-contest-admin-issue-drafts.md` | 동일; B/C 내용 불변 |
 | D7 | `harness/tasks/29-contest-admin-scope.md` | 동일; 당시 계약/checkpoint 보존 |
 | D8 | `harness/evidence/29-contest-admin-scope.md` | 기존 전체 내용 보존, 새 승인 연결 append만 |
+| D9 | `docs/security/RULES.md` | 사용자 2026-10-18 승인: Feature authorization에 ADR0003/Issue32 정책 연결·간결한 요약만. 기존 Auth/Stage A 기준 불변 |
 
 ## 미래 구현 경계
 
@@ -80,12 +82,12 @@
 
 - State: ready-for-review
 - Branch: chore/32-security-policy-contract
-- Last remote checkpoint SHA: 64cd5ab693da6caac04406018ea7565998bc7b4e (push/원격/PR34 HEAD 일치와 clean 확인; 이후 추적 메타데이터 commit의 최신 SHA는 PR/Issue checkpoint가 소유)
-- Last verified commit SHA: 64cd5ab693da6caac04406018ea7565998bc7b4e (같은 committed HEAD의 Harness16계약/52fixtures 및 전체 main...HEAD diff PASS; CI는 아래 별도 확인)
-- Last completed milestone: ADR/Task/12단계 ExecPlan/Evidence와 기존29 이력 연결 8개 Markdown 작성·push. [Docs-only Draft PR34](https://github.com/lgm645/aichive/pull/34) 생성/본문·8파일 read-back 확인. #32 본문에 새 정책 상태 추가·원문 전체 보존, [부모29 추적 댓글](https://github.com/lgm645/aichive/issues/29#issuecomment-6240894724) 확인. #29/#32 OPEN, 기존 branch 보존.
-- Next exact action: 이 추적 메타데이터의 V0/push/원격 및 최종 HEAD CI를 확인해 PR34와 #32 checkpoint에 결과 SHA/링크를 남기고 보고 후 STOP한다. 후속 독립 Reviewer는 최신 PR HEAD와 ADR/Task/ExecPlan/Evidence 및 #27/#29/#32를 검토한다. 리뷰 후에도 별도 사용자 구현 승인 전에는 코드 작업을 시작하지 않는다.
-- Blockers: 문서/추적 작성 차단 없음; 최종 CI는 완료 확인 대기. 코드 구현은 독립 설계 리뷰 및 별도 사용자 승인 대기. F01–F05 High/OPEN, provider feasibility/추가 scope 및 실운영 P8·실제 Recovery 자격·Production Gate 미완료.
-- Checks still required: 추적 메타데이터 V0/원격 확인 및 최종 PR HEAD CI. 최초 checkpoint CI39068557807은 당시 in_progress이며 PASS로 기록하지 않는다. 최종 결과는 PR34/Issue32 checkpoint에 추가한다. 새 독립 설계 리뷰와 모든 S 보안 runtime 검증 NOT_RUN.
+- Last remote checkpoint SHA: 83d222bea4c9a5a9975e8ceee1067dcba7bab103 (이번 사전 확인에서 local/remote/PR HEAD 일치; main66d7684e… 및 기존 branch 보존)
+- Last verified commit SHA: 83d222bea4c9a5a9975e8ceee1067dcba7bab103 (CI39068814688 PASS 및 수정 전 보호 범위 검사 PASS; 아래 후속 수정의 CI/리뷰를 대신하지 않음)
+- Last completed milestone: [독립 리뷰·이전 중단 기록](https://github.com/lgm645/aichive/pull/34#issuecomment-6248060530) 확인. PR34 Ready 전환 후 [자동 P2](https://github.com/lgm645/aichive/pull/34#discussion_r4306467937)로 미병합 중단했던 상태에서 D9 최소 범위 확장을 승인받고 정책 연결 및 추적 수정. #29/#32 OPEN, 원문/evidence/branch 보존.
+- Next exact action: D9/추적 수정 V0 및 commit/push/원격 SHA를 확인하고 P2 원본 스레드에 수정 SHA를 답변한다. 새 HEAD Codex 재리뷰와 CI 완료를 확인한 뒤 AC-9의 조건부 merge/main CI/PR·Issue 기록 및 최종 보고를 수행한다. 새 결과는 PR34/Issue32 checkpoint에 정확한 SHA와 링크로 남긴다.
+- Blockers: 새 HEAD CI/자동 리뷰/P2 해소 확인 전 merge 차단. 독립 리뷰의 DOCUMENT_REVIEW_PASS와 IMPLEMENTATION_CONTRACT_NEEDS_DESIGN_FIX는 이전83d222… 대상 기록이다. R-01–R-06 및 F-01–F-05 High/OPEN으로 구현 차단 유지. N-01(S-08/V5 역참조)은 Low 비차단 후속 설계 보완이며 이번에 수정하지 않는다.
+- Checks still required: 수정 후 V0/commit/push, 최종 HEAD CI와 새 자동 리뷰, P2 해소, 정상 병합 조건 및 병합 시 main CI. 모든 S 보안 runtime 검증 NOT_RUN; 별도 설계 보완/재리뷰·사용자 구현 승인·실운영 Gate 필요.
 
 ## Implementation discoveries
 

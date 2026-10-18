@@ -122,3 +122,39 @@ limitations: CI39068557807 at this SHA was in_progress, not PASS at observation.
 - 파일: ADR 0003, #32 Task, #32 ExecPlan, 이 Evidence 및 기존29 네 기록. 관련 canonical Rules/SPEC, Stage A Task/Evidence/ExecPlan/001–044와 [PR33 독립 리뷰 원문](https://github.com/lgm645/aichive/pull/33#issuecomment-6239382497).
 - 검토: 승인 P1–P6/P8 충실도와 P7 유예, S01–S14/F01–F05, threat/actor matrix, E1–E9 scope 미결, provider feasibility·원장/복구/잠금·전송 설계. 문서 자체 확인을 보안 runtime PASS로 확대하지 않는다.
 - 다음 실행: 독립 설계 리뷰 결과와 별도 사용자 코드 승인 전까지 구현 STOP. 이 문서 작업은 최종 HEAD CI/remote/read-back 확인 후 `ISSUE32_POLICY_CONTRACT_READY_FOR_INDEPENDENT_REVIEW` 또는 `ISSUE32_POLICY_CONTRACT_BLOCKED`로 보고한다.
+
+## E6 — 독립 리뷰 기록·자동 P2 및 D9 후속 승인 / 2026-10-18 KST
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 83d222bea4c9a5a9975e8ceee1067dcba7bab103
+environment: Windows; Git/GitHub REST/GraphQL; read-only source and metadata
+check: expected remote baseline, review provenance and authorized documentation scope
+command: git status --short --branch; git rev-parse HEAD; git ls-remote origin; GET pulls/34, files, reviews, check-runs, issues/29,32; GraphQL reviewThreads/branchProtectionRules; read RULES/ADR/Task
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-6, AC-9]
+observed: Main/base66d7684e0efa88d60423f2a5f1a2181e0f968690 and local/remote/PR head83d222bea4c9a5a9975e8ceee1067dcba7bab103 match; clean tree, PR OPEN/Ready with8 Markdown files, old branchf0e93f60 preserved, both issues OPEN. Prior-head CI39068814688 success. One automatic COMMENTED review has one unresolved P2 at discussion_r4306467937. Main protected=false; no GraphQL branch protection rules. User approved only D9 Security Rules policy linkage plus existing32 tracking and conditional docs-only merge after new-head review/CI.
+evidence: https://github.com/lgm645/aichive/pull/34#issuecomment-6248060530 ; https://github.com/lgm645/aichive/pull/34#discussion_r4306467937 ; https://github.com/lgm645/aichive/actions/runs/39068814688
+limitations: Prior-head CI/reviews do not validate the forthcoming commit. P2 is acknowledged but not yet review-confirmed resolved. No GitHub APPROVED review or implementation approval is inferred.
+```
+
+사용자가 전달한 새 독립 Reviewer 결과는 이전83d222…에 대한 `DOCUMENT_REVIEW_PASS` / `IMPLEMENTATION_CONTRACT_NEEDS_DESIGN_FIX`다. 원문 전체가 아닌 전달 결과를 위 PR receipt에 출처를 구분해 기록했다. Ready 전환이 시작한 자동 리뷰에서 P2가 추가되어 이전 시도는 `PR34_MERGE_BLOCKED`로 중단했다. 해당 이력을 유지하며, 이번 승인은 D9 정책 탐색 연결에만 적용한다. R-01–R-06 및 F-01–F-05 High/OPEN, N-01 Low/비차단 후속 보완을 유지한다. 5분 Manifest Binding·전체 관리자 MFA/Hold/Epoch·기존 URL 폐쇄·Recovery Authority·외부 Receipt/Restore/Replay·전체 PostgreSQL 잠금 그래프는 후속 설계 문제이며 이 문서 수정으로 해소하지 않는다.
+
+## E7 — P2 문서 수정 설치·V0 및 보호 범위
+
+```yaml
+recorded_at: 2026-10-18
+subject_commit: 83d222bea4c9a5a9975e8ceee1067dcba7bab103 plus D9 and32 Task/Evidence documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1
+check: pinned installation, Harness, scoped diff, migration/Stage A/history preservation
+command: npm ci --no-audit --no-fund; npm run check:harness; git diff --check 66d7684e0efa88d60423f2a5f1a2181e0f968690; read-only Node Git-blob/SHA256/worktree-byte and historical-body comparisons
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-2, AC-6, AC-7, AC-9]
+observed: Installation completed exit0,80 packages; existing whatwg-encoding warning only. Harness16 contracts/52 fixtures passed. Full PR scope is9 approved Markdown files. All44 migration Git blobs match existing SHA256 inventory, all48 protected files (44 migrations/inventory/3 Stage A records) preserve baseline blobs and pre-edit worktree bytes. Original Security Rules text, Auth ADR reference, ADR0003/P1-P6/P8/P7 and32 ExecPlan unchanged;29 historical bodies/evidence and prior32 evidence preserved. D9 adds two short policy-reference paragraphs under Feature authorization;32 Task tracks D9 and conditional review/merge gates. No code/config/SQL/runtime/dependency changes.
+evidence: D9 diff and P2 original discussion linked in E6; exact committed HEAD and final results will be recorded on PR34/Issue32 after push
+limitations: This observed local V0 result is not a new automatic-review or CI PASS. Recheck the final evidence-inclusive diff before commit; then confirm remote SHA, new-head CI and Codex review separately. P2 thread resolution and any conditional merge/main CI remain pending. Runtime/provider checks remain NOT_RUN and implementation remains BLOCKED.
+```
+
+E0–E5 및 위의 과거 NOT_RUN/금지 범위는 각 기록 시점의 이력으로 보존한다. 이번 Ready/조건부 merge 허용은 Task AC-9와 사용자 후속 승인에 한정하며, 구현·실운영·Issue 종료를 허용하지 않는다.
