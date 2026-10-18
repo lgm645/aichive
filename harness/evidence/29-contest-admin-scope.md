@@ -129,3 +129,11 @@ observed: Remote/local HEAD equal ddad6ca75237160c9b570bd027aa83f01e8b1c1a, main
 evidence: https://github.com/lgm645/aichive/pull/33 ; https://github.com/lgm645/aichive/issues/29#issuecomment-6234564818
 limitations: This receipt and artifact links are a later documentation-only metadata change. Its resulting remote SHA and final exact-HEAD CI must be recorded in PR33/parent comment after push; no self-referential commit SHA. Current PASS covers V0/artifact tracking only. Independent review and actual provider/DB/Storage/identity/MFA/recovery remain NOT_RUN. No code/SQL/tests/real-account/Production/merge/ready activity.
 ```
+
+## 2026-10-18 후속 정책 승인과 Issue #32 계약
+
+이 절은 이전 Evidence 전체를 보존한 후 추가하는 상태 연결이다. 사용자는 경로 B의 P1–P6 및 P8 구현용 기본 정책을 승인했다. [ADR 0003](../../docs/decisions/0003-contest-admin-security-policy.md), [#32 Task](../tasks/32-security-policy-contract.md), [세부 ExecPlan](../../docs/exec-plans/32-security-policy-contract.md), [새 Evidence](32-security-policy-contract.md)가 새 작업의 정책·계약·checkpoint를 소유한다.
+
+현재 계약 상태는 **POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW**다. 독립 설계 리뷰 후에도 별도 사용자 코드 구현 승인이 필요하다. P7 범용 위임 유예, 실제 Recovery 자격/책임자·P8 기간/폐기·Production 별도 Gate는 유지한다. 이전 정책 미승인 기록은 당시 관측이며 소급 변경하지 않는다.
+
+PR #33은 main `66d7684e0efa88d60423f2a5f1a2181e0f968690`에 병합되었다. [독립 리뷰·병합 receipt](https://github.com/lgm645/aichive/pull/33#issuecomment-6239382497)의 REVIEW_PASS는 그 문서에 한정하며 F-01–F-05 High는 #32의 설계·실제 검증 Gate다. 이번 작업은 새 독립 보안 리뷰/합성 Bootstrap/코드/Migration/실계정/DB/Storage/Production 실행을 하지 않는다. 새 문서 검증·GitHub 변경·최종 SHA/CI는 #32 Evidence에 귀속한다.

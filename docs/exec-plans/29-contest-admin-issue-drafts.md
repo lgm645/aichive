@@ -1,3 +1,5 @@
+> **2026-10-18 현재 기준:** 아래 A 초안은 [Issue #32 Task](../../harness/tasks/32-security-policy-contract.md), [ADR 0003](../decisions/0003-contest-admin-security-policy.md), [세부 ExecPlan](32-security-policy-contract.md)으로 구체화했다. P1–P6/P8 기본 정책 승인, P7 유예 유지. 상태는 `POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW`이며 코드 구현은 별도 승인 전까지 차단된다. PR #33은 병합되었고 아래의 미승인/Draft/계약 미생성 문구는 당시 이력이다. **기존 A/B/C 및 공통 재개 지침은 원문 보존**이며 B/C Issue를 추가 생성하거나 범용 B-1 정책을 확정하지 않는다.
+
 # Issue #29 하위 작업 계약 — A는 #32, B/C는 미생성 초안
 
 **PATH B SELECTED / A: #32 IMPLEMENTATION_BLOCKED_PENDING_POLICY_APPROVAL / B·C: NOT CREATED**
