@@ -20,14 +20,6 @@ function detectCharset(contentType: string | null, buf: Buffer): string {
 const RETRYABLE_STATUS = new Set([408, 425, 429, 500, 502, 503, 504]);
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-function requestHost(url: string): string {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
-}
-
 class HttpStatusError extends Error {
   constructor(
     message: string,
@@ -91,9 +83,8 @@ export async function fetchHtml(
       if (retryAfterMs != null && retryAfterMs > 60_000) throw error;
 
       const waitMs = retryAfterMs ?? Math.min(retryBaseMs * 2 ** attempt, 60_000);
-      const reason = error instanceof Error ? error.message : String(error);
       console.warn(
-        `[http] ${requestHost(url)} 요청 실패 (${reason}); ${waitMs}ms 후 재시도 ${attempt + 2}/${retries + 1}`,
+        `[http] HTTP_REQUEST_FAILED; ${waitMs}ms 후 재시도 ${attempt + 2}/${retries + 1}`,
       );
       await sleep(waitMs);
     }

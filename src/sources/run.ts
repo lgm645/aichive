@@ -1,6 +1,7 @@
 import { getAdapter } from "./registry";
 import { SOURCES } from "./config";
-import { activeCollectorIds, repairFuturePublishedDates, touchLastRefresh, upsertNotices } from "../lib/db";
+import { activeCollectorIds, checkCollectionReadiness, repairFuturePublishedDates, touchLastRefresh, upsertNotices } from "../lib/db";
+import { CollectionError, type CollectionErrorCode } from "../lib/collection-errors";
 import { fetchHtml } from "../lib/http";
 import type { FetchContext, NoticeItem, SourceConfig } from "../lib/types";
 
@@ -9,12 +10,42 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface RunResult {
   source: string;
+  status: "success" | "failed" | "skipped";
   total?: number;
   inserted?: number;
   updated?: number;
   rejectedFutureDates?: number;
-  error?: string;
+  error?: CollectionErrorCode;
+  reason?: "SOURCE_DISABLED" | "SOURCE_NOT_COLLECTIBLE";
   samples?: NoticeItem[];
+}
+
+export interface CollectionReport {
+  trigger: "scheduled" | "manual";
+  dry: boolean;
+  status: "success" | "partial_failure" | "failed" | "no_targets";
+  results: RunResult[];
+  failures: CollectionErrorCode[];
+  totalNew: number;
+  targets: number;
+  succeeded: number;
+  failed: number;
+  rejectedFutureDates: number;
+  repairedDates: number;
+}
+
+// Exit 1 = total/single failure (including preflight), 2 = partial/auxiliary
+// failure, 3 = invalid CLI selection, 4 = no eligible targets. Only success is 0.
+export function collectionExitCode(report: CollectionReport): number {
+  return { success: 0, partial_failure: 2, failed: 1, no_targets: 4 }[report.status];
+}
+
+export function validateSourceSelection(sourceId?: string): void {
+  if (sourceId === undefined) return;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(sourceId)) throw new CollectionError("CLI_ARGUMENT_INVALID");
+  const source = SOURCES.find(s => s.id === sourceId);
+  if (!source) throw new CollectionError("SOURCE_UNKNOWN");
+  if (!source.enabled) throw new CollectionError("SOURCE_DISABLED");
 }
 
 function todayKst(): string {
@@ -48,33 +79,42 @@ async function scrapeOne(
     },
     delay: () => sleep(delayMs),
   };
+  let phase: CollectionErrorCode = "SOURCE_FETCH_FAILED";
   try {
     const parsed = await getAdapter(s.platform).fetchList(s, ctx);
     const { items, rejected } = rejectFuturePublishedDates(parsed);
     if (items.length === 0) {
-      return { source: s.id, error: "0건 반환 — 게시판 URL 폐기 또는 HTML 구조 변경 여부 확인 필요" };
+      return { source: s.id, status: "failed", error: "SOURCE_EMPTY" };
     }
-    if (dry) return { source: s.id, total: items.length, rejectedFutureDates: rejected, samples: items.slice(0, 5) };
+    if (dry) return { source: s.id, status: "success", total: items.length, rejectedFutureDates: rejected, samples: items.slice(0, 5) };
+    phase = "NOTICE_WRITE_FAILED";
     const r = await upsertNotices(items);
-    return { source: s.id, rejectedFutureDates: rejected, ...r };
-  } catch (e) {
+    return { source: s.id, status: "success", rejectedFutureDates: rejected, ...r };
+  } catch {
     // 소스별 에러 격리: 한 사이트가 깨져도 나머지는 계속.
-    return { source: s.id, error: e instanceof Error ? e.message : String(e) };
+    return { source: s.id, status: "failed", error: phase };
   }
 }
 
 export interface RunOpts {
+  trigger?: "scheduled" | "manual";
   sourceId?: string;
   concurrent?: boolean; // true = 소스 동시 수집(수동 새로고침: 빠르게, 서버리스 시간제한 내)
   delayMs?: number; // 요청 사이 지연 강제(동시 수집 시 0 권장)
   dry?: boolean;
 }
 
-export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) => void) {
-  let targets = SOURCES.filter((s) => s.enabled);
-  if (opts.sourceId) targets = SOURCES.filter((s) => s.id === opts.sourceId);
+export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) => void): Promise<CollectionReport> {
+  validateSourceSelection(opts.sourceId);
+  await checkCollectionReadiness();
+  const selected = opts.sourceId === undefined ? SOURCES : SOURCES.filter(s => s.id === opts.sourceId);
   const active = await activeCollectorIds();
-  if (active) targets = targets.filter(s => active.has(s.id));
+  if (opts.sourceId !== undefined && active && !active.has(opts.sourceId)) throw new CollectionError("SOURCE_NOT_COLLECTIBLE");
+  const targets = selected.filter(s => s.enabled && (!active || active.has(s.id)));
+  const skipped: RunResult[] = selected.filter(s => !targets.includes(s)).map(s => ({
+    source: s.id, status: "skipped", reason: !s.enabled ? "SOURCE_DISABLED" : "SOURCE_NOT_COLLECTIBLE",
+  }));
+  skipped.forEach(r => onResult?.(r));
 
   let results: RunResult[];
   if (opts.concurrent) {
@@ -97,16 +137,24 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
   }
 
   let repairedDates = 0;
-  if (!opts.dry) {
-    try {
-      repairedDates = await repairFuturePublishedDates();
-      await touchLastRefresh();
-    } catch {
-      /* 보조 복구/메타 갱신 실패가 소스별 수집 결과를 지우지는 않게 한다. */
-    }
+  const failures: CollectionErrorCode[] = [];
+  if (!opts.dry && targets.length) {
+    try { repairedDates = await repairFuturePublishedDates(); }
+    catch { failures.push("DATE_REPAIR_FAILED"); }
+    // Preserve attempt/cooldown semantics even if every source failed or repair failed.
+    try { await touchLastRefresh(); }
+    catch { failures.push("REFRESH_METADATA_FAILED"); }
   }
 
   const totalNew = results.reduce((a, r) => a + (r.inserted ?? 0), 0);
   const rejectedFutureDates = results.reduce((a, r) => a + (r.rejectedFutureDates ?? 0), 0);
-  return { results, totalNew, targets: targets.length, rejectedFutureDates, repairedDates };
+  const succeeded = results.filter(r => r.status === "success").length;
+  const failed = results.filter(r => r.status === "failed").length;
+  const status = !targets.length ? "no_targets" : succeeded === 0 ? "failed" :
+    failed || failures.length ? "partial_failure" : "success";
+  if (!targets.length) failures.push("NO_TARGETS");
+  return {
+    trigger: opts.trigger ?? "manual", dry: !!opts.dry, status, results: [...results, ...skipped], failures,
+    totalNew, targets: targets.length, succeeded, failed, rejectedFutureDates, repairedDates,
+  };
 }

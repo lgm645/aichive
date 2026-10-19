@@ -55,12 +55,12 @@
 
 - State: implementing
 - Branch: fix/36-notice-collection-reliability
-- Last remote checkpoint SHA: none (base main confirmed f77815f1777e5afad14dd121a6a9eb075dc366cb)
+- Last remote checkpoint SHA: b4a812636b8725cd67b27e98afc3ddb88cb9ce16 (planning checkpoint; Draft PR37 attached)
 - Last verified commit SHA: none
-- Last completed milestone: Read-only preflight, Issue36 and separate main-based branch; exact allowlist and T1–T8 executable acceptance mapping written.
-- Next exact action: Implement safe configuration/errors, read-only readiness and explicit collection/CLI/manual outcomes; run focused isolated tests.
+- Last completed milestone: Implemented P0/P1 and offline tests; first focused suite 9/9 PASS, Harness PASS and corrected Typecheck PASS. Added final metadata-type and separate repair-failure assertions for the full verification run.
+- Next exact action: Commit/push the scoped implementation, run all tests and build on that commit, inspect full PR diff and 44 migration hashes, then record evidence and final-head CI.
 - Blockers: No implementation blocker. Actual Secret/config scope and live DB/parser health remain unknown and unauthorized to inspect.
-- Checks still required: Install, all implementation verification, remote checkpoints, Draft PR and final-head CI; later independent review.
+- Checks still required: Full tests/build and final focused assertions on a committed SHA, exact scope/hash audit and final-head CI; later independent review.
 
 ## Implementation discoveries
 

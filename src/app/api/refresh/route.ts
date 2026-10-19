@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { claimRefresh, getLastRefreshMs } from "../../../lib/db";
 import { runScrape } from "../../../sources/run";
+import { safeErrorCode } from "../../../lib/collection-errors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,13 +10,13 @@ export const maxDuration = 60; // 동시 수집은 보통 ~10초지만 여유 �
 // 마지막 새로고침으로부터 최소 이 시간이 지나야 수동 새로고침 허용(무료 티어·예의 보호).
 const COOLDOWN_MIN = Number(process.env.REFRESH_COOLDOWN_MIN ?? 10);
 
-// 상태 조회 — 버튼이 "마지막 갱신 N분 전" / 남은 시간 표시에 사용.
+// 상태 조회 — last_refresh는 성공 시각이 아닌 공유 시도/쿨다운 시각.
 export async function GET() {
   let lastRefreshMs: number | null = null;
   try {
     lastRefreshMs = await getLastRefreshMs();
   } catch {
-    lastRefreshMs = null;
+    return Response.json({ canRefresh: false, message: "REFRESH_STATUS_FAILED" }, { status: 503 });
   }
   const now = Date.now();
   const valid = lastRefreshMs && lastRefreshMs > 0 ? lastRefreshMs : null;
@@ -38,7 +39,7 @@ export async function POST() {
     claim = await claimRefresh(COOLDOWN_MIN);
   } catch (e) {
     return Response.json(
-      { ok: false, reason: "error", message: e instanceof Error ? e.message : String(e) },
+      { ok: false, reason: "error", message: safeErrorCode(e, "REFRESH_CLAIM_FAILED") },
       { status: 500 },
     );
   }
@@ -51,20 +52,29 @@ export async function POST() {
   }
 
   try {
-    const { results, totalNew, rejectedFutureDates, repairedDates } = await runScrape({ concurrent: true, delayMs: 0 });
-    revalidateTag("notices", { expire: 0 }); // Route Handler에서 즉시 만료 → 새 데이터 바로 반영
-    const ok = results.filter((r) => !r.error).length;
+    const report = await runScrape({ trigger: "manual", concurrent: true, delayMs: 0 });
+    // Partial writes are still useful and need cache invalidation. A cache error
+    // is visible without discarding the collection counts or the cooldown claim.
+    if (report.succeeded) {
+      try { revalidateTag("notices", { expire: 0 }); }
+      catch { report.failures.push("CACHE_REFRESH_FAILED"); report.status = "partial_failure"; }
+    }
     return Response.json({
-      ok: true,
-      sources: `${ok}/${results.length}`,
-      inserted: totalNew,
-      rejectedFutureDates,
-      repairedDates,
+      ok: report.status === "success",
+      trigger: "manual",
+      status: report.status,
+      reason: report.status === "success" ? undefined : report.status,
+      sources: `${report.succeeded}/${report.targets}`,
+      inserted: report.totalNew,
+      rejectedFutureDates: report.rejectedFutureDates,
+      repairedDates: report.repairedDates,
+      failures: report.failures,
+      results: report.results.map(({ source, status, error, reason }) => ({ source, status, error, reason })),
       cooldownMin: COOLDOWN_MIN,
-    });
+    }, { status: report.status === "success" ? 200 : report.status === "partial_failure" ? 207 : 503 });
   } catch (e) {
     return Response.json(
-      { ok: false, reason: "error", message: e instanceof Error ? e.message : String(e) },
+      { ok: false, reason: "error", message: safeErrorCode(e, "COLLECTION_FAILED") },
       { status: 500 },
     );
   }
