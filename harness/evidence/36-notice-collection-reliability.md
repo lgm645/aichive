@@ -50,12 +50,10 @@ evidence: local commands
 limitations: earlier Typecheck FAIL was test typing (implicit this and Next ProcessEnv.NODE_ENV augmentation), not a runtime result; corrected run passed; full tests/build still pending
 ```
 
-## Unexecuted operational gates
-
 ## Committed implementation verification and retry
 
 ```yaml
-recorded_at: 2026-10-20T00:14:00+09:00
+recorded_at: 2026-10-20T04:54:03+09:00
 subject_commit: 799b79f0617e4783bcd300c90eb54d8c8438cd0b
 environment: Windows; Node 24.11.1; npm 11.6.2; PGlite memory; empty DATABASE_URL; TEST_CONCURRENCY=2
 check: local full suite
@@ -63,13 +61,13 @@ command: npm test
 result: FAIL
 exit_code: null
 acceptance_criteria: [AC-6, AC-9]
-observed: existing tests/notices/requests.test.ts process terminated with V8 native assertion jit_page_->allocations_.erase(addr) == 1; earlier Notice/collector regressions passed; later new tests began
+observed: at approximately 00:10 KST the existing tests/notices/requests.test.ts process terminated with V8 native assertion jit_page_->allocations_.erase(addr) == 1; earlier Notice/collector regressions passed; later new tests began
 evidence: native WASM runtime failure, no application assertion at the failing boundary
 limitations: original exec session became unavailable after continuation; no aggregate exit/count inferred. Retry the complete suite serially, preserving this failure.
 ```
 
 ```yaml
-recorded_at: 2026-10-20T00:14:00+09:00
+recorded_at: 2026-10-20T04:54:03+09:00
 subject_commit: 799b79f0617e4783bcd300c90eb54d8c8438cd0b
 environment: Linux GitHub Actions; pinned Node; PGlite memory, no production secrets
 check: CI108 and scope review
@@ -81,6 +79,57 @@ observed: CI108 completed success; exact 23 files allowed; all 44 migration Git 
 evidence: https://github.com/lgm645/aichive/actions/runs/39275378458
 limitations: CI is memory-only; self-review is not independent review. Small subsequent UI availability recovery requires its own checks.
 ```
+
+## Final code verification
+
+```yaml
+recorded_at: 2026-10-20T04:59:00+09:00
+subject_commit: 5ca5fba27488be854d1ae193cf93f8bba8f2d794
+environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL empty; NEXT_TELEMETRY_DISABLED=1; TEST_CONCURRENCY=1
+check: Harness, Typecheck, full tests including Notice regressions/T1–T8, Build
+command: npm run check:harness; npm run typecheck; npm test; npm run build
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: Harness 17 task contracts/52 boundary fixtures; Typecheck clean; 53 files/202 tests, 202 PASS, 0 FAIL/skip; build compiled and generated 16 static pages plus existing dynamic routes
+evidence: local commands at the exact code commit; CI109 independently repeats the repository quality workflow on Linux
+limitations: concurrency=2 native failure above is retained, not relabeled. Initial sandbox build exited 1 due to junction creation access denial; identical safe build with approved normal workspace permissions exited 0. No production/server startup or live scrape.
+```
+
+```yaml
+recorded_at: 2026-10-20T04:59:00+09:00
+subject_commit: 5ca5fba27488be854d1ae193cf93f8bba8f2d794
+environment: GitHub Actions Linux; pinned runtime; PGlite memory; no production secrets
+check: exact code CI109
+command: Harness quality workflow
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9]
+observed: job118273090343 completed success; install, Harness, Typecheck, npm test and Build each completed success
+evidence: https://github.com/lgm645/aichive/actions/runs/39314718304
+limitations: a subsequent Task/Evidence-only commit cannot contain its own SHA; the final PR37 body/receipt records that head and its separate CI result before handoff
+```
+
+### T1–T8 acceptance results at the verified code SHA
+
+| Test | Result | Observed boundary |
+| --- | --- | --- |
+| T1 / AC-1 | PASS | Empty/whitespace explicit PostgreSQL URL and malformed/protocol/port/encoding cases reject with zero sockets. Guarded bad-address transport model returns safe failure with no native connection. PGlite override/default retained. |
+| T2 / AC-2 | PASS | Synthetic password/token/connection-string errors absent from captured CLI/stdout/stderr, Actions summaries/annotations, HTTP retry logs and manual responses, including cleanup/summary failures. |
+| T3 / AC-3 | PASS | Invalid/unknown/disabled/unregistered/paused/retired selection makes zero upstream requests; zero eligible targets is explicit and scheduled cooldown stays unchanged. |
+| T4 / AC-4 | PASS | Empty Error.message fails; guarded actual CLI exits success0, partial2, total/single1, bad selection3, zero4. Per-source summary, separate date-repair/metadata failures and retained persisted counts verified. |
+| T5 / AC-5 | PASS | Read-only transaction readiness; missing table/column/default/conflict key/metadata row or type/collector table rejects before fetch. Scheduled run succeeds with a DDL-rejecting event trigger; deliberate DDL control fails. Strict registry probe rejects absent registry; PGlite legacy probe succeeds. |
+| T6 / AC-6 | PASS | Full Notice suite plus collector repeat/upsert fixtures preserve IDs, duplicate elimination, first_seen_at, original links, KST dates, state/subscriptions/history; Auth/RLS/capability regressions pass. |
+| T7 / AC-7 | PASS | Real Route Handler under synthetic Next request context admits exactly one of two concurrent refreshes (200/429); partial207, total503 and no-target503 remain throttled; cache/claim/status errors safe. Local metadata close/reopen works. |
+| T8 / AC-8 | PASS | All 11 unchanged sources and 5 adapters execute against synthetic HTML; repeated ingestion makes 22 fixture fetches and no live request. |
+
+Tests are in [configuration](../../tests/scraper/configuration.test.ts), [reliability](../../tests/scraper/reliability.test.ts), [refresh](../../tests/scraper/refresh.test.ts), [HTML fixtures](../../tests/scraper/fixtures.ts) and [guarded CLI fixture](../../tests/scraper/cli-fixture.ts). Existing notice/date/HTTP tests were not modified or omitted.
+
+### Scope and review handoff
+
+Full PR range is main f77815f1777e5afad14dd121a6a9eb075dc366cb to the final PR37 head, not just the last implementation commit. Exactly the Task's 23 paths changed. All 44 migration Git contents and canonical SHA-256 hashes match main and the unchanged manifest. db/schema.sql, package-lock.json/dependency versions, source config/registry/adapters, Auth/Q&A/Stage A and #32 artifacts are unchanged. Remote main and preserved #32 branch1a1ecd727cf1ce689ab735313fcb252008544af6 were reconfirmed after continuation. No collection workflow was dispatched.
+
+Executor self-review covered the entire diff, acceptance matrix, forbidden areas and direct-import boundaries; no unresolved implementation finding was identified. This is not independent review. PR37 stays Draft. An independent Reviewer needs only repository/Issue36/Task/Plan/Evidence, base/head, [operations semantics](../../docs/development/NOTICE_COLLECTION.md) and the final-head CI receipt; reproduce with the safe environment above. Merge, real PostgreSQL validation and operational recovery are separate approvals.
 
 ## Unexecuted operational gates (unchanged)
 

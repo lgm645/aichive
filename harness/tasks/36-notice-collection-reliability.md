@@ -53,14 +53,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/36-notice-collection-reliability
-- Last remote checkpoint SHA: 799b79f0617e4783bcd300c90eb54d8c8438cd0b (implementation checkpoint; Draft PR37)
-- Last verified commit SHA: 799b79f0617e4783bcd300c90eb54d8c8438cd0b (Harness/Typecheck locally and Linux CI108 PASS; Windows concurrent full-test run hit a native WASM failure)
-- Last completed milestone: P0/P1 committed; exact 23-file scope/44 migration hashes PASS; CI108 all checks PASS. Self-review adds automatic button recovery after temporary status failure without duplicate status calls.
-- Next exact action: Commit the scoped UI recovery; repeat the full Windows suite at concurrency 1 and build, record final evidence, then confirm final PR-head CI.
+- Last remote checkpoint SHA: 5ca5fba27488be854d1ae193cf93f8bba8f2d794 (code checkpoint; Draft PR37)
+- Last verified commit SHA: 5ca5fba27488be854d1ae193cf93f8bba8f2d794 (Windows Harness/Typecheck/202 tests/Build PASS; Linux CI109 all steps PASS)
+- Last completed milestone: P0/P1 and T1–T8 complete; full safe verification, 23-file scope and 44 migration hashes PASS; independent-review materials prepared. Earlier native/runtime and sandbox failures remain in Evidence.
+- Next exact action: Confirm the evidence-only final PR37 head CI and publish its exact SHA/run receipt in PR37; independent Reviewer then examines the full f77815f1777e5afad14dd121a6a9eb075dc366cb...PR-head diff and linked evidence. Keep Draft and STOP without merge/operations.
 - Blockers: No implementation blocker. Actual Secret/config scope and live DB/parser health remain unknown and unauthorized to inspect.
-- Checks still required: Full tests/build and final focused assertions on a committed SHA, exact scope/hash audit and final-head CI; later independent review.
+- Checks still required: Final metadata-head CI receipt in PR37; independent review and separate merge approval. Real PostgreSQL/Secret scope/live collection remain NOT_RUN and need separate authorization.
 
 ## Implementation discoveries
 
@@ -69,3 +69,4 @@
 - 2026-10-19: run.ts treats error truthiness as failure, explicit source selection bypasses enabled, and catches auxiliary writes silently. ensureMeta executes runtime DDL; activeCollectorIds allows a legacy fallback when the normalized registry is absent.
 - 2026-10-19: No separate historical T1–T8 definition exists in tracked notice records. AC-1–AC-8 explicitly bind those labels to the concrete checks requested in this task; they do not claim historical execution.
 - 2026-10-19: scripts/test.mjs already recursively discovers tests; no test-discovery or dependency change is needed. The local pinned Node/npm are available.
+- 2026-10-20: Full Windows suite at TEST_CONCURRENCY=1 passed all 202 tests, including the previously interrupted Notice request tests and T1–T8. No runtime/dependency change was made. Build succeeded with normal workspace permissions after sandbox junction denial. CI109 passed install/Harness/types/tests/build at the exact code SHA.
