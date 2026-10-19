@@ -52,6 +52,38 @@ limitations: earlier Typecheck FAIL was test typing (implicit this and Next Proc
 
 ## Unexecuted operational gates
 
+## Committed implementation verification and retry
+
+```yaml
+recorded_at: 2026-10-20T00:14:00+09:00
+subject_commit: 799b79f0617e4783bcd300c90eb54d8c8438cd0b
+environment: Windows; Node 24.11.1; npm 11.6.2; PGlite memory; empty DATABASE_URL; TEST_CONCURRENCY=2
+check: local full suite
+command: npm test
+result: FAIL
+exit_code: null
+acceptance_criteria: [AC-6, AC-9]
+observed: existing tests/notices/requests.test.ts process terminated with V8 native assertion jit_page_->allocations_.erase(addr) == 1; earlier Notice/collector regressions passed; later new tests began
+evidence: native WASM runtime failure, no application assertion at the failing boundary
+limitations: original exec session became unavailable after continuation; no aggregate exit/count inferred. Retry the complete suite serially, preserving this failure.
+```
+
+```yaml
+recorded_at: 2026-10-20T00:14:00+09:00
+subject_commit: 799b79f0617e4783bcd300c90eb54d8c8438cd0b
+environment: Linux GitHub Actions; pinned Node; PGlite memory, no production secrets
+check: CI108 and scope review
+command: Harness quality workflow; Git main-to-head diff and migration SHA256 checks
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: CI108 completed success; exact 23 files allowed; all 44 migration Git contents/canonical hashes and hash manifest unchanged; lockfile/dependency versions/source config/adapters/Auth/Q&A unchanged
+evidence: https://github.com/lgm645/aichive/actions/runs/39275378458
+limitations: CI is memory-only; self-review is not independent review. Small subsequent UI availability recovery requires its own checks.
+```
+
+## Unexecuted operational gates (unchanged)
+
 ```yaml
 recorded_at: 2026-10-19T23:52:00+09:00
 subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb

@@ -32,9 +32,12 @@ export default function RefreshButton() {
 
   // 20초마다 경과/남은 시간 표시 갱신
   useEffect(() => {
-    const id = setInterval(() => setTick((t) => t + 1), 20_000);
+    const id = setInterval(() => {
+      setTick((t) => t + 1);
+      void loadStatus(); // 일시적인 상태 조회 실패 뒤에도 버튼이 회복된다.
+    }, 20_000);
     return () => clearInterval(id);
-  }, []);
+  }, [loadStatus]);
 
   const now = Date.now();
   const last = st?.lastRefreshMs ?? null;
@@ -53,7 +56,6 @@ export default function RefreshButton() {
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) {
         setMsg(`갱신 완료 · 신규 ${j.inserted ?? 0}건`);
-        await loadStatus();
         router.refresh();
         setTimeout(() => setMsg(null), 4000);
       } else if (j.status === "partial_failure") {
@@ -65,7 +67,6 @@ export default function RefreshButton() {
         setTimeout(() => setMsg(null), 4000);
       } else if (r.status === 429) {
         setMsg(`아직 쿨다운 · 약 ${Math.max(1, Math.ceil((j.remainingSec ?? 0) / 60))}분 후`);
-        await loadStatus();
         setTimeout(() => setMsg(null), 4000);
       } else {
         setMsg("새로고침 실패");
@@ -86,7 +87,7 @@ export default function RefreshButton() {
   return (
     <div className="refresh">
       <button className="refresh-btn" onClick={onClick} disabled={busy || !canRefresh}>
-        {busy ? "⏳ 수집 중…" : !st?.available ? "새로고침 상태 확인 중" : canRefresh ? "🔄 지금 새로고침" : `🔄 ${remainingMin}분 후 가능`}
+        {busy ? "⏳ 수집 중…" : !st ? "새로고침 상태 확인 중" : !st.available ? "새로고침 일시 불가" : canRefresh ? "🔄 지금 새로고침" : `🔄 ${remainingMin}분 후 가능`}
       </button>
       <span className="refresh-meta">{msg ?? lastLabel}</span>
     </div>

@@ -55,10 +55,10 @@
 
 - State: implementing
 - Branch: fix/36-notice-collection-reliability
-- Last remote checkpoint SHA: b4a812636b8725cd67b27e98afc3ddb88cb9ce16 (planning checkpoint; Draft PR37 attached)
-- Last verified commit SHA: none
-- Last completed milestone: Implemented P0/P1 and offline tests; first focused suite 9/9 PASS, Harness PASS and corrected Typecheck PASS. Added final metadata-type and separate repair-failure assertions for the full verification run.
-- Next exact action: Commit/push the scoped implementation, run all tests and build on that commit, inspect full PR diff and 44 migration hashes, then record evidence and final-head CI.
+- Last remote checkpoint SHA: 799b79f0617e4783bcd300c90eb54d8c8438cd0b (implementation checkpoint; Draft PR37)
+- Last verified commit SHA: 799b79f0617e4783bcd300c90eb54d8c8438cd0b (Harness/Typecheck locally and Linux CI108 PASS; Windows concurrent full-test run hit a native WASM failure)
+- Last completed milestone: P0/P1 committed; exact 23-file scope/44 migration hashes PASS; CI108 all checks PASS. Self-review adds automatic button recovery after temporary status failure without duplicate status calls.
+- Next exact action: Commit the scoped UI recovery; repeat the full Windows suite at concurrency 1 and build, record final evidence, then confirm final PR-head CI.
 - Blockers: No implementation blocker. Actual Secret/config scope and live DB/parser health remain unknown and unauthorized to inspect.
 - Checks still required: Full tests/build and final focused assertions on a committed SHA, exact scope/hash audit and final-head CI; later independent review.
 
