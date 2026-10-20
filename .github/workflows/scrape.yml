@@ -23,17 +23,19 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: "24"
+          node-version-file: .node-version
           cache: "npm"
 
       - run: npm ci
 
       # 실제 Postgres(Supabase) 에 수집. 저장소 Secret 에 DATABASE_URL 등록 필요.
-      - name: db:init (idempotent)
+      # Initialization/migrations require a separately authorized operation.
+      # A missing schema or registry must fail visibly, never auto-create it.
+      - name: DB readiness (read only)
         env:
           DB_DRIVER: postgres
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-        run: npm run db:init
+        run: npm run db:check
 
       - name: scrape all sources
         env:

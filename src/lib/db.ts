@@ -1,5 +1,7 @@
 import type { NoticeItem } from "./types";
 import { makeNoticeId } from "./normalize";
+import { databaseConfig } from "./db-config";
+import { CollectionError } from "./collection-errors";
 
 // ── DB 드라이버 추상화 ────────────────────────────────────────────
 // 로컬:  PGlite (임베디드 Postgres, WASM) — 외부 서비스 불필요
@@ -8,6 +10,7 @@ import { makeNoticeId } from "./normalize";
 type Row = Record<string, any>;
 
 interface Driver {
+  kind: "postgres" | "pglite";
   query(text: string, params?: unknown[]): Promise<Row[]>;
   exec(text: string): Promise<void>;
   end(): Promise<void>;
@@ -21,26 +24,20 @@ function driver(): Promise<Driver> {
 }
 
 async function init(): Promise<Driver> {
-  const url = (process.env.DATABASE_URL ?? "").trim();
-  const explicit = (process.env.DB_DRIVER ?? "").trim().toLowerCase();
-  const looksPg = /^postgres(ql)?:\/\//i.test(url);
-  // DB_DRIVER 가 비었거나 오타여도, DATABASE_URL 이 postgres 주소면 자동으로 postgres 사용.
-  // (명시적으로 pglite 라고 적었으면 그 의도를 존중)
-  const kind = explicit === "pglite" ? "pglite" : explicit === "postgres" || looksPg ? "postgres" : "pglite";
-
-  if (kind === "postgres") {
+  const config = databaseConfig(process.env);
+  if (config.kind === "postgres") {
     const { default: postgres } = await import("postgres");
-    const isLocal = /localhost|127\.0\.0\.1/.test(url);
-    const sql = postgres(url, {
+    const sql = postgres(config.url, {
       // 서버리스(Vercel)에서 Supabase 트랜잭션 풀러(PgBouncer, 6543)를 쓰려면 필수:
       prepare: false,
       max: Number(process.env.PG_POOL_MAX ?? 3),
-      ssl: isLocal ? undefined : "require",
+      ssl: config.local ? undefined : "require",
       idle_timeout: 20,
       connect_timeout: 10,
       onnotice: () => {},
     });
     return {
+      kind: "postgres",
       query: (t, p = []) => sql.unsafe(t, p as never[]) as unknown as Promise<Row[]>,
       exec: async (t) => {
         await sql.unsafe(t);
@@ -51,9 +48,10 @@ async function init(): Promise<Driver> {
 
   // 기본: PGlite (파일 백업, 단일 프로세스)
   const { PGlite } = await import("@electric-sql/pglite");
-  const pg = new PGlite(process.env.PGLITE_DATA ?? "./.pgdata");
+  const pg = new PGlite(config.dataDir);
   await pg.waitReady;
   return {
+    kind: "pglite",
     query: async (t, p = []) => (await pg.query(t, p)).rows as Row[],
     exec: async (t) => {
       await pg.exec(t);
@@ -67,22 +65,59 @@ export async function initSchema(schemaSql: string): Promise<void> {
 }
 
 export async function endDb(): Promise<void> {
-  if (_driver) {
-    const d = await _driver;
-    await d.end();
-    _driver = null;
-  }
+  const pending = _driver;
+  _driver = null;
+  metaEnsured = false;
+  if (!pending) return;
+  // A failed initialization has no client to close. Do not rethrow it during cleanup.
+  const d = await pending.catch(() => null);
+  if (d) await d.end();
 }
 
 // Public source metadata never supplies a fetch URL. A normalized installation
-// may collect only active, repository-registered sources; legacy bootstrap keeps
-// its existing registry behavior. A DB error fails closed before any fetch.
-export async function activeCollectorIds(): Promise<Set<string> | null> {
+// may collect only active, repository-registered sources. Only PGlite retains
+// the local legacy bootstrap; PostgreSQL cannot fall back on a missing registry.
+export async function activeCollectorIds(requireRegistry = false): Promise<Set<string> | null> {
   const d = await driver();
-  const exists = await d.query("select to_regclass('public.notice_sources') is not null as present");
-  if (!exists[0]?.present) return null;
-  const rows = await d.query("select s.source_id from public.notice_sources s join notice_private.collectors c using(source_id) where s.state='active'");
-  return new Set(rows.map(row => String(row.source_id)));
+  try {
+    const [exists] = await d.query("select to_regclass('public.notice_sources') is not null as sources, to_regclass('notice_private.collectors') is not null as collectors");
+    if (!exists.sources && !exists.collectors && d.kind === "pglite" && !requireRegistry) return null;
+    if (!exists.sources || !exists.collectors) throw new CollectionError("DB_REGISTRY_NOT_READY");
+    const rows = await d.query("select s.source_id from public.notice_sources s join notice_private.collectors c using(source_id) where s.state='active'");
+    return new Set(rows.map(row => String(row.source_id)));
+  } catch { throw new CollectionError("DB_REGISTRY_NOT_READY"); }
+}
+
+// SELECT-only preflight. No DDL, registration, migration or metadata repair.
+// It proves the collection read contract, not write privileges or live source health.
+export async function checkCollectionReadiness(requireRegistry = false): Promise<void> {
+  const d = await driver();
+  try { await d.query("select 1"); }
+  catch { throw new CollectionError("DB_CONNECTION_FAILED"); }
+  try {
+    const columns = await d.query(`select column_name, data_type, column_default from information_schema.columns
+      where table_schema='public' and table_name='notices'`);
+    const expected: Record<string, string> = {
+      id: "text", source_id: "text", source_name: "text", category: "text", title: "text", url: "text",
+      author: "text", external_id: "text", published_at: "timestamp with time zone", published_date: "date",
+      has_attachment: "boolean", is_fixed: "boolean", views: "integer",
+      scraped_at: "timestamp with time zone", first_seen_at: "timestamp with time zone",
+    };
+    if (Object.entries(expected).some(([name, type]) => !columns.some(c => c.column_name === name && c.data_type === type))) {
+      throw new CollectionError("DB_SCHEMA_NOT_READY");
+    }
+    if (["first_seen_at", "scraped_at"].some(name => !columns.find(c => c.column_name === name)?.column_default)) {
+      throw new CollectionError("DB_SCHEMA_NOT_READY");
+    }
+    const [key] = await d.query(`select exists(select 1 from pg_index i join pg_attribute a
+      on a.attrelid=i.indrelid and a.attnum=i.indkey[0]
+      where i.indrelid='public.notices'::regclass and i.indisunique and i.indisvalid
+        and i.indimmediate and i.indnkeyatts=1 and i.indpred is null and a.attname='id') as present`);
+    if (!key.present) throw new CollectionError("DB_SCHEMA_NOT_READY");
+    await d.query(`select ${COLS.join(",")}, first_seen_at, scraped_at from public.notices limit 0`);
+  } catch { throw new CollectionError("DB_SCHEMA_NOT_READY"); }
+  await requireMeta(d);
+  await activeCollectorIds(requireRegistry);
 }
 
 // ── 쓰기: 멱등 upsert ─────────────────────────────────────────────
@@ -213,7 +248,21 @@ export async function countNotices(f: NoticeFilter = {}): Promise<number> {
 
 // ── 앱 메타 / 수동 새로고침 쿨다운 ───────────────────────────────
 let metaEnsured = false;
+async function requireMeta(d: Driver): Promise<void> {
+  try {
+    const columns = await d.query(`select column_name, data_type from information_schema.columns
+      where table_schema='public' and table_name='app_meta'`);
+    if (!columns.some(c => c.column_name === "key" && c.data_type === "text") ||
+        !columns.some(c => c.column_name === "value" && c.data_type === "timestamp with time zone")) {
+      throw new CollectionError("DB_METADATA_NOT_READY");
+    }
+    const rows = await d.query("select value from public.app_meta where key='last_refresh' and isfinite(value)");
+    if (rows.length !== 1 || rows[0].value == null) throw new CollectionError("DB_METADATA_NOT_READY");
+  } catch { throw new CollectionError("DB_METADATA_NOT_READY"); }
+}
+
 async function ensureMeta(d: Driver): Promise<void> {
+  if (d.kind === "postgres") return requireMeta(d);
   if (metaEnsured) return;
   await d.exec(
     `create table if not exists app_meta (key text primary key, value timestamptz not null default now());
@@ -234,11 +283,12 @@ export async function getLastRefreshMs(): Promise<number | null> {
 
 export async function touchLastRefresh(): Promise<void> {
   const d = await driver();
-  await ensureMeta(d);
-  await d.query(
-    `insert into app_meta (key, value) values ('last_refresh', now())
-     on conflict (key) do update set value = now()`,
+  // Collection never initializes metadata. last_refresh is the shared cooldown
+  // attempt marker, including failed attempts; it is not a success timestamp.
+  const rows = await d.query(
+    `update public.app_meta set value = now() where key='last_refresh' returning key`,
   );
+  if (rows.length !== 1) throw new CollectionError("DB_METADATA_NOT_READY");
 }
 
 // 쿨다운이 지났을 때만 last_refresh 를 now() 로 원자적 갱신(동시 클릭/중복 수집 방지).
