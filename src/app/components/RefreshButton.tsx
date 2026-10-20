@@ -62,6 +62,11 @@ export default function RefreshButton() {
         setMsg(`일부 수집 실패 · 신규 ${j.inserted ?? 0}건`);
         router.refresh();
         setTimeout(() => setMsg(null), 4000);
+      } else if (r.status === 503 && j.status === "failed" && Number.isSafeInteger(j.repairedDates) && j.repairedDates > 0) {
+        const cacheFailed = Array.isArray(j.failures) && j.failures.includes("CACHE_REFRESH_FAILED");
+        setMsg(`전체 수집 실패 · 기존 공지 날짜 ${j.repairedDates}건 보정${cacheFailed ? " · 화면 최신 상태 확인 불가" : ""}`);
+        router.refresh();
+        setTimeout(() => setMsg(null), 4000);
       } else if (j.status === "no_targets") {
         setMsg("수집 가능한 출처가 없습니다");
         setTimeout(() => setMsg(null), 4000);

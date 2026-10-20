@@ -19,7 +19,7 @@
   - AC-6: T6 — Stable IDs, dedup/upsert, first_seen_at, KST publication dates, links/RSS, lifecycle/registration, subscriptions/history and authorization boundaries remain intact.
   - AC-7: T7 — Manual claim contention and failure cooldown remain effective; last_refresh is an attempt/cooldown marker, never proof of successful collection. Manual API and scheduled CLI expose explicit outcome; no new success timestamp overwrites that meaning.
   - AC-8: T8 — All 11 existing sources and 5 adapters parse existing or synthetic HTML offline; no real upstream requests.
-  - AC-9: Harness/typecheck/full tests/build, Notice regression, exact file scope and 44 migration byte/hash preservation PASS; final Draft PR head CI observed. Real environment checks and independent review are explicitly NOT_RUN until performed separately.
+  - AC-9: Harness/typecheck/full tests/build, Notice regression, exact file scope and 44 migration byte/hash preservation PASS; final Draft PR head CI observed. Real environment checks and independent re-review remain separate gates.
 - Required verification: Node 24.11.1/npm 11.6.2; npm ci; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL empty, NEXT_TELEMETRY_DISABLED=1; npm run check:harness, npm run typecheck, npm test, npm run build; focused tests/scraper/*.test.ts; whole origin/main...HEAD scope/hash inspection and final-head GitHub CI. No collection workflow dispatch.
 - Approval boundaries: User approved code/docs/tests/new Issue/Draft PR. Stop before any forbidden operation or scope/architecture expansion; independent Reviewer and separate merge authorization are still required. Do not change #32/#35 deferral state.
 - ExecPlan: [execution plan](../../docs/exec-plans/36-notice-collection-reliability.md)
@@ -51,16 +51,30 @@
 22. `harness/evidence/36-notice-collection-reliability.md`
 23. `docs/exec-plans/36-notice-collection-reliability.md`
 
+### F-01 follow-up contract (2026-10-20)
+
+The user supplied independent review result `INDEPENDENT_REVIEW_NEEDS_FIX`: Medium, merge-blocking F-01 at f324989597fa57f2ec0752b0eddc89d62c5be223. All sources can fail while date repair changes existing notices; API cache invalidation and the button's screen refresh currently omit that path. Prior CI success does not resolve this finding. This is a supplied read-only review, not a GitHub APPROVED review.
+
+Only these existing paths may change in this follow-up: `src/app/api/refresh/route.ts`, `src/app/components/RefreshButton.tsx`, `tests/scraper/refresh.test.ts`, this Task, the linked Evidence, the linked ExecPlan, and `docs/development/NOTICE_COLLECTION.md`. The original 23-file PR allowance is not expanded. No new files, dependencies, source/adapters, migrations or operations are authorized.
+
+- F01-T1: All sources fail with positive repairedDates: invalidate notices, retain failed/503/ok:false, exact counts/results and cooldown.
+- F01-T2: All sources fail with zero repairs: no unnecessary invalidation, failed/503 and cooldown unchanged.
+- F01-T3: Repairs plus invalidation exception: record CACHE_REFRESH_FAILED, preserve failed/503, source results, repair counts and cooldown. A successful source plus cache failure still yields partial_failure/207.
+- F01-T4: Exercise the actual button handler with 503/positive repairs: request screen refresh, retain collection-failure wording and show repairs. Cache failure must not promise screen freshness. Disclose any UI test limits.
+- F01-T5: Retain 200/207/503/429 semantics, concurrent single claim, cooldown and safe input/error presentation. Re-run T1–T8, full safe verification, scope/hash checks and final-head CI.
+
+Final finding disposition belongs to independent re-review. Keep PR37 Draft and Issue36 OPEN; no ready/merge, actual DB/Secret access, live collection or #32/#35 changes.
+
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: fix/36-notice-collection-reliability
-- Last remote checkpoint SHA: 5ca5fba27488be854d1ae193cf93f8bba8f2d794 (code checkpoint; Draft PR37)
-- Last verified commit SHA: 5ca5fba27488be854d1ae193cf93f8bba8f2d794 (Windows Harness/Typecheck/202 tests/Build PASS; Linux CI109 all steps PASS)
-- Last completed milestone: P0/P1 and T1–T8 complete; full safe verification, 23-file scope and 44 migration hashes PASS; independent-review materials prepared. Earlier native/runtime and sandbox failures remain in Evidence.
-- Next exact action: Confirm the evidence-only final PR37 head CI and publish its exact SHA/run receipt in PR37; independent Reviewer then examines the full f77815f1777e5afad14dd121a6a9eb075dc366cb...PR-head diff and linked evidence. Keep Draft and STOP without merge/operations.
+- Last remote checkpoint SHA: f324989597fa57f2ec0752b0eddc89d62c5be223 (confirmed at F-01 preflight; Draft PR37)
+- Last verified commit SHA: f324989597fa57f2ec0752b0eddc89d62c5be223 (prior CI110 PASS; does not cover F-01 correction)
+- Last completed milestone: F-01 reproduced with failing T1/T3/T4 before the fix; minimal API/button correction passes F01-T1–T5 and existing T1–T8 (14 focused tests), Typecheck and 7-file follow-up/23-file PR/44-migration scope checks. UI check uses actual compiled component handler with doubles, not browser DOM.
+- Next exact action: Push the scoped F-01 correction checkpoint, then verify its full test suite/build and CI, update Evidence/Task and publish final-head CI on the same Draft PR and Issue.
 - Blockers: No implementation blocker. Actual Secret/config scope and live DB/parser health remain unknown and unauthorized to inspect.
-- Checks still required: Final metadata-head CI receipt in PR37; independent review and separate merge approval. Real PostgreSQL/Secret scope/live collection remain NOT_RUN and need separate authorization.
+- Checks still required: F01-T1–T5, T1–T8, Harness/types/full tests/build, scope/migration hashes and new final-head CI; independent re-review and separate merge approval. Real PostgreSQL/Secret scope/live collection remain NOT_RUN.
 
 ## Implementation discoveries
 

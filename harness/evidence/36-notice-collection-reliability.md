@@ -80,7 +80,7 @@ evidence: https://github.com/lgm645/aichive/actions/runs/39275378458
 limitations: CI is memory-only; self-review is not independent review. Small subsequent UI availability recovery requires its own checks.
 ```
 
-## Final code verification
+## Original P0/P1 code verification (before F-01 review)
 
 ```yaml
 recorded_at: 2026-10-20T04:59:00+09:00
@@ -131,7 +131,7 @@ Full PR range is main f77815f1777e5afad14dd121a6a9eb075dc366cb to the final PR37
 
 Executor self-review covered the entire diff, acceptance matrix, forbidden areas and direct-import boundaries; no unresolved implementation finding was identified. This is not independent review. PR37 stays Draft. An independent Reviewer needs only repository/Issue36/Task/Plan/Evidence, base/head, [operations semantics](../../docs/development/NOTICE_COLLECTION.md) and the final-head CI receipt; reproduce with the safe environment above. Merge, real PostgreSQL validation and operational recovery are separate approvals.
 
-## Unexecuted operational gates (unchanged)
+## Unexecuted operational gates (historical record; operational limits unchanged)
 
 ```yaml
 recorded_at: 2026-10-19T23:52:00+09:00
@@ -145,4 +145,50 @@ acceptance_criteria: [AC-1, AC-5, AC-8, AC-9]
 observed: operations access and real collection are outside authorization; independent Reviewer receives the completed diff later
 evidence: task approval boundaries
 limitations: memory tests cannot establish actual DB connectivity/privileges/schema, deployment configuration or successful live collection
+```
+
+## Independent review F-01 and limited follow-up
+
+The user supplied `INDEPENDENT_REVIEW_NEEDS_FIX` for PR37 at f324989597fa57f2ec0752b0eddc89d62c5be223: one Medium merge-blocking finding, F-01. All sources can fail while legacy date repair changes notices, leaving API cache and button refresh paths stale. This supersedes the historical independent-review NOT_RUN state above; it does not negate the earlier observed CI110 PASS or represent a GitHub APPROVED review. Finding closure requires a separate independent re-review after the correction.
+
+```yaml
+recorded_at: 2026-10-20T09:52:00+09:00
+subject_commit: f324989597fa57f2ec0752b0eddc89d62c5be223
+environment: Windows; Node 24.11.1; npm 11.6.2; read-only preflight
+check: F-01 expected base/head, worktree, existing Task/ExecPlan/Evidence and GitHub state
+command: git status --short; git branch --show-current; git rev-parse HEAD; git ls-remote; GitHub PR/Issue/comments/reviews reads
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9, F01-T1, F01-T4]
+observed: clean expected branch; local/remote/PR head equals expected f324989; main/base equals f77815f1777e5afad14dd121a6a9eb075dc366cb; PR37 OPEN/Draft/unmerged; Issue36 OPEN; no GitHub review submission
+evidence: user-supplied independent finding and existing PR37/Issue36
+limitations: review is supplied read-only evidence, not an official GitHub approval; operational checks remain NOT_RUN
+```
+
+```yaml
+recorded_at: 2026-10-20T09:57:19+09:00
+subject_commit: f324989597fa57f2ec0752b0eddc89d62c5be223 plus F-01 regressions before runtime changes
+environment: Windows; pinned Node/npm; explicit PGlite memory; DATABASE_URL empty; telemetry disabled; TEST_CONCURRENCY=1
+check: reproduce F-01 before correction
+command: node --import tsx --test --test-concurrency=1 tests/scraper/refresh.test.ts
+result: FAIL
+exit_code: 1
+acceptance_criteria: [F01-T1, F01-T2, F01-T3, F01-T4, F01-T5]
+observed: 7 tests, 4 PASS and 3 FAIL; T1 had no notices tag, T3 had no CACHE_REFRESH_FAILED because invalidation was omitted, T4 had zero router refresh calls
+evidence: controlled regression run against unchanged runtime files; no external I/O
+limitations: intentional pre-fix failure, not the final verification result
+```
+
+```yaml
+recorded_at: 2026-10-20T09:57:19+09:00
+subject_commit: f324989597fa57f2ec0752b0eddc89d62c5be223 plus seven allowed F-01 files
+environment: same safe memory environment; no runtime or dependency version change
+check: dependency install, focused regressions, Harness, Typecheck and scope/hash audit
+command: npm ci --no-audit --no-fund; node --import tsx --test --test-concurrency=1 tests/scraper/configuration.test.ts tests/scraper/reliability.test.ts tests/scraper/refresh.test.ts; npm run typecheck; npm run check:harness; Git diff and canonical SHA-256 audit
+result: PASS
+exit_code: 0
+acceptance_criteria: [F01-T1, F01-T2, F01-T3, F01-T4, F01-T5, AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: 80 packages installed from unchanged lockfile; 14/14 focused tests pass, zero fail/skip; Typecheck clean; Harness 17 contracts/52 fixtures PASS after State correction; exactly seven allowed follow-up paths and same 23 total PR paths; all 44 migration contents/canonical hashes and manifest unchanged; source config/adapters, dependencies/lockfile, DB schema and Auth/Notices/Q&A unchanged
+evidence: local run and scope assertions; full verification follows at the correction checkpoint
+limitations: UI test executes actual compiled RefreshButton handler and rendered element props with hook/router/fetch/timer doubles; browser DOM, effects/lifecycle scheduling and real screen/cache propagation NOT_RUN. An initial Harness run failed only because State contained descriptive text rather than its required enum; corrected to implementing and rerun separately.
 ```

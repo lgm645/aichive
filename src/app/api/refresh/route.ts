@@ -53,11 +53,14 @@ export async function POST() {
 
   try {
     const report = await runScrape({ trigger: "manual", concurrent: true, delayMs: 0 });
-    // Partial writes are still useful and need cache invalidation. A cache error
-    // is visible without discarding the collection counts or the cooldown claim.
-    if (report.succeeded) {
+    // Date repairs can change notices even when every source failed. Invalidate
+    // those writes without treating repairs as successful source collection.
+    if (report.succeeded > 0 || report.repairedDates > 0) {
       try { revalidateTag("notices", { expire: 0 }); }
-      catch { report.failures.push("CACHE_REFRESH_FAILED"); report.status = "partial_failure"; }
+      catch {
+        report.failures.push("CACHE_REFRESH_FAILED");
+        if (report.succeeded > 0) report.status = "partial_failure";
+      }
     }
     return Response.json({
       ok: report.status === "success",
