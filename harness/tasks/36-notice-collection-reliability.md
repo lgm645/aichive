@@ -67,14 +67,14 @@ Final finding disposition belongs to independent re-review. Keep PR37 Draft and 
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/36-notice-collection-reliability
-- Last remote checkpoint SHA: f324989597fa57f2ec0752b0eddc89d62c5be223 (confirmed at F-01 preflight; Draft PR37)
-- Last verified commit SHA: f324989597fa57f2ec0752b0eddc89d62c5be223 (prior CI110 PASS; does not cover F-01 correction)
-- Last completed milestone: F-01 reproduced with failing T1/T3/T4 before the fix; minimal API/button correction passes F01-T1–T5 and existing T1–T8 (14 focused tests), Typecheck and 7-file follow-up/23-file PR/44-migration scope checks. UI check uses actual compiled component handler with doubles, not browser DOM.
-- Next exact action: Push the scoped F-01 correction checkpoint, then verify its full test suite/build and CI, update Evidence/Task and publish final-head CI on the same Draft PR and Issue.
+- Last remote checkpoint SHA: 652502ff8081cc48befc8cb46dbfa936768e48d3 (F-01 correction; confirmed remote; Draft PR37)
+- Last verified commit SHA: 652502ff8081cc48befc8cb46dbfa936768e48d3 (F01-T1–T5/T1–T8, full 207 tests, Build and CI111 PASS; Harness/Typecheck PASS)
+- Last completed milestone: F-01 reproduced before correction and the minimal API/button change verified; exactly 7 follow-up/23 total PR files and 44 migration hashes preserved. Actual component handler/render assertions pass with doubles; browser DOM/lifecycle and live cache propagation remain NOT_RUN.
+- Next exact action: Confirm this Task/Evidence-only commit's final-head CI and publish its exact SHA/receipt on PR37 and Issue36, then STOP. Independent Reviewer rechecks F-01 against the final head, supplied finding and linked evidence; keep Draft and Issue OPEN.
 - Blockers: No implementation blocker. Actual Secret/config scope and live DB/parser health remain unknown and unauthorized to inspect.
-- Checks still required: F01-T1–T5, T1–T8, Harness/types/full tests/build, scope/migration hashes and new final-head CI; independent re-review and separate merge approval. Real PostgreSQL/Secret scope/live collection remain NOT_RUN.
+- Checks still required: Final evidence-head CI receipt in PR37/Issue36 (the commit cannot contain its own SHA); independent re-review and separate merge approval. Real PostgreSQL/Secret scope/live collection remain NOT_RUN.
 
 ## Implementation discoveries
 
@@ -84,3 +84,4 @@ Final finding disposition belongs to independent re-review. Keep PR37 Draft and 
 - 2026-10-19: No separate historical T1–T8 definition exists in tracked notice records. AC-1–AC-8 explicitly bind those labels to the concrete checks requested in this task; they do not claim historical execution.
 - 2026-10-19: scripts/test.mjs already recursively discovers tests; no test-discovery or dependency change is needed. The local pinned Node/npm are available.
 - 2026-10-20: Full Windows suite at TEST_CONCURRENCY=1 passed all 202 tests, including the previously interrupted Notice request tests and T1–T8. No runtime/dependency change was made. Build succeeded with normal workspace permissions after sandbox junction denial. CI109 passed install/Harness/types/tests/build at the exact code SHA.
+- 2026-10-20 F-01: Prior CI110 success did not cover the repaired-dates/all-source-failure gap. New tests failed before the runtime correction (missing invalidation, missing safe cache error and missing button refresh), then passed after it. Full Windows suite now passes 207/207 and CI111 passes at the correction SHA. A cache exception retains failed/503 when no source succeeded; repair counts and cooldown remain separate from collection success. Final disposition is pending independent re-review, not an official APPROVED review.

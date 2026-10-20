@@ -192,3 +192,50 @@ observed: 80 packages installed from unchanged lockfile; 14/14 focused tests pas
 evidence: local run and scope assertions; full verification follows at the correction checkpoint
 limitations: UI test executes actual compiled RefreshButton handler and rendered element props with hook/router/fetch/timer doubles; browser DOM, effects/lifecycle scheduling and real screen/cache propagation NOT_RUN. An initial Harness run failed only because State contained descriptive text rather than its required enum; corrected to implementing and rerun separately.
 ```
+
+### F-01 correction checkpoint verification
+
+```yaml
+recorded_at: 2026-10-20T10:03:10+09:00
+subject_commit: 652502ff8081cc48befc8cb46dbfa936768e48d3
+environment: Windows; Node 24.11.1; npm 11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL empty; NEXT_TELEMETRY_DISABLED=1; TEST_CONCURRENCY=1
+check: full suite, production build, clean diff and remote checkpoint
+command: npm test; npm run build; git diff f77815f1777e5afad14dd121a6a9eb075dc366cb...HEAD --check; git status --porcelain=v1; git ls-remote
+result: PASS
+exit_code: 0
+acceptance_criteria: [F01-T1, F01-T2, F01-T3, F01-T4, F01-T5, AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9]
+observed: 53 test files, 207/207 PASS, zero failure/cancellation/skip; Build compiled, typechecked and generated 16 static pages with existing dynamic routes; no Next dev server; clean worktree; local/remote correction SHA match; main and Issue32 branch unchanged
+evidence: local full suite and build; scoped seven-file correction commit and remote confirmation
+limitations: Build used approved workspace permissions for Windows junction creation; no deploy/server startup. Prior native/sandbox failures above remain historical records, not failures in this 207-test run. Memory fixtures do not prove production connectivity or actual screen freshness.
+```
+
+```yaml
+recorded_at: 2026-10-20T10:03:10+09:00
+subject_commit: 652502ff8081cc48befc8cb46dbfa936768e48d3
+environment: GitHub Actions Linux; pinned Node/npm; PGlite memory; no production secrets
+check: correction commit CI111
+command: Harness quality workflow
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-9, F01-T1, F01-T2, F01-T3, F01-T4, F01-T5]
+observed: job118394096232 completed success; install, Harness, Typecheck, npm test and Build each completed success
+evidence: https://github.com/lgm645/aichive/actions/runs/39350750728
+limitations: distinct from pre-fix CI110 PASS and independent review NEEDS_FIX; a later Task/Evidence-only final head requires its own CI receipt in PR37 and Issue36
+```
+
+| Criterion | Result at correction SHA | Observed result |
+| --- | --- | --- |
+| F01-T1 | PASS | Two legacy notice dates actually repaired in memory; sources 0/2, inserted0, exact failed source results, notices tag with expire0, failed/503/ok:false; ID/first_seen_at and cooldown preserved. |
+| F01-T2 | PASS | All sources failed with repairedDates0; no tag invalidation, failed/503/ok:false; second POST429 with unchanged claim and no extra fetch. |
+| F01-T3 | PASS | One actual repair, invalidator exception from missing Next context; CACHE_REFRESH_FAILED, failed/503 and exact results/counts retained; cooldown preserved. |
+| F01-T4 | PASS (component handler/render harness only) | Actual compiled button with 503/repairs2 calls router.refresh, shows full collection failure and repair count; cache-error case says screen freshness cannot be confirmed. Hook/router/fetch/timer doubles; browser DOM/lifecycle and cache-to-screen propagation NOT_RUN. |
+| F01-T5 | PASS | Existing actual API 200/207/503/429, concurrent single claim and safe raw errors; component handler covers those statuses, no_targets, zero repairs, malformed repair count and thrown synthetic secret; cooldown prevents another fetch. |
+| T1–T8 | PASS | All 14 focused tests repeated in full 207 suite: guarded configuration/CLI, zero external requests, all 11 source fixtures/5 adapters, readiness/no DDL, IDs/upsert/first_seen_at/KST, Notice and cooldown regressions. |
+| Harness / Typecheck / Test / Build | PASS | Local checks above and all corresponding CI111 steps succeeded. |
+| Scope / migration preservation | PASS | Exactly seven approved follow-up files; same total 23 PR paths; all 44 canonical migration hashes/contents match base and unchanged manifest. Dependencies/lockfile, source config/adapters, Auth/RLS/Stage A and #32 records unchanged. |
+
+Exact F-01 changed files: `src/app/api/refresh/route.ts`, `src/app/components/RefreshButton.tsx`, `tests/scraper/refresh.test.ts`, `harness/tasks/36-notice-collection-reliability.md`, `harness/evidence/36-notice-collection-reliability.md`, `docs/exec-plans/36-notice-collection-reliability.md`, `docs/development/NOTICE_COLLECTION.md`. No new test or feature file was added. The subsequent evidence checkpoint changes only this Evidence and the Task; PR37/Issue36 carry the authoritative final SHA and final CI receipt.
+
+Independent re-review handoff: compare f324989597fa57f2ec0752b0eddc89d62c5be223 to the final head for F-01, and f77815f1777e5afad14dd121a6a9eb075dc366cb to final head for the whole PR. Reproduce the focused command above, inspect the actual route/button and limits of the component harness, and verify the final CI receipt. Executor status is `ISSUE36_F01_FIXED_READY_FOR_INDEPENDENT_REREVIEW` only after that final CI is confirmed. F-01 closure remains for the independent Reviewer; no GitHub APPROVED review is asserted or submitted.
+
+Real PostgreSQL, actual DATABASE_URL/Secret scope, production DB/Storage, live boards/robots and collection recovery remain **NOT_RUN** (outside authorization). Browser DOM/React lifecycle and real cache propagation are **NOT_RUN** (the approved existing-file harness exercises handler/render logic only). Independent re-review is **NOT_RUN** pending the separate Reviewer. PR37 stays Draft, Issue36 stays OPEN; no Ready, merge, deployment, migration, #32/#35 or notice_all operation.
