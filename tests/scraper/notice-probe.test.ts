@@ -101,7 +101,7 @@ test("The real readiness/CLI functions work with probe SELECT access, close clea
 });
 
 test("Workflow target guard rejects wrong target/privilege/revision and emits only safe codes", async () => {
-  const workflow = await readFile(".github/workflows/notice-db-check.yml", "utf8");
+  const workflow = (await readFile(".github/workflows/notice-db-check.yml", "utf8")).replace(/\r\n/g, "\n");
   const source = workflow.split("node --input-type=module <<'NODE'\n")[1]?.split("\n          NODE")[0]?.split("\n").map(l => l.slice(10)).join("\n");
   assert.ok(source);
   const sha = "a".repeat(40);
