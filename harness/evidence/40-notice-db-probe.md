@@ -2,6 +2,7 @@
 
 Base: e179b8588ec4c787c99d0f1649d00c1f7ff1c6f1.
 Task: [contract](../tasks/40-notice-db-probe.md).
+Implementation checkpoint: 04dee13ade6c893cf1014291eb3eda0d5b550d6a, pushed with matching remote SHA. [Draft PR41](https://github.com/lgm645/aichive/pull/41) carries the final metadata-head CI receipt.
 
 | Check | Result | Scope |
 |---|---|---|
@@ -18,7 +19,7 @@ Task: [contract](../tasks/40-notice-db-probe.md).
 | Hosted privilege check | PASS | No target-table writes or account/profile/subscription/Auth-user SELECT grants |
 | Hosted data preservation | PASS | Nine areas' counts/fingerprints match; Auth users 2, accounts 2, subscriptions 8, sessions 0 |
 | Hosted SET LOCAL ROLE | BLOCKED | Management connection returned 42501 permission denied; no membership/privilege workaround |
-| Full quality / exact-head CI | NOT_RUN | Pending Draft PR |
+| Full quality / final-head CI | NOT_RUN | PR41 CI118 was in progress at this record update; final metadata-head receipt belongs on the PR |
 | Fresh-context independent review | NOT_RUN | Pending; no independent approval claimed |
 | Credentials / pooler / dispatch / collection | NOT_RUN | Not authorized |
 | Merge | NOT_RUN | Draft handoff only |
@@ -34,3 +35,5 @@ Security advisors report INFO for notices with RLS/no policy (intentional defaul
 The CLI generated version 20261025155521; the authorized MCP application recorded 20261025160139. The local file/hash entry was aligned to the observed hosted version, then focused/canonical tests passed again (7/7). Existing 44 versions remain unchanged.
 
 Temporary tools, raw logs, connection URLs, credential values and fingerprints are not committed. Existing collection workflow remains disabled_manually. No actual source/notice_all/Auth request or user-data mutation occurred.
+
+Hosted migration SQL and the committed migration match after identical CRLF/trailing-whitespace normalization. The deployed role/policies are already present; do not reapply raw SQL after merge. Use recorded migration history. The first commit attempt was not executed because automatic approval review hit a usage limit; after the user's continue instruction, review succeeded and the checkpoint was pushed.

@@ -25,14 +25,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/40-notice-db-probe
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: e179b8588ec4c787c99d0f1649d00c1f7ff1c6f1 (base and identical local tree; new changes pending)
+- Last remote checkpoint SHA: 04dee13ade6c893cf1014291eb3eda0d5b550d6a (pushed and remote SHA matched; Draft PR41)
+- Last verified commit SHA: 04dee13ade6c893cf1014291eb3eda0d5b550d6a (local focused/canonical 7/7, Harness/Typecheck and hosted catalog/preservation checks; full CI receipt pending)
 - Last completed milestone: Probe/canonical tests 7/7, Harness and Typecheck PASS; approved NOLOGIN role/policies applied as migration 20261025160139; catalog verification and nine-area preservation PASS.
-- Next exact action: Push implementation checkpoint, create/attach Draft PR, inspect exact-head CI and record its result.
+- Next exact action: Check the final-head CI receipt on Draft PR41, then obtain independent review. Keep Draft and do not merge, provision credentials or dispatch.
 - Blockers: Hosted SET LOCAL ROLE is denied by the management connection; do not add membership to bypass it. Credentials/pooler/dispatch/merge remain outside scope.
-- Checks still required: Full quality/exact-head CI, remote SHA confirmation and independent review before any ready/merge decision.
+- Checks still required: Final metadata-head CI receipt on PR41 and independent review before any ready/merge decision. This checkpoint cannot contain its own future SHA; PR head/receipt is authoritative.
 
 ## Implementation discoveries
 
