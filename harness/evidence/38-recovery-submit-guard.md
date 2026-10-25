@@ -66,3 +66,25 @@ limitations: hosted data was not queried; account preservation is by performing 
 - Independent fresh-context review: NOT_RUN at this pre-commit checkpoint.
 - Real recovery/Auth/email/password requests, hosted DB/configuration changes, migrations, scraping and deployment: NOT_RUN by scope.
 - Existing signup E2E PASS evidence is preserved; no recovery E2E result is replaced by these offline checks.
+
+## Initial committed CI and independent review
+
+- Subject: 42974718837a1889ae995a7d7bfe5b3ba4651223, [Draft PR #39](https://github.com/lgm645/aichive/pull/39).
+- Exact-head [Harness quality run 114](https://github.com/lgm645/aichive/actions/runs/40149908464): PASS, observed completed/success. This verifies the initial commit, not the later accessibility follow-up.
+- A separate reviewer received only the repository, contract/evidence, and base/head range. It independently observed focused tests 3/3, harness/52 fixtures, diff checks, file hashes and preserved Auth/migration trees. It found one P2 issue, F-01: the pending status was created inside the busy form, potentially deferring the announcement.
+- F-01 fix: keep an initially empty status region outside the form, set aria-atomic=true, and update its text while pending. Extend tests to require initial presence, sibling placement, pending text and reset. No submit-handler or server logic changed.
+- Basis: [WAI-ARIA busy semantics](https://www.w3.org/TR/wai-aria-1.2/#aria-busy) and [W3C ARIA22](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22). The review was code/semantics based; actual assistive-technology speech was not tested.
+
+~~~yaml
+recorded_at: 2026-10-25T17:51:33+09:00
+subject_commit: 42974718837a1889ae995a7d7bfe5b3ba4651223 plus F-01 component/test and scoped documentation changes
+environment: Windows; Node 24.11.1; isolated headless Chromium; no live app server; all browser routes fulfilled/aborted in memory
+check: focused accessibility fix and unchanged submit behavior
+command: node --import tsx --test tests/auth/recovery-form.test.ts; node node_modules/typescript/bin/tsc --noEmit; external status-region-browser.cjs; git diff --check
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4]
+observed: focused tests 3/3 and typecheck passed; browser Enter, rapid-click and same-tick submits each emitted exactly one POST followed by 303; the same pre-existing status node updated outside the busy subtree; fresh document reset; network attempts zero
+evidence: retained concise follow-up browser result; temporary script and log remain outside Git
+limitations: exact follow-up commit CI and re-review remain pending; no screen-reader speech test or real recovery E2E
+~~~

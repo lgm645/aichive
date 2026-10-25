@@ -22,10 +22,12 @@ export function RecoveryForm({ children }: { children: ReactNode }) {
     setPending(true);
   }
 
-  return <form action="/auth/actions" method="post" onSubmit={submit} aria-busy={pending}>
-    <input type="hidden" name="operation" value="recovery" />
-    {children}
-    <button type="submit" disabled={pending}>{pending ? "요청 중…" : "재설정 이메일 받기"}</button>
-    {pending && <p role="status">서버 응답을 기다리고 있습니다.</p>}
-  </form>;
+  return <>
+    <form action="/auth/actions" method="post" onSubmit={submit} aria-busy={pending}>
+      <input type="hidden" name="operation" value="recovery" />
+      {children}
+      <button type="submit" disabled={pending}>{pending ? "요청 중…" : "재설정 이메일 받기"}</button>
+    </form>
+    <p role="status" aria-atomic="true">{pending ? "서버 응답을 기다리고 있습니다." : ""}</p>
+  </>;
 }
