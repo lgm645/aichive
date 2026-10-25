@@ -1,0 +1,60 @@
+name: AICHIVE notice DB read-only check
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact approved main commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aichive-notice-readonly-probe
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without lifecycle scripts or database credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Confirm approved revision and read-only target, then check
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_PROBE_DATABASE_URL }}
+          DB_DRIVER: postgres
+          PG_POOL_MAX: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const fail = code => { console.error(code); process.exit(1); };
+          if (!/^[a-f0-9]{40}$/.test(process.env.EXPECTED_SHA || '') ||
+              process.env.EXPECTED_SHA !== process.env.GITHUB_SHA)
+            fail('PROBE_SHA_MISMATCH');
+          let u;
+          try { u = new URL(process.env.DATABASE_URL || ''); }
+          catch { fail('PROBE_TARGET_INVALID'); }
+          let user;
+          try { user = decodeURIComponent(u.username); }
+          catch { fail('PROBE_TARGET_INVALID'); }
+          if (!['postgres:', 'postgresql:'].includes(u.protocol) ||
+              u.hostname !== 'aws-0-ap-northeast-2.pooler.supabase.com' || u.port !== '5432' ||
+              user !== 'aichive_notice_probe.hxxlyxcgkioadpqzdgnj' ||
+              !u.password || u.pathname !== '/postgres' || u.search || u.hash)
+            fail('PROBE_TARGET_MISMATCH');
+          console.log('PROBE_TARGET_VALIDATED');
+          NODE
+          npm run db:check
