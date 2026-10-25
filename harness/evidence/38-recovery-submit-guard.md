@@ -88,3 +88,12 @@ observed: focused tests 3/3 and typecheck passed; browser Enter, rapid-click and
 evidence: retained concise follow-up browser result; temporary script and log remain outside Git
 limitations: exact follow-up commit CI and re-review remain pending; no screen-reader speech test or real recovery E2E
 ~~~
+
+## Resolved review and final-head handoff
+
+- Reviewed code commit: a22e9d9ee8cd45fadc603d2f8f3e2de805466fc6. Local and remote SHA matched after push. The full base-to-head range still contains only the five allowed files.
+- [Independent review record](https://github.com/lgm645/aichive/pull/39#pullrequestreview-5642350849): F-01 resolved; no new actionable findings. The separate reviewer independently repeated focused tests (3/3), harness/52 fixtures, diff/scope checks, and Git-object comparisons for Auth/session/server/proxy code and all 44 migrations. It read Issue #38 and confirmed the exact PR head/base.
+- The reviewer did not independently rerun the external browser suite or validate screen-reader speech. Review is not human merge approval and does not establish hosted recovery E2E success.
+- Preservation recheck: all 96 earlier evidence files, 31 minimal-fix artifact files and .env.local retain their recorded hashes. No live Auth/DB request or data mutation was made.
+- This final handoff update changes only the task/evidence documents. The implementation and tests remain those reviewed at a22e9d9ee8cd45fadc603d2f8f3e2de805466fc6. The current PR head's CI and documentation-delta review will be linked in [PR #39](https://github.com/lgm645/aichive/pull/39); earlier code-commit CI must not be substituted for that final-head result.
+- Draft status and the merge boundary remain: wait for explicit human merge approval. Do not resume the actual recovery E2E.

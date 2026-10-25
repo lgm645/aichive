@@ -25,12 +25,12 @@
 
 - State: ready-for-review
 - Branch: fix/38-recovery-submit-guard
-- Last remote checkpoint SHA: 42974718837a1889ae995a7d7bfe5b3ba4651223
-- Last verified commit SHA: 42974718837a1889ae995a7d7bfe5b3ba4651223; exact-head CI passed; independent review raised one status-region accessibility finding.
-- Last completed milestone: Created Draft PR #39 with five scoped files; addressed the review finding in the recovery component and test, with focused tests, typecheck, and offline browser checks passing.
-- Next exact action: Commit and push the accessibility follow-up, then confirm exact-head CI and independent re-review before the final handoff record.
+- Last remote checkpoint SHA: a22e9d9ee8cd45fadc603d2f8f3e2de805466fc6
+- Last verified commit SHA: a22e9d9ee8cd45fadc603d2f8f3e2de805466fc6; independent re-review found F-01 resolved and no new findings; focused tests/types/browser checks passed; final-head CI is recorded in PR #39.
+- Last completed milestone: Pushed the accessibility fix with matching remote SHA; independent re-review confirmed the full main-to-head scope and unchanged authentication/migration boundaries; published the review result in Draft PR #39.
+- Next exact action: Confirm final documentation-commit CI and review in PR #39, then await separate human merge approval. Do not resume recovery E2E.
 - Blockers: none
-- Checks still required: Follow-up remote checkpoint, final-head CI, independent re-review.
+- Checks still required: Final-head CI and documentation-delta review; use the current PR head and linked results, not the earlier code-commit status. Merge approval remains separate.
 
 ## Implementation discoveries
 
