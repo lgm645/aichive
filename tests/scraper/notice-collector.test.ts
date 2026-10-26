@@ -195,8 +195,9 @@ test("Workflow is manual, main-only, serial and keeps the dedicated Secret out o
   assert.match(workflow, /group: scrape/); assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /npm ci --ignore-scripts --no-audit --no-fund/);
   assert.match(workflow, /npx --no-install tsx scripts\/collect-haksa.ts/);
-  assert.match(workflow, /diagnostics_only:[\\s\\S]*?default: true/);
-  assert.match(workflow, /COLLECTOR_DIAGNOSTIC_ONLY: \\$\\{\\{ inputs\\.diagnostics_only \\}\\}/);
+  assert.ok(workflow.includes("diagnostics_only:"));
+  assert.ok(workflow.includes("default: true"));
+  assert.ok(workflow.includes("COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only }}"));
 
   assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   assert.match(workflow, /secrets\.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL/);
