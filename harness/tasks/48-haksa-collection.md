@@ -25,12 +25,12 @@
 
 - State: implementing
 - Branch: chore/48-haksa-collection
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: ee6dc31b2979c45aad0064c74aa938f91cfd4b22
-- Last completed milestone: migration, manual workflow and runbook prepared; 10 focused tests, harness and types PASS on base plus scoped diff.
-- Next exact action: remote checkpoint, Draft PR, fresh-context review and exact-head CI; then request one operations approval.
+- Last remote checkpoint SHA: 3987677c48ef6bab9708c0617695c595db926437
+- Last verified commit SHA: 3987677c48ef6bab9708c0617695c595db926437
+- Last completed milestone: Draft PR #49; 10 focused tests, harness/types PASS; fresh-context review has no blocking findings; live state unchanged.
+- Next exact action: confirm final documentation checkpoint CI and request the unified operations approval in FIRST_LIVE_NOTICE.md; do not merge/apply/provision/fetch/collect yet.
 - Blockers: live operation awaits explicit approval.
-- Checks still required: CI and fresh-context review.
+- Checks still required: final PR-head CI; live verification only after approval.
 
 ## Implementation discoveries
 

@@ -36,6 +36,14 @@ Seven RLS policies implement the row limits. No DELETE or access to accounts, pr
 
 The operator's hidden password entry and Secret form are the only manual credential steps. No additional feature development is required by this path. Public-site permission or actual pooler compatibility can still stop execution.
 
+This workspace has no native `psql`, but the cached `public.ecr.aws/supabase/postgres:17.11.0.004` image contains psql 17.11 (verified with `--network none`, `--version` only). After approval, the operator can open the following interactive client in their own terminal; `--entrypoint psql` does not start a database server, and `--pull=never` avoids downloading an image:
+
+```powershell
+docker run --rm --pull=never -it --env PSQL_HISTORY=/dev/null --entrypoint psql public.ecr.aws/supabase/postgres:17.11.0.004 "host=aws-0-ap-northeast-2.pooler.supabase.com port=5432 dbname=postgres user=postgres.hxxlyxcgkioadpqzdgnj sslmode=require" -W
+```
+
+Enter the operator password only at the hidden prompt. Confirm `current_database()`/`current_user` before the approved role setup. Use `\password aichive_notice_collect_haksa` to enter the new random password at hidden prompts, then `\q`. Never paste privileged or collector passwords into SQL text or this conversation. This client connection itself has NOT_RUN; its use is included in the operations approval, not the offline version check.
+
 ## Acceptance after the approved run
 
 - Workflow exits 0 with one target, one success, zero failures; at least one real knu-haksa notice stored. Inspect redacted counts/IDs canonicality and uniqueness without raw full DB logs. Do not run a second live scrape merely to demonstrate deduplication (offline replay covers that).
