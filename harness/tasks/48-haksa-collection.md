@@ -23,12 +23,12 @@
 - Evidence: ../evidence/48-haksa-collection.md
 
 ## Checkpoint
-- State: implementing; first live collection failed before a confirmed school request.
+- State: implementing
 - Branch: fix/48-collector-preflight-diagnostics
 - Last remote checkpoint SHA: 5b28497062744ef26bfa34f63a58cd7690580e13 (pre-contract correction)
 - Last verified commit SHA: 43aaff8a14ce05009756be3cddbbe43d15e438f8 (main CI only; new diagnostic changes NOT_RUN)
 - Last completed milestone: exposed sanitized preflight stage markers; diagnostic-only workflow defaults true; deterministic tests and recovery instructions committed.
-- Next exact action: create Draft PR, run required CI and independent diff review; only then seek merge authorization and dispatch a read-only diagnostic on approved main.
+- Next exact action: resolve Draft PR #54 CI, conduct independent diff review, then seek merge authorization and dispatch a read-only diagnostic on approved main.
 - Blockers: the masked collector Secret cannot be introspected; first run #40323816175 reported one generic code. No live notice storage verified.
 - Checks still required: final-head CI/harness/typecheck/unit/build, redaction negative tests, then role-and-DB-only Hosted diagnostic, followed by one approved scrape if readiness passes.
 
