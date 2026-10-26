@@ -11,7 +11,7 @@ const env = {
   DB_DRIVER: "postgres", PG_POOL_MAX: "1",
   DATABASE_URL: "postgresql://aichive_notice_collect_haksa.hxxlyxcgkioadpqzdgnj:synthetic%40only@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres",
 };
-const migrationName = "20261027010000_notice_collect_batch.sql";
+const migrationName = "20261026235840_notice_collect_batch.sql";
 
 test("All eleven pinned sources map to one and only one first-list page", () => {
   const urls = batchListUrls();
