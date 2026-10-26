@@ -1,6 +1,6 @@
 -- Issue #55: bounded one-time extension of the existing temporary haksa collector.
 -- The role's exact existing column GRANTs and seven haksa policies remain intact.
--- No LOGIN flag/password change, role membership, or web/service-role grants.
+-- NO LOGIN/credential change, NO role membership, NO web/service-role grants.
 begin;
 do $$
 begin
@@ -56,7 +56,4 @@ create policy aichive_batch_source_read on public.notice_sources
 create policy aichive_batch_collector_read on notice_private.collectors
   for select to aichive_notice_collect_haksa
   using (source_id in ('aic','cse','knu-main','knussw','kosaf','library','see','seeai','startup','volunteer'));
--- Existing short-lived credential expired; extend only through the next day
--- for the explicitly approved one-shot run. No password or membership change.
-alter role aichive_notice_collect_haksa valid until '2026-10-28 03:00:00+00';
 commit;
