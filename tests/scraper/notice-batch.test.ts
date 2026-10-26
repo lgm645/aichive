@@ -70,15 +70,15 @@ test("Forward collector RLS allows eleven source IDs but no private data, DELETE
   const { db, migrations } = await databaseFixture({ applyMigrations: false });
   try {
     for (const migration of migrations.filter(m => m.name < migrationName)) await db.exec(migration.sql);
-    const prior = (await db.query("select count(*)::int as n from public.notices")).rows[0].n;
+    const prior = ((await db.query("select count(*)::int as n from public.notices")).rows[0] as { n: number }).n;
     const sql = await readFile("supabase/migrations/" + migrationName, "utf8");
     await db.exec(sql);
-    assert.equal((await db.query("select count(*)::int as n from pg_policies where policyname like 'aichive_batch_%'")).rows[0].n, 5);
-    assert.equal((await db.query("select count(*)::int as n from public.notices")).rows[0].n, prior);
+    assert.equal(((await db.query("select count(*)::int as n from pg_policies where policyname like 'aichive_batch_%'")).rows[0] as { n: number }).n, 5);
+    assert.equal(((await db.query("select count(*)::int as n from public.notices")).rows[0] as { n: number }).n, prior);
     const scoped = await db.query("select qual from pg_policies where policyname='aichive_batch_source_read'");
     assert.equal(scoped.rows.length, 1);
     for (const sourceId of ["aic", "cse", "knu-main", "knussw", "kosaf", "library", "see", "seeai", "startup", "volunteer"])
-      assert.ok(String(scoped.rows[0].qual).includes(sourceId), sourceId);
+      assert.ok(String((scoped.rows[0] as { qual: string }).qual).includes(sourceId), sourceId);
     await db.exec("set session authorization aichive_notice_collect_haksa");
     const denied = (error: unknown) => (error as { code?: string }).code === "42501";
     for (const query of [
