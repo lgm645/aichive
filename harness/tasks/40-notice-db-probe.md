@@ -13,7 +13,7 @@
 - Acceptance criteria:
   - AC-1: Role is NOLOGIN/no password/no admin/BYPASSRLS; column SELECT only. Existing account/profile/subscription data and policies stay unchanged.
   - AC-2: Exactly three SELECT policies expose last_refresh, active source IDs and collector registrations. Notices rows remain default-denied; no application writes or private account/subscription reads.
-  - AC-3: Existing readiness functions pass offline with these privileges. Missing policies fail safely; migration failure/retry and rollback preserve baseline data/access.
+  - AC-3: Existing readiness functions pass offline with these privileges. Missing last_refresh metadata policy fails safely; source/collector policy presence and eligible counts are checked separately because db:check alone does not prove them. Migration failure/retry and rollback preserve baseline data/access.
   - AC-4: Manual main-only workflow checks an exact approved SHA and fixed project/role/host/5432/postgres target before db:check. No scraping/initialization steps or automatic triggers.
   - AC-5: Safe errors contain no connection string or secret; installation receives no DB credential. A separate future AICHIVE_NOTICE_PROBE_DATABASE_URL Secret is the only credential reference.
   - AC-6: Hosted application, if successful, has read-only catalog/data-preservation verification. No actual credential login or pooler/Actions check is claimed.
@@ -25,12 +25,12 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: chore/40-notice-db-probe
-- Last remote checkpoint SHA: 04dee13ade6c893cf1014291eb3eda0d5b550d6a (pushed and remote SHA matched; Draft PR41)
-- Last verified commit SHA: 04dee13ade6c893cf1014291eb3eda0d5b550d6a (local focused/canonical 7/7, Harness/Typecheck and hosted catalog/preservation checks; full CI receipt pending)
+- Last remote checkpoint SHA: b667140147fd4a570b2d261f6c39585f8cde47c9 (Draft PR41; CI120 passed, independent review found F-01)
+- Last verified commit SHA: b667140147fd4a570b2d261f6c39585f8cde47c9 (CI120 full quality PASS; not review-clean: F-01 parser mismatch)
 - Last completed milestone: Probe/canonical tests 7/7, Harness and Typecheck PASS; approved NOLOGIN role/policies applied as migration 20261025160139; catalog verification and nine-area preservation PASS.
-- Next exact action: Check the final-head CI receipt on Draft PR41, then obtain independent review. Keep Draft and do not merge, provision credentials or dispatch.
+- Next exact action: Push F-01 raw-userinfo guard and driver-parser regression; obtain independent re-review and exact-head CI. Leave human approval/credentials/dispatch gates deferred while MVP work continues.
 - Blockers: Hosted SET LOCAL ROLE is denied by the management connection; do not add membership to bypass it. Credentials/pooler/dispatch/merge remain outside scope.
 - Checks still required: Final metadata-head CI receipt on PR41 and independent review before any ready/merge decision. This checkpoint cannot contain its own future SHA; PR head/receipt is authoritative.
 
@@ -41,3 +41,4 @@
 - 2026-10-26: User confirmed Session pooler Host aws-0-ap-northeast-2.pooler.supabase.com. It is fixed in the new workflow; no repository variable registration is necessary.
 - 2026-10-26: The canonical migration test requires a matching hash entry for every migration; append only the new entry. Existing 44 checksums remain unchanged.
 - 2026-10-26: Hosted ledger assigned 20261025160139_notice_db_probe; the local CLI-generated file was aligned to that observed version. The role stays NOLOGIN; hosted authentication remains NOT_RUN.
+- 2026-10-26: Independent F-01/P2 reproduced a WHATWG last-@ versus postgres first-@/multi-host mismatch. Reject raw duplicate @ and backslashes before URL parsing; test admitted percent-encoded userinfo against the actual driver options without connecting.

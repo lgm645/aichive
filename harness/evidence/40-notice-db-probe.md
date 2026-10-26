@@ -37,3 +37,11 @@ The CLI generated version 20261025155521; the authorized MCP application recorde
 Temporary tools, raw logs, connection URLs, credential values and fingerprints are not committed. Existing collection workflow remains disabled_manually. No actual source/notice_all/Auth request or user-data mutation occurred.
 
 Hosted migration SQL and the committed migration match after identical CRLF/trailing-whitespace normalization. The deployed role/policies are already present; do not reapply raw SQL after merge. Use recorded migration history. The first commit attempt was not executed because automatic approval review hit a usage limit; after the user's continue instruction, review succeeded and the checkpoint was pushed.
+
+## Independent F-01 follow-up
+
+At b667140147fd4a570b2d261f6c39585f8cde47c9, CI120 passed but fresh-context review found one P2: duplicate raw @ in userinfo lets WHATWG and postgres resolve different hosts. A new regression failed before the correction (PROBE_TARGET_VALIDATED instead of PROBE_TARGET_INVALID).
+
+The workflow now rejects ambiguous raw delimiters before parsing. Regression cases include duplicate @, raw backslash and a correctly percent-encoded @/comma password; admitted cases are checked against the actual postgres driver's host/port/user/database options without connecting. No application driver, DB role or policy changed. Corrected-head CI and independent re-review receipts belong on PR41.
+
+Nonblocking review limitation: missing source/collector policy yields zero eligible IDs but db:check may still succeed. AC-3 now explicitly distinguishes metadata-policy failure from the separate policy/count checks already described by the operations guide.

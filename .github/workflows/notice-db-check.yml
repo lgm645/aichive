@@ -44,8 +44,13 @@ jobs:
           if (!/^[a-f0-9]{40}$/.test(process.env.EXPECTED_SHA || '') ||
               process.env.EXPECTED_SHA !== process.env.GITHUB_SHA)
             fail('PROBE_SHA_MISMATCH');
+          const raw = process.env.DATABASE_URL || '';
+          // WHATWG URL uses the last @; postgres parses the first. Userinfo
+          // delimiters must be percent-encoded so both resolve one target.
+          if ((raw.match(/@/g) || []).length !== 1 || raw.includes('\\'))
+            fail('PROBE_TARGET_INVALID');
           let u;
-          try { u = new URL(process.env.DATABASE_URL || ''); }
+          try { u = new URL(raw); }
           catch { fail('PROBE_TARGET_INVALID'); }
           let user;
           try { user = decodeURIComponent(u.username); }

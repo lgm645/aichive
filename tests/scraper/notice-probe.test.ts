@@ -7,6 +7,7 @@ import tls from "node:tls";
 import http from "node:http";
 import https from "node:https";
 import { syncBuiltinESMExports } from "node:module";
+import postgres from "postgres";
 import { databaseFixture, userA } from "../auth/database-fixture";
 import { memoryDatabase } from "./fixtures";
 import { activeCollectorIds, checkCollectionReadiness, endDb, getNotices, initSchema } from "../../src/lib/db";
@@ -110,6 +111,10 @@ test("Workflow target guard rejects wrong target/privilege/revision and emits on
   const cases: [Partial<typeof base>, string][] = [
     [{}, "PROBE_TARGET_VALIDATED"],
     [{ DATABASE_URL: "" }, "PROBE_TARGET_INVALID"],
+    [{ DATABASE_URL: base.DATABASE_URL.replace("synthetic-only", "synthetic@attacker.invalid,other") }, "PROBE_TARGET_INVALID"],
+    [{ DATABASE_URL: base.DATABASE_URL.replace("synthetic-only", "synthetic@other") }, "PROBE_TARGET_INVALID"],
+    [{ DATABASE_URL: base.DATABASE_URL.replace("synthetic-only", "synthetic\\\\password") }, "PROBE_TARGET_INVALID"],
+    [{ DATABASE_URL: base.DATABASE_URL.replace("synthetic-only", "synthetic%40encoded%2Cpassword") }, "PROBE_TARGET_VALIDATED"],
     [{ DATABASE_URL: base.DATABASE_URL.replace("hxxlyxcgkioadpqzdgnj", "otherproject") }, "PROBE_TARGET_MISMATCH"],
     [{ DATABASE_URL: base.DATABASE_URL.replace("aichive_notice_probe.", "postgres.") }, "PROBE_TARGET_MISMATCH"],
     [{ DATABASE_URL: base.DATABASE_URL.replace("aws-0-ap-northeast-2.pooler.supabase.com", "example.invalid") }, "PROBE_TARGET_MISMATCH"],
@@ -129,6 +134,16 @@ test("Workflow target guard rejects wrong target/privilege/revision and emits on
         console: { log: (v: string) => output.push(v), error: (v: string) => output.push(v) } }, { timeout: 1000 });
     } catch (e) { assert.equal(e, stop); }
     assert.deepEqual(output, [expected]);
+    if (expected === "PROBE_TARGET_VALIDATED") {
+      // Construction only: postgres connects lazily. Verify the parser actually
+      // used by db:check resolves every admitted fixture to the fixed target.
+      const client = postgres(changes.DATABASE_URL ?? base.DATABASE_URL, { prepare: false });
+      assert.deepEqual(client.options.host, ["aws-0-ap-northeast-2.pooler.supabase.com"]);
+      assert.deepEqual(client.options.port, [5432]);
+      assert.equal(client.options.user, "aichive_notice_probe.hxxlyxcgkioadpqzdgnj");
+      assert.equal(client.options.database, "postgres");
+      await client.end({ timeout: 0 });
+    }
   }
   assert.equal(networkAttempts, 0);
 });

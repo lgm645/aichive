@@ -21,7 +21,7 @@ The target guard fixes:
 - Session pooler aws-0-ap-northeast-2.pooler.supabase.com:5432.
 - Database postgres and pooler user aichive_notice_probe.hxxlyxcgkioadpqzdgnj.
 - A separate Secret AICHIVE_NOTICE_PROBE_DATABASE_URL. The existing collector DATABASE_URL Secret is not used.
-- No connection-string options or fragments; wrong targets/missing credentials fail with fixed codes before connection.
+- No connection-string options or fragments; wrong targets/missing credentials fail with fixed codes before connection. Password delimiters such as @ must be percent-encoded: duplicate raw @ and backslashes are rejected so URL validation and the actual driver agree on a single host.
 
 Dependency installation has no DB Secret and disables lifecycle scripts. The check step receives the credential only after installation. The job runs npm run db:check, never db:init or scrape. An import of collection code is not a call to the collection entry point; tests verify zero runScrape calls.
 
