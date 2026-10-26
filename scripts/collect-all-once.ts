@@ -56,20 +56,21 @@ export function boundedBatchFetch(
   const nextHost = new Map<string, number>();
   let total = 0;
   return async (input, init) => {
-    if (typeof input !== "string") fail("COLLECTOR_BATCH_HTTP_SCOPE_INVALID");
-    if (!allowed.has(input) || (init?.method ?? "GET") !== "GET" || init?.body)
+    const requestUrl: string = typeof input === "string"
+      ? input : fail("COLLECTOR_BATCH_HTTP_SCOPE_INVALID");
+    if (!allowed.has(requestUrl) || (init?.method ?? "GET") !== "GET" || init?.body)
       fail("COLLECTOR_BATCH_HTTP_SCOPE_INVALID");
-    const count = (counts.get(input) ?? 0) + 1;
+    const count = (counts.get(requestUrl) ?? 0) + 1;
     if (++total > 33 || count > 3) fail("COLLECTOR_BATCH_HTTP_LIMIT");
-    counts.set(input, count);
-    const host = new URL(input).hostname;
+    counts.set(requestUrl, count);
+    const host = new URL(requestUrl).hostname;
     // In particular cse.knu.ac.kr advertises Crawl-delay: 10.
     const delay = host === "cse.knu.ac.kr" ? 10_000
       : host === "home.knu.ac.kr" ? 5_000 : 2_000;
     const wait = Math.max(0, (nextHost.get(host) ?? 0) - Date.now());
     if (wait > 0) await pause(wait);
     nextHost.set(host, Date.now() + delay);
-    return send(input, { ...init, redirect: "error" });
+    return send(requestUrl, { ...init, redirect: "error" });
   };
 }
 
