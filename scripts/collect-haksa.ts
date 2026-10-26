@@ -56,7 +56,7 @@ export function boundedFetch(send: typeof fetch): typeof fetch {
   };
 }
 
-async function checkIdentity(url: string): Promise<void> {
+export async function checkIdentity(url: string): Promise<void> {
   const sql = postgres(url, { prepare: false, max: 1, ssl: "require", connect_timeout: 10,
     idle_timeout: 5, onnotice: () => {} });
   try {
