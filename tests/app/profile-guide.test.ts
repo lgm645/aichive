@@ -23,6 +23,37 @@ function component(file: string, dependencies: Record<string, unknown> = {}) {
   return exports;
 }
 const { ProfileGuide } = component("src/app/account/profile/guide.tsx");
+test("guide text and links have readable contrast in the actual light and dark palettes", () => {
+  const css = readFileSync("src/app/account/profile/guide.module.css", "utf8");
+  const frame = readFileSync("src/app/(auth)/form.module.css", "utf8");
+  const roots = [...readFileSync("src/app/globals.css", "utf8").matchAll(/:root\s*\{([^}]+)\}/g)];
+  assert.equal(roots.length, 2);
+  const declaration = (block: string, property: string) => new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+)`).exec(block)?.[1]?.trim();
+  const guide = /\.guide\s*\{([^}]+)\}/.exec(css)![1], links = /\.guide a\s*\{([^}]+)\}/.exec(css)?.[1] ?? "";
+  const inherited = declaration(/\.frame\s*\{([^}]+)\}/.exec(frame)![1], "color")!;
+  const luminance = (hex: string) => {
+    assert.match(hex, /^#[\da-f]{6}$/i);
+    const values = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
+    return values[0] * .2126 + values[1] * .7152 + values[2] * .0722;
+  };
+  for (const [index, root] of roots.entries()) {
+    const palette = Object.fromEntries([...root[1].matchAll(/(--[\w-]+):\s*(#[\da-f]{6})/gi)].map(m => [m[1], m[2]]));
+    const resolve = (value: string) => {
+      let previous;
+      do { previous = value; value = value.replace(/var\((--[\w-]+)(?:,\s*(#[\da-f]{6}))?\)/gi, (_, key, fallback) => palette[key] ?? fallback ?? ""); } while (value !== previous);
+      return value;
+    };
+    const background = luminance(resolve(declaration(guide, "background")!));
+    assert.equal(declaration(/\.frame a\s*\{([^}]+)\}/.exec(frame)![1], "color"), "inherit");
+    for (const [kind, value] of [["body", declaration(guide, "color") ?? inherited], ["link", declaration(links, "color") ?? ""], ["account frame", inherited]] as const) {
+      const foreground = luminance(resolve(value)), contrast = (Math.max(foreground, background) + .05) / (Math.min(foreground, background) + .05);
+      assert(contrast >= 4.5, `${index ? "dark" : "light"} ${kind} contrast ${contrast.toFixed(2)}:1 is below 4.5:1`);
+    }
+    palette["--fg"] = "#123456";
+    assert.equal(resolve(inherited), "#123456", "existing reviewer foreground override remains supported");
+  }
+});
 for (const verification of ["unverified", "verified", "revoked"] as const) for (const hasNickname of [false, true]) {
   test(`profile guidance: ${verification}, nickname=${hasNickname}`, () => {
     const $ = load(renderToStaticMarkup(jsxRuntime.jsx(ProfileGuide, { verification, hasNickname })));
