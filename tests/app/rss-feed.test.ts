@@ -14,10 +14,10 @@ const source = ts.transpileModule(file, {
 
 function notice(n: number): Notice {
   return {
-    notice_id: "knu-haksa:" + n,
+    notice_id: (n === 0 ? "knu-main:" : "knu-haksa:") + n,
     title: n === 0 ? "학사 & <중요> \"안내\"" : "학사 공지 " + n,
     category: "학사",
-    source: { source_id: "knu-haksa", display_name: "학사&공지", public_url: "https://www.knu.ac.kr", description: "", category: "학사", state: "active" },
+    source: { source_id: n === 0 ? "knu-main" : "knu-haksa", display_name: "학사&공지", public_url: "https://www.knu.ac.kr", description: "", category: "학사", state: "active" },
     url: n === 0 ? "/go/knu-main?doc_no=1&note_div=row" : "https://www.knu.ac.kr/notices/" + n,
     published_at: "2026-10-25T00:00:00+09:00",
     first_seen_at: "2026-10-26T00:00:00+09:00",
@@ -52,7 +52,7 @@ function route(options: {
         serverAuthClient(config: { origin: string; publishableKey: string }, cookies: { getAll: () => unknown[]; setAll: (...args: unknown[]) => void }) {
           clientUses += 1;
           assert.equal(config.origin, env.APP_ORIGIN);
-          assert.deepEqual(cookies.getAll(), [], "RSS cannot inherit a caller's account session");
+          assert.equal(cookies.getAll().length, 0, "RSS cannot inherit a caller's account session");
           return client;
         },
       };
