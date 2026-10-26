@@ -22,7 +22,7 @@ export function Message({ code }: { code: unknown }) {
   return <p className={styles.message} role={["subscribed", "unsubscribed", "request_created", "request_cancelled", "saved"].includes(code) ? "status" : "alert"}>{messages[code]}</p>;
 }
 export function AccountPrompt({ state, next = "/notices" }: { state: "guest" | "withdrawn"; next?: string }) {
-  return <aside className={styles.panel}><Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />{state === "guest" && <Link href={`/login?next=${encodeURIComponent(next)}`}>로그인하고 구독하기</Link>} <Link href="/notices/all">전체 공지 보기</Link></aside>;
+  return <aside className={styles.panel}><Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />{state === "guest" && <><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인하고 구독하기</Link> · <Link href="/signup">회원가입</Link></>} <Link href="/notices/all">전체 공지 보기</Link></aside>;
 }
 export function SubscriptionControl({ source, state }: { source: NoticeSource | SubscriptionSource; state: "active" | "guest" | "withdrawn" }) {
   if (state !== "active") return state === "guest" ? <Link href={`/login?next=${encodeURIComponent(sourcePath(source.source_id))}`}>로그인하고 구독하기</Link> : <Message code="withdrawn" />;

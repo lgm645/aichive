@@ -23,5 +23,5 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
       {!data.notices.length && <div className={styles.empty}>{personal && "has_subscriptions" in data && !data.has_subscriptions ? <><p>구독한 출처가 없습니다.</p><Link href="/notices/sources">출처 선택하고 구독하기</Link> · <Link href="/notices/all">전체 공지 보기</Link></>
         : <><p>{source || category || q ? "조건에 맞는 공지가 없습니다." : personal ? "구독한 출처에 아직 공지가 없습니다." : "아직 수집된 공지가 없습니다."}</p><Link href={personal ? "/notices/sources?view=subscribed" : "/notices/sources"}>출처 확인하기</Link></>}</div>}
       <Pagination path={path} page={data.page} has_more={data.has_more} filters={{ source, category, q }} /></>;
-  } catch (error) { return <><h1>{title}</h1><Message code={error instanceof NoticeError ? error.code : messageCode(error)} /><Link href={path}>다시 열기</Link> · <Link href="/">기존 공지 목록</Link></>; }
+  } catch (error) { return <><h1>{title}</h1><Message code={error instanceof NoticeError ? error.code : messageCode(error)} /><Link href={path}>다시 열기</Link> · <Link href="/notices/sources">출처 목록 보기</Link></>; }
 }

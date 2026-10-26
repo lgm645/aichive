@@ -20,8 +20,8 @@ import { AccountEntry } from "./auth/entry";
 // (preferredRegion 라우트 설정은 Edge 런타임 전용 — 여기 nodejs 함수엔 무효)
 
 export const metadata: Metadata = {
-  title: "경북대 공지 통합 알리미",
-  description: "경북대학교·한국장학재단 여러 게시판의 공지를 한 곳에서 최신순으로.",
+  title: "AICHIVE · 경북대 AI전공 공지와 Q&A",
+  description: "학교 공지를 모아보고 관심 출처를 구독하세요. 경북대 AI전공 구성원의 질문과 답변을 함께 기록합니다.",
 };
 
 export const viewport: Viewport = {
