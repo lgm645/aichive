@@ -24,12 +24,12 @@
 
 ## Checkpoint
 
-- State: verified locally; preparing remote checkpoint and Draft PR
+- State: ready-for-review
 - Branch: feat/42-mvp-entry-flow
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: e179b8588ec4c787c99d0f1649d00c1f7ff1c6f1 (clean main base)
+- Last remote checkpoint SHA: ff655983d219caf85d3fe3d65e6f63a793e01a91 (confirmed; Draft PR43)
+- Last verified commit SHA: ff655983d219caf85d3fe3d65e6f63a793e01a91 (application diff tested before commit; CI122 exposed an invalid checkpoint State value)
 - Last completed milestone: Entry redirect/navigation/guest prompts implemented; 12 focused tests, types, Harness, production build and offline HTTP smoke PASS.
-- Next exact action: Commit/push this milestone, create Draft PR and obtain exact-head CI plus independent review.
+- Next exact action: Push checkpoint-field correction, observe final-head CI and complete independent review on Draft PR43.
 - Blockers: Browser tool initialization failed; visual/click verification is not established. Full provider integration waits for a local Docker daemon; no hosted substitution.
 - Checks still required: Exact-head CI and independent review; visual behavior remains a disclosed limitation.
 
