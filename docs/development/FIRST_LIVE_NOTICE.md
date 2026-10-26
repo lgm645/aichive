@@ -52,6 +52,15 @@ Enter the operator password only at the hidden prompt. Confirm `current_database
 - The public `/api/refresh` currently lacks authorization and can invoke all sources. **Deployment blocker:** deny this route at the deployment boundary or implement separately approved operator authorization before public deployment. Not fixed by this workflow or by keeping the writer credential out of the app. Do not call it for this operation.
 - Report PASS/FAIL/NOT_RUN for policy, role, readiness, collection, preservation, public feed, personal feed, session/server/credential cleanup. Offline and CI results cannot substitute for these live observations.
 
+## Failure recovery checkpoint (2026-10-26 KST)
+
+- First hosted dispatch: [run 40323816175](https://github.com/lgm645/aichive/actions/runs/40323816175), unsuccessful before any observed school-site request or notice insertion. The old script printed only `COLLECTOR_PREFLIGHT_OR_EXECUTION_FAILED`, so the failure stage is unproven.
+- Role metadata in Hosted DB: `aichive_notice_collect_haksa` exists with LOGIN, connection limit 1, no elevated flags or memberships; seven source policies exist; notices remain zero. The GitHub Secret is present (masked in Actions logs), but its value has **not** been read or inferred.
+- The manual workflow now defaults `diagnostics_only=true`. This validates the pinned revision, fixed target, role identity and existing read-only DB check **without installing additional database rights, accessing the school website, or modifying notices/last_refresh**. Do not treat diagnostic success as scraper success.
+- Operator procedure: after review/CI and approved merge, manually dispatch the workflow on the new exact main SHA with `policy_approved=true` and `diagnostics_only=true`. Inspect only the fixed `COLLECTOR_<STAGE>_FAILED_<ALLOWLISTED_CODE>` or `COLLECTOR_READONLY_DIAGNOSTIC_READY` markers; raw upstream errors and credentials are intentionally suppressed.
+- On `VALIDATION` failure, correct the private GitHub Secret via hidden local entry only; never transmit or print its value. On `IDENTITY` failure, diagnose pooler connectivity/auth/role without expanding privileges. On `DB_CHECK` failure, inspect the sanitized DB code and compare read grants. Do not dispatch actual collection until the read-only diagnostic passes.
+- If diagnostic passes and source permission remains valid, choose `diagnostics_only=false` for **one** policy-approved, bounded `knu-haksa` list-page execution. Verify rows and public/personal feeds as originally specified. No automatic reruns.
+
 ## Recovery and rollback
 
 On any failure, stop new attempts and preserve safe codes/counts. `NOLOGIN` does not end existing sessions: separately terminate only this collector's sessions when approved, clear its password and remove the temporary Secret. Retain notices and migration history. Do not use `DROP OWNED` or reset the database. Removing the role/policies is a separately reviewed forward change, not part of this first-run cleanup.

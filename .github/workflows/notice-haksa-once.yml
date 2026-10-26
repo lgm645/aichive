@@ -12,6 +12,11 @@ on:
         required: true
         default: false
         type: boolean
+      diagnostics_only:
+        description: Read-only role and DB diagnostic (no website requests, no collector writes)
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -42,5 +47,6 @@ jobs:
           DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL }}
           DB_DRIVER: postgres
           PG_POOL_MAX: '1'
+          COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only }}
           NEXT_TELEMETRY_DISABLED: '1'
         run: npx --no-install tsx scripts/collect-haksa.ts

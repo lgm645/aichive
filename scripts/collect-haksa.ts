@@ -8,6 +8,21 @@ const HOST = "aws-0-ap-northeast-2.pooler.supabase.com";
 const LIST = "https://www.knu.ac.kr/wbbs/wbbs/bbs/btin/stdList.action?menu_idx=42&pageIndex=1";
 const fail = (code: string): never => { throw new Error(code); };
 
+type Stage = "VALIDATION" | "IDENTITY" | "DB_CHECK" | "COLLECTION";
+const knownCodes = new Set([
+  "COLLECTOR_REVISION_INVALID", "COLLECTOR_POLICY_NOT_APPROVED", "COLLECTOR_DB_MODE_INVALID",
+  "COLLECTOR_TARGET_INVALID", "COLLECTOR_SOURCE_CHANGED", "COLLECTOR_ROLE_INVALID",
+  "COLLECTOR_HTTP_SCOPE_INVALID", "COLLECTOR_HTTP_LIMIT", "COLLECTOR_DIAGNOSTIC_INVALID",
+  "DB_CONNECTION_FAILED", "DB_SCHEMA_NOT_READY", "DB_METADATA_NOT_READY", "DB_REGISTRY_NOT_READY",
+]);
+const connectionCodes = new Set(["28P01", "28000", "3D000", "42501", "ENOTFOUND", "ECONNREFUSED", "ETIMEDOUT", "EAI_AGAIN"]);
+function sanitizedReason(error: unknown): string {
+  if (error instanceof Error && knownCodes.has(error.message)) return error.message;
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string"
+      && connectionCodes.has(error.code)) return error.code;
+  return "UNKNOWN";
+}
+
 // Validate before opening a connection. Never print the supplied URL/error.
 export function validateOperation(env: Record<string, string | undefined>): string {
   if (env.GITHUB_REF !== "refs/heads/main" || env.GITHUB_RUN_ATTEMPT !== "1" ||
@@ -58,15 +73,27 @@ async function checkIdentity(url: string): Promise<void> {
 const defaults = { identity: checkIdentity, check: executeDbCheck, collect: executeScrape };
 export async function collectOnce(env: Record<string, string | undefined> = process.env, io = defaults): Promise<number> {
   const original = globalThis.fetch;
+  let stage: Stage = "VALIDATION";
   try {
+    if (env.COLLECTOR_DIAGNOSTIC_ONLY !== undefined &&
+        !["true", "false"].includes(env.COLLECTOR_DIAGNOSTIC_ONLY))
+      fail("COLLECTOR_DIAGNOSTIC_INVALID");
     const url = validateOperation(env);
+    stage = "IDENTITY";
     await io.identity(url);
+    stage = "DB_CHECK";
     if (await io.check() !== 0) return 1;
+    // Explicit read-only diagnostic: never call the HTTP adapter or write metadata/notices.
+    if (env.COLLECTOR_DIAGNOSTIC_ONLY === "true") {
+      console.log("COLLECTOR_READONLY_DIAGNOSTIC_READY");
+      return 0;
+    }
+    stage = "COLLECTION";
     globalThis.fetch = boundedFetch(original);
     return await io.collect(["--source", "knu-haksa"]);
-  } catch {
-    // Fixed summary only: postgres/network errors may contain credentials or URLs.
-    console.error("COLLECTOR_PREFLIGHT_OR_EXECUTION_FAILED");
+  } catch (error) {
+    // Never serialize foreign errors: they may contain a connection URL or password.
+    console.error(`COLLECTOR_${stage}_FAILED_${sanitizedReason(error)}`);
     return 1;
   } finally { globalThis.fetch = original; }
 }

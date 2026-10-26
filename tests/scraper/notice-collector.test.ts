@@ -155,6 +155,38 @@ test("Identity and db:check precede exactly one source execution; failure stops 
   assert.equal(networkAttempts, 0);
 });
 
+test("Read-only diagnostic ends after identity and DB check without touching the collector", async () => {
+  const calls: string[] = [], original = globalThis.fetch;
+  const code = await collectOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "true" }, {
+    identity: async () => { calls.push("identity"); },
+    check: async () => { calls.push("db-check"); return 0; },
+    collect: async () => { calls.push("collect"); throw new Error("FORBIDDEN_COLLECTION"); },
+  });
+  assert.equal(code, 0);
+  assert.deepEqual(calls, ["identity", "db-check"]);
+  assert.equal(globalThis.fetch, original);
+  assert.equal(networkAttempts, 0);
+});
+
+test("Failure diagnostics report fixed stage and allowlisted code, never arbitrary errors", async () => {
+  const previous = console.error, output: string[] = [];
+  console.error = (...args: unknown[]) => { output.push(args.map(String).join(" ")); };
+  try {
+    assert.equal(await collectOnce({ ...env, DATABASE_URL: "" }), 1);
+    assert.equal(await collectOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "true" }, {
+      identity: async () => { throw Object.assign(new Error("postgresql://secret-host.invalid/password=secret"), { code: "28P01" }); },
+      check: async () => 0,
+      collect: async () => 0,
+    }), 1);
+  } finally { console.error = previous; }
+  assert.deepEqual(output, [
+    "COLLECTOR_VALIDATION_FAILED_COLLECTOR_TARGET_INVALID",
+    "COLLECTOR_IDENTITY_FAILED_28P01",
+  ]);
+  assert.ok(!output.join(" ").includes("secret-host"));
+  assert.equal(networkAttempts, 0);
+});
+
 test("Workflow is manual, main-only, serial and keeps the dedicated Secret out of install/web", async () => {
   const workflow = await readFile(".github/workflows/notice-haksa-once.yml", "utf8");
   assert.match(workflow, /workflow_dispatch:/);
@@ -163,6 +195,10 @@ test("Workflow is manual, main-only, serial and keeps the dedicated Secret out o
   assert.match(workflow, /group: scrape/); assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /npm ci --ignore-scripts --no-audit --no-fund/);
   assert.match(workflow, /npx --no-install tsx scripts\/collect-haksa.ts/);
+  assert.ok(workflow.includes("diagnostics_only:"));
+  assert.ok(workflow.includes("default: true"));
+  assert.ok(workflow.includes("COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only }}"));
+
   assert.equal((workflow.match(/secrets\./g) ?? []).length, 1);
   assert.match(workflow, /secrets\.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL/);
   assert.ok(workflow.indexOf("DATABASE_URL:") > workflow.indexOf("- name: Check identity"));

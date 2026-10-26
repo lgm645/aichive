@@ -24,3 +24,29 @@
 Read-only Hosted query: Auth users 2, app accounts 2, subscriptions 8, knu-haksa subscriptions 2, notices 0, collector role absent, Probe NOLOGIN and four target tables RLS enabled. No row values or credentials retrieved. GitHub workflow list confirms `scrape.yml` remains `disabled_manually`; the new workflow has not been dispatched. Existing 45 migration hashes verified unchanged. Local no-network disposable `psql --version` returns 17.11; no database server/remote connection started.
 
 Earlier fixture corrections: SET ROLE retained the memory owner's ability to switch roles, so the direct-role denial now uses session authorization and closes that fixture. PGlite session reset did not restore its initial owner; no Hosted inference is made. The Next ProcessEnv type required NODE_ENV in a synthetic object; the guard now accepts a narrow string map. The earlier failures are resolved by the observed rerun above. No application/scraper/Auth change was needed.
+
+## First Hosted failure diagnosis and read-only recovery change
+
+- recorded_at: 2026-10-27T00:11:00+09:00
+- subject_commit: 43aaff8a14ce05009756be3cddbbe43d15e438f8 (current main) plus fix/48-collector-preflight-diagnostics scoped diff
+- environment: GitHub Actions Ubuntu Node 24; Supabase aichive-demo read-only project metadata
+- check: first live workflow #40323816175 (run 1)
+- command: Actions manual `notice-haksa-once.yml`, approved source with pinned main SHA; read-only aggregate Supabase metadata and scoped logs
+- result: FAIL
+- exit_code: 1
+- acceptance_criteria: [AC-5, AC-6]
+- observed: install succeeded; combined preflight/collection command failed with `COLLECTOR_PREFLIGHT_OR_EXECUTION_FAILED` in approximately one second. No evidence of a school HTTP request. Hosted role exists with LOGIN, 1 connection, no elevated flags/memberships and seven dedicated RLS policies; existing notices 0; eleven source registrations preserved. GitHub Secret value not read. Relevant Supavisor logs show no collector connection during the failed run, but log absence alone does not identify the root cause.
+- evidence: https://github.com/lgm645/aichive/actions/runs/40323816175; role/policy/count aggregate from management read-only query (no row values).
+- limitations: exact failure stage unknown; pooler reachability/secret formatting unverified.
+
+- recorded_at: 2026-10-27T00:11:00+09:00
+- subject_commit: fix/48-collector-preflight-diagnostics (remote branch; final SHA/CI pending)
+- environment: GitHub contents API; no local CI/database/network test run
+- check: scope review of diagnostic code/workflow/tests
+- command: inspect proposed one-source workflow `diagnostics_only` default and test assertions
+- result: NOT_RUN
+- exit_code: null
+- acceptance_criteria: [AC-6]
+- observed: the proposed mode calls validation, role identity, read-only `db:check`, then exits before any scrape; failure messages expose fixed stages and allowlisted codes only. Deterministic negative tests added.
+- evidence: planned Draft PR and CI pending.
+- limitations: source edits not yet accepted by CI; Hosted diagnostic and live collection have not been dispatched again.
