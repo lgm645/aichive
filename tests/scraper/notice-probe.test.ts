@@ -42,7 +42,9 @@ test("Probe migration is atomic, default-denies notices/private data and rolls b
   };
   const policies = async () => (await db.query("select * from pg_policies where policyname not like 'aichive_probe_%' order by schemaname,tablename,policyname")).rows;
   try {
-    for (const entry of migrations.filter(m => !m.name.endsWith("_notice_db_probe.sql"))) await db.exec(entry.sql);
+    // Rehearse this migration at its historical position, before later roles/policies.
+    const name = migrations.find(m => m.name.endsWith("_notice_db_probe.sql"))!.name;
+    for (const entry of migrations.filter(m => m.name < name)) await db.exec(entry.sql);
     await asUser(userA, tx => tx.query("select public.ensure_my_account()"));
     const before = await snapshot(), beforePolicies = await policies();
     await assert.rejects(db.exec(sql.replace(/commit;\s*$/, "select 1/0; commit;")), /division by zero/);

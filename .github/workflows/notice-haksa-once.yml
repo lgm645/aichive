@@ -1,0 +1,46 @@
+name: AICHIVE academic notices one page
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact approved main commit SHA
+        required: true
+        type: string
+      policy_approved:
+        description: Current robots and site policy reviewed; one-page operation approved
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && inputs.policy_approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without lifecycle scripts or database credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check identity and DB, then collect knu-haksa once
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          POLICY_APPROVED: ${{ inputs.policy_approved }}
+          DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL }}
+          DB_DRIVER: postgres
+          PG_POOL_MAX: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npx --no-install tsx scripts/collect-haksa.ts
