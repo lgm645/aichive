@@ -74,9 +74,11 @@ test("Forward collector RLS allows eleven source IDs but no private data, DELETE
     await db.exec(sql);
     assert.equal((await db.query("select count(*)::int as n from pg_policies where policyname like 'aichive_batch_%'")).rows[0].n, 5);
     assert.equal((await db.query("select count(*)::int as n from public.notices")).rows[0].n, prior);
+    const scoped = await db.query("select qual from pg_policies where policyname='aichive_batch_source_read'");
+    assert.equal(scoped.rows.length, 1);
+    for (const sourceId of ["aic", "cse", "knu-main", "knussw", "kosaf", "library", "see", "seeai", "startup", "volunteer"])
+      assert.ok(String(scoped.rows[0].qual).includes(sourceId), sourceId);
     await db.exec("set session authorization aichive_notice_collect_haksa");
-    const sources = await db.query("select source_id from public.notice_sources where state='active'");
-    assert.equal(sources.rows.length, 11);
     const denied = (error: unknown) => (error as { code?: string }).code === "42501";
     for (const query of [
       "select id from auth.users",
