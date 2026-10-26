@@ -1,13 +1,12 @@
 -- Issue #55: bounded one-time extension of the existing temporary haksa collector.
 -- The role's exact existing column GRANTs and seven haksa policies remain intact.
--- NO LOGIN/credential change, NO role membership, NO web/service-role grants.
+-- No LOGIN flag/password change, role membership, or web/service-role grants.
 begin;
 do $$
 begin
   if not exists (
     select 1 from pg_roles
     where rolname = 'aichive_notice_collect_haksa'
-      and rolcanlogin
       and not rolsuper and not rolcreatedb and not rolcreaterole
       and not rolinherit and not rolreplication and not rolbypassrls
       and rolconnlimit = 1
