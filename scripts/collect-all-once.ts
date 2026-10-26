@@ -56,8 +56,8 @@ export function boundedBatchFetch(
   const nextHost = new Map<string, number>();
   let total = 0;
   return async (input, init) => {
-    if (typeof input !== "string" || !allowed.has(input) ||
-        (init?.method ?? "GET") !== "GET" || init?.body)
+    if (typeof input !== "string") fail("COLLECTOR_BATCH_HTTP_SCOPE_INVALID");
+    if (!allowed.has(input) || (init?.method ?? "GET") !== "GET" || init?.body)
       fail("COLLECTOR_BATCH_HTTP_SCOPE_INVALID");
     const count = (counts.get(input) ?? 0) + 1;
     if (++total > 33 || count > 3) fail("COLLECTOR_BATCH_HTTP_LIMIT");
