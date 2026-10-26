@@ -51,13 +51,14 @@ test("Exact-revision/role validation precedes check and batch; diagnostic never 
   const io = {
     identity: async () => { events.push("identity"); },
     check: async () => { events.push("check"); return 0; },
+    scope: async () => { events.push("scope"); },
     collect: async (args: string[]) => { assert.deepEqual(args, ["--all"]); events.push("collect"); return 0; },
   };
   assert.equal(await collectAllOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "true" }, io), 0);
-  assert.deepEqual(events, ["identity", "check"]);
+  assert.deepEqual(events, ["identity", "check", "scope"]);
   events.length = 0;
   assert.equal(await collectAllOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "false" }, io), 0);
-  assert.deepEqual(events, ["identity", "check", "collect"]);
+  assert.deepEqual(events, ["identity", "check", "scope", "collect"]);
   assert.equal(globalThis.fetch, original);
   events.length = 0;
   assert.equal(await collectAllOnce({ ...env, GITHUB_RUN_ATTEMPT: "2" }, io), 1);
