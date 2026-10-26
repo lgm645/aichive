@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import postgres from "postgres";
 import { SOURCES } from "../src/sources/config";
 import { executeDbCheck, executeScrape } from "../src/scraper/cli";
 import { checkIdentity, validateOperation } from "./collect-haksa";
@@ -72,12 +73,27 @@ export function boundedBatchFetch(
   };
 }
 
-type Stage = "VALIDATION" | "IDENTITY" | "DB_CHECK" | "COLLECTION";
+export async function verifyBatchScope(url: string): Promise<void> {
+  const sql = postgres(url, { prepare: false, max: 1, ssl: "require", connect_timeout: 10,
+    idle_timeout: 5, onnotice: () => {} });
+  try {
+    const rows = await sql`select s.source_id as id from public.notice_sources s
+      join notice_private.collectors c using (source_id)
+      where s.state='active' order by s.source_id`;
+    const names = rows.map(r => String(r.id));
+    const expected = Object.keys(EXPECTED).sort();
+    if (names.length !== expected.length || names.some((name, i) => name !== expected[i]))
+      fail("COLLECTOR_BATCH_SCOPE_INVALID");
+  } finally { await sql.end({ timeout: 5 }); }
+}
+
+type Stage = "VALIDATION" | "IDENTITY" | "DB_CHECK" | "SCOPE" | "COLLECTION";
 const safeMessages = new Set([
   "COLLECTOR_DIAGNOSTIC_INVALID", "COLLECTOR_REVISION_INVALID",
   "COLLECTOR_POLICY_NOT_APPROVED", "COLLECTOR_DB_MODE_INVALID",
   "COLLECTOR_TARGET_INVALID", "COLLECTOR_SOURCE_CHANGED",
   "COLLECTOR_ROLE_INVALID", "COLLECTOR_BATCH_SOURCE_INVALID",
+  "COLLECTOR_BATCH_SCOPE_INVALID",
   "COLLECTOR_BATCH_HTTP_SCOPE_INVALID", "COLLECTOR_BATCH_HTTP_LIMIT",
 ]);
 const safeCodes = new Set(["28P01", "28000", "3D000", "42501", "ENOTFOUND", "ECONNREFUSED", "ETIMEDOUT", "EAI_AGAIN"]);
@@ -88,7 +104,8 @@ function safeReason(error: unknown): string {
   return "UNKNOWN";
 }
 
-const defaults = { identity: checkIdentity, check: executeDbCheck, collect: executeScrape };
+const defaults = { identity: checkIdentity, check: executeDbCheck,
+  scope: verifyBatchScope, collect: executeScrape };
 export async function collectAllOnce(
   env: Record<string, string | undefined> = process.env,
   io = defaults,
@@ -106,6 +123,8 @@ export async function collectAllOnce(
     await io.identity(url);
     stage = "DB_CHECK";
     if (await io.check() !== 0) return 1;
+    stage = "SCOPE";
+    await io.scope(url);
     if (env.COLLECTOR_DIAGNOSTIC_ONLY === "true") {
       console.log("COLLECTOR_BATCH_READONLY_DIAGNOSTIC_READY");
       return 0;
