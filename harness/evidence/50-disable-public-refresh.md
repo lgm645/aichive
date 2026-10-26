@@ -17,13 +17,21 @@
 - `tests/app/refresh-api-disabled.test.ts` verifies both handlers across repeated calls, response shape and cache header, static module purity checks and legacy button disabled-state contract.
 - No credentials, Hosted DB operations, real Auth request, network collection or deployment are needed to exercise the focused test.
 
+## Previous CI finding and regression migration
+
+- Initial PR CI failed before tests because the task contract lacked required metadata; the contract was corrected.
+- CI on `278a1d59c033b74a95e31b554a5f1996cb62a0e4` passed Harness and TypeScript, then reported 232/237 tests passing. Five failures in `tests/scraper/refresh.test.ts` assumed public GET/POST still performed full scraping (200/207/429/503), the behavior explicitly removed by this fix.
+- The legacy test file now preserves the low-level atomic `claimRefresh` check, PGlite metadata reopening check, and existing notice/cooldown invariants. The five route tests are replaced by checks that repeated web requests return 403, never call even a fixture HTTP transport, and do not modify existing or future-dated notice records.
+- The two legacy UI-mock tests remain unchanged, serving as compatibility checks for the preserved component; they do not assert that the retired network route is enabled.
+- No production scraper adapter, dedicated collector workflow or DB permission is changed.
+
 ## Verification ledger
 
 | Check | Status | Notes |
 | --- | --- | --- |
-| Focused offline unit test | PENDING | To be run by exact PR-head CI |
+| Focused offline unit tests | PENDING | New route and replaced legacy tests in final-head CI |
 | Full unit tests / harness / typecheck / build | PENDING | GitHub Actions CI |
-| Scope diff against exact base | PENDING | Review only four contract files |
+| Scope diff against exact base | PASS | Five scoped files verified in PR #51; no collector changes |
 | Separate independent review | NOT_RUN | Requires a separate reviewer or human review |
 | Actual scraper DB/Auth/school requests | NOT_RUN | Excluded |
 | Public deployment | NOT_RUN | Requires separate approval |
