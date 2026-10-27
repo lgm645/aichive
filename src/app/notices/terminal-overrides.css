@@ -1,4 +1,8 @@
 /* AICHIVE-only adaptations of the already-owned notice_all datatable stylesheet. */
+[data-design="datatable"] .dt-brand-name {
+  margin: 0;
+  line-height: 1.3;
+}
 [data-design="datatable"] .dt-original {
   flex: 0 0 auto;
   color: var(--cyan);
