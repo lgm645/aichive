@@ -5,7 +5,7 @@
 - Issue: https://github.com/lgm645/aichive/issues/58
 - Product requirement/decision: Existing authenticated member navigation and feature-scoped moderation authorization; no new policy decision.
 - Outcome: Guest-only account links disappear on authenticated account flows, moderator link only appears after verified server-side account and capability checks; separate realistic staged write QA plan.
-- Base commit: `799c2d385cab57317c62e6e17ad1bd1164f4b859`
+- Base commit: 799c2d385cab57317c62e6e17ad1bd1164f4b859
 - Dependencies: Existing server auth, `reportingAccess`, Q&A moderator page authorization; no new DB privileges.
 - Allowed modification areas: `src/app/(auth)/form.tsx`, selected authenticated `src/app/account/**/page.tsx`, `src/app/qna/layout.tsx`, scoped `tests/app/`, this task/evidence, `docs/development/WRITE_FLOW_VERIFICATION_PLAN.md`.
 - Forbidden modification areas: DB migrations/grants, `src/auth/` and `src/qna/moderation.ts` permission internals, real account roles, deployed environments, `notice_all`, Issue #32/PR #35, notice collector/secrets.
@@ -18,13 +18,13 @@
 - Required verification: `npm run check:harness`, `npm run typecheck`, `npm test`, `npm run build`, ideally `npm run verify`; safe in-memory environment per `docs/development/WORKFLOW.md`. Real browser write tests: NOT_RUN pending separate staging approval.
 - Approval boundaries: PR merge, any deployment and any staging/production write need separate explicit authorization.
 - ExecPlan: none (narrow UI change)
-- Evidence: `../evidence/58-navigation-write-verification.md`
+- Evidence: ../evidence/58-navigation-write-verification.md
 
 ## Checkpoint
 
 - State: implementing
-- Branch: `fix/58-authenticated-navigation-write-checks`
-- Last remote checkpoint SHA: `260751c52d7495d0a0c0e1133975087b0f8351a5` (confirmed GitHub file-write response)
+- Branch: fix/58-authenticated-navigation-write-checks
+- Last remote checkpoint SHA: 260751c52d7495d0a0c0e1133975087b0f8351a5 (confirmed GitHub file-write response)
 - Last verified commit SHA: none — CI awaiting final PR head
 - Last completed milestone: code and initial regression tests committed to branch.
 - Next exact action: obtain GitHub CI results on final PR head, review failures, fix if needed, confirm remote SHA and leave PR pending human merge approval.
