@@ -30,3 +30,11 @@
 - after Hosted application (read-only): twelve policies for `aichive_notice_collect_haksa` (the original seven and exactly five `aichive_batch_*`); 14 existing notices, 11 active sources; role connlimit 1, no inherited privileges or bypassrls, original password expiry 2026-10-27T12:31:32Z unchanged.
 - repo SQL body unchanged during migration version alignment; its tracked filename, hash manifest key, and fixture test reference were changed to match the Hosted version. Final-head CI, independent review, deployment, diagnostic and one-shot network run remain NOT_RUN.
 - external sites not requested. `notice_all`, Q&A, admin, users and legacy scrape.yml untouched.
+
+## Independent read-only review — 2026-10-27 KST
+
+- subject code SHA: `42b4e3ab1f10d35624a978dcaf9606ec53f40824`, final-head CI #40423933285 PASS.
+- reviewer result: **FAIL AC-2 (Medium)**, `scripts/collect-all-once.ts`: omitted `COLLECTOR_DIAGNOSTIC_ONLY` in direct invocation unintentionally fell through to live collection; workflow default `true` was safe but core must fail closed.
+- remediation implemented: changed runner to enter live mode only when `COLLECTOR_DIAGNOSTIC_ONLY === 'false'` at code commit `b7cf03264dafe0a67756808f2c3e323b84cb615e`; added omitted-env no-collection test at `54392d4a1741b49e64e0f6c8edbcd5e86417d980`.
+- low operational caveat: manual new `workflow_dispatch` at same SHA can be intentionally invoked again; `GITHUB_RUN_ATTEMPT=1` blocks rerun of an existing run only. Collection upsert is idempotent; operator must dispatch just one live batch.
+- revised-head CI and independent re-review: NOT_RUN pending new HEAD; no live requests or newly collected notices yet.
