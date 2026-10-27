@@ -11,7 +11,7 @@ export default async function Verification({searchParams}:{searchParams:Search})
   try{
     const client=await pageAuth(),account=await requireAccount(client),history=await applications(client);
     const pending=history.find(a=>a.state==='pending'),reviewer=await verificationRPC(client,'has_verification_reviewer')===true;
-    return <AuthFrame title='회원 인증'>
+    return <AuthFrame title='회원 인증' signedIn>
       {typeof message==='string'&&messages[message]&&<p role='status'>{messages[message]}</p>}
       <p>현재 회원 인증: <strong>{stateLabel[account.member_verification]}</strong></p>
       <p>이메일 확인과 회원 인증은 별개입니다. 회원 인증은 지정된 사람이 증빙을 검토합니다.</p>

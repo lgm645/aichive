@@ -79,7 +79,7 @@ function profilePage({ profile, denied = false }: { profile: Profile | null; den
   const calls: string[] = [], client = {};
   const account: Account = { account_id: "11111111-1111-4111-8111-111111111111", lifecycle: "active", member_verification: "unverified", verified_cohort: null };
   const { default: Page } = component("src/app/account/profile/page.tsx", {
-    "../../(auth)/form": { AuthFrame: ({ title, message, children }: any) => jsxRuntime.jsxs("main", { children: [jsxRuntime.jsx("h1", { children: title }), message, children] }) },
+    "../../(auth)/form": { AuthFrame: ({ title, message, children, signedIn }: any) => jsxRuntime.jsxs("main", { "data-signed-in": signedIn ? "true" : "false", children: [jsxRuntime.jsx("h1", { children: title }), message, children] }) },
     "../../auth/context": { pageAuth: async () => { calls.push("pageAuth"); return client; } },
     "../../auth/messages": { errorMessageCode: () => "unavailable" },
     "../../../auth/account": {
@@ -97,6 +97,7 @@ test("profile page uses already-read state and preserves native profile/logout f
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) })), $ = load(html);
     assert.deepEqual(calls, ["pageAuth", "requireAccount", "ownProfile"]);
     assert(!html.includes(account.account_id));
+    assert.equal($("main").attr("data-signed-in"), "true");
     assert.equal($("form").length, 2);
     assert.equal($('form[action="/auth/actions"][method="post"]').length, 2);
     assert.equal($('input[name="operation"][value="profile"]').length, 1);
@@ -111,6 +112,7 @@ test("denied account follows the existing safe error path without guidance or mu
   const { Page, calls } = profilePage({ profile: null, denied: true });
   const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) })), $ = load(html);
   assert.deepEqual(calls, ["pageAuth", "requireAccount"]);
+  assert.equal($("main").attr("data-signed-in"), "false");
   assert.equal($('section[aria-labelledby="profile-guide-title"], form').length, 0);
   assert(!html.includes("synthetic-private-failure"));
   assert.match($("main").text(), /로그인 상태를 확인/);

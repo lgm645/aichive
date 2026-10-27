@@ -1,4 +1,7 @@
-.shell { max-width: 1000px; margin: 0 auto; padding: 1.5rem; font-family: "Gothic A1", sans-serif; line-height: 1.7; }
+.shell { max-width: 1440px; margin: 0 auto; padding: 1rem 1.25rem 2rem; font-family: "Gothic A1", sans-serif; line-height: 1.7; }
+.noticeNav { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .65rem; padding: .6rem .9rem; margin-bottom: .65rem; background: #0c1116; color: #b9d6dc; border-bottom: 2px solid #0a8f8f; font-family: var(--font-mono), var(--font-ko), monospace; font-size: .8rem; }
+.shell .noticeNav a { color: #b9d6dc; text-decoration: none; padding: .3rem .5rem; border: 1px solid transparent; border-radius: 2px; }
+.shell .noticeNav a:hover, .shell .noticeNav a:focus-visible { color: #35e0e0; border-color: #35e0e0; outline-offset: 2px; }
 .shell h1 { font-size: 1.8rem; margin: 1rem 0 .25rem; }
 .sourceTitle { overflow-wrap: anywhere; word-break: break-word; }
 .defaultSelector { flex: 1 1 100%; min-width: 0; }

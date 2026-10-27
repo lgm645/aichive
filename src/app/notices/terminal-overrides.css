@@ -1,0 +1,48 @@
+/* AICHIVE-only adaptations of the already-owned notice_all datatable stylesheet. */
+[data-design="datatable"] .dt-brand-name {
+  margin: 0;
+  line-height: 1.3;
+}
+[data-design="datatable"] .dt-original {
+  flex: 0 0 auto;
+  color: var(--cyan);
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  text-decoration: none;
+  padding: 0 3px;
+}
+[data-design="datatable"] .dt-original:hover,
+[data-design="datatable"] .dt-original:focus-visible {
+  color: var(--link);
+  text-decoration: underline;
+}
+[data-design="datatable"] .dt-src {
+  text-decoration: none;
+}
+[data-design="datatable"] .dt-src:hover .dt-src-tick,
+[data-design="datatable"] .dt-src:focus-visible .dt-src-tick {
+  text-decoration: underline;
+}
+[data-design="datatable"] a:focus-visible,
+[data-design="datatable"] button:focus-visible,
+[data-design="datatable"] input:focus-visible,
+[data-design="datatable"] select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+[data-design="datatable"] .dt-c-title {
+  min-width: 180px;
+}
+[data-design="datatable"] .dt-statusbar .dt-v {
+  font-variant-numeric: tabular-nums;
+}
+[data-design="datatable"] .dt-empty a {
+  color: var(--link);
+}
+@media (max-width: 720px) {
+  [data-design="datatable"] .dt-c-title { min-width: 0; }
+  [data-design="datatable"] .dt-statusbar { gap: 8px; }
+  [data-design="datatable"] .dt-stat { padding: 0 9px; }
+  [data-design="datatable"] .dt-c-att { width: 28px; }
+  [data-design="datatable"] .dt-original { font-size: 11px; }
+}
