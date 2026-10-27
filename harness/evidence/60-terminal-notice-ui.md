@@ -22,3 +22,10 @@
 - GitHub issue #32 and PR #35 deferred; prior draft PR #59 remains separate.
 - Existing repository notice_all, database schema, RLS, stored notices, user accounts, collection jobs, and production deployment remain unchanged.
 - Before ready/merge: verify exact-head CI, no hydration or CSS regression, keyboard focus/responsive table and navigation against a preview if one is independently available; preserve the user's deploy approval boundary.
+
+## First CI and preview findings — 2026-10-27 KST
+- Exact head 546263af440ab32c58c69ffd90be23addf41fd9b, run https://github.com/lgm645/aichive/actions/runs/40442284190.
+- Harness: PASS. Typecheck: PASS. Unit tests: FAIL (251 PASS, 1 FAIL). The unchanged VM loader in tests/app/entry-flow.test.ts did not recognize the new ./terminal-feed import. Build was skipped because tests failed.
+- Remediation: extended only the existing error-path test's isolated dependency stub (it continues to assert no internal error leaks), and corrected notice-wide metadata from misleading personal-only title.
+- Vercel automatically created separate preview https://aichive-git-fix-60-terminal-notice-ui-aaa124.vercel.app/notices/all. Browser inspection reached a Vercel login protection screen; visual rendering remains NOT_VERIFIED. No change to production domain.
+- Revised-head CI: PENDING. Independent review: NOT_RUN. No collector, DB, login or user data mutations.
