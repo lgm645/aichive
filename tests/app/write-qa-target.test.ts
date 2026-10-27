@@ -85,7 +85,7 @@ test("operation scope must explicitly enumerate supported unique staging actions
 test("CLI with no explicit target fails closed and leaks no configured values", () => {
   const child = spawnSync(process.execPath, ["--import", "tsx", "scripts/write-qa-preflight.ts"], {
     cwd: process.cwd(), encoding: "utf8", timeout: 15000,
-    env: { PATH: process.env.PATH ?? "", AICHIVE_QA_MODE: "production",
+    env: { PATH: process.env.PATH ?? "", NODE_ENV: "test", AICHIVE_QA_MODE: "production",
       AICHIVE_QA_APP_ORIGIN: "https://user:very-private@aichive-eight.vercel.app" },
   });
   assert.equal(child.status, 1);
