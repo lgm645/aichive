@@ -34,7 +34,7 @@ export function TerminalHeader({ title, visible, sourceCount, categories, page, 
   const to = visible ? from + visible - 1 : 0;
   return <>
     <header className="dt-topbar">
-      <div className="dt-brand"><span className="dt-led" aria-hidden="true" /><strong className="dt-brand-name">AICHIVE·TERM</strong><span className="dt-brand-sub">{title} · 경북대 공지 터미널</span></div>
+      <div className="dt-brand"><span className="dt-led" aria-hidden="true" /><h1 className="dt-brand-name" aria-label={`${title} · AICHIVE 공지 터미널`}>AICHIVE·TERM</h1><span className="dt-brand-sub">{title} · 경북대 공지 터미널</span></div>
       <div className="dt-clock"><span className="dt-clock-mkt">KST</span><span className="dt-clock-live">FEED</span></div>
     </header>
     <div className="dt-statusbar" aria-label="공지 목록 현황">
