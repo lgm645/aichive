@@ -35,6 +35,17 @@
 - Full safe verification: running with `TEST_CONCURRENCY=2`; harness (29 contracts / 52 dependency fixtures) and typecheck **PASS**; full tests/build are **NOT_RUN to completion** at this checkpoint. A later receipt must record their actual outcome.
 - Full PR range review: seven allowed files; package change is one script only; lockfile, dependencies, routes, schema, credentials, workflows and deferred #32/#35 unchanged. The synthetic approval URL is a fixture, never evidence of actual owner approval.
 
+## Repair checkpoint verification (2026-10-27T16:30:00+09:00)
+
+- Subject: `5877553a8ea27d515b93135365cb13c5fae14944`, pushed and independently confirmed with `git ls-remote`; the earlier uncommitted tested code was committed without source changes.
+- `npm run verify` with the safe settings above and `TEST_CONCURRENCY=2`: harness **PASS** (29 contracts / 52 fixtures), typecheck **PASS**, full tests **PASS** (268/268; 64 files; zero skips). Combined command exit 1 at build only: Windows sandbox denied Turbopack's junction creation (OS error 5).
+- Identical safe-environment `npm run build` outside that filesystem restriction: **PASS**, exit 0, compiled, typechecked and generated all 16 static pages. No code/configuration change, service startup, scraping or live DB was needed for the retry.
+- `git diff --check`: **PASS**, exit 0. Final seven-file diff remains within the contract. Dependencies and lockfile unchanged.
+- [Review and resolved finding](https://github.com/lgm645/aichive/pull/63#pullrequestreview-5663553628): full range reviewed, AC-3 defect reproduced and repaired; no additional blocking code finding. Human merge approval remains separate.
+- [Repair-head CI #40467328967](https://github.com/lgm645/aichive/actions/runs/40467328967): running when this receipt was written; final evidence-only head needs its own required CI. The current PR check result is authoritative; this record does not predict it.
+- Live signup/login writes, account/fixture provisioning, subscriptions and Q&A mutations: **NOT_RUN**. Existing staging approval and isolation gates remain in force.
+- Receipt-only harness check initially **FAIL** because checkpoint state `review` is not in the accepted enum; corrected to `ready-for-review` before the receipt commit. No code changed.
+
 ## Boundary
 
 Passing this guard proves **input consistency only**. No staging credentials, identities, approvals, database mutation, app deployment, operations or user data are authorized, accessed or inferred. Issue #32 / PR #35 hold and `notice_all` isolation unchanged.

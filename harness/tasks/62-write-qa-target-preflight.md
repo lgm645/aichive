@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/62-write-qa-target-preflight
-- Last remote checkpoint SHA: 38ecaf3a3e3d391972d92c7c3e2c93f6043b193c (fetched and confirmed PR head)
-- Last verified commit SHA: 38ecaf3a3e3d391972d92c7c3e2c93f6043b193c (CI #40449760735 PASS; resumed review nevertheless found the AC-3 normalization gap below)
-- Last completed milestone: Reviewed full PR range; reproduced normalized-path acceptance, repaired original-input validation and added CLI success coverage; focused 10-test suite PASS. Full local verification running.
-- Next exact action: Record full safe verification outcome, push the scoped regression repair, confirm exact remote SHA and final-head CI; publish review evidence and retain explicit merge gate.
+- Last remote checkpoint SHA: 5877553a8ea27d515b93135365cb13c5fae14944 (pushed; exact remote SHA confirmed)
+- Last verified commit SHA: 5877553a8ea27d515b93135365cb13c5fae14944 (local harness/typecheck, focused 10 tests, full 268 tests and safe build retry PASS; CI pending)
+- Last completed milestone: Reviewed full PR range, repaired reproduced AC-3 normalization gap and published review; all required local components pass. Sandbox-only install/build failures retained in evidence.
+- Next exact action: Push this evidence-only receipt, confirm remote SHA and final-head required CI; then mark ready if checks pass and request explicit owner merge approval. No live QA setup or execution is authorized.
 - Blockers: No live write tests permitted; staging instance and owner approval are not provisioned.
-- Checks still required: completion of local safe `npm run verify`, repair-head CI and final diff review; authorized staging tests separately.
+- Checks still required: exact final-head CI; human merge approval; any authorized staging test remains a separate operation.
 
 ## Implementation discoveries
 
