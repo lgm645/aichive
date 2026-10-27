@@ -7,7 +7,7 @@
 - Outcome: AICHIVE notice feeds use a compact, accessible KNU terminal-style table and command-style GET filters while preserving existing working read routes, subscriptions and account-gated behavior.
 - Base commit: 799c2d385cab57317c62e6e17ad1bd1164f4b859
 - Dependencies: existing src/app/designs.css datatable styles and existing notice read DTO/publicFeed/myFeed contracts; no schema or service changes.
-- Allowed modification areas: src/app/notices/layout.tsx, feed-view.tsx, notices.module.css, new src/app/notices/terminal-feed.tsx, terminal-overrides.css, tests/app/notice-terminal.test.ts, this task and evidence.
+- Allowed modification areas: src/app/notices/layout.tsx, feed-view.tsx, notices.module.css, new src/app/notices/terminal-feed.tsx, terminal-overrides.css, tests/app/notice-terminal.test.ts, tests/app/entry-flow.test.ts, this task and evidence.
 - Forbidden modification areas: notice_all repository, notice database/migrations, Supabase roles/grants/RLS, scheduled collectors, Auth/verification/Q&A/admin, global navigation/layout, deployed site, Issue #32, PR #35 and PR #59.
 - Non-goals: a redesign of Q&A or account pages, live total/views metrics not in the DTO, new refresh/scrape jobs, changing member access or making write API requests, automatic deployment or merge.
 - Acceptance criteria:
@@ -25,15 +25,17 @@
 
 - State: implementing
 - Branch: fix/60-terminal-notice-ui
-- Last remote checkpoint SHA: 56350823d8d2b42ddd43c6bbd00ff1ee3bc8acf3
+- Last remote checkpoint SHA: 2da6ce3ec2b0b5ff6ecd44c1f7691fa73c121771
 - Last verified commit SHA: none
-- Last completed milestone: terminal UI components, scoped stylesheet, notice feed integration and focused tests committed; evidence file created.
-- Next exact action: open Draft PR to main, run GitHub Actions exact-head CI and resolve any failures; then request human review while keeping PR unmerged.
+- Last completed milestone: first-head harness and typecheck PASS; isolated existing test loader fixed after new import broke mock dependencies; shared notice metadata title corrected.
+- Next exact action: inspect revised exact-head CI, resolve failures and record evidence; request independent review, keep Draft PR #61 unmerged.
 - Blockers: none for source implementation; production visual verification requires a preview/deployment approval.
-- Checks still required: harness, typecheck, tests, build, exact-head CI, independent UI/security regression review, responsive preview observation.
+- Checks still required: revised harness, typecheck, tests, build, exact-head CI, independent UI/security regression review, responsive preview observation; preview currently Vercel-login protected.
 
 ## Implementation discoveries
 
 - The original terminal datatable CSS already exists as src/app/designs.css, so no duplicate stylesheet or changes in the notice_all repository are required.
 - The AICHIVE Notice DTO exposes title/category/source/date/fixed/attachment but not views or global result total. The terminal header describes visible page counts instead.
 - Search source/category and pagination are existing read-only query parameters. Keeping a GET form avoids introducing new API mutations.
+
+- The first CI run exposed an unmodified test VM dependency map that required an explicit inert terminal-feed stub in the failure-path test; functionality itself was not implicated.
