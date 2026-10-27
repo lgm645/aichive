@@ -45,7 +45,7 @@ test("Batch HTTP guard disallows arbitrary GET, redirects, POST and fourth retry
   assert.equal(calls, 3);
 });
 
-test("Exact-revision/role validation precedes check and batch; diagnostic never fetches or writes", async () => {
+test("Exact-revision/role validation precedes check and batch; absent diagnostic mode is read-only", async () => {
   const original = globalThis.fetch;
   const events: string[] = [];
   const io = {
@@ -56,6 +56,10 @@ test("Exact-revision/role validation precedes check and batch; diagnostic never 
   };
   assert.equal(await collectAllOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "true" }, io), 0);
   assert.deepEqual(events, ["identity", "check", "scope"]);
+  events.length = 0;
+  assert.equal(await collectAllOnce({ ...env }, io), 0); // omitted mode must be read-only
+  assert.deepEqual(events, ["identity", "check", "scope"]);
+  assert.equal(globalThis.fetch, original);
   events.length = 0;
   assert.equal(await collectAllOnce({ ...env, COLLECTOR_DIAGNOSTIC_ONLY: "false" }, io), 0);
   assert.deepEqual(events, ["identity", "check", "scope", "collect"]);
