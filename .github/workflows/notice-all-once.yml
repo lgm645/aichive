@@ -1,0 +1,53 @@
+name: AICHIVE eleven sources one pass
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed main commit SHA
+        required: true
+        type: string
+      policy_approved:
+        description: Operator confirms permission for list metadata on all 11 sites
+        required: true
+        default: false
+        type: boolean
+      diagnostics_only:
+        description: DB and collector identity only; NO school requests or writes
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+# Serialize with the old academic one-off and the disabled scheduled workflow.
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && inputs.policy_approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without lifecycle scripts or collector credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify role and DB, then collect fixed first pages once
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          POLICY_APPROVED: ${{ inputs.policy_approved }}
+          DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL }}
+          DB_DRIVER: postgres
+          PG_POOL_MAX: '1'
+          COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only }}
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npx --no-install tsx scripts/collect-all-once.ts
