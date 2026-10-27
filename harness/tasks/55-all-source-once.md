@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/55-all-source-once
-- Last remote checkpoint SHA: 5028a1f8ea9df68a46fe4aeeaf7dc7b66c15e9fa (review-finding evidence).
-- Last verified commit SHA: 42b4e3ab1f10d35624a978dcaf9606ec53f40824 (CI #40423933285 PASS before independent review remediation); revised-head CI pending.
-- Last completed milestone: Hosted Supabase migration `20261026235840_notice_collect_batch` applied successfully, preserving existing 14 notices, 11 sources, original 7 policies and role expiry; adds exactly 5 batch policies.
-- Next exact action: run exact final-head CI, obtain independent reviewer PASS on fail-closed diagnostic remediation, mark PR ready and merge with reviewed exact head; run diagnostic on merged main, then one authorized live batch. Verify each source and deployed page, revoke temporary credentials after use.
-- Blockers: independent review found Medium AC-2 missing-mode live-fallback and it was fixed at commits b7cf032/54392d; re-review and CI pending. GitHub plugin does not expose workflow_dispatch, so human CLI or approved browser dispatch remains necessary. Four home.knu paths may block; no bypass permitted.
-- Checks still required: revised final-head CI and independent re-review; diagnostic_only=true; one real run; DB/source/UI observations and temporary-role cleanup.
+- Last remote checkpoint SHA: a783acd58f5f344cbdd9b767a11a8b771e66d24f (final reviewed PR #56 head); merged main 799c2d385cab57317c62e6e17ad1bd1164f4b859 independently confirmed.
+- Last verified commit SHA: 799c2d385cab57317c62e6e17ad1bd1164f4b859 (main CI #40426743129, diagnostic #40427336808 and live batch #40428811645 PASS).
+- Last completed milestone: final-head CI and independent review passed; exact-main diagnostic and one live batch succeeded. Eleven sources, 160 new and 174 total notices; all eleven deployed source counts agree. Temporary collector NOLOGIN, password cleared and sessions zero.
+- Next exact action: review Task #57's later Secret-absence and existing-session personal-feed observations; finish the documentation PR's exact-head CI/review without rerunning collection.
+- Blockers: none for the completed one-shot operation. Fresh login and mutations belong to separate isolated QA scope. Missing pre-run fingerprints leave full content preservation NOT_VERIFIED.
+- Checks still required: Task #57 documentation CI/review and owner acceptance; historical Medium AC-2 FAIL remains in evidence with its repair and later PASS.
 
 ## Implementation discoveries
 
