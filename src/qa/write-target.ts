@@ -56,6 +56,11 @@ function parseOrigin(value: string | undefined, code: WriteQAErrorCode): URL {
   if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.pathname !== "/") {
     throw new WriteQATargetError(code);
   }
+  // URL parsing can erase dot segments, empty delimiters and control characters.
+  // Accept only the exact canonical origin, with an optional root slash.
+  if (value !== parsed.origin && value !== `${parsed.origin}/`) {
+    throw new WriteQATargetError(code);
+  }
   return parsed;
 }
 

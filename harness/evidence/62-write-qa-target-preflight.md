@@ -14,10 +14,27 @@
 | Source inspection: only allowed files, no SQL/credentials/collector/app-route modifications | PASS: seven scoped files in PR #63; no SQL/credentials/collector/app-route files |
 | Pure input validation (production host/project/mismatch/missing scope) | PASS: GitHub Actions #40449277027 on 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 |
 | CLI emits fixed errors without sensitive values | PASS: GitHub Actions #40449277027 on 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 |
-| `DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL='' NEXT_TELEMETRY_DISABLED=1 npm run verify` | NOT_RUN pending CI |
+| Safe harness, typecheck, full tests and build | PASS: CI #40449277027 on code head 85aa7ca724ca53bcc886aa8858eb8a48111d2f67; final receipt head 38ecaf3a3e3d391972d92c7c3e2c93f6043b193c also PASS in CI #40449760735 |
 | Real staging writes / real user creation / live scraping | **NOT_RUN by design** |
 | Actual approval-ref ownership and target/deployed SHA verification | **NOT_RUN** (requires operator approval and separate read-only environment checks) |
 
-## Failure and correction\n\n- First CI run #40449107089 **FAIL** at typecheck: narrow spawned-process environment fixture omitted required \`NODE_ENV\` type.\n- Added \`NODE_ENV: \"test\"\` in the test-only subprocess environment; second CI #40449277027 **PASS** for harness, typecheck, full tests and build. No runtime security behavior or target allowlist changed.\n\n## Boundary
+## Failure and correction
+
+- First CI run #40449107089 **FAIL** at typecheck: narrow spawned-process environment fixture omitted required `NODE_ENV` type.
+- Added `NODE_ENV: "test"` in the test-only subprocess environment; second CI #40449277027 **PASS** for harness, typecheck, full tests and build. No runtime security behavior or target allowlist changed.
+
+## Resumed review and regression repair (2026-10-27T16:25:00+09:00)
+
+- Subject: `38ecaf3a3e3d391972d92c7c3e2c93f6043b193c` plus the explicitly uncommitted canonical-origin check, normalization regressions and CLI success fixture.
+- Environment: Windows; Node 24.11.1 / npm 11.6.2; PGlite `memory://`; `DATABASE_URL` removed; telemetry disabled; no local credential file.
+- Install: first sandboxed `npm ci --no-audit --no-fund` **FAIL**, exit 1, npm reported `Exit handler never called`; identical pinned install with registry access **PASS**, exit 0. Lockfile/dependency versions unchanged.
+- Review **FAIL** on the original head (AC-3): `new URL()` removed dot paths before validation, so `https://aichive-staging.example.org/.` passed despite the path prohibition. The same parser is used for the Supabase URL. Empty delimiters, userinfo, backslashes and control characters also require checking before accepting a normalized origin.
+- Red reproduction: `node --import tsx --test tests/app/write-qa-target.test.ts` with only new regressions **FAIL**, exit 1: 9 passed / 1 failed (`Missing expected exception`).
+- Repair: require raw input to equal its canonical origin, optionally with one root slash. Keep the independent production denylist and fixed errors. No network, DB, Auth, collector or authorization behavior added.
+- Green focused check: same command **PASS**, exit 0: 10 tests, including both URL fields and fixed-output success/failure subprocess cases (AC-1 through AC-4).
+- Full safe verification: running with `TEST_CONCURRENCY=2`; harness (29 contracts / 52 dependency fixtures) and typecheck **PASS**; full tests/build are **NOT_RUN to completion** at this checkpoint. A later receipt must record their actual outcome.
+- Full PR range review: seven allowed files; package change is one script only; lockfile, dependencies, routes, schema, credentials, workflows and deferred #32/#35 unchanged. The synthetic approval URL is a fixture, never evidence of actual owner approval.
+
+## Boundary
 
 Passing this guard proves **input consistency only**. No staging credentials, identities, approvals, database mutation, app deployment, operations or user data are authorized, accessed or inferred. Issue #32 / PR #35 hold and `notice_all` isolation unchanged.

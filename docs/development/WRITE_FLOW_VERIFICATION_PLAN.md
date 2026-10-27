@@ -32,6 +32,8 @@ Before a future approved staging run, provide the following non-secret environme
 
 The guard rejects the known production app, `notice_all` deployment and AICHIVE production Supabase reference even if supplied as staging. It also rejects absent, mismatched, malformed or unexpected declared targets. Output consists only of fixed status/error codes and no URL/credential echo. `QA_TARGET_PREFLIGHT_PASS` means **only that the supplied values passed local structural checks**, not that the owner approval comment exists, the app SHA truly belongs to that deployment, the staging DB is disposable, or the actual actor can write. Those must still be independently checked by the operator before Phase B/C. A failed preflight is a hard stop. Do not copy production credentials into these variables, even for a diagnostic run.
 
+Both URL declarations must use the canonical origin spelling (lowercase scheme/host, no encoded hostname or explicit default port), optionally followed by one root `/`. Paths such as `/profile/..`, empty `?`/`#`, empty userinfo, backslashes and embedded whitespace are rejected even if a URL parser would normalize them away. This checks the original declaration as well as the parsed origin.
+
 ## Sequence / pass criteria
 
 | Order | Actor and path | Mutation to test in isolated staging | Expected observable result and refusal cases |

@@ -25,14 +25,15 @@
 
 - State: implementing
 - Branch: chore/62-write-qa-target-preflight
-- Last remote checkpoint SHA: 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 (confirmed PR head at CI verification)
-- Last verified commit SHA: 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 (GitHub Actions run 40449277027: Harness/typecheck/full tests/build PASS)
-- Last completed milestone: Offline guard, CLI, denial tests and docs committed; initial TS fixture error corrected; exact code-head CI PASS.
-- Next exact action: Confirm CI on final documentation checkpoint head, perform fresh-context diff/security review, keep Draft PR awaiting explicit merge approval.
+- Last remote checkpoint SHA: 38ecaf3a3e3d391972d92c7c3e2c93f6043b193c (fetched and confirmed PR head)
+- Last verified commit SHA: 38ecaf3a3e3d391972d92c7c3e2c93f6043b193c (CI #40449760735 PASS; resumed review nevertheless found the AC-3 normalization gap below)
+- Last completed milestone: Reviewed full PR range; reproduced normalized-path acceptance, repaired original-input validation and added CLI success coverage; focused 10-test suite PASS. Full local verification running.
+- Next exact action: Record full safe verification outcome, push the scoped regression repair, confirm exact remote SHA and final-head CI; publish review evidence and retain explicit merge gate.
 - Blockers: No live write tests permitted; staging instance and owner approval are not provisioned.
-- Checks still required: local safe `npm run verify`, exact-head CI, fresh-context review, authorized staging tests separately.
+- Checks still required: completion of local safe `npm run verify`, repair-head CI and final diff review; authorized staging tests separately.
 
 ## Implementation discoveries
 
 - 2026-10-27: Production application `aichive-eight.vercel.app`, prior `notice_all` `notice-all-h7ls.vercel.app`, and AICHIVE project reference `hxxlyxcgkioadpqzdgnj` are reserved refusal targets for the guard.
 - 2026-10-27: PR #59 added a synthetic staging write matrix but **performed zero** write-path verification. This task only prepares safe target selection.
+- 2026-10-27: URL parser normalization hid forbidden paths and empty delimiters from the original checks. Canonical-origin equality now validates the supplied declaration itself; the guard still proves only offline input consistency.

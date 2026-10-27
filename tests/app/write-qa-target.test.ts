@@ -65,6 +65,24 @@ test("Supabase URL must match a distinct pinned project without URL extras", () 
   rejects("QA_DB_INVALID", { supabaseUrl: "https://user:password@abcdefghijklmnopqrst.supabase.co" });
 });
 
+test("URL normalization cannot erase forbidden input before validation", () => {
+  for (const [field, code] of [
+    ["appOrigin", "QA_APP_INVALID"], ["supabaseUrl", "QA_DB_INVALID"],
+  ] as const) {
+    const origin = staging[field]!;
+    const malformed = [
+      `${origin}/.`, `${origin}/profile/..`, `${origin}/%2e`,
+      `${origin}?`, `${origin}#`, `${origin}\\`,
+      origin.replace("://", "://@"),
+      origin.replace("https://a", "https://%61"),
+      origin.replace("https://a", "https://a\t"),
+      origin.replace("https://a", "https://a\n"),
+    ];
+    for (const value of malformed) rejects(code, { [field]: value });
+    assert.equal(validateWriteQATarget({ ...staging, [field]: `${origin}/` }).appOrigin, staging.appOrigin);
+  }
+});
+
 test("commit, run and declared approval reference must be exact", () => {
   rejects("QA_SHA_INVALID", { expectedSha: "main" });
   rejects("QA_SHA_INVALID", { expectedSha: "Z".repeat(40) });
@@ -92,4 +110,25 @@ test("CLI with no explicit target fails closed and leaks no configured values", 
   assert.match(child.stderr, /QA_NOT_STAGING/);
   assert(!child.stderr.includes("very-private"));
   assert.equal(child.stdout, "");
+});
+
+test("CLI success emits only the fixed offline status for a synthetic fixture", () => {
+  const child = spawnSync(process.execPath, ["--import", "tsx", "scripts/write-qa-preflight.ts"], {
+    cwd: process.cwd(), encoding: "utf8", timeout: 15000,
+    env: {
+      PATH: process.env.PATH ?? "", NODE_ENV: "test",
+      AICHIVE_QA_MODE: staging.mode,
+      AICHIVE_QA_APP_ORIGIN: staging.appOrigin,
+      AICHIVE_QA_APPROVED_APP_HOST: staging.approvedAppHost,
+      AICHIVE_QA_SUPABASE_URL: staging.supabaseUrl,
+      AICHIVE_QA_PROJECT_REF: staging.projectRef,
+      AICHIVE_QA_EXPECTED_SHA: staging.expectedSha,
+      AICHIVE_QA_RUN_ID: staging.runId,
+      AICHIVE_QA_APPROVAL_REF: staging.approvalRef,
+      AICHIVE_QA_OPERATIONS: staging.operationScope,
+    },
+  });
+  assert.equal(child.status, 0);
+  assert.equal(child.stdout.trimEnd(), "QA_TARGET_PREFLIGHT_PASS — OFFLINE ONLY; NO WRITES AUTHORIZED");
+  assert.equal(child.stderr, "");
 });
