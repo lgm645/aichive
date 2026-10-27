@@ -10,3 +10,11 @@ Contract: [Task #57](../../harness/tasks/57-release-readiness.md). Evidence owns
 6. Run pinned safe V0 checks, commit/push scoped documentation, confirm remote SHA, create reviewable PR and inspect exact-head CI. No automatic merge/deployment.
 
 Recovery: preserve current notices and all accounts/subscriptions. Revoke temporary access without DROP OWNED or schema reset. Do not re-run a successful collector to fill missing documentation. Existing dirty checkout is retained independently.
+
+## Review handoff
+
+Create a Draft PR from `chore/57-release-readiness` to `main` once supported GitHub access returns. Proposed title: `docs(57): reconcile notice collection and deployed MVP readiness`.
+
+The description should explain that the old snapshot and Task #55 checkpoint predate the successful eleven-source run. This documentation reconciles reviewed/merged receipts, 174 public notices and the temporary collector shutdown, then supplies a concrete deployed-journey checklist and a separately scoped recurring-collection proposal. Link Issue #57, its contract/evidence and this plan. Do not use an automatic closing keyword while cleanup and acceptance remain incomplete.
+
+Report local V0 PASS at the evidence's exact SHA and the documentation-only scope. Leave acceptance, final-head CI and fresh-context review unchecked until observed. Explain that the temporary Secret deletion is authorized but blocked by disabled browser access; no signed-in journey, recurrence, permission expansion, merge or deployment is claimed. Review the full range from main `799c2d385cab57317c62e6e17ad1bd1164f4b859`, including historical failure preservation and allowed/forbidden areas. Attach the created PR to the current chat. Do not request a duplicate deletion approval.

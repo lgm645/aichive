@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: blocked
 - Branch: chore/57-release-readiness
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: 799c2d385cab57317c62e6e17ad1bd1164f4b859 (main CI and live collector receipts inspected; new documentation not yet verified)
-- Last completed milestone: diagnostic/live receipts and eleven public source counts reconciled; collector LOGIN disabled/password cleared, zero sessions; 174 notices, two accounts and eight subscriptions remain. Main snapshot and next-stage release checklist prepared.
-- Next exact action: run scoped safe checks and push documentation checkpoint; when browser access is available, delete the already authorized temporary Secret and verify absence, finish public checks and create/update Draft PR.
+- Last remote checkpoint SHA: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0 (pushed and exact remote SHA confirmed before this metadata update)
+- Last verified commit SHA: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0 (local safe harness and diff check PASS; final-head CI/review remain outstanding)
+- Last completed milestone: diagnostic/live receipts and eleven public source counts reconciled; collector LOGIN disabled/password cleared, zero sessions; 174 notices, two accounts and eight subscriptions remain. Main snapshot/release checklist committed and pushed; 27 contracts and 52 dependency fixtures pass.
+- Next exact action: when browser access is available, delete the already authorized temporary Secret and verify absence; finish public checks, create Draft PR using the ExecPlan review handoff, inspect final-head CI and request fresh-context review. Do not rerun collection.
 - Blockers: Work browser access disabled even after the user said they would enable it; GitHub connector unavailable. Authenticated journeys require a user-controlled test session. Missing pre-run fingerprints prevent a full preservation claim. Recurring collection needs a separate reviewed contract.
-- Checks still required: Secret absence, search/detail/guest/RSS public checks, authenticated journeys in subsequent scope, harness/diff, remote checkpoint, final-head CI and fresh-context review.
+- Checks still required: Secret absence, search/detail/guest/RSS public checks, authenticated journeys in subsequent scope, final-head CI and fresh-context review. This metadata update needs its own push/remote confirmation; newest remote head is authoritative.
 
 ## Implementation discoveries
 

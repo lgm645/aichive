@@ -87,3 +87,16 @@ Subject: main `799c2d385cab57317c62e6e17ad1bd1164f4b859`; inspection on 2026-10-
 
 - Subsequent corrected-diff check: PASS, exit 0, same safe runtime; required structure, 27 task contracts, local links, tracked filenames/import boundaries and 52 deterministic dependency fixtures passed. `git diff --cached --check` also PASS (exit 0); exactly seven allowed Markdown files are staged. Source, tests, workflows, manifests and SQL are unchanged. No secret values, raw logs or personal DBs are included.
 - Final-head CI and fresh-context review: NOT_RUN. Browser access/GitHub connector availability prevents creating the Draft PR and inspecting its checks in this session. Do not mark ready from local V0 alone.
+
+## Remote documentation checkpoint
+
+- recorded_at: 2026-10-27 (Asia/Seoul)
+- subject_commit: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0
+- environment: Windows, Node 24.11.1/npm 11.6.2, explicit memory PGlite; no DATABASE_URL
+- check: remote recoverability and exact-checkpoint V0
+- command: git push -u origin chore/57-release-readiness; git rev-parse HEAD; git ls-remote origin refs/heads/chore/57-release-readiness; npm run check:harness; git diff --check; git status --short
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-5, AC-6]
+- observed: local and remote full SHAs agree; exact committed tree passes harness (27 contracts, 52 fixtures), diff check and clean-worktree inspection. Worktree Git metadata required sandbox escalation; only seven scoped Markdown files were committed. No app/runtime/schema change or merge/deployment occurred.
+- limitations: this receipt/checkpoint/plan update is a later metadata-only commit. Final-head CI and independent fresh-context review remain unobserved. Browser attempts still return disabled; Secret removal, remaining public journeys and Draft PR creation remain BLOCKED. Existing deletion approval is not missing.
