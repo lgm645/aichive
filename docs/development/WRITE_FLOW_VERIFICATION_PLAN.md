@@ -14,6 +14,26 @@ Before any write-path browser or HTTP test, require all of the following:
 4. Known staging initial row counts/snapshot, test-only source IDs, a unique run identifier, clock/timezone and expected allowed permissions. Block unapproved real emails, scraping, notification delivery and administrator-capability assignment.
 5. Same-origin/CSRF, session identity and Supabase RLS checks on every state-changing route. Capture no password, cookie, raw token, private evidence or personal identifier in test artifacts. Run required `DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL='' NEXT_TELEMETRY_DISABLED=1 npm run verify` first.
 
+## Offline target preflight (Issue #62; code-only safeguard)
+
+Before a future approved staging run, provide the following non-secret environment declarations, then run `npm run qa:preflight` **offline**. This command never connects to the app, Supabase, GitHub or source websites and never creates/changes data.
+
+| Environment key | Required content |
+| --- | --- |
+| `AICHIVE_QA_MODE` | Exactly `staging` |
+| `AICHIVE_QA_APP_ORIGIN` | Exact staging app origin, such as the approved isolated localhost port or HTTPS staging/preview host; no path or URL credentials |
+| `AICHIVE_QA_APPROVED_APP_HOST` | Exact lowercase hostname separately recorded in the owner's scope approval |
+| `AICHIVE_QA_PROJECT_REF` | Separate disposable staging Supabase project reference, neither AICHIVE nor `notice_all` production |
+| `AICHIVE_QA_SUPABASE_URL` | Exact `https://<staging-ref>.supabase.co` origin |
+| `AICHIVE_QA_EXPECTED_SHA` | Reviewed 40-character lowercase deployed application commit |
+| `AICHIVE_QA_RUN_ID` | Synthetic run marker, e.g. `qa-20261027-synthetic01` |
+| `AICHIVE_QA_APPROVAL_REF` | The **actual owner approval comment URL** under an AICHIVE Issue; not a fabricated sample |
+| `AICHIVE_QA_OPERATIONS` | Unique comma-separated IDs selected from `profile,subscription,source_request,question,question_revision,answer,answer_revision,acceptance,helpfulness,currentness,report` |
+
+The guard rejects the known production app, `notice_all` deployment and both services' known production Supabase references even if supplied as staging. It also rejects absent, mismatched, malformed or unexpected declared targets. Output consists only of fixed status/error codes and no URL/credential echo. `QA_TARGET_PREFLIGHT_PASS` means **only that the supplied values passed local structural checks**, not that the owner approval comment exists, the app SHA truly belongs to that deployment, the staging DB is disposable, or the actual actor can write. Those must still be independently checked by the operator before Phase B/C. A failed preflight is a hard stop. Do not copy production credentials into these variables, even for a diagnostic run.
+
+Both URL declarations must use the canonical origin spelling (lowercase scheme/host, no encoded hostname or explicit default port), optionally followed by one root `/`. Paths such as `/profile/..`, empty `?`/`#`, empty userinfo, backslashes and embedded whitespace are rejected even if a URL parser would normalize them away. This checks the original declaration as well as the parsed origin.
+
 ## Sequence / pass criteria
 
 | Order | Actor and path | Mutation to test in isolated staging | Expected observable result and refusal cases |
