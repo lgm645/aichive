@@ -80,6 +80,7 @@ test("feed failure retains a safe retry and sources path without rendering inter
     "../../notices/feed": {},
     "./context": { noticePageContext() { throw new Error("synthetic-internal-connection-detail"); } },
     "./shared": shared,
+    "./terminal-feed": { TerminalHeader() { throw new Error("Unexpected render after feed failure"); }, TerminalNoticeTable() { throw new Error("Unexpected render after feed failure"); }, TerminalPagination() { throw new Error("Unexpected render after feed failure"); } },
   });
   for (const personal of [false, true]) {
     const html = renderToStaticMarkup(await FeedView({ personal, searchParams: Promise.resolve({}) }));
