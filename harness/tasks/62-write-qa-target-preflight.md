@@ -25,10 +25,10 @@
 
 - State: implementing
 - Branch: chore/62-write-qa-target-preflight
-- Last remote checkpoint SHA: e7dd35e7d27ac48aba2e0c273eeee2e8aa66ec44 (base only)
-- Last verified commit SHA: none
-- Last completed milestone: Issue #62 and independent branch created after PR #59 merge.
-- Next exact action: implement pure target validation and negative-first tests; update operation plan; checkpoint and open Draft PR, then verify final-head CI.
+- Last remote checkpoint SHA: 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 (confirmed PR head at CI verification)
+- Last verified commit SHA: 85aa7ca724ca53bcc886aa8858eb8a48111d2f67 (GitHub Actions run 40449277027: Harness/typecheck/full tests/build PASS)
+- Last completed milestone: Offline guard, CLI, denial tests and docs committed; initial TS fixture error corrected; exact code-head CI PASS.
+- Next exact action: Confirm CI on final documentation checkpoint head, perform fresh-context diff/security review, keep Draft PR awaiting explicit merge approval.
 - Blockers: No live write tests permitted; staging instance and owner approval are not provisioned.
 - Checks still required: local safe `npm run verify`, exact-head CI, fresh-context review, authorized staging tests separately.
 
