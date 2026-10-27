@@ -25,12 +25,12 @@
 
 - State: implementing
 - Branch: feat/55-all-source-once
-- Last remote checkpoint SHA: 9ea1433d220c6268a6e7a5db61a5fc2fda03545f (evidence update).
-- Last verified commit SHA: d7f34dedf3f52eca6a412f3111a88f9b115252d5 (CI #40422694030 PASS before metadata alignment); final-head CI pending.
+- Last remote checkpoint SHA: 5028a1f8ea9df68a46fe4aeeaf7dc7b66c15e9fa (review-finding evidence).
+- Last verified commit SHA: 42b4e3ab1f10d35624a978dcaf9606ec53f40824 (CI #40423933285 PASS before independent review remediation); revised-head CI pending.
 - Last completed milestone: Hosted Supabase migration `20261026235840_notice_collect_batch` applied successfully, preserving existing 14 notices, 11 sources, original 7 policies and role expiry; adds exactly 5 batch policies.
-- Next exact action: require final-head CI PASS and scoped review, mark PR ready, then merge with reviewed exact head; run read-only diagnostic on merged main and then one authorized live batch. Verify each source and deployed page; revoke temporary credentials after use.
-- Blockers: connected GitHub plugin does not expose workflow_dispatch; human CLI/browser dispatch is required unless an approved alternative becomes available. User attested permission for all eleven sources; four home.knu paths may still be blocked, with no bypass permitted. Fresh-context independent review remains NOT_RUN.
-- Checks still required: final-head CI; independent security/fresh-context review; diagnostic_only=true; one real run; DB/source/UI observations and temporary-role cleanup.
+- Next exact action: run exact final-head CI, obtain independent reviewer PASS on fail-closed diagnostic remediation, mark PR ready and merge with reviewed exact head; run diagnostic on merged main, then one authorized live batch. Verify each source and deployed page, revoke temporary credentials after use.
+- Blockers: independent review found Medium AC-2 missing-mode live-fallback and it was fixed at commits b7cf032/54392d; re-review and CI pending. GitHub plugin does not expose workflow_dispatch, so human CLI or approved browser dispatch remains necessary. Four home.knu paths may block; no bypass permitted.
+- Checks still required: revised final-head CI and independent re-review; diagnostic_only=true; one real run; DB/source/UI observations and temporary-role cleanup.
 
 ## Implementation discoveries
 
