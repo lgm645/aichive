@@ -4,13 +4,13 @@ import { messages } from "../auth/messages";
 import styles from "./form.module.css";
 
 export type Search = Promise<{ message?: string; next?: string }>;
-export function AuthFrame({ title, message, children }: { title: string; message?: string; children: React.ReactNode }) {
+export function AuthFrame({ title, message, children, signedIn = false }: { title: string; message?: string; children: React.ReactNode; signedIn?: boolean }) {
   const configured = authConfigured();
   return <main className={styles.frame}>
     <h1>{title}</h1>
     {configured && message && Object.hasOwn(messages, message) && <p role="status">{messages[message]}</p>}
     {!configured ? <p role="status">{messages.unavailable}</p> : children}
-    <nav aria-label="계정 메뉴"><Link href="/login">로그인</Link><Link href="/signup">회원가입</Link><Link href="/forgot-password">비밀번호 재설정</Link><Link href="/account/profile">내 프로필</Link><Link href="/">공지 목록</Link></nav>
+    <nav aria-label="계정 메뉴">{!signedIn && <><Link href="/login">로그인</Link><Link href="/signup">회원가입</Link><Link href="/forgot-password">비밀번호 재설정</Link></>}<Link href="/account/profile">내 프로필</Link><Link href="/">공지 목록</Link></nav>
   </main>;
 }
 export function EmailField() { return <label>이메일<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>; }

@@ -11,7 +11,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
   try {
     const client = await pageAuth(), account = await requireAccount(client), profile = await ownProfile(client);
     const identity = profile ? publicIdentity(account, profile) : null;
-    return <AuthFrame title="내 프로필" message={message}>
+    return <AuthFrame title="내 프로필" message={message} signedIn>
       {identity && <p>{identity.cohort === null ? "미인증" : `${identity.cohort}학번`} · {identity.nickname}</p>}
       <ProfileGuide hasNickname={profile !== null} verification={account.member_verification} />
       <p><Link href="/account/sanctions">내 경고·커뮤니티 활동 제한</Link></p>
