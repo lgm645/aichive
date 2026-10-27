@@ -23,10 +23,10 @@
 
 ## Checkpoint
 
-- State: Hosted restricted RLS migration applied; final code checks/review and live one-shot still pending.
-- Branch: feat/55-all-source-once, PR #56 (Draft).
+- State: implementing
+- Branch: feat/55-all-source-once
 - Last remote checkpoint SHA: 9ea1433d220c6268a6e7a5db61a5fc2fda03545f (evidence update).
-- Last verified code SHA: d7f34dedf3f52eca6a412f3111a88f9b115252d5, CI #40422694030 PASS; later commits only rename migration/version references and update evidence, requiring final-head CI.
+- Last verified commit SHA: d7f34dedf3f52eca6a412f3111a88f9b115252d5 (CI #40422694030 PASS before metadata alignment); final-head CI pending.
 - Last completed milestone: Hosted Supabase migration `20261026235840_notice_collect_batch` applied successfully, preserving existing 14 notices, 11 sources, original 7 policies and role expiry; adds exactly 5 batch policies.
 - Next exact action: require final-head CI PASS and scoped review, mark PR ready, then merge with reviewed exact head; run read-only diagnostic on merged main and then one authorized live batch. Verify each source and deployed page; revoke temporary credentials after use.
 - Blockers: connected GitHub plugin does not expose workflow_dispatch; human CLI/browser dispatch is required unless an approved alternative becomes available. User attested permission for all eleven sources; four home.knu paths may still be blocked, with no bypass permitted. Fresh-context independent review remains NOT_RUN.
