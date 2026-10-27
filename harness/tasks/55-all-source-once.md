@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
-- Branch: feat/55-all-source-once
-- Last remote checkpoint SHA: 350c04ed2f8842c12b7066cb1d261c09cd9da5f5 (base, no scoped checkpoint yet)
-- Last verified commit SHA: 350c04ed2f8842c12b7066cb1d261c09cd9da5f5 (baseline)
-- Last completed milestone: preflight found 11 active registry + collector rows and a temporary role currently limited to knu-haksa.
-- Next exact action: add isolated forward permissions and one-shot guarded runner, write tests, run CI and review before Hosted or school requests.
-- Blockers: none for preparation; external site permission is user-attested, not independently evidenced, and 4 home.knu paths remain robots-disallowed; no bypass.
-- Checks still required: all changed-code tests/CI/review, Hosted migration/baseline, one pass and UI verification.
+- State: Hosted restricted RLS migration applied; final code checks/review and live one-shot still pending.
+- Branch: feat/55-all-source-once, PR #56 (Draft).
+- Last remote checkpoint SHA: 9ea1433d220c6268a6e7a5db61a5fc2fda03545f (evidence update).
+- Last verified code SHA: d7f34dedf3f52eca6a412f3111a88f9b115252d5, CI #40422694030 PASS; later commits only rename migration/version references and update evidence, requiring final-head CI.
+- Last completed milestone: Hosted Supabase migration `20261026235840_notice_collect_batch` applied successfully, preserving existing 14 notices, 11 sources, original 7 policies and role expiry; adds exactly 5 batch policies.
+- Next exact action: require final-head CI PASS and scoped review, mark PR ready, then merge with reviewed exact head; run read-only diagnostic on merged main and then one authorized live batch. Verify each source and deployed page; revoke temporary credentials after use.
+- Blockers: connected GitHub plugin does not expose workflow_dispatch; human CLI/browser dispatch is required unless an approved alternative becomes available. User attested permission for all eleven sources; four home.knu paths may still be blocked, with no bypass permitted. Fresh-context independent review remains NOT_RUN.
+- Checks still required: final-head CI; independent security/fresh-context review; diagnostic_only=true; one real run; DB/source/UI observations and temporary-role cleanup.
 
 ## Implementation discoveries
 
