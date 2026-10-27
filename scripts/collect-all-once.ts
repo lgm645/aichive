@@ -126,7 +126,9 @@ export async function collectAllOnce(
     if (await io.check() !== 0) return 1;
     stage = "SCOPE";
     await io.scope(url);
-    if (env.COLLECTOR_DIAGNOSTIC_ONLY === "true") {
+    // Only an explicit false may authorize source requests and database writes.
+    // Missing input is read-only, even for direct script execution.
+    if (env.COLLECTOR_DIAGNOSTIC_ONLY !== "false") {
       console.log("COLLECTOR_BATCH_READONLY_DIAGNOSTIC_READY");
       return 0;
     }
