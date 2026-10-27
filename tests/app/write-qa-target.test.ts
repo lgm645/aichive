@@ -37,11 +37,14 @@ test("localhost staging requires explicit approved origin and constrained port",
   rejects("QA_APP_INVALID", { appOrigin: "https://localhost:3000", approvedAppHost: "localhost" });
 });
 
-test("known production hosts and AICHIVE database are always refused", () => {
+test("known production hosts and both production databases are always refused", () => {
   rejects("QA_APP_FORBIDDEN", { appOrigin: "https://aichive-eight.vercel.app", approvedAppHost: "aichive-eight.vercel.app" });
   rejects("QA_APP_FORBIDDEN", { appOrigin: "https://notice-all-h7ls.vercel.app", approvedAppHost: "notice-all-h7ls.vercel.app" });
   rejects("QA_DB_FORBIDDEN", {
     projectRef: "hxxlyxcgkioadpqzdgnj", supabaseUrl: "https://hxxlyxcgkioadpqzdgnj.supabase.co",
+  });
+  rejects("QA_DB_FORBIDDEN", {
+    projectRef: "lghltubfcrtfiumgscpa", supabaseUrl: "https://lghltubfcrtfiumgscpa.supabase.co",
   });
 });
 

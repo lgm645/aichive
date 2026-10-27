@@ -46,6 +46,15 @@
 - Live signup/login writes, account/fixture provisioning, subscriptions and Q&A mutations: **NOT_RUN**. Existing staging approval and isolation gates remain in force.
 - Receipt-only harness check initially **FAIL** because checkpoint state `review` is not in the accepted enum; corrected to `ready-for-review` before the receipt commit. No code changed.
 
+## Known production project inventory follow-up — 2026-10-27 KST
+
+- Previous receipt head `8f086fac35df371b2215406ebe19f04cfa456a18`: [CI #40467924038](https://github.com/lgm645/aichive/actions/runs/40467924038) **PASS** for install, harness, typecheck, all tests and build.
+- A read-only Supabase project inventory returned only `aichive-demo` and the existing `notice_all`. It exposed no credential and performed no SQL. There is no separately provisioned hosted staging project in that inventory.
+- Review found a second production-isolation gap: the denylist had the AICHIVE ref only. The known `notice_all` project ref could be paired with a declared staging app and pass. AC-2 was clarified before the repair to cover both known production databases, in accordance with the existing repository isolation invariant; allowed files and offline-only scope are unchanged.
+- Subject: `8f086fac35df371b2215406ebe19f04cfa456a18` plus the two-project denylist, its regression and corresponding task/plan text. Red test **FAIL**, exit 1, 9/10 passed (`Missing expected exception`); green after adding the known ref **PASS**, exit 0, 10/10 passed. Safe harness **PASS** (29 contracts / 52 fixtures) and typecheck **PASS**.
+- The new check is entirely offline. No production connection, account mutation, new project, migration, service key, real approval lookup or write runner was used. Supabase project IDs are non-secret denylist identifiers; their keys were not retrieved.
+- Final-head full CI remains required for this follow-up. Previous 268-test/build PASS is historical evidence, not a claimed rerun on the follow-up. Keep Draft until its exact-head CI succeeds.
+
 ## Boundary
 
 Passing this guard proves **input consistency only**. No staging credentials, identities, approvals, database mutation, app deployment, operations or user data are authorized, accessed or inferred. Issue #32 / PR #35 hold and `notice_all` isolation unchanged.

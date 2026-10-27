@@ -13,7 +13,7 @@ const operations: ReadonlySet<string> = new Set<WriteQAOperation>([
 ]);
 
 const forbiddenHosts = new Set(["aichive-eight.vercel.app", "notice-all-h7ls.vercel.app"]);
-const forbiddenProjects = new Set(["hxxlyxcgkioadpqzdgnj"]);
+const forbiddenProjects = new Set(["hxxlyxcgkioadpqzdgnj", "lghltubfcrtfiumgscpa"]);
 const approvalPattern = /^https:\/\/github\.com\/lgm645\/aichive\/issues\/[1-9][0-9]*#issuecomment-[1-9][0-9]*$/;
 const shaPattern = /^[a-f0-9]{40}$/;
 const runIdPattern = /^qa-[0-9]{8}-[a-z0-9](?:[a-z0-9-]{4,46}[a-z0-9])$/;
