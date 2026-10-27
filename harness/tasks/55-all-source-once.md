@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: blocked
+- State: ready-for-review
 - Branch: feat/55-all-source-once
 - Last remote checkpoint SHA: a783acd58f5f344cbdd9b767a11a8b771e66d24f (final reviewed PR #56 head); merged main 799c2d385cab57317c62e6e17ad1bd1164f4b859 independently confirmed.
 - Last verified commit SHA: 799c2d385cab57317c62e6e17ad1bd1164f4b859 (main CI #40426743129, diagnostic #40427336808 and live batch #40428811645 PASS).
 - Last completed milestone: final-head CI and independent review passed; exact-main diagnostic and one live batch succeeded. Eleven sources, 160 new and 174 total notices; all eleven deployed source counts agree. Temporary collector NOLOGIN, password cleared and sessions zero.
-- Next exact action: finish already authorized temporary Secret deletion and verify absence through Task #57; then complete user-controlled personal-feed acceptance without rerunning collection.
-- Blockers: browser access is disabled in Work settings; user authorized deletion and is enabling access. Authenticated deployed acceptance needs a user-identified test session. Missing pre-run fingerprints leave full content preservation NOT_VERIFIED.
-- Checks still required: temporary repository Secret absence; authenticated personal-feed observation; Task #57 documentation CI/review. Historical Medium AC-2 FAIL remains in evidence with its repair and later PASS.
+- Next exact action: review Task #57's later Secret-absence and existing-session personal-feed observations; finish the documentation PR's exact-head CI/review without rerunning collection.
+- Blockers: none for the completed one-shot operation. Fresh login and mutations belong to separate isolated QA scope. Missing pre-run fingerprints leave full content preservation NOT_VERIFIED.
+- Checks still required: Task #57 documentation CI/review and owner acceptance; historical Medium AC-2 FAIL remains in evidence with its repair and later PASS.
 
 ## Implementation discoveries
 

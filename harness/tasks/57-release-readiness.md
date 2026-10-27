@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: blocked
+- State: ready-for-review
 - Branch: chore/57-release-readiness
-- Last remote checkpoint SHA: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0 (pushed and exact remote SHA confirmed before this metadata update)
-- Last verified commit SHA: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0 (local safe harness and diff check PASS; final-head CI/review remain outstanding)
-- Last completed milestone: diagnostic/live receipts and eleven public source counts reconciled; collector LOGIN disabled/password cleared, zero sessions; 174 notices, two accounts and eight subscriptions remain. Main snapshot/release checklist committed and pushed; 27 contracts and 52 dependency fixtures pass.
-- Next exact action: when browser access is available, delete the already authorized temporary Secret and verify absence; finish public checks, create Draft PR using the ExecPlan review handoff, inspect final-head CI and request fresh-context review. Do not rerun collection.
-- Blockers: Work browser access disabled even after the user said they would enable it; GitHub connector unavailable. Authenticated journeys require a user-controlled test session. Missing pre-run fingerprints prevent a full preservation claim. Recurring collection needs a separate reviewed contract.
-- Checks still required: Secret absence, search/detail/guest/RSS public checks, authenticated journeys in subsequent scope, final-head CI and fresh-context review. This metadata update needs its own push/remote confirmation; newest remote head is authoritative.
+- Last remote checkpoint SHA: f9a6290906acac63e90e8ece2aa6eb93bc6ed59c (confirmed before resuming; current main incorporated without rewriting history)
+- Last verified commit SHA: 8b5b8aa619ea69e514cb579ffc694992a5bc18d0 (historical local safe V0; new documentation head requires its own CI)
+- Last completed milestone: Secret absence confirmed by UI and CLI; legacy schedule disabled; latest main CI/Vercel successful; terminal search/detail and existing-session profile/feed/subscription reads observed. Earlier collector shutdown/data receipts retained; no new collection.
+- Next exact action: run safe V0, push/confirm this seven-file documentation update, create Draft PR, review full range against e7dd35e7d27ac48aba2e0c273eeee2e8aa66ec44 and inspect final-head CI. Prepare owner merge decision separately.
+- Blockers: no blocker for documentation. Browser access later became disabled again, preventing additional guest/login rechecks; actual writes require approved isolated QA. Missing pre-run fingerprints prevent full preservation claims. Recurring collection needs a separate reviewed contract.
+- Checks still required: current documentation V0/final-head CI and review; fresh login and write journeys remain separate NOT_RUN items, not inferred from the observed existing session.
 
 ## Implementation discoveries
 
@@ -39,3 +39,4 @@
 - 2026-10-27: 174 stored notices, two Auth users and two Auth sessions. Temporary collector LOGIN remains enabled, with zero collector sessions; do not sign out or alter existing users.
 - 2026-10-27 later: guarded shutdown completed; `rolcanlogin=false`, password cleared, collector sessions 0. User approved deletion of the exact temporary Secret; permission remains valid, but disabled browser access prevents execution.
 - 2026-10-27: public source counts match all eleven DB aggregates; Q&A empty state rendered. Search automation did not complete because the source selector was not matched; no application defect is established.
+- 2026-10-27 later: Secret absence observed and independently verified; terminal UI search returned four title matches; an existing authenticated session renders profile, personal feed and subscriptions without any form submission. These later observations supersede earlier pending status only for the named checks.

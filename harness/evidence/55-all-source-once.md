@@ -52,3 +52,10 @@ The observations above describe their original checkpoints and retain their verd
 - BLOCKED: temporary Secret deletion is authorized by the user but browser access is disabled in Work settings. The earlier automatic-approval usage-cap failure did not execute deletion. No available GitHub connector exposes deletion in this session. Secret absence is not claimed.
 - NOT_RUN: authenticated personal-feed acceptance pending user-controlled test session. Full pre/post row-content preservation is NOT_VERIFIED because the required pre-run fingerprints were not captured; stable counts are not a substitute.
 - Per-source counts, public observations, exact remaining cleanup and next release checks: [Evidence #57](57-release-readiness.md), [Task #57](../tasks/57-release-readiness.md).
+
+## Later cleanup and read acceptance — 2026-10-27 KST
+
+- **PASS**: GitHub Actions Secrets UI shows no repository Secrets and no environment Secrets; CLI `gh secret list --repo lgm645/aichive --json name` independently returns `[]`. The approved temporary Secret is absent; no value was retrieved. Earlier deletion blockers remain historical observations, not current state.
+- **PASS**: legacy `.github/workflows/scrape.yml` state is `disabled_manually` in GitHub. No collector dispatch, new credential, account change or scheduler activation was performed for this reconciliation.
+- **PASS (reads only)**: existing authenticated browser session renders personal terminal feed and existing subscription status on the demo. Login submission, subscription mutation and Q&A writes are **NOT_RUN**; the existing account remains member-unverified.
+- Subject web main: `e7dd35e7d27ac48aba2e0c273eeee2e8aa66ec44`, main CI/Vercel status success. See Evidence #57 for the separate alias/build-identification limitation and deployed observations. Prior role shutdown and row-count receipts were not rerun or broadened.

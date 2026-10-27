@@ -34,6 +34,16 @@ Use synthetic content only in a separately authorized disposable fixture, or pre
 
 PR #47's 67 local integration groups are useful evidence for their tested commit. They do not replace hosted/browser checks; a documentation-only reconciliation does not need to rerun all suites.
 
+### Current three-minute demonstration (read-only)
+
+1. Open `/notices/all`: explain the 11 sources and **current-page** row count. Search `해동` (four observed matches), then open the CSE scholarship detail. Show publication date and the original-link destination without claiming a live upstream refresh.
+2. In an already signed-in session, open `/notices`, then `/notices/sources`: show the personal feed and existing selection. Do not toggle real subscriptions for a demonstration. An existing session proves only the observed reads, not fresh login.
+3. Open `/qna`: explain that no public questions exist yet and member verification gates writing. Present later synthetic Q&A interactions only after an isolated environment is approved and actually verified.
+
+Observed UX follow-ups: notice detail currently uses the generic document title `공지 · AICHIVE`; narrow-screen source labels and titles are truncated, while the detail link remains available. Prioritize page-title/context and narrow-screen readability in a separate scoped task after essential write-flow verification. These observations do not justify removing authorization gates or populating production with demo posts.
+
+Current release observations and limitations are tracked in [Evidence #57](../../harness/evidence/57-release-readiness.md). Secret absence and legacy scheduler disablement have been verified. A fresh sign-in and hosted write journeys remain unverified; the [isolated QA plan](WRITE_FLOW_VERIFICATION_PLAN.md) defines their approval boundary.
+
 ## 4. Proposed recurring collection contract — not activated
 
 Create a separate Issue/contract after core deployed journeys are checked. One-time permission does not authorize an indefinite schedule.
