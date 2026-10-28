@@ -17,23 +17,24 @@
   - AC-4: Deterministic permissions, actual runner failures/partial success, schedule guards and UI boundary tests; pinned safe full verification and immutable prior SQL hashes.
   - AC-5: Reviewable provisioning/activation/shutdown/rollback instructions, pushed checkpoint and Draft PR with exact-head CI. Live activation is separately recorded, never inferred from code.
 - Required verification: Node 24.11.1/npm 11.6.2; npm ci; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL unset, telemetry off; focused tests then npm run verify. Synthetic local PostgreSQL when available; no live scraping in tests.
-- Approval boundaries: User authorized implementation of the recommended operation. Final merge/deployment and live schema/credential/activation actions use a concrete reviewed release bundle; secret values stay in operator-controlled entry. No production tests or notice_all access.
+- Approval boundaries: User authorized implementation, then explicitly approved PR merge, AICHIVE deployment/DB application and hourly activation on 2026-10-28. User completed the hidden password/Actions Secret entry. Routine authorized release reads are separate from tests; no notice_all access or real user-data test writes. New-source expansion was clarified but no new source was requested or added.
 - ExecPlan: ../../docs/exec-plans/65-hourly-notice-refresh.md
 - Evidence: ../evidence/65-hourly-notice-refresh.md
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/65-hourly-notice-refresh
-- Last remote checkpoint SHA: cdd40fb5f914259ad77b52651287a3e8a7c430dd
-- Last verified commit SHA: 2f2ca5b5f73e8e9a12393be67720d668c387d728 (source/test files match the final local verify; earlier 33ed659 Linux CI also passed)
-- Last completed milestone: Final safe-memory verification passed 279/279 tests, typecheck, harness and build; PostgreSQL 17.11 health smoke passed; full-range self-review repair completed. Draft PR #66 and activation runbook are available.
-- Next exact action: Confirm final metadata-head CI in PR #66, then obtain maintainer review and the concrete merge/deployment decision. Do not activate the schedule as part of CI verification.
-- Blockers: none for implementation; collector credential is absent from the last operational record.
-- Checks still required: Final-head CI, maintainer review and concrete activation checkpoint. Browser smoke is BLOCKED by the app's disabled local-browser setting; component SSR checks cover the health states and GET form. Update PROJECT_STATE at merge readiness to reflect merged code, without claiming activation.
+- Last remote checkpoint SHA: 296ab0101fe998ae56f89df3132d20f98a39c8dc (PR head); released main 73cd9361da69c1f1c707b6d5053952279734967c
+- Last verified commit SHA: 73cd9361da69c1f1c707b6d5053952279734967c (main CI and Vercel passed; PR 296ab01 CI also passed)
+- Last completed milestone: PR #66 merged/deployed; hosted migration and diagnostic passed. Hourly collection enabled at the reviewed pin; first live run succeeded on 11/11 sources, added 16 notices (190 total), and public HTTP freshness checks passed.
+- Next exact action: Publish and merge the operational receipt/version-alignment follow-up after its exact-head CI; keep the working collector pin unchanged.
+- Blockers: none for initial operation.
+- Checks still required: Final receipt/version-alignment follow-up CI and merge. Browser visual smoke remains unavailable under the app's local-browser setting. Two later cron-triggered executions are needed before claiming sustained schedule observation; no such reliability claim is made by initial acceptance.
 
 ## Implementation discoveries
 
 - 2026-10-28: Existing role already scopes eleven sources and has connection limit one. Reuse its pool for health writes; do not open a second persistent connection.
 - 2026-10-28: Existing one-shot runner is exact-main/attempt-one/diagnostic-default. Keep it unchanged and reuse its URL guard from a separate scheduled entry.
 - 2026-10-28: Source IDs are opaque code-point-bounded identities. Health RPC calls now reuse the canonical validator, preserving astral Unicode, NFD, spaces, commas and percent characters exactly.
+- 2026-10-28: Supabase apply_migration assigned hosted version 20261028064035. Align only this task's new health SQL filename/hash key to that observed version, following the prior Task #55 deployment precedent. Its SQL bytes/hash and all 47 pre-task migrations/hash entries remain unchanged; do not rerun the migration.

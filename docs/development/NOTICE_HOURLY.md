@@ -23,7 +23,7 @@ The first-page scope can miss notices after a long outage or unusually large pos
 
 ## Concrete activation sequence
 
-1. Review the PR, exact-head CI, SQL permissions and isolated verification. Merge with human approval and confirm main CI. Record exact web/collector release SHAs and migration version `20261028055304_notice_collection_health`.
+1. Review the PR, exact-head CI, SQL permissions and isolated verification. Merge with human approval and confirm main CI. Record exact web/collector release SHAs and migration version `20261028064035_notice_collection_health` (the hosted migration identifier; the original CLI draft was `20261028055304`, with identical SQL).
 2. With the schedule disabled (enable variable absent/false), inspect only AICHIVE migration ledger/collector role metadata. Apply this forward migration once after its existing predecessors. It changes no existing notice/account/subscription rows. Keep old SQL hashes intact. No test mutation against the hosted database.
 3. Operator provisions a new strong password for the dedicated collector through hidden interactive input, enables LOGIN and stores the correctly encoded connection URL only in the Actions Secret. Exact target remains `aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`, user `aichive_notice_collect_haksa.hxxlyxcgkioadpqzdgnj`. Never paste the credential into chat/tool arguments/Git or web environment. Preserve all low-privilege flags, no memberships and connection limit one. The existing NOLOGIN/null-password role cannot run until provisioned.
 4. Set the reviewed revision and source-permission variables only after checking ongoing permission for hourly operation. Do not infer indefinite permission from a previous one-off run. Keep legacy `.github/workflows/scrape.yml` disabled and remove any scheduled path using the old broad `DATABASE_URL`.
@@ -34,5 +34,9 @@ The first-page scope can miss notices after a long outage or unusually large pos
 ## Stop and rollback
 
 Set `AICHIVE_COLLECTION_ENABLED=false` and disable the new workflow. Check for an active run before revoking collector LOGIN/password; NOLOGIN alone does not terminate an existing session. End only collector sessions where necessary, then remove its Secret. Preserve notices and health history. Do not drop schemas, roles, data, migration ledger or grant broad replacement access. UI rollback can remove the new status panel without changing existing feeds. Correct schema defects with a later forward migration.
+
+## Adding future sources
+
+The health table/RPC and source status UI use source IDs and can be reused for additional supported sources. Management metadata alone never creates a collector or authorizes outbound requests. For each new source, review source permission and first-page URL/pacing, register its repository config/adapter and DB collector/source metadata, extend the bounded URL/batch budget and the dedicated role's source-scoped RLS in a new forward migration (including `collection_health_writer`), and add fixture/permission/failure tests. Keep the original 11 source IDs unchanged. Review and verify the updated collector, then deliberately update `AICHIVE_COLLECTION_SHA`; the previous pin will not load newly added code by itself. Public health requests remain bounded to 50 source IDs per page.
 
 Release state and observed checks live in the task/evidence links above. This runbook is not evidence of credential provisioning, hosted migration, activation or successful scheduled execution.
