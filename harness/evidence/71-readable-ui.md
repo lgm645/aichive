@@ -90,3 +90,11 @@ limitations: Synthetic V3 only; no live authenticated journey or mutation; indep
 - No detector repeat, real account write, merge or production release. Final documentation parity and final-head CI remain to be confirmed.
 
 - Current verified app/test source is checkpointed as cd49a1b808f11a3108ffb90867aa4505a1f54828 with no intervening application edits. Fresh shipped documenter synchronized DESIGN.md/JSONv2: same palette/type primitives, canonical8sections, actual9component snippets and exact narrative parity; historical blocked-render claim removed. Final metadata changes do not change application code. Final PR-head CI status is recorded by PR72 checks independently of this local record; draft remains for user design review.
+
+## Service-application preflight —2026-10-29
+
+- AUTHORIZED: user requested service application of the reviewed UI. This covers UI merge/deployment to the existing AICHIVE demo; not real account writes, migrations or new evidence-handling rollout.
+- PASS: local/remote head de361f3620035d9f5e06541cdb903813b897ce4e, clean working tree before preflight documentation; main4075f134 unchanged, PR72 mergeable/CLEAN. Exact final-head harness/types/tests/build CI PASS at run40728278586/job122957943431; Vercel branch preview PASS.
+- FAIL (release dependency prerequisite): fresh npm audit --omit=dev reports next16.3.8 critical and transitive undici7.29.1 high (two vulnerable package groups). Next advisories GHSA-2464-fhr4-w9xw, GHSA-p3m5-59mp-jv5r, GHSA-673q-mjm6-r5xr; undici advisories retained in the concise proposal. No new exploit or live probe was run. Existing vulnerability does not originate in the UI diff.
+- PASS (read-only proposal): registry confirms next16.4.3 and undici7.30.1 support pinned Node24.11.1; cheerio accepts undici^7.19.0. npm audit fix --dry-run changed no tracked file. Automatic broad fix was not applied. Sampled application lacks use-cache/Server Action/next-image entry points; no assertion that all attack paths or hosting mitigations were verified.
+- BLOCKED: bounded dependency remediation is outside UI contract and no security exception is accepted. Asked the user to approve specific patch/revalidation scope. Proposal in ../../docs/design/71-ui-engineering.md; no merge or deployment occurred.

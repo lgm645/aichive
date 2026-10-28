@@ -108,6 +108,21 @@ body {
 
 사용자 시험을 수행하지 않았으므로 탐색 시간·오류율·취향 만족도 개선을 수치로 주장하지 않는다. 실제 계정의 저장·관리자 승인과 배포는 별도 단계다.
 
+## 서비스 반영 전 보안 패치 제안 —2026-10-29
+
+UI 적용·기존 서비스 배포는 사용자가 승인했다. PR72의 최종 de361f3 CI는 통과했고 main과 충돌도 없다. 다만 앞서 릴리스 전 별도 작업으로 남긴 취약 의존성이 현재 재검사에서도 남아 있다. 보안 규칙은 High/Critical의 분류와 명시적 예외 관리를 요구하고, UI 계약은 의존성 변경을 제외한다. 따라서 배포를 다시 허락받는 것이 아니라 아래 추가 작업 범위를 확인한다.
+
+| 현재 | 제안 | 변경·검증 범위 |
+|---|---|---|
+| Next16.3.8 | Next16.4.3로 고정 | package/lockfile, 전체 품질 검사, 실제 Next 글꼴·페이지 렌더, Q&A after(callback) 응답 종료 경계 회귀 |
+| cheerio1.2.0의 undici7.29.1 | 허용 범위 내7.30.1 | 우선 lockfile만 갱신; 불필요한 override/collector 코드 변경 없이 오프라인 adapter 회귀와 audit |
+
+Next 경고는 SVG 이미지 최적화 RCE, Server Actions DoS, use-cache typed-array RCE다. 공식 수정 시작은16.4.1이며, 현재 audit가 제안하는 동일 메이저 수정본16.4.3을 사용한다. 소스에는 해당 opt-in 사용이 발견되지 않았지만, 이를 근거로 자동으로 배포 예외를 만들지 않는다. undici는 과도한 Content-Encoding/redirect/TLS 등의 High와 기타 Moderate 경고를 포함하며7.30.1이 수정 범위다. 실제 공격·호스팅 설정 우회·외부 scraping은 하지 않는다.
+
+이 제안은 아직 미실행이다. 승인 후 별도 보안 작업 계약에 package/lockfile과 필요한 회귀만 허용하고, DB·권한·credentials·notice_all을 건드리지 않는다. 현재 Next에 묶인 Q&A 응답 종료 증거를 새 버전에 그대로 붙이지 않는다. 검사와 재검토 통과 → UI와 보안 패치 병합 → 기존 Vercel 배포 성공 → 공개 alias의 제목·검색·모바일·폰트 확인 순서다. 병합 전에는 현재 서비스가 바뀌지 않는다.
+
+자료: [Next 이미지 최적화 경고](https://github.com/advisories/GHSA-2464-fhr4-w9xw), [Server Actions 경고](https://github.com/advisories/GHSA-p3m5-59mp-jv5r), [use-cache 경고](https://github.com/advisories/GHSA-673q-mjm6-r5xr), [undici Content-Encoding 경고](https://github.com/advisories/GHSA-xjj6-f33q-929c), [TLS 경고](https://github.com/advisories/GHSA-2m5v-pch6-74hx).
+
 ## 참고한 1차 자료
 
 - [Impeccable 공식 저장소](https://github.com/pbakaus/impeccable), 로컬 4.8.0의 distill/typeset/colorize/operate/craft-floor/new-work.
