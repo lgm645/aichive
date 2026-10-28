@@ -21,6 +21,8 @@ FIRST VIEWPORT: A compact shared header with three main destinations; notice sec
 
 FORM: User-selected B, extending the existing nonterminal application vocabulary and the already specified title-first composition. A remains archived separately. No new world/concept tournament: the user explicitly authorized the prior recommendation.
 
+Routing provenance: `reference/new-work.md` → “Extend an existing surface” routes local extensions directly, preserving incumbent visual vocabulary; the surface-concept route says “Never run the script for a local extension or a precisely specified narrow request; shape those directly.” This is an Operate extension of existing account/Q&A red/Gothic A1/native controls onto notices, with the already recommended B composition approved by “추천대로 ui,ux 개선 시작”. No random concept seed, QUALITY BAR tournament or image comp was generated; this is the applicable extension exemption, not a missing/generated seed. The brief and actual existing application code are the composition/identity references. The separate A proposal remains untouched.
+
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Proof uses existing metadata or clearly labeled synthetic development fixtures. No new totals, credentials, live writes, API permissions or raster assets are introduced.

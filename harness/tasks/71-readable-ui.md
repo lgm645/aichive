@@ -25,12 +25,12 @@
 
 - State: implementing
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Shared tokens/navigation, readable notice feed, Q&A role controls and account/admin styling implemented; verification pending.
-- Next exact action: Update contract tests and create an isolated synthetic presentation preview; run safe verification and batched visual review.
+- Last remote checkpoint SHA: 4d1471b933fe8de9bb1f194d106118e8abc8a19b
+- Last verified commit SHA: 4d1471b933fe8de9bb1f194d106118e8abc8a19b (same app/test tree as the observed passing safe verification)
+- Last completed milestone: UI implementation, 290 safe tests/build, one detector scan and batched 320/390/1440/actual-width synthetic browser checks completed.
+- Next exact action: Resolve the fresh Impeccable finish review; document final tokens and publish the review-ready draft PR.
 - Blockers: none
-- Checks still required: implementation, harness/typecheck/tests/build, browser evidence, detector, finish review, documentation and remote checkpoint.
+- Checks still required: independent finish review, design documentation, final task/evidence link check and remote checkpoint.
 
 ## Implementation discoveries
 

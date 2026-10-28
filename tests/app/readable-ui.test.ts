@@ -77,3 +77,12 @@ for (const isMine of [false, true]) for (const canAccept of [false, true]) {
     assert.equal($('a[href$="/delete"]').length, 0);
   });
 }
+
+const { CurrentnessControls } = component("src/app/qna/currentness-view.tsx", { "../../qna/public": publicQna });
+test("evaluation disclosure promises voting only when the viewer can evaluate this revision", () => {
+  for (const [canVote, isMine, sameRevision, expected] of [[false, false, false, false], [true, true, true, false], [true, false, false, false], [true, false, true, true]] as const) {
+    const $ = html(CurrentnessControls, { answer: { ...notice, is_mine: isMine, revision_id: "r1", currentness: { valid_count: 0, changed_count: 0, inaccurate_count: 0 } }, canVote, mine: { revision_id: sameRevision ? "r1" : "old", value: null, token: null }, sort: "newest" });
+    assert.equal($("summary").first().text().includes("평가하기"), expected);
+    assert.equal($('form[aria-label="정보 현재성·정확성 평가 선택"]').length, expected ? 1 : 0);
+  }
+});
