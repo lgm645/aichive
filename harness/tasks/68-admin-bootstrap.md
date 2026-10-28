@@ -7,7 +7,7 @@
 - Outcome: An app-independent operator can preview and atomically register exactly two existing accounts with the four implemented work capabilities, revoke/restore those same accounts, and retain minimal bounded audit records.
 - Base commit: 08b388a85c48a967e1564ca63bc5a2b61bd804e4
 - Dependencies: Existing 001–044 Auth/admin gates; later notice migrations remain unchanged.
-- Allowed modification areas: New forward SQL and hash entry; src/admin/operator.ts and audit.ts; scripts/admin-operator.ts; src/app/account/admin/page.tsx and profile navigation; focused tests and test discovery; package.json script; this task/evidence/ExecPlan; ADR 0004; scoped security/architecture references and operator runbook.
+- Allowed modification areas: New forward SQL and hash entry; src/admin/operator.ts and audit.ts; scripts/admin-operator.ts; src/app/account/admin/page.tsx and profile navigation; focused tests and test discovery; package.json script; this task/evidence/ExecPlan; ADR 0004; scoped security/architecture references, operator runbook and factual PROJECT_STATE release snapshot after merge.
 - Forbidden modification areas: Existing SQL/hash entries; notice collection/configuration/workflows; notice_all; dependencies/lockfile/runtime; arbitrary account enumeration, real proof viewing/decisions, member-verification overrides, real account passwords/secrets/identities in tracked files; changes to existing Q&A/verification/sanction audits.
 - Non-goals: Generic administrator appointment, capability_manager, two-person identity checks, app MFA/Hold, automatic account recovery, student-proof processing, new admin dashboard, repository merge or release without reviewable results.
 - Acceptance criteria:
@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: complete
 - Branch: feat/68-admin-bootstrap
-- Last remote checkpoint SHA: 60bfede0901eb7badf533e2a03de2a2d0a493976
-- Last verified commit SHA: 60bfede0901eb7badf533e2a03de2a2d0a493976 (independent REVIEW_PASS and 23 focused tests, actual synthetic PostgreSQL and exact CI #197; earlier full Windows 283 baseline also retained)
-- Last completed milestone: Independent review fixes passed. Hosted schema applied and SQL SHA/ACLs read back; actual version 20261028095203 aligned without SQL changes. The two designated accounts still have no administrator grants.
-- Next exact action: Confirm final filename/metadata checkpoint CI, merge/deploy PR #69, then preview/initialize the two exact accounts and read back eight grants/two audit events.
-- Blockers: none; no additional release approval needed.
-- Checks still required: final checkpoint CI, merge/deployment, hosted grants and post-deployment reads. Daily audit cleanup/backup schedule and full authenticated browser behavior remain separately unverified.
+- Last remote checkpoint SHA: f72a229536d34d96fda0b889111ab1772cb8c65b (PR #69 head); main release 9398253a3d59b00e379aa129cdf5eb1bbef092a5 confirmed and merged normally into local branch.
+- Last verified commit SHA: f72a229536d34d96fda0b889111ab1772cb8c65b (continued independent REVIEW_PASS, exact CI #198 and preview); main 9398253 deployment/hosted release reads passed.
+- Last completed milestone: PR #69 merged/deployed; identical hosted SQL/ACLs confirmed. Fresh eligibility/state preview followed by atomic initialization produced four grants per account and two audit events; independent DB read-back confirmed active accounts and unchanged student verification. Public guest admin route is HTTP 200 with login prompt and no private role name.
+- Next exact action: Finish the record-only release follow-up PR/CI; operationally, the user can sign in and open /account/admin or the profile administrator link. Later cleanup scheduling/backup and authenticated multi-user/proof verification require separate scoped work.
+- Blockers: none for completed account designation.
+- Checks still required: record-only follow-up head CI before merge. No additional account grant or app deployment is required to use the deployed feature. Daily audit cleanup/backup schedule and full authenticated browser behavior remain explicitly unverified, not completed features.
 
 ## Implementation discoveries
 
