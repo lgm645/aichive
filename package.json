@@ -16,6 +16,7 @@
     "check:harness": "node scripts/check-harness.mjs",
     "verify": "npm run check:harness && npm run typecheck && npm test && npm run build",
     "qa:preflight": "node --import tsx scripts/write-qa-preflight.ts",
+    "admin:operator": "node --import tsx scripts/admin-operator.ts",
     "db:init": "tsx src/scraper/db-init.ts",
     "db:check": "tsx src/scraper/db-check.ts",
     "scrape": "tsx src/scraper/scrape.ts --all",
