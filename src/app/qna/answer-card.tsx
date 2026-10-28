@@ -22,15 +22,17 @@ export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAcc
     <HelpfulnessControls answer={answer} canVote={canEdit} sort={sort} />
     <CurrentnessControls answer={answer} mine={currentness} canVote={canEdit} sort={sort} />
     {answer.revision_number > 1 && <p className={styles.muted}>수정된 답변 · 버전 {answer.revision_number}의 평가입니다. <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>이전 버전 평가 확인</Link></p>}
-    <div className={styles.actions}><Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>답변 수정 이력</Link>
-      <Link href={`/qna/reports/new?target_kind=answer&context_kind=answer&context_id=${answer.answer_id}`}>답변 신고</Link>
-      <Link href={`/qna/reports/new?target_kind=user&context_kind=answer&context_id=${answer.answer_id}`}>작성자 신고</Link>
+    <div className={styles.actions} aria-label="답변 작성자·질문자 동작">
       {canEdit && answer.is_mine && <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/edit`}>답변 수정</Link>}
       {canAccept && <form action="/qna/actions" method="post"><input type="hidden" name="operation" value={accepted ? "cancel_acceptance" : "accept_answer"} />
         <input type="hidden" name="question_id" value={answer.question_id} /><input type="hidden" name="expected_event_id" value={token ?? ""} />
         <input type="hidden" name="sort" value={sort} />
         {!accepted && <input type="hidden" name="answer_id" value={answer.answer_id} />}
-        <button type="submit" aria-label={accepted ? "질문자 채택 취소" : "이 답변을 질문자 채택"}>{accepted ? "채택 취소" : hasAccepted ? "이 답변으로 채택 변경" : "이 답변 채택"}</button></form>}
-    </div>
+        <button type="submit" data-variant={accepted ? "secondary" : undefined} aria-label={accepted ? "질문자 채택 취소" : "이 답변을 질문자 채택"}>{accepted ? "채택 취소" : hasAccepted ? "이 답변으로 채택 변경" : "이 답변 채택"}</button></form>}
+    </div><details className={styles.utilities}><summary>수정 이력·신고</summary><div className={styles.actions}>
+      <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>답변 수정 이력</Link>
+      <Link href={`/qna/reports/new?target_kind=answer&context_kind=answer&context_id=${answer.answer_id}`}>답변 신고</Link>
+      {!answer.is_mine && <Link href={`/qna/reports/new?target_kind=user&context_kind=answer&context_id=${answer.answer_id}`}>작성자 신고</Link>}
+    </div></details>
   </article>;
 }

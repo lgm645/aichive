@@ -29,7 +29,8 @@ export function Tombstone() {
 }
 export function Message({ code }: { code: unknown }) {
   if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;
-  return <p className={styles.message} role={/_(created|updated|deleted|cancelled)$/.test(code) ? "status" : "alert"}>{messages[code]}</p>;
+  const success = /_(created|updated|deleted|cancelled)$/.test(code);
+  return <p className={styles.message} data-tone={success ? "success" : "error"} role={success ? "status" : "alert"}>{messages[code]}</p>;
 }
 export function Eligibility({ access, next = "/qna", writeLink = false }: { access: CommunityAccess | "unavailable"; next?: string; writeLink?: boolean }) {
   if (access === "eligible") return writeLink ? <div className={styles.actions}><Link className={styles.button} href="/qna/new">질문 작성</Link></div> : null;

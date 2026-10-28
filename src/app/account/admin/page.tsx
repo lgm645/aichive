@@ -9,7 +9,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   try {
     const client = await pageAuth(); await requireAccount(client);
     const data = await operatorAudit(client, (await searchParams).page);
-    return <AuthFrame title="관리자 메뉴" signedIn>
+    return <AuthFrame title="관리자 메뉴" signedIn wide>
+      <p>처리할 업무를 선택하세요. 각 기능은 별도의 관리 권한을 확인합니다.</p>
       <nav aria-label="관리 기능"><ul>
         <li><Link href="/account/verification/reviewer">회원 인증 심사</Link></li>
         <li><Link href="/notices/manage">공지 출처 관리</Link></li>

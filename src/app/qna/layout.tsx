@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { RouteNav } from "../route-nav";
 import { pageAuth } from "../auth/context";
 import { requireAccount } from "../../auth/account";
 import { reportingAccess } from "../../qna/moderation";
@@ -16,5 +16,8 @@ export default async function QnaLayout({ children }: { children: React.ReactNod
   } catch {
     // Navigation visibility is advisory; the moderation page still enforces authorization.
   }
-  return <main className={styles.shell}><nav className={styles.nav} aria-label="Q&A 탐색"><Link href="/qna">Q&A 지식 아카이브</Link><Link href="/qna/reports">내 신고</Link><Link href="/qna/my-actions">내 조치</Link>{canReview && <Link href="/qna/moderation">신고 검토</Link>}<Link href="/">공지</Link><Link href="/account/profile">내 계정</Link></nav>{children}</main>;
+  return <main id="main-content" className={styles.shell}><RouteNav label="Q&A 탐색" items={[
+    { href: "/qna", label: "질문 목록", exact: true }, { href: "/qna/reports", label: "내 신고" },
+    { href: "/qna/my-actions", label: "내 조치" }, ...(canReview ? [{ href: "/qna/moderation", label: "신고 검토" }] : []),
+  ]} />{children}</main>;
 }

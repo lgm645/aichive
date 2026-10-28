@@ -1,0 +1,22 @@
+# Readable UI implementation plan
+
+Contract: [Task #71](../../harness/tasks/71-readable-ui.md). Base: 4075f13403cd3ad979a1f67571f8b9e7e93475da.
+
+The approved B brief prioritizes clean Korean reading, mobile search and consistency across normal/author/management surfaces. The existing red brand and self-hosted Korean font provide the incumbent product vocabulary. Extend that vocabulary to notices and normalize controls; do not invent a new identity or revisit A/B selection.
+
+## Milestones
+
+1. Capture confirmed product context, approved direction and focused UI UX Pro Max references; preserve A separately.
+2. Establish shared shell/navigation/form/feedback tokens and a responsive notice list. Preserve existing services, GET contracts and original-link/date semantics.
+3. Align Q&A/account/management presentation and clarify existing conditional author/admin actions without changing mutation handlers or backend policies.
+4. Add meaningful GET/role/state regressions and a local synthetic read-only visual fixture server. Fixtures are development-only and never become application routes or live data.
+5. Run safe harness/typecheck/tests/build. Inspect mobile/desktop and relevant role/state examples in two batched visual rounds, then run detector once and obtain the skill's fresh finish review.
+6. Apply review fixes, document the actual system, checkpoint exact code/evidence, push and open a draft PR. No merge or deployment.
+
+## Verification and risk boundaries
+
+Use Node from .node-version and npm ci. Set DB_DRIVER=pglite, PGLITE_DATA=memory://, clear DATABASE_URL and disable Next telemetry. No scraper, production credentials, proof reads, live POSTs or database changes. Synthetic snapshots prove presentation and native interactions only; they do not prove deployed authenticated behavior or server authorization.
+
+Shared classes must not unintentionally alter rich text, evidence images, hidden fields or policy gates. Keep static global navigation session-independent; use existing server-confirmed contexts for management links. Preserve frontend input names and hidden freshness fields.
+
+Rollback is the task branch/PR; the primary checkout and deployed site remain unchanged. A material policy, dependency or architectural need returns to a concrete proposal before implementation.

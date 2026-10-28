@@ -1,10 +1,7 @@
 .header { border-bottom: 1px solid var(--line); background: var(--card); }
-.inner { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
-.brand { display: grid; gap: .15rem; color: var(--text); text-decoration: none; }
-.brand strong { font-size: 1.3rem; letter-spacing: .06em; }
-.brand span { color: var(--muted); font-size: .78rem; }
-.links { display: flex; flex-wrap: wrap; gap: .15rem; }
-.links a { min-height: 44px; display: inline-flex; align-items: center; padding: .55rem .75rem; border-radius: 7px; color: var(--text); font-size: .92rem; text-decoration: none; }
-.links a:hover { background: var(--accent-soft); color: var(--accent); }
-.brand:focus-visible, .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-@media (max-width: 650px) { .inner { padding: 1rem; gap: .5rem; } .links { width: 100%; } .links a { padding: .5rem .6rem; font-size: .87rem; } }
+.inner { max-width: var(--content-width); margin: 0 auto; padding: 1.15rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: grid; gap: .1rem; color: var(--text); text-decoration: none; }
+.brand strong { font-size: 1.5rem; line-height: 1.2; letter-spacing: -.035em; }
+.brand strong span { color: var(--accent); }
+.brand > span { color: var(--muted); font-size: .75rem; }
+@media (max-width: 600px) { .inner { padding: .85rem 1rem; gap: .5rem; flex-wrap: wrap; } .brand strong { font-size: 1.3rem; } .brand > span { display: none; } }

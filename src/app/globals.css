@@ -1,12 +1,24 @@
 :root {
-  --bg: #f7f7f8;
+  --bg: #f6f7f9;
   --card: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
+  --text: #202833;
+  --muted: #596472;
+  --line: #dce1e8;
   --accent: #c8102e; /* 경북대 레드 */
-  --accent-soft: #fdeaed;
-  --new: #1d9e75;
+  --accent-soft: #fff0f3;
+  --accent-hover: #a90d27;
+  --new: #176b49;
+  --surface-subtle: #eef1f5;
+  --control-border: #a7b0bd;
+  --control-radius: 10px;
+  --panel-radius: 14px;
+  --content-width: 1120px;
+  --success: #176b49;
+  --success-soft: #eaf6ef;
+  --warning: #805215;
+  --warning-soft: #fff6e6;
+  --info: #315776;
+  --info-soft: #edf4fa;
 
   /* 자체 호스팅 폰트(fontsource) 실제 패밀리명 — designs.css 의 var(--font-*) 가 참조 */
   --font-mono: "JetBrains Mono"; /* 라틴/숫자 모노 */
@@ -27,11 +39,29 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+  font-family: var(--font-ko-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
     "Malgun Gothic", Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
+
+::selection { background: #f8d4dc; color: var(--text); }
+input, textarea { caret-color: var(--accent); }
+button, input, select, textarea { font: inherit; }
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+button { min-height: 44px; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+body button[data-variant="secondary"] { color: var(--text) !important; background: var(--card); border-color: var(--control-border); }
+body button[data-variant="danger"] { color: #fff !important; background: var(--accent); border-color: var(--accent); }
+a { text-underline-offset: .22em; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+summary { cursor: pointer; }
+time { font-variant-numeric: tabular-nums; }
+.skipLink { position: absolute; top: -100px; left: 1rem; z-index: 100; background: var(--text); color: #fff; padding: .75rem 1rem; border-radius: var(--control-radius); }
+.skipLink:focus { top: .75rem; }
+@media (prefers-reduced-motion: no-preference) { :where(button, a, input, select, textarea) { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }
 
 .wrap {
   max-width: 760px;
