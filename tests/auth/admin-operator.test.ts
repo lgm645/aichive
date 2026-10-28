@@ -124,3 +124,22 @@ test("operator audit expires and unlinks withdrawn accounts without reopening bo
     await assert.rejects(f.apply(), /ADMIN_ALREADY_INITIALIZED/);
   } finally { await f.db.close(); }
 });
+
+test("crossing the withdrawal deadline during a slow purge cannot orphan the other-slot identifying hash", async () => {
+  const f = await fixture();
+  try {
+    await f.apply();
+    const otherSlot = randomUUID(); await f.apply("revoke", f.b, otherSlot);
+    const expired = randomUUID();
+    await f.db.query("insert into auth_private.admin_operator_operations(operation_id,request_hash,action,occurred_at) values($1,'synthetic-expired','revoke',now()-interval '181 days')", [expired]);
+    // The UUID is generated synthetic data, never input or an operator secret.
+    await f.db.exec(`create function auth_private.test_slow_admin_purge() returns trigger language plpgsql as $$begin
+      if old.operation_id='${expired}'::uuid then perform pg_sleep(1.2); end if; return new; end$$;
+      create trigger test_slow_admin_purge before update on auth_private.admin_operator_operations for each row execute function auth_private.test_slow_admin_purge()`);
+    await f.db.query("update auth_private.accounts set lifecycle='withdrawn',withdrawn_at=clock_timestamp()-interval '90 days'+interval '750 milliseconds' where account_id=$1", [f.a]);
+    await f.op("select auth_private.purge_admin_operator_audit() value");
+    await f.op("select auth_private.purge_admin_operator_audit() value");
+    assert.equal((await f.db.query<{ request_hash: string | null }>("select request_hash from auth_private.admin_operator_operations where operation_id=$1", [otherSlot])).rows[0].request_hash, null);
+    assert.equal((await f.db.query<{ primary_account_id: string | null }>("select primary_account_id from auth_private.admin_installation")).rows[0].primary_account_id, null);
+  } finally { await f.db.close(); }
+});
