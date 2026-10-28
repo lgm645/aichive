@@ -25,14 +25,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 944ddf3ce4010d7ea3735c2c2956589a31e1d780
-- Last verified commit SHA: 944ddf3ce4010d7ea3735c2c2956589a31e1d780 plus explicit uncommitted review correction diff (notices.module.css, qna/page.tsx, qna/[id]/page.tsx, qna.module.css); safe harness/typecheck/291 tests/build PASS
-- Last completed milestone: Current rendered matrix and actual Next font delivery verified, two parent-discovered reflow defects and three independent-review findings resolved. Final scoring ship covers named fixes. Actual visible528px panel captured. Full local verification passed.
-- Next exact action: Complete documenter parity sync, checkpoint corrections and confirm final-head CI.944ddf3 CI crashed in native V8/Wasm; keep draft while new CI runs.
+- Last remote checkpoint SHA: cd49a1b808f11a3108ffb90867aa4505a1f54828
+- Last verified commit SHA: cd49a1b808f11a3108ffb90867aa4505a1f54828 (exact app/test tree of passing safe harness/typecheck/291tests/build and reviewed recaptures; subsequent changes are documentation only)
+- Last completed milestone: Current rendered matrix and actual Next font delivery verified; two parent-found reflow defects and three independent-review findings resolved. Independent scoring ship covers named fixes. Actual visible528px captured; fresh documenter synchronized DESIGN/JSON with current evidence. Full local verification passed.
+- Next exact action: Review the current captures and collect user design feedback. Check final PR head CI before marking the draft ready;944ddf3 had a native V8/Wasm crash, preserved in evidence. Merge and release require their separate authorization.
 - Blockers: none for presentation verification; authenticated writes and release remain outside scope.
-- Checks still required: final documentation parity and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
+- Checks still required: final-head CI is authoritative on PR72 and remains independent of local PASS. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
 
