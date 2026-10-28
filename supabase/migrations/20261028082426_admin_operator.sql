@@ -156,13 +156,18 @@ $$;
 
 create function auth_private.purge_admin_operator_audit() returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare redacted integer; removed integer;
+declare redacted integer; removed integer; roster_unlink boolean;
 begin
   perform 1 from auth_private.admin_installation where singleton for update;
+  -- Every pre-unlink request hash includes BOTH roster IDs, even a revoke
+  -- targeting only the other slot. Inspect the roster before clearing it.
+  select exists(select 1 from auth_private.admin_installation i join auth_private.accounts a
+    on a.account_id in (i.primary_account_id,i.backup_account_id)
+    where a.withdrawn_at<=clock_timestamp()-interval '90 days') into roster_unlink;
   -- Erase all links to withdrawn accounts by the earlier deadline. Hashes
   -- containing those IDs are personal data too, not permanent replay tokens.
   update auth_private.admin_operator_operations o set request_hash=null,receipt=null
-    where o.occurred_at<clock_timestamp()-interval '180 days' or exists(
+    where o.occurred_at<clock_timestamp()-interval '180 days' or roster_unlink or exists(
       select 1 from auth_private.admin_operator_events e join auth_private.accounts a on a.account_id=e.account_id
       where e.operation_id=o.operation_id and a.withdrawn_at<=clock_timestamp()-interval '90 days');
   update auth_private.admin_operator_events e set account_id=null where exists(

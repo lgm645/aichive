@@ -18,7 +18,7 @@
   - AC-5: Meaningful deterministic tests cover atomic failure, replay, permissions, stale preview, lifecycle, retention and existing authorization gates; safe npm ci/verify and exact-head CI are observed. Actual provider/multi-connection/browser limitations are explicit.
   - AC-6: Actual target reads use only the two user-designated accounts; a concrete grant/release preview is presented before hosted schema/grant application. No real proof or test mutation on hosted user data.
 - Required verification: Node 24.11.1/npm 11.6.2; safe PGlite memory environment; npm ci; focused tests; npm run verify; isolated PostgreSQL if available; scope/security review and final SHA CI.
-- Approval boundaries: This turn authorizes implementation and target-account read-only preflight. Hosted migration/grants require the concrete final preview; no production write as a test. Existing unrelated policies remain effective.
+- Approval boundaries: Initial instruction authorized implementation and target-account preflight. After the completed PR/verification preview, the user explicitly approved independent agent review, resolving findings, merge/deployment, AICHIVE hosted SQL application and the two designated accounts' four work grants on 2026-10-28. This does not authorize hosted test data/proof decisions or notice_all. Existing unrelated policies remain effective.
 - ExecPlan: ../../docs/exec-plans/68-admin-bootstrap.md
 - Evidence: ../evidence/68-admin-bootstrap.md
 
@@ -26,12 +26,12 @@
 
 - State: implementing
 - Branch: feat/68-admin-bootstrap
-- Last remote checkpoint SHA: 1e80dbf7c00a73f6774a7b20801cb353f8389078
-- Last verified commit SHA: none
+- Last remote checkpoint SHA: 4af383da37b7c228566fd9b6802237d9cc2fd684
+- Last verified commit SHA: 4af383da37b7c228566fd9b6802237d9cc2fd684 (283 Windows serial tests, types/harness/build, actual synthetic PostgreSQL and GitHub CI #195)
 - Last completed milestone: Operator SQL/CLI, private audit/menu and runbook implemented; focused synthetic tests and actual PostgreSQL concurrency/denial checks passed. Both designated hosted accounts remain unchanged. Draft PR #69 attached.
-- Next exact action: Complete full quality rerun, commit/push exact code checkpoint and inspect final CI/full diff before concrete hosted activation preview.
-- Blockers: none for implementation; hosted writes await concrete review.
-- Checks still required: AC-1–AC-6.
+- Next exact action: Resolve independent-review findings, apply the identical reviewed forward SQL under the authorized release, align actual migration version, confirm final CI, merge/deploy and register both exact accounts. Retain actual receipts without identity data.
+- Blockers: no user approval outstanding; independent review is in progress.
+- Checks still required: independent review, final checkpoint CI, hosted application/grant and post-deployment reads. Daily audit cleanup/backup schedule and full authenticated browser behavior remain separately unverified.
 
 ## Implementation discoveries
 

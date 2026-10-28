@@ -14,3 +14,20 @@
 - FAIL (retained history): first full quality run passed harness/typecheck and 281/282 tests but old profile fixture lacked the new capability RPC. Fixed fixture plus graceful optional-admin rollout handling; focused regression PASS. Full rerun pending.
 - FAIL (retained history): initial CLI integration used unsupported CJS top-level await; wrapped async entry points. Initial local connection was sandbox-denied. PostgreSQL test needed a reserved migration connection, cleanup of canonical notice roles' cluster CONNECT privileges and explicit PostgreSQL 17 SET ROLE permission for the synthetic operator; corrected before observed PASS.
 - NOT_RUN: final full verify/exact-head CI, fresh-context independent review, hosted schema/grants, hosted/browser privileged behavior, daily retention activation and provider backup/restore verification.
+
+## Code checkpoint 4af383da37b7c228566fd9b6802237d9cc2fd684
+
+- PASS: pinned npm ci after sandbox installer failure; safe harness/typecheck; all **283 tests** passed on Windows with TEST_CONCURRENCY=1. First parallel rerun had an isolated test-file execution failure; serial reproduction passed without code changes. Raw output remains ignored, not tracked.
+- PASS: Windows production build under approved normal execution. Initial sandbox build was denied Windows junction creation; the same safe memory configuration compiled/generated every route including /account/admin successfully.
+- PASS: [GitHub Harness quality #195](https://github.com/lgm645/aichive/actions/runs/40658839072), exact code SHA: locked install, harness, types, all tests and build. Vercel preview status SUCCESS.
+- PASS: full-range scope review: all 48 existing SQL/hash entries unchanged, one new forward migration, no dependency/lockfile/collector changes; tracked source contains neither designated email nor real account UUID.
+- PASS: temporary synthetic PostgreSQL container label checked and container stopped/removed after scratch cleanup; hosted preflight has 48 existing migrations and no operator installation. Real account authority is unchanged.
+- AUTHORIZED: human approved separate agent review, then fixes/merge/deployment/hosted SQL and exact two-account four-capability registration. No further release approval is outstanding for that scope.
+- NOT_RUN: independent review outcome, actual release/grant, authenticated hosted browser flow, cleanup scheduler/backup configuration and real proof decisions. No production write is counted as a test.
+
+## Independent review repair
+
+- REVIEW_FAIL on initial code 4af383d: a revoke/restore receipt for the other roster slot retained a hash containing both account IDs after one account's 90-day withdrawal unlink. Original tests did not cover cross-slot hash linkage.
+- Repair: before unlinking a roster slot, expire all outstanding identifying request hashes/receipts; permanent random used-operation markers remain. Add regression for a backup-target operation before primary withdrawal and require its hash/receipt removal and replay refusal.
+- PASS on repair diff: six focused operator/migration tests, harness and typecheck. New SQL changes only the unshipped forward migration/hash; all 48 shipped predecessors remain unchanged.
+- Independent reviewer separately found no additional actionable authorization/CLI/UI defect, confirmed only the four intended private operator procedures executable by the operator role, and reproduced 19 freshness/sanction/profile/migration checks; final exact repair SHA review remains pending.

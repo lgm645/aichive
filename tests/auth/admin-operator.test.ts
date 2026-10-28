@@ -104,10 +104,14 @@ test("operator audit expires and unlinks withdrawn accounts without reopening bo
   const f = await fixture();
   try {
     const id = randomUUID(); await f.apply("initialize", null, id);
+    const otherSlotOperation = randomUUID(); await f.apply("revoke", f.b, otherSlotOperation);
     await f.db.query("update auth_private.accounts set lifecycle='withdrawn',withdrawn_at=now()-interval '91 days' where account_id=$1", [f.a]);
     const visible = await f.op<{ account_id: string | null }[]>("select auth_private.read_admin_operator_audit(1) value");
     assert.equal(visible.filter(r => r.account_id === f.a).length, 0);
     await f.op("select auth_private.purge_admin_operator_audit() value");
+    assert.equal((await f.db.query("select * from auth_private.admin_operator_operations where request_hash is not null or receipt is not null")).rows.length, 0,
+      "a different-slot operation's hash still contains the withdrawn roster ID and must be cleared");
+    await assert.rejects(f.apply("revoke", f.b, otherSlotOperation), /ADMIN_RECEIPT_EXPIRED/);
     assert.equal((await f.db.query<{ primary_account_id: string | null }>("select primary_account_id from auth_private.admin_installation")).rows[0].primary_account_id, null);
     await assert.rejects(f.apply("initialize", null, id), /ADMIN_RECEIPT_EXPIRED/);
     await assert.rejects(f.apply(), /ADMIN_ALREADY_INITIALIZED/);

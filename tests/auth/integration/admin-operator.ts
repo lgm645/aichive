@@ -62,6 +62,9 @@ try {
   await db.begin(async tx => { await tx.unsafe("set local role authenticated"); await tx`select set_config('request.jwt.claim.sub',${ids[0]},true)`;
     assert.equal((await tx`select public.has_verification_reviewer() allowed`)[0].allowed, false); });
   await apply("restore", a, randomUUID(), await preview());
+  const otherSlotOperation = randomUUID();
+  await apply("revoke", b, otherSlotOperation, await preview());
+  await apply("restore", b, randomUUID(), await preview());
   for (const role of ["anon", "authenticated", "service_role"]) {
     await assert.rejects(db.begin(async tx => { await tx.unsafe(`set local role ${role}`); await tx`select auth_private.preview_admin_operator('local-integration',${a},${b})`; }), /permission denied/);
   }
@@ -77,6 +80,9 @@ try {
   release(); await withdrawal;
   await assert.rejects(restoring, /ADMIN_STATE_CHANGED|ADMIN_ACCOUNT_INELIGIBLE/);
   assert.equal((await db`select * from auth_private.account_capabilities where account_id=${a}`).length, 0);
+  await db`update auth_private.accounts set withdrawn_at=now()-interval '91 days' where account_id=${a}`;
+  await db`select auth_private.purge_admin_operator_audit()`;
+  assert.equal((await db`select request_hash from auth_private.admin_operator_operations where operation_id=${otherSlotOperation}`)[0].request_hash, null);
   console.log("PASS isolated PostgreSQL: schema rollback/retry, two-connection bootstrap race, exact eight grants, replay after revoke, live denial, restore, app-role denial, concurrent withdrawal/restore refusal");
 } catch (error) {
   console.error(JSON.stringify({ result: "FAIL isolated admin operator", name: error instanceof Error ? error.name : "unknown",
