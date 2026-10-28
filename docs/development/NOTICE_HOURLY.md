@@ -1,0 +1,37 @@
+# Hourly notice collection
+
+[Task #65](../../harness/tasks/65-hourly-notice-refresh.md) · [Evidence](../../harness/evidence/65-hourly-notice-refresh.md)
+
+GitHub Actions runs the bounded existing eleven-source collector at minute 17 each hour. GitHub may delay or omit scheduled runs. Web requests only read saved notices; `/api/refresh` stays disabled. The public GET refresh form preserves source/category/query/page. No writer credential belongs in Vercel.
+
+## Runtime contract
+
+- `.github/workflows/notice-hourly.yml` accepts `schedule` and operator `workflow_dispatch` on main only. Manual dispatch defaults to read-only diagnostics. An attempted run may not be rerun through GitHub's retry control; deliberate later dispatch is a new run.
+- `AICHIVE_COLLECTION_ENABLED=true`, `AICHIVE_COLLECTION_POLICY_APPROVED=true` and a reviewed 40-character `AICHIVE_COLLECTION_SHA` are required repository variables for collection. Missing/invalid values fail closed. An explicit manual read-only diagnostic is allowed while the enable flag is false/absent, so readiness can be verified before activation. Checkout is pinned to that SHA; later application commits do not silently change the live collector. Update the pin only after review and CI. The workflow definition itself follows main.
+- Use only `AICHIVE_NOTICE_COLLECTOR_DATABASE_URL` in the collection step, with the existing `aichive_notice_collect_haksa` role in isolated AICHIVE. It already has eleven-source RLS, column-limited notice writes and one connection. Installation never receives the credential. NO postgres/service_role fallback, db:init, migration, runtime DDL or private user access.
+- Identity, database/registry readiness, known active-source scope and health-schema readiness precede source requests. Paused/retired sources are skipped; no eligible source fails before fetching. Existing source URLs and adapters remain network authority.
+- Same eleven first-list URLs only, GET only, no redirects/detail/attachment/backfill, at most three attempts per URL and 33 per batch. Existing pacing (CSE 10s, home.knu.ac.kr 5s, other hosts 2s) and Retry-After behavior remain. Shared `scrape` concurrency serializes all collector workflows; timeout is 15 minutes. Partial success is preserved and produces a failing workflow.
+
+## Success and delay semantics
+
+`notice_private.collection_health` stores one current row per source. Begin records an attempt token/server time and `running`, retaining earlier success. Finish updates only the matching running token, after parsing and notice persistence. Failure preserves the previous success; stale/replayed completions fail. Process termination can leave `running`; it cannot fabricate success. A health write failure also fails the run. Timestamps are not inferred from `scraped_at` or `app_meta.last_refresh`.
+
+The public bounded RPC returns source ID, status and attempt/finish/success timestamps only. It exposes no token, raw errors or private tables. Feed/source pages distinguish unknown, running, failed, paused and stale; last success at least three hours old is delayed. The status is calculated when the page renders; the GET refresh updates an already-open page. Missing RPC/migration renders an unavailable-status message while preserving the notice feed. No successful history is invented for the pre-existing 174 notices.
+
+The first-page scope can miss notices after a long outage or unusually large posting bursts. Recovery/backfill requires a separately scoped operation. The UI delay indication is not a proactive notification service; workflow failures use GitHub's existing notification settings, and total scheduler silence needs operator inspection.
+
+## Concrete activation sequence
+
+1. Review the PR, exact-head CI, SQL permissions and isolated verification. Merge with human approval and confirm main CI. Record exact web/collector release SHAs and migration version `20261028055304_notice_collection_health`.
+2. With the schedule disabled (enable variable absent/false), inspect only AICHIVE migration ledger/collector role metadata. Apply this forward migration once after its existing predecessors. It changes no existing notice/account/subscription rows. Keep old SQL hashes intact. No test mutation against the hosted database.
+3. Operator provisions a new strong password for the dedicated collector through hidden interactive input, enables LOGIN and stores the correctly encoded connection URL only in the Actions Secret. Exact target remains `aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres`, user `aichive_notice_collect_haksa.hxxlyxcgkioadpqzdgnj`. Never paste the credential into chat/tool arguments/Git or web environment. Preserve all low-privilege flags, no memberships and connection limit one. The existing NOLOGIN/null-password role cannot run until provisioned.
+4. Set the reviewed revision and source-permission variables only after checking ongoing permission for hourly operation. Do not infer indefinite permission from a previous one-off run. Keep legacy `.github/workflows/scrape.yml` disabled and remove any scheduled path using the old broad `DATABASE_URL`.
+5. Keep `AICHIVE_COLLECTION_ENABLED=false` or absent and dispatch with `diagnostics_only=true`; it must show `HOURLY_READONLY_DIAGNOSTIC_READY`. This manual diagnostic is the sole enable-flag exception and fetches/writes nothing. Then set the enable flag true when ready for ongoing operation. **Enabling all gates also authorizes the next cron run.** A diagnostic does not establish successful source collection.
+6. Observe the first scheduled run, or one explicitly chosen manual run with diagnostics false. Record exact pin, per-source success/failure counts, non-secret public freshness timestamps and website behavior. Do not trigger a duplicate live scrape just to generate evidence. Existing IDs/first_seen are preserved by the unchanged upsert.
+7. Record ongoing operator ownership and GitHub notification settings. Confirm at least two distinct scheduled runs update success timestamps. A single run is initial acceptance, not long-term reliability.
+
+## Stop and rollback
+
+Set `AICHIVE_COLLECTION_ENABLED=false` and disable the new workflow. Check for an active run before revoking collector LOGIN/password; NOLOGIN alone does not terminate an existing session. End only collector sessions where necessary, then remove its Secret. Preserve notices and health history. Do not drop schemas, roles, data, migration ledger or grant broad replacement access. UI rollback can remove the new status panel without changing existing feeds. Correct schema defects with a later forward migration.
+
+Current state: implementation preparation; no credential, hosted migration, activation or successful scheduled execution is claimed by this document.

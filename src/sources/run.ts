@@ -102,6 +102,10 @@ export interface RunOpts {
   concurrent?: boolean; // true = 소스 동시 수집(수동 새로고침: 빠르게, 서버리스 시간제한 내)
   delayMs?: number; // 요청 사이 지연 강제(동시 수집 시 0 권장)
   dry?: boolean;
+  lifecycle?: {
+    start(source: string): Promise<string>;
+    finish(source: string, token: string, result: RunResult): Promise<void>;
+  };
 }
 
 export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) => void): Promise<CollectionReport> {
@@ -116,11 +120,23 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
   }));
   skipped.forEach(r => onResult?.(r));
 
+  const collect = async (s: SourceConfig): Promise<RunResult> => {
+    let token: string | undefined;
+    // Diagnostic/dry runs never write operational success metadata.
+    const lifecycle = opts.dry ? undefined : opts.lifecycle;
+    try { token = await lifecycle?.start(s.id); if (lifecycle && !token) throw new Error(); }
+    catch { return { source: s.id, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
+    const result = await scrapeOne(s, opts.delayMs, !!opts.dry);
+    try { if (lifecycle && token) await lifecycle.finish(s.id, token, result); }
+    catch { return { ...result, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
+    return result;
+  };
+
   let results: RunResult[];
   if (opts.concurrent) {
     results = await Promise.all(
       targets.map((s) =>
-        scrapeOne(s, opts.delayMs, !!opts.dry).then((r) => {
+        collect(s).then((r) => {
           onResult?.(r);
           return r;
         }),
@@ -129,7 +145,7 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
   } else {
     results = [];
     for (const s of targets) {
-      const r = await scrapeOne(s, opts.delayMs, !!opts.dry);
+      const r = await collect(s);
       onResult?.(r);
       results.push(r);
       await sleep(800); // 소스 간 간격

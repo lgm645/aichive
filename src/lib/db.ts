@@ -74,6 +74,32 @@ export async function endDb(): Promise<void> {
   if (d) await d.end();
 }
 
+// Reuse the collector's single pool; never open a second writer connection.
+export async function checkCollectionHealth(): Promise<void> {
+  try {
+    const d = await driver();
+    await d.query("select source_id,attempt_token,last_attempt_at,last_finished_at,last_success_at,status,failure_code from notice_private.collection_health limit 0");
+    const [r] = await d.query(`select
+      has_function_privilege(current_user,'notice_private.begin_collection_attempt(text)','EXECUTE') and
+      has_function_privilege(current_user,'notice_private.finish_collection_attempt(text,uuid,text)','EXECUTE') and
+      has_table_privilege(current_user,'notice_private.collection_health','INSERT') and
+      has_table_privilege(current_user,'notice_private.collection_health','UPDATE') as allowed`);
+    if (!r?.allowed) throw new Error();
+  } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
+}
+export async function beginCollectionAttempt(source: string): Promise<string> {
+  try {
+    const [r] = await (await driver()).query("select notice_private.begin_collection_attempt($1)::text as token", [source]);
+    if (!r?.token) throw new Error();
+    return String(r.token);
+  } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
+}
+export async function finishCollectionAttempt(source: string, token: string, error: string | null): Promise<void> {
+  try {
+    await (await driver()).query("select notice_private.finish_collection_attempt($1,$2::uuid,$3)", [source,token,error]);
+  } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
+}
+
 // Public source metadata never supplies a fetch URL. A normalized installation
 // may collect only active, repository-registered sources. Only PGlite retains
 // the local legacy bootstrap; PostgreSQL cannot fall back on a missing registry.

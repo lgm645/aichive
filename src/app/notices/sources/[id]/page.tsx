@@ -8,6 +8,8 @@ import { noticePageContext } from "../../context";
 import { Message, NoticeList, Pagination, SubscriptionControl, messageCode, sourcePath, type Search } from "../../shared";
 import { PendingForm } from "../../pending-form";
 import styles from "../../notices.module.css";
+import { collectionHealth } from "../../../../notices/collection-health";
+import { SourceHealth } from "../../collection-health";
 
 export default async function Source({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
   const raw = await params, sp = await searchParams;
@@ -16,9 +18,11 @@ export default async function Source({ params, searchParams }: { params: Promise
     const { client, state } = await noticePageContext(), q = text(sp.q ?? "", 100, false);
     const [source, feed] = await Promise.all([state === "active" ? mySource(client, id) : sourceDetail(client, id), publicFeed(client, { source: id, q, page: sp.page })]);
     const management = state === "active" ? (source as Awaited<ReturnType<typeof mySource>>).management : undefined;
+    const health = await collectionHealth(client, [id]);
     return <><h1 className={styles.sourceTitle}>{source.display_name}</h1><div className={styles.meta}>{source.category} · {sourceStates[source.state]}</div><p className={styles.plain}>{source.description}</p><Message code={sp.message} />
       {source.public_url && <p><a href={source.public_url} target="_blank" rel="noopener noreferrer">출처 홈페이지 ↗</a></p>}<SubscriptionControl source={source} state={state} />
       {source.state !== "active" && <p>기존 공지는 계속 볼 수 있습니다. 신규 구독과 수집은 중단되어 있습니다.</p>}
+      <SourceHealth source={source} health={health} />
       <h2>최근 공지</h2><form method="get" action={sourcePath(id)} aria-label="출처 공지 검색"><label>제목 검색<input type="search" name="q" maxLength={100} defaultValue={q} /></label><button type="submit">검색</button></form>
       <NoticeList notices={feed.notices} />{!feed.notices.length && <p className={styles.empty}>{q ? "조건에 맞는 공지가 없습니다." : "아직 수집된 공지가 없습니다."}</p>}<Pagination path={sourcePath(id)} page={feed.page} has_more={feed.has_more} filters={{ q }} />
       {management && <section className={styles.panel} aria-label="출처 운영 관리"><h2>출처 운영 관리</h2><p>이름과 홈페이지 변경은 기존 구독을 유지합니다. 중단·종료해도 과거 공지를 보존합니다.</p>
