@@ -1,0 +1,666 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-28T14:33:02.437Z",
+  "title": "Design System: AICHIVE",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "읽기 바탕",
+        "tonalRamp": [
+          "oklch(15% 0.0017 264.54)",
+          "oklch(26% 0.0029 264.54)",
+          "oklch(38% 0.0029 264.54)",
+          "oklch(49% 0.0029 264.54)",
+          "oklch(61% 0.0029 264.54)",
+          "oklch(72% 0.0029 264.54)",
+          "oklch(84% 0.0018 264.54)",
+          "oklch(95% 0.0006 264.54)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "콘텐츠 면",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "본문",
+        "tonalRamp": [
+          "oklch(15% 0.0141 256.42)",
+          "oklch(26% 0.0235 256.42)",
+          "oklch(38% 0.0235 256.42)",
+          "oklch(49% 0.0235 256.42)",
+          "oklch(61% 0.0235 256.42)",
+          "oklch(72% 0.0235 256.42)",
+          "oklch(84% 0.0150 256.42)",
+          "oklch(95% 0.0047 256.42)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "보조 정보",
+        "tonalRamp": [
+          "oklch(15% 0.0157 254.52)",
+          "oklch(26% 0.0262 254.52)",
+          "oklch(38% 0.0262 254.52)",
+          "oklch(49% 0.0262 254.52)",
+          "oklch(61% 0.0262 254.52)",
+          "oklch(72% 0.0262 254.52)",
+          "oklch(84% 0.0168 254.52)",
+          "oklch(95% 0.0052 254.52)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "구분선",
+        "tonalRamp": [
+          "oklch(15% 0.0066 256.70)",
+          "oklch(26% 0.0110 256.70)",
+          "oklch(38% 0.0110 256.70)",
+          "oklch(49% 0.0110 256.70)",
+          "oklch(61% 0.0110 256.70)",
+          "oklch(72% 0.0110 256.70)",
+          "oklch(84% 0.0070 256.70)",
+          "oklch(95% 0.0022 256.70)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "학교 레드 강조",
+        "tonalRamp": [
+          "oklch(15% 0.1244 22.32)",
+          "oklch(26% 0.2074 22.32)",
+          "oklch(38% 0.2074 22.32)",
+          "oklch(49% 0.2074 22.32)",
+          "oklch(61% 0.2074 22.32)",
+          "oklch(72% 0.2074 22.32)",
+          "oklch(84% 0.1327 22.32)",
+          "oklch(95% 0.0415 22.32)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "연한 학교 레드 면",
+        "tonalRamp": [
+          "oklch(15% 0.0100 3.65)",
+          "oklch(26% 0.0166 3.65)",
+          "oklch(38% 0.0166 3.65)",
+          "oklch(49% 0.0166 3.65)",
+          "oklch(61% 0.0166 3.65)",
+          "oklch(72% 0.0166 3.65)",
+          "oklch(84% 0.0106 3.65)",
+          "oklch(95% 0.0033 3.65)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "진한 학교 레드 강조",
+        "tonalRamp": [
+          "oklch(15% 0.1094 21.86)",
+          "oklch(26% 0.1824 21.86)",
+          "oklch(38% 0.1824 21.86)",
+          "oklch(49% 0.1824 21.86)",
+          "oklch(61% 0.1824 21.86)",
+          "oklch(72% 0.1824 21.86)",
+          "oklch(84% 0.1167 21.86)",
+          "oklch(95% 0.0365 21.86)"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "학교 레드 행동",
+        "tonalRamp": [
+          "oklch(15% 0.1244 22.32)",
+          "oklch(26% 0.2074 22.32)",
+          "oklch(38% 0.2074 22.32)",
+          "oklch(49% 0.2074 22.32)",
+          "oklch(61% 0.2074 22.32)",
+          "oklch(72% 0.2074 22.32)",
+          "oklch(84% 0.1327 22.32)",
+          "oklch(95% 0.0415 22.32)"
+        ]
+      },
+      "action-hover": {
+        "role": "primary",
+        "displayName": "학교 레드 행동 hover",
+        "tonalRamp": [
+          "oklch(15% 0.1094 21.86)",
+          "oklch(26% 0.1824 21.86)",
+          "oklch(38% 0.1824 21.86)",
+          "oklch(49% 0.1824 21.86)",
+          "oklch(61% 0.1824 21.86)",
+          "oklch(72% 0.1824 21.86)",
+          "oklch(84% 0.1167 21.86)",
+          "oklch(95% 0.0365 21.86)"
+        ]
+      },
+      "on-action": {
+        "role": "neutral",
+        "displayName": "행동 버튼 글자",
+        "tonalRamp": [
+          "oklch(15% 0.0000 0.00)",
+          "oklch(26% 0.0000 0.00)",
+          "oklch(38% 0.0000 0.00)",
+          "oklch(49% 0.0000 0.00)",
+          "oklch(61% 0.0000 0.00)",
+          "oklch(72% 0.0000 0.00)",
+          "oklch(84% 0.0000 0.00)",
+          "oklch(95% 0.0000 0.00)"
+        ]
+      },
+      "surface-subtle": {
+        "role": "neutral",
+        "displayName": "필터와 hover 면",
+        "tonalRamp": [
+          "oklch(15% 0.0038 255.48)",
+          "oklch(26% 0.0063 255.48)",
+          "oklch(38% 0.0063 255.48)",
+          "oklch(49% 0.0063 255.48)",
+          "oklch(61% 0.0063 255.48)",
+          "oklch(72% 0.0063 255.48)",
+          "oklch(84% 0.0040 255.48)",
+          "oklch(95% 0.0013 255.48)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "입력 경계",
+        "tonalRamp": [
+          "oklch(15% 0.0127 257.49)",
+          "oklch(26% 0.0212 257.49)",
+          "oklch(38% 0.0212 257.49)",
+          "oklch(49% 0.0212 257.49)",
+          "oklch(61% 0.0212 257.49)",
+          "oklch(72% 0.0212 257.49)",
+          "oklch(84% 0.0136 257.49)",
+          "oklch(95% 0.0042 257.49)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "성공과 채택",
+        "tonalRamp": [
+          "oklch(15% 0.0573 161.05)",
+          "oklch(26% 0.0956 161.05)",
+          "oklch(38% 0.0956 161.05)",
+          "oklch(49% 0.0956 161.05)",
+          "oklch(61% 0.0956 161.05)",
+          "oklch(72% 0.0956 161.05)",
+          "oklch(84% 0.0612 161.05)",
+          "oklch(95% 0.0191 161.05)"
+        ]
+      },
+      "success-soft": {
+        "role": "semantic",
+        "displayName": "성공 안내 면",
+        "tonalRamp": [
+          "oklch(15% 0.0094 160.62)",
+          "oklch(26% 0.0157 160.62)",
+          "oklch(38% 0.0157 160.62)",
+          "oklch(49% 0.0157 160.62)",
+          "oklch(61% 0.0157 160.62)",
+          "oklch(72% 0.0157 160.62)",
+          "oklch(84% 0.0100 160.62)",
+          "oklch(95% 0.0031 160.62)"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "주의와 고정 공지",
+        "tonalRamp": [
+          "oklch(15% 0.0570 68.41)",
+          "oklch(26% 0.0951 68.41)",
+          "oklch(38% 0.0951 68.41)",
+          "oklch(49% 0.0951 68.41)",
+          "oklch(61% 0.0951 68.41)",
+          "oklch(72% 0.0951 68.41)",
+          "oklch(84% 0.0608 68.41)",
+          "oklch(95% 0.0190 68.41)"
+        ]
+      },
+      "warning-soft": {
+        "role": "semantic",
+        "displayName": "주의 안내 면",
+        "tonalRamp": [
+          "oklch(15% 0.0139 82.12)",
+          "oklch(26% 0.0232 82.12)",
+          "oklch(38% 0.0232 82.12)",
+          "oklch(49% 0.0232 82.12)",
+          "oklch(61% 0.0232 82.12)",
+          "oklch(72% 0.0232 82.12)",
+          "oklch(84% 0.0148 82.12)",
+          "oklch(95% 0.0046 82.12)"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "정보 안내",
+        "tonalRamp": [
+          "oklch(15% 0.0404 244.77)",
+          "oklch(26% 0.0673 244.77)",
+          "oklch(38% 0.0673 244.77)",
+          "oklch(49% 0.0673 244.77)",
+          "oklch(61% 0.0673 244.77)",
+          "oklch(72% 0.0673 244.77)",
+          "oklch(84% 0.0431 244.77)",
+          "oklch(95% 0.0135 244.77)"
+        ]
+      },
+      "info-soft": {
+        "role": "semantic",
+        "displayName": "정보 안내 면",
+        "tonalRamp": [
+          "oklch(15% 0.0066 243.65)",
+          "oklch(26% 0.0110 243.65)",
+          "oklch(38% 0.0110 243.65)",
+          "oklch(49% 0.0110 243.65)",
+          "oklch(61% 0.0110 243.65)",
+          "oklch(72% 0.0110 243.65)",
+          "oklch(84% 0.0070 243.65)",
+          "oklch(95% 0.0022 243.65)"
+        ]
+      },
+      "bg-dark": {
+        "role": "neutral",
+        "displayName": "읽기 바탕 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0053 264.32)",
+          "oklch(26% 0.0089 264.32)",
+          "oklch(38% 0.0089 264.32)",
+          "oklch(49% 0.0089 264.32)",
+          "oklch(61% 0.0089 264.32)",
+          "oklch(72% 0.0089 264.32)",
+          "oklch(84% 0.0057 264.32)",
+          "oklch(95% 0.0018 264.32)"
+        ]
+      },
+      "card-dark": {
+        "role": "neutral",
+        "displayName": "콘텐츠 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0076 264.28)",
+          "oklch(26% 0.0126 264.28)",
+          "oklch(38% 0.0126 264.28)",
+          "oklch(49% 0.0126 264.28)",
+          "oklch(61% 0.0126 264.28)",
+          "oklch(72% 0.0126 264.28)",
+          "oklch(84% 0.0081 264.28)",
+          "oklch(95% 0.0025 264.28)"
+        ]
+      },
+      "text-dark": {
+        "role": "neutral",
+        "displayName": "본문 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0042 268.55)",
+          "oklch(26% 0.0071 268.55)",
+          "oklch(38% 0.0071 268.55)",
+          "oklch(49% 0.0071 268.55)",
+          "oklch(61% 0.0071 268.55)",
+          "oklch(72% 0.0071 268.55)",
+          "oklch(84% 0.0045 268.55)",
+          "oklch(95% 0.0014 268.55)"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "보조 정보 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0115 261.32)",
+          "oklch(26% 0.0192 261.32)",
+          "oklch(38% 0.0192 261.32)",
+          "oklch(49% 0.0192 261.32)",
+          "oklch(61% 0.0192 261.32)",
+          "oklch(72% 0.0192 261.32)",
+          "oklch(84% 0.0123 261.32)",
+          "oklch(95% 0.0038 261.32)"
+        ]
+      },
+      "line-dark": {
+        "role": "neutral",
+        "displayName": "구분선 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0104 266.38)",
+          "oklch(26% 0.0173 266.38)",
+          "oklch(38% 0.0173 266.38)",
+          "oklch(49% 0.0173 266.38)",
+          "oklch(61% 0.0173 266.38)",
+          "oklch(72% 0.0173 266.38)",
+          "oklch(84% 0.0110 266.38)",
+          "oklch(95% 0.0035 266.38)"
+        ]
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "학교 레드 강조 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.1083 13.83)",
+          "oklch(26% 0.1805 13.83)",
+          "oklch(38% 0.1805 13.83)",
+          "oklch(49% 0.1805 13.83)",
+          "oklch(61% 0.1805 13.83)",
+          "oklch(72% 0.1805 13.83)",
+          "oklch(84% 0.1155 13.83)",
+          "oklch(95% 0.0361 13.83)"
+        ]
+      },
+      "accent-soft-dark": {
+        "role": "primary",
+        "displayName": "연한 학교 레드 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0221 5.84)",
+          "oklch(26% 0.0368 5.84)",
+          "oklch(38% 0.0368 5.84)",
+          "oklch(49% 0.0368 5.84)",
+          "oklch(61% 0.0368 5.84)",
+          "oklch(72% 0.0368 5.84)",
+          "oklch(84% 0.0235 5.84)",
+          "oklch(95% 0.0074 5.84)"
+        ]
+      },
+      "accent-hover-dark": {
+        "role": "primary",
+        "displayName": "진한 학교 레드 강조 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0711 7.53)",
+          "oklch(26% 0.1184 7.53)",
+          "oklch(38% 0.1184 7.53)",
+          "oklch(49% 0.1184 7.53)",
+          "oklch(61% 0.1184 7.53)",
+          "oklch(72% 0.1184 7.53)",
+          "oklch(84% 0.0758 7.53)",
+          "oklch(95% 0.0237 7.53)"
+        ]
+      },
+      "surface-subtle-dark": {
+        "role": "neutral",
+        "displayName": "필터와 hover 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0109 262.20)",
+          "oklch(26% 0.0182 262.20)",
+          "oklch(38% 0.0182 262.20)",
+          "oklch(49% 0.0182 262.20)",
+          "oklch(61% 0.0182 262.20)",
+          "oklch(72% 0.0182 262.20)",
+          "oklch(84% 0.0116 262.20)",
+          "oklch(95% 0.0036 262.20)"
+        ]
+      },
+      "control-border-dark": {
+        "role": "neutral",
+        "displayName": "입력 경계 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0192 256.54)",
+          "oklch(26% 0.0320 256.54)",
+          "oklch(38% 0.0320 256.54)",
+          "oklch(49% 0.0320 256.54)",
+          "oklch(61% 0.0320 256.54)",
+          "oklch(72% 0.0320 256.54)",
+          "oklch(84% 0.0205 256.54)",
+          "oklch(95% 0.0064 256.54)"
+        ]
+      },
+      "success-dark": {
+        "role": "semantic",
+        "displayName": "성공과 채택 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0578 159.17)",
+          "oklch(26% 0.0964 159.17)",
+          "oklch(38% 0.0964 159.17)",
+          "oklch(49% 0.0964 159.17)",
+          "oklch(61% 0.0964 159.17)",
+          "oklch(72% 0.0964 159.17)",
+          "oklch(84% 0.0617 159.17)",
+          "oklch(95% 0.0193 159.17)"
+        ]
+      },
+      "success-soft-dark": {
+        "role": "semantic",
+        "displayName": "성공 안내 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0228 160.58)",
+          "oklch(26% 0.0380 160.58)",
+          "oklch(38% 0.0380 160.58)",
+          "oklch(49% 0.0380 160.58)",
+          "oklch(61% 0.0380 160.58)",
+          "oklch(72% 0.0380 160.58)",
+          "oklch(84% 0.0243 160.58)",
+          "oklch(95% 0.0076 160.58)"
+        ]
+      },
+      "warning-dark": {
+        "role": "semantic",
+        "displayName": "주의와 고정 공지 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0529 73.99)",
+          "oklch(26% 0.0882 73.99)",
+          "oklch(38% 0.0882 73.99)",
+          "oklch(49% 0.0882 73.99)",
+          "oklch(61% 0.0882 73.99)",
+          "oklch(72% 0.0882 73.99)",
+          "oklch(84% 0.0564 73.99)",
+          "oklch(95% 0.0176 73.99)"
+        ]
+      },
+      "warning-soft-dark": {
+        "role": "semantic",
+        "displayName": "주의 안내 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0195 73.71)",
+          "oklch(26% 0.0324 73.71)",
+          "oklch(38% 0.0324 73.71)",
+          "oklch(49% 0.0324 73.71)",
+          "oklch(61% 0.0324 73.71)",
+          "oklch(72% 0.0324 73.71)",
+          "oklch(84% 0.0208 73.71)",
+          "oklch(95% 0.0065 73.71)"
+        ]
+      },
+      "info-dark": {
+        "role": "semantic",
+        "displayName": "정보 안내 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0361 242.43)",
+          "oklch(26% 0.0602 242.43)",
+          "oklch(38% 0.0602 242.43)",
+          "oklch(49% 0.0602 242.43)",
+          "oklch(61% 0.0602 242.43)",
+          "oklch(72% 0.0602 242.43)",
+          "oklch(84% 0.0385 242.43)",
+          "oklch(95% 0.0120 242.43)"
+        ]
+      },
+      "info-soft-dark": {
+        "role": "semantic",
+        "displayName": "정보 안내 면 · 어두운 모드",
+        "tonalRamp": [
+          "oklch(15% 0.0208 244.39)",
+          "oklch(26% 0.0346 244.39)",
+          "oklch(38% 0.0346 244.39)",
+          "oklch(49% 0.0346 244.39)",
+          "oklch(61% 0.0346 244.39)",
+          "oklch(72% 0.0346 244.39)",
+          "oklch(84% 0.0222 244.39)",
+          "oklch(95% 0.0069 244.39)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "페이지 제목",
+        "purpose": "Q&A·계정 제목. 모바일에서는 1.5rem."
+      },
+      "headline-notices": {
+        "displayName": "공지 페이지 제목",
+        "purpose": "공지의 1.4 행간 제목. 모바일에서는 1.5rem."
+      },
+      "title": {
+        "displayName": "Q&A 소제목",
+        "purpose": "질문과 섹션의 소제목."
+      },
+      "notice-title": {
+        "displayName": "공지 목록 제목",
+        "purpose": "온전한 한국어 제목을 줄바꿈해 표시."
+      },
+      "body": {
+        "displayName": "기본 본문",
+        "purpose": "공통 본문과 공지 검색 입력."
+      },
+      "body-reading": {
+        "displayName": "Q&A 장문",
+        "purpose": "최대 72ch, 행간 1.9의 질문·답변 본문."
+      },
+      "label": {
+        "displayName": "필드 라벨",
+        "purpose": "필드 위의 보이는 이름."
+      },
+      "meta-notices": {
+        "displayName": "공지 보조 정보",
+        "purpose": "출처·분류·날짜와 첨부 여부."
+      },
+      "navigation": {
+        "displayName": "공통 탐색",
+        "purpose": "헤더의 공지·Q&A·내 계정."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-color-transition",
+        "value": "background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out",
+        "purpose": "prefers-reduced-motion: no-preference에서 버튼·링크·필드의 색 변화에 적용."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "shared-compact",
+        "value": "600px"
+      },
+      {
+        "name": "notices-compact",
+        "value": "650px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "주요 동작",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Q&A의 주요 제출·저장 버튼. 어두운 모드에서도 action 색을 유지한다.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">저장</button>",
+      "css": ".ds-button-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--action, #c8102e); border-radius: var(--control-radius, 10px); padding: .7rem 1.1rem; background: var(--action, #c8102e); color: #fff; font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; font-weight: 700; line-height: 1.7; cursor: pointer; } .ds-button-primary:hover:not(:disabled) { background: var(--action-hover, #a90d27); } .ds-button-primary:disabled { opacity: .6; cursor: wait; } .ds-button-primary:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-button-primary { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }"
+    },
+    {
+      "name": "보조 동작",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "필터 적용·취소·로그아웃 등의 보조 위계. 별도 hover 채움은 없다.",
+      "html": "<button class=\"ds-button-secondary\" type=\"button\" data-variant=\"secondary\">취소</button>",
+      "css": ".ds-button-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid var(--control-border, #a7b0bd); border-radius: var(--control-radius, 10px); padding: .7rem 1.1rem; background: var(--card, #fff); color: var(--text, #202833); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; font-weight: 700; line-height: 1.7; cursor: pointer; } .ds-button-secondary:disabled { opacity: .6; cursor: wait; } .ds-button-secondary:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-button-secondary { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }"
+    },
+    {
+      "name": "공지 검색 입력",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "위에 보이는 라벨과 48px 최소 높이를 가진 제목 검색.",
+      "html": "<label class=\"ds-search-label\" for=\"ds-notice-query\">공지 제목 검색<input class=\"ds-search-input\" id=\"ds-notice-query\" name=\"q\" type=\"search\" placeholder=\"검색어를 입력하세요 · 예: 장학금\"></label>",
+      "css": ".ds-search-label { display: flex; flex-direction: column; gap: .4rem; min-width: 0; color: var(--text, #202833); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: .875rem; font-weight: 700; line-height: 1.7; } .ds-search-input { width: 100%; min-width: 0; min-height: 48px; border: 1px solid var(--control-border, #a7b0bd); border-radius: var(--control-radius, 10px); padding: .65rem .8rem; background: var(--card, #fff); color: var(--text, #202833); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.7; caret-color: var(--accent, #c8102e); } .ds-search-input::placeholder { color: var(--muted, #596472); opacity: 1; } .ds-search-input:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-search-input { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }"
+    },
+    {
+      "name": "공통 탐색",
+      "kind": "nav",
+      "refersTo": "navigation-current",
+      "description": "세 주요 목적지, 현재 위치는 aria-current로 표시하고 모바일에서 줄바꿈.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"AICHIVE 메뉴\"><a href=\"/notices/all\" aria-current=\"page\">공지</a><a href=\"/qna\">Q&amp;A</a><a href=\"/account/profile\">내 계정</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; } .ds-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .65rem 1rem; border-radius: var(--control-radius, 10px); color: var(--muted, #596472); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: .9375rem; font-weight: 700; line-height: 1.35; text-decoration: none; } .ds-nav a:hover { color: var(--text, #202833); background: var(--surface-subtle, #eef1f5); } .ds-nav a[aria-current=\"page\"] { color: var(--accent, #c8102e); background: var(--accent-soft, #fff0f3); } .ds-nav a:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-nav a { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } } @media (max-width: 600px) { .ds-nav { gap: .15rem; } .ds-nav a { padding-inline: .8rem; } }"
+    },
+    {
+      "name": "답변 종류 배지",
+      "kind": "chip",
+      "refersTo": "answer-badge",
+      "description": "답변 분류를 읽는 정적 라벨. 선택·제출 컨트롤이 아니다.",
+      "html": "<span class=\"ds-answer-badge\">직접 경험</span>",
+      "css": ".ds-answer-badge { display: inline-block; border-radius: .35rem; background: var(--accent-soft, #fff0f3); color: var(--accent, #c8102e); padding: .15rem .5rem; font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: .8rem; font-weight: 400; line-height: 1.7; }"
+    },
+    {
+      "name": "Q&A 읽기 패널",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "면과 경계선으로 구분하는 질문·답변 패널. 장문은 72ch까지.",
+      "html": "<article class=\"ds-reading-panel\"><h2>장학금 신청 시 재학 증명서는 언제 발급받아야 하나요?</h2><div class=\"ds-reading-body\">공고에 적힌 서류 발급 기간을 확인하고 싶습니다.</div></article>",
+      "css": ".ds-reading-panel { padding: 1.5rem; border: 1px solid var(--line, #dce1e8); border-radius: var(--panel-radius, 14px); background: var(--card, #fff); color: var(--text, #202833); margin: 1rem 0; min-width: 0; font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; line-height: 1.7; } .ds-reading-panel h2 { font-size: 1.25rem; font-weight: 700; margin: .5rem 0; overflow-wrap: anywhere; } .ds-reading-body { white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; line-height: 1.9; margin: 1.5rem 0; max-width: 72ch; } @media (max-width: 600px) { .ds-reading-panel { padding: 1rem; } }"
+    },
+    {
+      "name": "적용된 공지 필터",
+      "kind": "custom",
+      "description": "네이티브 details를 접어도 적용된 분류를 summary에서 읽는다. 기존 GET 양식의 일부.",
+      "html": "<details class=\"ds-filters\" open><summary>출처·분류 필터<span class=\"ds-filter-value\">분류: 장학</span></summary><div class=\"ds-filter-fields\"><label for=\"ds-filter-category\">분류<input id=\"ds-filter-category\" name=\"category\" value=\"장학\" placeholder=\"예: 장학, 학사\"></label></div></details>",
+      "css": ".ds-filters { margin-top: .65rem; color: var(--text, #202833); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; line-height: 1.7; } .ds-filters summary { padding: .6rem 0; color: var(--muted, #596472); font-size: .875rem; cursor: pointer; } .ds-filter-value { display: inline-block; margin: .2rem .25rem .2rem .5rem; padding: .15rem .45rem; border-radius: 5px; color: var(--text, #202833); background: var(--surface-subtle, #eef1f5); max-width: 100%; overflow-wrap: anywhere; vertical-align: middle; } .ds-filter-fields { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .5rem; padding: 1rem; background: var(--surface-subtle, #eef1f5); border-radius: var(--control-radius, 10px); } .ds-filter-fields label { display: flex; flex-direction: column; flex: 1 1 220px; gap: .4rem; min-width: 0; font-size: .875rem; font-weight: 700; } .ds-filter-fields input { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--control-border, #a7b0bd); border-radius: var(--control-radius, 10px); padding: .65rem .8rem; background: var(--card, #fff); color: var(--text, #202833); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: .875rem; font-weight: 400; line-height: 1.7; } .ds-filters summary:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } .ds-filter-fields input:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-filter-fields input { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }"
+    },
+    {
+      "name": "제목 중심 공지 행",
+      "kind": "custom",
+      "description": "전체 제목·출처·게시일과 원문 링크. 650px 이하에서 제목이 전체 열을 사용.",
+      "html": "<ul class=\"ds-notice-list\" aria-label=\"공지 목록\"><li><article class=\"ds-notice-row\"><h2><a href=\"/notices/all\">장학금 신청 안내 및 제출 서류 확인</a></h2><div class=\"ds-notice-meta\"><span>경북대학교 학생공지</span><span>장학</span><span>게시일 <time datetime=\"2026-10-27\">2026. 10. 27.</time></span></div><a class=\"ds-notice-original\" href=\"https://example.invalid/original\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"원문 새 탭에서 보기\">원문<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M14 4h6v6M20 4l-9 9\"></path><path d=\"M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5\"></path></svg></a></article></li></ul>",
+      "css": ".ds-notice-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line, #dce1e8); border-radius: var(--panel-radius, 14px); background: var(--card, #fff); font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; line-height: 1.7; } .ds-notice-list > li + li { border-top: 1px solid var(--line, #dce1e8); } .ds-notice-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem 1.5rem; padding: 1.35rem 1.5rem; } .ds-notice-row h2 { grid-column: 1; margin: 0; font-size: 1rem; line-height: 1.75; font-weight: 700; overflow-wrap: anywhere; word-break: keep-all; } .ds-notice-row h2 a { color: var(--text, #202833); text-decoration: none; } .ds-notice-row h2 a:hover { color: var(--accent, #c8102e); text-decoration: underline; } .ds-notice-meta { grid-column: 1; display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .8125rem; color: var(--muted, #596472); } .ds-notice-meta time { font-variant-numeric: tabular-nums; } .ds-notice-original { grid-column: 2; grid-row: 1 / 3; display: inline-flex; gap: .4rem; justify-content: center; align-items: center; align-self: center; min-height: 44px; padding: .4rem .5rem; font-size: .8125rem; white-space: nowrap; color: var(--muted, #596472); text-decoration: none; } .ds-notice-original:hover { color: var(--accent, #c8102e); background: var(--accent-soft, #fff0f3); border-radius: var(--control-radius, 10px); } .ds-notice-row a:focus-visible { outline: 2px solid var(--accent, #c8102e); outline-offset: 3px; } @media (prefers-reduced-motion: no-preference) { .ds-notice-row a { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } } @media (max-width: 650px) { .ds-notice-row { padding: 1rem; gap: .65rem .5rem; } .ds-notice-row h2 { grid-column: 1 / -1; } .ds-notice-meta { gap: .25rem .65rem; } .ds-notice-original { grid-row: 2; align-self: start; } }"
+    },
+    {
+      "name": "성공 피드백",
+      "kind": "custom",
+      "refersTo": "message-success",
+      "description": "상태 문장과 의미색을 함께 쓰는 저장 결과.",
+      "html": "<p class=\"ds-message-success\" role=\"status\">변경 사항을 저장했습니다.</p>",
+      "css": ".ds-message-success { border: 1px solid var(--line, #dce1e8); border-radius: var(--control-radius, 10px); color: var(--success, #176b49); padding: .8rem 1rem; background: var(--success-soft, #eaf6ef); margin: 1rem 0; font-family: var(--font-ko-sans, \"Gothic A1\"), -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "읽기 쉬운 학교 아카이브",
+    "overview": "기존 학교 레드와 자체 호스팅 Gothic A1을 유지한 읽기 중심의 B 방향이다. 밝은 중성 바탕, 진한 한국어 본문, 작은 역할별 색 표시로 공지·Q&A·계정·관리 화면을 연결한다. 새로운 시각 정체성을 제안하는 문서가 아니라 구현된 공통 어휘를 기록한다.\n\n내용과 다음 동작이 먼저 읽히도록 제목, 검색, 본문과 보조 정보를 구분한다. 운영 화면도 같은 컨트롤을 사용하며 상태·권한·처리 결과를 문장으로 설명한다.",
+    "keyCharacteristics": [
+      "긴 한국어 제목과 본문을 줄바꿈해 읽는 화면.",
+      "학교 레드의 행동 버튼과 조용한 중성 패널.",
+      "네이티브 입력·선택·펼침 요소와 명시적인 현재 위치.",
+      "공지·Q&A의 공통 너비와 계정 양식의 좁은 읽기 폭."
+    ],
+    "rules": [
+      {
+        "name": "The Action and Accent Rule",
+        "body": "채운 행동 버튼은 action, 링크·선택·포커스는 accent를 사용한다. 밝은 모드에서 값이 같아도 두 역할을 합치지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Korean Reading Rule",
+        "body": "한국어는 `word-break: keep-all`을 기본으로 하되 긴 단어·URL은 `overflow-wrap: anywhere`로 감싼다. 긴 제목을 한 줄 말줄임으로 바꾸지 않는다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Surface Rule",
+        "body": "영역 구분은 면과 경계선으로 유지한다. 그림자를 기존 공통 패널의 기본 스타일로 추가하지 않는다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 학교 레드와 Gothic A1을 유지하고 action과 accent의 역할을 구분한다.",
+      "**Do** 제목·검색·본문을 먼저 읽히게 하고 긴 한국어 제목을 자연스럽게 줄바꿈한다.",
+      "**Do** 네이티브 컨트롤, 보이는 라벨, 키보드 포커스와 현재 탐색 위치를 유지한다.",
+      "**Do** 상태와 권한을 문장으로 설명하고 실제 가능한 동작에 맞춰 표시한다."
+    ],
+    "donts": [
+      "**Don't** 보조 동작을 주요 저장·제출과 같은 채운 버튼으로 올리지 않는다.",
+      "**Don't** 색만으로 선택·성공·주의 상태를 전달하지 않는다.",
+      "**Don't** 현재 화면의 수치·기능을 넘어서는 장식용 지표나 새 시각 정체성을 추가하지 않는다.",
+      "**Don't** 공지 경로가 더 이상 import하지 않는 terminal 스타일을 현재 공통 시스템으로 확대하지 않는다."
+    ]
+  }
+}

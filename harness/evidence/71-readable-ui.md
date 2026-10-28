@@ -16,7 +16,7 @@
 ## Commit-specific record
 
 ```yaml
-recorded_at: 2026-10-28T23:20:00+09:00
+recorded_at: 2026-10-28T23:20:50+09:00
 subject_commit: 4d1471b933fe8de9bb1f194d106118e8abc8a19b
 environment: Windows; Node 24.11.1; npm 11.6.2; pglite memory; no DATABASE_URL
 check: V0-V2 and synthetic presentation V3
@@ -30,3 +30,22 @@ limitations: Synthetic V3 only; no live authenticated journey or mutation; indep
 ```
 
 - Hosting observation: branch pushes triggered the repository's existing Vercel preview integration. No production deployment command or main merge was executed; the preview has not been used for database/authenticated verification.
+
+## Post-review code verification
+
+- Subject: `17ebd7123faad393458658ca867d2c293022c18e` (review correction app/test tree).
+- PASS, exit 0: same safe `npm run verify`; harness/typecheck, **291/291 tests**, optimized build. An invalid documentation-only checkpoint State was corrected to the permitted lifecycle vocabulary before this passing run.
+- PASS at scoped review verdict: the fresh reviewer scored all three material corrections resolved and returned `ship`; see ../../.impeccable/review/finish-review.md. This is a verdict on the named fixes only.
+- PASS at presentation scope: updated 390px questioner/answerer/guest/profile and 320px Q&A captures confirm truthful evaluation hints and secondary logout. No detector rerun after corrections, per the finish workflow.
+- NOT_RUN: full deployed/authenticated journey validation, real management mutations and production release. Baseline dependency advisories remain separate release follow-up work.
+
+## Design-tool use
+
+- Impeccable 4.8.0: loaded context/product/surface contract and Operate/craft guidance; inspected real browser captures in batches; ran one completed changed-source detector; fresh shipped finish reviewer and documenter used. No concept seed/comp was fabricated for the existing-system extension.
+- UI UX Pro Max source snapshot `28b3b8dee8c976df4fa3e94aed4e092ad43fcb03`: read its skill and queried `text reflow`, `error summary validation`, and `nav hierarchy back behavior` in the UX domain with its bundled Python search. Applied content-driven height, readable wrapping and consistent native navigation/control guidance where compatible with this repo. Existing Gothic A1 and school-red identity took precedence over generic database recommendations; no dependency/framework/extra-skill install was added.
+
+## Documentation and delivery
+
+- PASS: fresh shipped documenter extracted actual CSS/source/captures into ../../DESIGN.md and ../../.impeccable/design.json. Local parse confirmed JSON schema v2, 35 color values, references and the 8 canonical sections in order. No further app/test edits after verified `17ebd71`; final commit adds documentation/evidence only.
+- PASS: independent finish review and its scoped ship verdict are preserved in the review artifact. A/B historical analysis artifacts remain outside this branch and unchanged.
+- Delivery: draft PR https://github.com/lgm645/aichive/pull/72, intentionally awaiting user design review. GitHub final-head CI is still pending at this evidence checkpoint; local verification is PASS and is separate from Linux CI. No merge/production-release claim.

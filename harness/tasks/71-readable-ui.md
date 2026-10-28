@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 4d1471b933fe8de9bb1f194d106118e8abc8a19b
-- Last verified commit SHA: 4d1471b933fe8de9bb1f194d106118e8abc8a19b (same app/test tree as the observed passing safe verification)
-- Last completed milestone: UI implementation, 290 safe tests/build, one detector scan and batched 320/390/1440/actual-width synthetic browser checks completed.
-- Next exact action: Resolve the fresh Impeccable finish review; document final tokens and publish the review-ready draft PR.
+- Last remote checkpoint SHA: 17ebd7123faad393458658ca867d2c293022c18e (implementation checkpoint; subsequent documentation-only head is discoverable on PR #72)
+- Last verified commit SHA: 17ebd7123faad393458658ca867d2c293022c18e (same app/test tree as the observed passing safe verification)
+- Last completed milestone: All three review fixes scored resolved; 291 safe tests/build passed; DESIGN.md and token sidecar extracted and validated; draft PR #72 attached for user review.
+- Next exact action: Review the synthetic UI with the user, observe final-head CI, and separately scope any authenticated QA or production release before merging.
 - Blockers: none
-- Checks still required: independent finish review, design documentation, final task/evidence link check and remote checkpoint.
+- Checks still required: final-head CI and human design review. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
 

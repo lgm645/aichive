@@ -13,4 +13,11 @@ Material findings:
 
 Preserve: school-red identity, Gothic A1, full mobile titles, search-first ordering, explicit policy explanations, existing server authorization boundaries.
 
-Verdict pass pending the updated Q&A/profile captures and source. This record is the parent agent's concise transcription of the independent review, not an additional self-review.
+## Verdict pass
+
+Independent reviewer scored all three findings **resolved** and returned **ship**, limited to those three fixes:
+- Guest/answer author show “결과 확인”; an eligible voter retains “평가하기”, from the same eligibility condition as the form.
+- Extension exemption and approved B direction are recorded without invented seed/comp provenance.
+- Logout is secondary; nickname save is the sole filled profile action.
+
+No regressions were observed in correction captures. This is a scoped correction verdict, not an assertion that every screen/state or live journey has no issues. This record is the parent agent's concise transcription of the independent review, not an additional self-review.
