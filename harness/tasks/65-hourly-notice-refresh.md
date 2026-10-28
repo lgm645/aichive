@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: complete
 - Branch: feat/65-hourly-notice-refresh
-- Last remote checkpoint SHA: 296ab0101fe998ae56f89df3132d20f98a39c8dc (PR head); released main 73cd9361da69c1f1c707b6d5053952279734967c
+- Last remote checkpoint SHA: 98cc7f0b290742de33e537b729ac5fee79b32f62 (release receipt); collector pin 73cd9361da69c1f1c707b6d5053952279734967c
 - Last verified commit SHA: 73cd9361da69c1f1c707b6d5053952279734967c (main CI and Vercel passed; PR 296ab01 CI also passed)
 - Last completed milestone: PR #66 merged/deployed; hosted migration and diagnostic passed. Hourly collection enabled at the reviewed pin; first live run succeeded on 11/11 sources, added 16 notices (190 total), and public HTTP freshness checks passed.
-- Next exact action: Publish and merge the operational receipt/version-alignment follow-up after its exact-head CI; keep the working collector pin unchanged.
+- Next exact action: Confirm the release-record follow-up's final-head CI/merge; keep the working collector pin unchanged. Subsequent operations may observe normal cron runs without dispatching duplicate live batches.
 - Blockers: none for initial operation.
-- Checks still required: Final receipt/version-alignment follow-up CI and merge. Browser visual smoke remains unavailable under the app's local-browser setting. Two later cron-triggered executions are needed before claiming sustained schedule observation; no such reliability claim is made by initial acceptance.
+- Checks still required: Final metadata-head CI/merge is tracked by the follow-up PR. Initial deployment/collection acceptance is complete. Browser visual smoke remains unavailable under the app's local-browser setting. Two later cron-triggered executions are needed before claiming sustained schedule observation; no such reliability claim is made by initial acceptance.
 
 ## Implementation discoveries
 
