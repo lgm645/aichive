@@ -1,12 +1,34 @@
-# 2026-10-29 refinement: current evidence boundary
+# Current rendered refinement evidence — 2026-10-29 KST
 
-Code checkpoint: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9, followed by the documented skip-link contrast correction. This iteration changes font, palette and container structure.
+Subject: b8c354f6ad7951a1278c42944eeabf84297639b3 plus the scoped globals.css skip-link and qna.module.css sort reflow fixes. Final captures use this source tree. Historical parent-folder JPGs are the first red/Gothic iteration, not evidence for this refinement.
 
-- `detector.json`: one current changed-source scan, `--no-design-system`, no findings. Intentional old-document replacement excluded from this one scan; no rendered scan.
-- `token-contrast.json`: source token calculations for light/dark normal text, semantic text, action text and control boundary pairs. Does not measure composed/pixel states.
-- `../refinement-review.md`: fresh reviewer's **recapture** disposition. Skip-link source correction verified; no visual ship verdict.
-- Parent-folder JPG captures are historical, first-iteration red/Gothic A1 evidence. They must not be used to prove the current charcoal/SUIT appearance.
+Browser access is restored. Final captures use the in-app browser with root16px, network-idle font loading and measured CSS viewports. An initial external Chrome attempt inherited zoom80% and root12px; it is excluded. All temporary viewport overrides were reset. JPEG files are actual browser screenshots; no generated mockups or shipping product art.
 
-Current capture matrix remains unexecuted because the browser control API refuses local use even after the user reported enabling it and the connection was reset. Required next evidence: 320/390/1440/current panel width, light/dark, focus, search/filter/empty, Q&A roles/evaluation, account/admin examples, Korean/URL stress, preserved newlines, 200% text, spacing overrides and font fallback/loading. Use the read-only synthetic preview and separately inspect real Next.js local-font delivery; do not access live private accounts or submit writes.
+## Capture inventory
 
-The comparison Pretendard file is outside the repository, loaded only when the developer starts `ui-preview.cjs --compare-pretendard <local-file>`; production contains only the selected pinned SUIT file. No visual A/B comparison is claimed.
+- notices-desktop.jpg, notices-dark-desktop.jpg:1440×1000 CSS viewport; complete light/dark feed.
+- notices-mobile.jpg:390×844; notices-320.jpg:320×800. Korean titles, search and source/date metadata.
+- notices-user-1280.jpg: observed default in-app1280×720 (content1265px with scrollbar), not the historical336px panel.
+- notices-filter-320.jpg, notices-empty-320.jpg: native GET filter application and empty recovery. Source/category remain in GET when query changes; reset returns four fixture rows. Enter search returned one matching row.
+- search-focused-320.jpg, skip-focused-dark.jpg: keyboard focus. Search field/button measured about49px high. Skip Enter changed hash/scroll, and the following native Tab reached main's 질문 목록 link rather than the header.
+- qna-questioner-mobile.jpg, qna-answerer-mobile.jpg, qna-guest-mobile.jpg:390×844; questioner has acceptance, answerer has edit/self-rating limitation, guest has reading/login guidance and no author actions.
+- qna-evaluation-mobile.jpg, qna-evaluation-dark-mobile.jpg: native disclosure open at390px, counts/meaning/eligible choices. qna-dark-mobile.jpg is its closed state.
+- profile-mobile.jpg, admin-mobile.jpg, reviewer-mobile.jpg, moderation-mobile.jpg, sanctions-mobile.jpg, denied-mobile.jpg:390×844 role examples. admin-320.jpg:320×800.
+- qna-list-mobile.jpg, qna-new-mobile.jpg, sources-mobile.jpg:390×844 list, composition form and subscriptions; no submission.
+- notices-long-320.jpg, qna-long-320.jpg: long unspaced Korean and URL/identifier wrap; authored newlines remain.
+- qna-text200-320.jpg, notices-text200-320.jpg: root32px in320×800 viewport; text enlargement, not browser200% zoom. Final loaded-font measurements scrollWidth=clientWidth=320. qna-text200-sort-focus.jpg shows corrected select/focused apply. skip-focused-text200.jpg shows visible keyboard-only skip action.
+- qna-spacing-320.jpg: user spacing override. qna-fallback-320.jpg: selected face unavailable, system fallback readable.
+- notices-error-dark-320.jpg: existing invalid_input alert; preview query, no failed real write implied.
+- font-suit-mobile.jpg, font-pretendard-mobile.jpg: matched320×800 comparison, both loaded. Suit retained; qualitative comparison, no user preference/speed claim. Pretendard stays outside product.
+- next-build-font-mobile.jpg, next-font-proof.json: actual optimized Next build on4178 at390px; generated suit family/document.fonts loaded/sample check true, pinned WOFF2 observed under /_next/static/media. Auth deliberately unavailable; no login/database proof.
+- observations.json: final named-capture DOM/font observations; last observation wins. Early loading/width observations are superseded by final network-idle measurements.
+
+## Repairs and boundaries
+
+Fixed-distance top:-100px leaked the skip link at200% text; hide by its own height and bound width. Native Q&A sort label/select retained intrinsic minimum width; constrain both flex item and select. Enlarged captures and native focus checks confirm corrections.
+
+qna-text200-320-before-skip-fix.jpg is retained FAIL evidence, not a current required capture. Earlier ../refinement-review.md recapture is historical; current full fresh review is pending in ../refinement-browser-review.md.
+
+detector.json is the existing once-only source scan, no findings; token-contrast.json is source calculation only. No second detector for these fixes. Build/typecheck passed after both fixes.291 tests passed on35ba428 and b8c354f CI passed; neither is relabeled as post-fix testing.
+
+The4177 preview uses actual TSX/CSS with synthetic roles and read-only services. It proves composition/native GET/details/focus, not React hydration, server authorization or authenticated mutations. No real approval, rating, report, upload, login, merge or production release.

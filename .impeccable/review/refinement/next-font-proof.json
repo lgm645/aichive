@@ -1,0 +1,24 @@
+{
+  "page": "http://127.0.0.1:4178/login",
+  "fonts": [
+    {
+      "id": "9264f9234080b154",
+      "kind": "font",
+      "name": "SUIT_Variable-s.p.2a46r9b08pssj.woff2",
+      "sources": [
+        {
+          "kind": "resource",
+          "property": "link"
+        },
+        {
+          "kind": "attribute",
+          "nodeId": 22,
+          "property": "href"
+        }
+      ],
+      "url": "http://127.0.0.1:4178/_next/static/media/SUIT_Variable-s.p.2a46r9b08pssj.woff2"
+    }
+  ],
+  "scope": "Real optimized Next build, account configuration unavailable by design. No login or database.",
+  "subject": "b8c354f plus globals.css and qna.module.css reflow fixes"
+}

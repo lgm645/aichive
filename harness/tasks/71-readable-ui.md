@@ -25,14 +25,14 @@
 
 ## Checkpoint
 
-- State: blocked
+- State: implementing
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9
+- Last remote checkpoint SHA: b8c354f6ad7951a1278c42944eeabf84297639b3
 - Last verified commit SHA: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9 (safe harness/typecheck/291 tests/build; later skip-link source correction has its own successful build/typecheck)
-- Last completed milestone: Charcoal/flat-section/Korean SUIT implementation, detailed capability/font engineering report, safe checks, source review correction and source-based DESIGN.md/sidecar sync completed.
-- Next exact action: Reconnect browser control after its local-use setting is reflected, capture the current matrix in refinement-review.md, and obtain a full fresh visual finish verdict. Do not reuse historical screenshots or merge this draft meanwhile.
-- Blockers: Browser API continues to return local use disabled after user reported enabling it and a fresh connection was attempted. Current rendered evidence cannot be obtained; prior JPGs are historical only.
-- Checks still required: current Korean reflow/font/role visual matrix, full visual finish verdict and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
+- Last completed milestone: Browser blocker resolved; current in-app320/390/1440/default1280 matrix, actual Next font delivery and native search/disclosure/focus verified. Fixed200% skip-link leakage and sort width; safe build/typecheck passed. b8c354f CI passed.
+- Next exact action: Obtain full fresh Impeccable visual finish verdict; resolve findings, synchronize documentation and confirm final-head CI. Keep draft pending user review.
+- Blockers: none for presentation verification; authenticated writes and release remain outside scope.
+- Checks still required: full finish verdict, final documentation parity and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
 

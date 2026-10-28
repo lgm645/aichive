@@ -47,8 +47,8 @@
 .counts span { padding: .5rem 0; }
 .counts button { background: var(--card); color: var(--text) !important; border-color: var(--control-border); padding: .65rem .7rem; font-weight: 500; }
 .counts button[aria-pressed="true"] { background: var(--action); color: var(--on-action) !important; font-weight: 700; }
-.sort label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-.sort select { padding: .7rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); background: var(--card); font: inherit; max-width: 100%; }
+.sort label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; min-width: 0; max-width: 100%; }
+.sort select { padding: .7rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); background: var(--card); font: inherit; min-width: 0; max-width: 100%; }
 .helpfulness { overflow-wrap: anywhere; }
 .currentness { margin-top: 1.25rem; padding: .75rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .currentness summary { min-height: 44px; padding: .5rem 0; }

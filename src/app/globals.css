@@ -76,8 +76,8 @@ a { text-underline-offset: .22em; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 summary { cursor: pointer; }
 time { font-variant-numeric: tabular-nums; }
-.skipLink { position: absolute; top: -100px; left: 1rem; z-index: 100; background: var(--text); color: var(--bg); padding: .75rem 1rem; border-radius: var(--control-radius); }
-.skipLink:focus { top: .75rem; }
+.skipLink { position: absolute; top: 0; left: 1rem; max-width: calc(100% - 2rem); z-index: 100; transform: translateY(-100%); background: var(--text); color: var(--bg); padding: .75rem 1rem; border-radius: var(--control-radius); }
+.skipLink:focus { top: .75rem; transform: none; }
 @media (prefers-reduced-motion: no-preference) { :where(button, a, input, select, textarea) { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }
 
 .wrap {

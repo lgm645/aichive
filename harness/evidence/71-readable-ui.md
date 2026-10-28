@@ -69,3 +69,13 @@ limitations: Synthetic V3 only; no live authenticated journey or mutation; indep
 - PASS (source documentation only): fresh shipped documenter updated DESIGN.md/JSONv2 to current charcoal/SUIT/4px/flat-section system, confirmed43 source color values, references, canonical8 sections and7 existing component snippets. No visual quality or font comparison claim is included.
 - PASS (fixture safeguard): synthetic POST probe returned405; expanded preview never stores real data. Built Next WOFF2 SHA256 equals the pinned official SUIT asset.
 - Final local documentation-only check: `npm run check:harness` and `git diff --check` required after sync. Final-head CI is independent and may be pending. Work is remotely recoverable for review; rendered finish remains BLOCKED by browser tool availability, with no merge or production release.
+
+## 2026-10-29 rendered verification resumed
+
+- Subject: b8c354f6ad7951a1278c42944eeabf84297639b3 plus globals.css skip-link and qna.module.css sort reflow fixes. Browser access now works; preceding BLOCKED record is historical.
+- PASS (synthetic V3): in-app320/390/1440/default1280, light/dark, Korean/URL/newline stress, root200% text, spacing and fallback. Final loaded-font captures measured scrollWidth=clientWidth. Native Enter search, source/category GET retention, empty/reset, disclosure and keyboard focus observed; not live service/hydration tests.
+- FAIL then repaired:200% text exposed fixed-distance hidden skip link and native Q&A sort intrinsic width. Own-height hiding/max width and shrinkable bounded controls corrected them; enlarged/focused captures repeated. Native Tab after skip Enter reached main's question-list link.
+- PASS (real Next font only): optimized local4178 build, no provider configuration; generated suit loaded, Korean sample font check true, pinned WOFF2 in page assets. No authenticated behavior claim.
+- PASS, exit0: safe npm run build including TypeScript after both CSS fixes; log outside Git.291 tests remain tied to35ba428, not this CSS-only correction. No detector repeat.
+- PASS: b8c354f GitHub harness/types/tests/build CI, https://github.com/lgm645/aichive/actions/runs/40721247522/job/122932431996 . Later-head CI independently required.
+- Inventory/limits: ../../.impeccable/review/refinement/README.md . Full fresh finish review pending. No live private account, POST, merge or production release.
