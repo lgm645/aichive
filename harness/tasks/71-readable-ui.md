@@ -25,14 +25,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: blocked
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 9d53abfbd78de24702b48ef2e5c8b3ca54b07a4f
-- Last verified commit SHA: 17ebd7123faad393458658ca867d2c293022c18e (same app/test tree as the observed passing safe verification)
-- Last completed milestone: 2026-10-29 refinement authorized; clean branch and remote SHA confirmed; current card/tint/font defaults and six Korean font candidates researched.
-- Next exact action: Apply the scoped charcoal/typography simplification, expand representative synthetic coverage and verify reflow/roles before fresh review and documentation.
-- Blockers: none
-- Checks still required: refinement implementation, Korean reflow and typography evidence, safe checks, fresh finish review, final documentation and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
+- Last remote checkpoint SHA: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9
+- Last verified commit SHA: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9 (safe harness/typecheck/291 tests/build; later skip-link source correction has its own successful build/typecheck)
+- Last completed milestone: Charcoal/flat-section/Korean SUIT implementation, detailed capability/font engineering report, safe checks, source review correction and source-based DESIGN.md/sidecar sync completed.
+- Next exact action: Reconnect browser control after its local-use setting is reflected, capture the current matrix in refinement-review.md, and obtain a full fresh visual finish verdict. Do not reuse historical screenshots or merge this draft meanwhile.
+- Blockers: Browser API continues to return local use disabled after user reported enabling it and a fresh connection was attempted. Current rendered evidence cannot be obtained; prior JPGs are historical only.
+- Checks still required: current Korean reflow/font/role visual matrix, full visual finish verdict and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
 

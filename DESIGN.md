@@ -1,36 +1,44 @@
 ---
 name: AICHIVE
-description: "경북대 AI전공의 공지와 Q&A를 읽고 찾는 일관된 한국어 인터페이스"
+description: "글자·구분선·네이티브 조작으로 공지와 Q&A를 읽고 찾는 한국어 인터페이스"
 colors:
-  bg: "#f6f7f9"
+  bg: "#ffffff"
   card: "#ffffff"
-  text: "#202833"
-  muted: "#596472"
-  line: "#dce1e8"
-  accent: "#c8102e"
-  accent-soft: "#fff0f3"
-  accent-hover: "#a90d27"
-  action: "#c8102e"
-  action-hover: "#a90d27"
+  text: "#202020"
+  muted: "#626262"
+  line: "#d8d8d8"
+  accent: "#252525"
+  accent-soft: "#f1f1f1"
+  accent-hover: "#000000"
+  action: "#252525"
+  action-hover: "#444444"
   on-action: "#ffffff"
-  surface-subtle: "#eef1f5"
-  control-border: "#a7b0bd"
+  surface-subtle: "#f5f5f5"
+  control-border: "#8a8a8a"
+  danger: "#a32232"
+  danger-action: "#9c2438"
+  danger-soft: "#fff7f7"
   success: "#176b49"
-  success-soft: "#eaf6ef"
+  success-soft: "#f4f7f5"
   warning: "#805215"
-  warning-soft: "#fff6e6"
+  warning-soft: "#faf8f4"
   info: "#315776"
-  info-soft: "#edf4fa"
-  bg-dark: "#0f1115"
-  card-dark: "#181b21"
-  text-dark: "#e7e9ee"
-  muted-dark: "#9aa1ad"
-  line-dark: "#2a2e37"
-  accent-dark: "#ff6b81"
-  accent-soft-dark: "#2a1419"
-  accent-hover-dark: "#ff9db0"
-  surface-subtle-dark: "#232831"
-  control-border-dark: "#697688"
+  info-soft: "#f4f6f8"
+  bg-dark: "#151515"
+  card-dark: "#151515"
+  text-dark: "#ededed"
+  muted-dark: "#b0b0b0"
+  line-dark: "#3a3a3a"
+  accent-dark: "#ededed"
+  accent-soft-dark: "#242424"
+  accent-hover-dark: "#ffffff"
+  action-dark: "#ededed"
+  action-hover-dark: "#d4d4d4"
+  on-action-dark: "#151515"
+  surface-subtle-dark: "#202020"
+  control-border-dark: "#858585"
+  danger-dark: "#ffa6b3"
+  danger-soft-dark: "#2c1b1e"
   success-dark: "#8edab0"
   success-soft-dark: "#142c20"
   warning-dark: "#efc48b"
@@ -39,57 +47,48 @@ colors:
   info-soft-dark: "#182937"
 typography:
   headline:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
-    fontSize: "1.875rem"
+    fontFamily: '"SUIT Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
+    fontSize: "1.75rem"
     fontWeight: 700
-    lineHeight: 1.5
-    letterSpacing: "-.025em"
+    lineHeight: 1.45
+    letterSpacing: "-.02em"
   headline-notices:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
-    fontSize: "1.875rem"
+    fontSize: "1.75rem"
     fontWeight: 700
     lineHeight: 1.4
-    letterSpacing: "-.025em"
+    letterSpacing: "-.02em"
   title:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: "1.25rem"
     fontWeight: 700
-    lineHeight: 1.7
+    lineHeight: 1.65
   notice-title:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: "1rem"
     fontWeight: 700
     lineHeight: 1.75
   body:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
+    fontFamily: '"SUIT Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.7
+    lineHeight: 1.65
   body-reading:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.9
+    lineHeight: 1.85
   label:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: ".875rem"
     fontWeight: 700
-    lineHeight: 1.7
-  meta-notices:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
-    fontSize: ".8125rem"
+    lineHeight: 1.65
+  meta:
+    fontSize: ".875rem"
     fontWeight: 400
     lineHeight: 1.7
   navigation:
-    fontFamily: '"Gothic A1", -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif'
     fontSize: ".9375rem"
-    fontWeight: 700
+    fontWeight: 500
     lineHeight: 1.35
 rounded:
-  control: "10px"
-  panel: "14px"
-  filter-tag: "5px"
-  answer-badge: ".35rem"
+  control: "4px"
+  panel: "0px"
 spacing:
   xs: ".5rem"
   sm: ".75rem"
@@ -117,26 +116,16 @@ components:
     rounded: "{rounded.control}"
     padding: ".65rem .8rem"
   navigation-current:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
+    textColor: "{colors.text}"
     typography: "{typography.navigation}"
-    rounded: "{rounded.control}"
-    padding: ".65rem 1rem"
+    padding: ".65rem .75rem"
   answer-badge:
-    backgroundColor: "{colors.accent-soft}"
-    textColor: "{colors.accent}"
-    rounded: "{rounded.answer-badge}"
-    padding: ".15rem .5rem"
-  panel:
-    backgroundColor: "{colors.card}"
+    textColor: "{colors.muted}"
+    size: ".875rem"
+  reading-section:
     textColor: "{colors.text}"
     rounded: "{rounded.panel}"
-    padding: "1.5rem"
-  message-success:
-    backgroundColor: "{colors.success-soft}"
-    textColor: "{colors.success}"
-    rounded: "{rounded.control}"
-    padding: ".8rem 1rem"
+    padding: "1.5rem 0"
 ---
 
 # Design System: AICHIVE
@@ -145,119 +134,120 @@ components:
 
 **Creative North Star: "읽기 쉬운 학교 아카이브"**
 
-기존 학교 레드와 자체 호스팅 Gothic A1을 유지한 읽기 중심의 B 방향이다. 밝은 중성 바탕, 진한 한국어 본문, 작은 역할별 색 표시로 공지·Q&A·계정·관리 화면을 연결한다. 새로운 시각 정체성을 제안하는 문서가 아니라 구현된 공통 어휘를 기록한다.
+차콜과 한 가지 한국어 UI 서체로 검색·읽기·작성을 연결한다. 종이 문서처럼 제목, 본문, 여백과 가로 구분선이 정보를 묶고 조작 가능한 요소는 작은 모서리와 분명한 경계를 갖는다. 공지·Q&A·계정·운영 화면이 같은 어휘를 사용한다.
 
-내용과 다음 동작이 먼저 읽히도록 제목, 검색, 본문과 보조 정보를 구분한다. 운영 화면도 같은 컨트롤을 사용하며 상태·권한·처리 결과를 문장으로 설명한다.
+2026-10-29 승인된 B 방향의 정제이며 학교 레드·Gothic A1은 이전 시안이다. 화면의 위계는 글자 역할과 실제 기능으로 만든다. 상태·권한·처리 결과에는 구체적인 한국어 문장을 붙인다.
 
 **Key Characteristics:**
 
-- 긴 한국어 제목과 본문을 줄바꿈해 읽는 화면.
-- 학교 레드의 행동 버튼과 조용한 중성 패널.
-- 네이티브 입력·선택·펼침 요소와 명시적인 현재 위치.
-- 공지·Q&A의 공통 너비와 계정 양식의 좁은 읽기 폭.
+- 차콜 행동색과 명확히 분리한 의미색.
+- SUIT의 제목·본문·메타정보 위계와 긴 한국어의 자연스러운 줄바꿈.
+- 여백·가로 구분선으로 이어지는 평평한 읽기 영역.
+- 보이는 라벨, 네이티브 입력·선택·펼침, 밑줄로 드러나는 현재 위치.
 
-근거는 `src/app/globals.css`, `route-nav.module.css`, `notices/notices.module.css`, `qna/qna.module.css`, `(auth)/form.module.css` 및 관련 TSX다. 방향의 승인·확장 예외는 `.impeccable/surfaces/src-app-notices.md`에 있다.
+근거는 현재 `src/app/globals.css`, `layout.tsx`, `route-nav.module.css`, `notices/notices.module.css`, `qna/qna.module.css`, `(auth)/form.module.css`와 관련 TSX다. 범위는 [표면 브리프](.impeccable/surfaces/src-app-notices.md), 서체 후보·에셋·적용 근거는 [UI 설계 분석](docs/design/71-ui-engineering.md)을 따른다.
+
+**검증 상태:** 현재 정제본의 새 브라우저 렌더 검증은 차단되어 있다. 도구가 `Local browser use is disabled in Work settings`를 반환했고 새 데스크톱·모바일 캡처가 없다. 이전 리뷰 이미지로 현재 스타일을 입증하지 않는다. 이번 finish review는 `recapture-required`이며 SHIP 판정이 없다. 이 기록은 시각 검증 통과나 서체 간 시각적 우열을 뜻하지 않는다. 관측 결과의 원본은 [작업 증거](harness/evidence/71-readable-ui.md)다.
 
 ## Colors
 
-학교 레드가 행동과 현재 위치를 표시하고, 차분한 회색 계열이 읽기 면과 정보 위계를 만든다. 정확한 값은 frontmatter가 기준이다.
+중성 행동색이 읽기 흐름을 유지하고 의미색이 결과와 주의를 구별한다. 정확한 값은 frontmatter가 기준이다.
 
 ### Primary
 
-- **학교 레드 행동색 — action / action-hover:** 주요 제출·저장·원문 동작과 그 hover. 글자는 on-action을 사용한다.
-- **학교 레드 강조색 — accent / accent-soft / accent-hover:** 링크, 현재 탐색 위치, 배지, 포커스와 오류 안내. 강조색을 넓게 채우는 대신 연한 면과 짝지어 쓴다.
+- **차콜 행동 — action / action-hover / on-action:** 주요 제출·저장·원문 동작. 어두운 모드에서는 밝은 행동 면과 어두운 글자로 함께 전환한다.
+- **차콜 강조 — accent / accent-soft / accent-hover:** 링크·포커스·선택 상태. 현재 탐색은 text의 밑줄과 굵기로 표시한다.
 
 ### Neutral
 
-- **읽기 바탕 — bg / card / surface-subtle:** 페이지, 콘텐츠 패널, 펼친 필터·hover 면.
+- **읽기 바탕 — bg / card / surface-subtle:** 페이지와 필드, 제한적인 hover·선택 면. 페이지와 콘텐츠의 바탕은 같은 중성색이다.
 - **본문과 보조 정보 — text / muted:** 제목·본문과 날짜·설명.
-- **구분선과 입력 경계 — line / control-border:** 콘텐츠 경계와 조작 가능한 필드의 경계를 구분한다.
+- **구분선과 입력 경계 — line / control-border:** 문서 경계와 조작 가능한 필드의 경계를 구별한다.
 
-성공·채택은 success / success-soft, 주의·고정 공지는 warning / warning-soft, 정보 안내는 info / info-soft를 사용한다. 색과 함께 상태 문구를 표시한다. 현재 오류 안내는 별도 오류 팔레트 대신 accent-soft와 accent-hover를 쓴다.
+성공·채택은 success, 주의는 warning, 정보는 info, 오류는 danger로 표시한다. soft 색은 실제 상태 안내가 필요할 때만 사용한다. 위험 동작은 danger-action과 흰 글자를 사용하며 이 행동색은 어두운 모드에서도 유지된다. `--new`는 각 모드의 success와 같은 값이다.
 
-`prefers-color-scheme: dark`에서는 해당 이름의 `-dark` 값으로 읽기 면·문자·강조·의미색을 교체한다. CSS의 action / action-hover / on-action은 그대로 유지된다. CSS의 `--new`는 success와 같은 값이며 Q&A의 “내가 작성함”에도 사용된다.
+`prefers-color-scheme: dark`가 `-dark` 값을 대응하는 기본 CSS 변수에 적용한다. 별도 dark 값이 없는 토큰은 기본값을 유지한다.
 
-**The Action and Accent Rule.** 채운 행동 버튼은 action, 링크·선택·포커스는 accent를 사용한다. 밝은 모드에서 값이 같아도 두 역할을 합치지 않는다.
+**The Paired Action Rule.** 채운 행동의 배경과 글자는 action과 on-action을 함께 사용한다. 어두운 모드에서도 흰 글자를 고정하지 않는다.
 
 ## Typography
 
-**Display Font:** 별도 디스플레이 서체 없음.  
-**Body Font:** 자체 호스팅 Gothic A1, 시스템 산세리프 대체 서체.
+**Display / Body Font:** SUIT Variable과 시스템 산세리프 fallback. 별도 장식 디스플레이 서체는 없다.
 
-한국어·라틴 문자는 같은 비례 서체로 읽힌다. 실제 로드하는 굵기는 보통과 굵게(400 / 700)다. 큰 장식 문구보다 페이지 제목·콘텐츠 제목·본문·라벨의 위계로 구분한다.
+SUIT 2.0.5를 `next/font/local`로 제공한다. 가변 굵기 범위는 (100–900), 공통 UI는 주로 (400 / 500 / 600 / 700)을 사용한다. `swap`과 fallback을 유지한다. 라이선스·출처·해시는 [폰트 에셋 기록](src/app/fonts/README.md)에 있다. 흔치 않은 글리프는 시스템 fallback을 사용할 수 있다.
 
 ### Hierarchy
 
-- **Headline / headline-notices:** Q&A·계정과 공지의 페이지 제목. 공지는 조금 좁은 행간을 쓴다. 모바일 제목 크기는 (1.5rem)로 줄어든다.
-- **Title / notice-title:** Q&A 소제목과 공지 목록 제목. 공지 목록 제목은 본문 크기에서 굵기와 행간으로 구분한다.
-- **Body / body-reading:** 일반 본문과 Q&A 장문. Q&A 장문은 (72ch)까지, 상세 제목은 (38ch)까지 읽기 폭을 제한한다.
-- **Label / meta-notices / navigation:** 필드 이름, 공지 메타정보, 공통 탐색. Q&A 메타정보는 별도 작은 크기(.85rem)를 사용한다.
+- **Headline / headline-notices:** 페이지 제목. 좁은 화면에서는 (1.5rem), 공지와 Q&A·계정은 각자의 행간을 유지한다.
+- **Title / notice-title:** Q&A 소제목과 공지 행 제목. 공지 행은 본문 크기에서 굵기·행간으로 구분한다. 공지 섹션 제목은 (1.125rem), Q&A 목록 질문은 (1.0625rem)이다.
+- **Body / body-reading:** 기본 본문과 Q&A 장문. 장문 폭은 (70ch), 상세 제목은 (38ch)까지다. 입력한 본문 개행은 `pre-wrap`으로 보존한다. 공지 영역 기본 행간은 (1.7), 계정 문단·목록은 (1.8)이다.
+- **Label / meta / navigation:** 필드 이름, 공지 메타정보, 공통 탐색. 현재 탐색 굵기는 (700)이다. Q&A 일부 메타는 (.85rem), 부가 수집 정보·원문 링크 등에는 (.8125rem)이 남아 있다. 이를 모든 메타의 기본 크기로 확장하지 않는다.
 
 **The Korean Reading Rule.** 한국어는 `word-break: keep-all`을 기본으로 하되 긴 단어·URL은 `overflow-wrap: anywhere`로 감싼다. 긴 제목을 한 줄 말줄임으로 바꾸지 않는다.
 
+제목의 `balance`, 문단의 `pretty`는 보조 처리다. 편집 중인 필드는 일반 줄바꿈을 사용한다. 지원이 없어도 기본 줄바꿈으로 읽혀야 한다.
+
 ## Layout
 
-헤더와 공지·Q&A 콘텐츠는 같은 최대 너비(1120px)에 가운데 정렬된다. 기본 내부 여백은 좌우·상단(1.5rem), 하단(4rem)이다. 계정 양식은 더 좁게(36rem), 넓은 계정·제재 화면은 (54rem)를 사용한다.
+헤더와 공지·Q&A의 최대 너비는 (1120px), 기본 좌우 여백은 (1.5rem)다. 계정 양식은 (36rem), 넓은 양식은 (54rem)를 사용한다. Q&A 장문은 전체 컨테이너보다 좁게 읽힌다.
 
-단일 열 읽기 흐름에 필요한 곳만 두 열 그리드를 둔다. 공지 검색은 늘어나는 입력과 검색 버튼을 한 행에 배치한다. 공지 행은 제목·메타정보 옆에 원문 링크를 두고, 작은 화면에서는 제목을 전체 폭으로 펼친다.
+검색·목록·상세는 단일 읽기 흐름으로 이어지고 필요한 곳만 두 열을 쓴다. 공지 검색은 입력과 버튼 한 행, 공지 행은 제목·메타와 원문 링크 두 열이다. 좁은 화면에서는 제목이 전체 열을 사용한다.
 
-공지의 작은 화면 전환점은 (650px), 공통 탐색·Q&A·계정은 (600px)다. 모바일 좌우 여백은 (1rem), 주요 패널 내부는 대체로 (1rem)로 줄며 공지 패널은 (1.1rem)이다. Q&A 검색과 두 열 정보는 한 열로 바뀌고 탐색은 줄바꿈한다. 미세 여백은 기능별로 남아 있으며 spacing은 반복되는 기준 단계만 기록한다.
+공지 전환점은 (650px), 공통 탐색·Q&A·계정은 (600px)다. 모바일 좌우 여백은 (1rem), Q&A 검색과 두 열 정보는 한 열로 바뀌며 탐색은 줄바꿈한다. 일반 버튼·필드는 최소 높이(44px), 공지 검색 입력·버튼은 (48px)다. 이는 소스 설정이며 현재 렌더에서 측정한 결과는 아니다.
 
 ## Elevation & Depth
 
-현재 화면에는 그림자나 떠오르는 hover 효과가 없다. 바탕과 패널의 명도 차이, 얇은 경계선(1px), 내부 여백으로 영역을 구분한다. 키보드 포커스는 강조색 외곽선(2px)과 간격(3px)으로 표시한다.
+정제된 공통 화면에는 그림자나 떠오르는 hover 효과가 없다. 여백과 얇은 가로 구분선(1px)이 구조를 만든다. 필요한 상태만 중성 면이나 의미색을 쓴다. 키보드 포커스는 accent 외곽선(2px)과 간격(3px)이다.
 
-**The Flat Surface Rule.** 영역 구분은 면과 경계선으로 유지한다. 그림자를 기존 공통 패널의 기본 스타일로 추가하지 않는다.
+**The Flat Surface Rule.** 문서와 목록은 여백·가로 구분선으로 묶는다. 장식용 패널 외곽이나 그림자를 공통 기본값으로 추가하지 않는다.
 
-동작 상태의 색 전환은 (0.16s ease-out)이며 `prefers-reduced-motion: no-preference`에서만 적용한다.
+컨트롤의 색 전환은 reduced motion을 요청하지 않은 경우에만 (.16s ease-out) 적용된다. 입장 효과와 스크롤 애니메이션은 없다.
 
 ## Shapes
 
-입력·버튼·현재 탐색은 control, 콘텐츠 패널은 panel 둥글기를 쓴다. 작은 필터 값·고정 표시는 filter-tag, 답변 종류는 answer-badge를 쓴다. 기본 윤곽은 직사각형이며, 구분선은 얇고 중성적이다.
+버튼·입력은 작은 모서리인 control을 사용한다. 문서·질문·답변 영역은 둥근 외곽을 없애고 위쪽 구분선과 세로 여백을 쓴다. 중첩 Q&A 영역은 다시 상자로 감싸지 않는다. 적용 필터는 기존 작은 모서리(5px)를 유지하며 답변 종류는 배경 없는 글자 라벨이다.
 
 ## Components
 
 ### Buttons
 
-주요 동작은 채운 레드, 보조 동작은 흰색 또는 어두운 card 면과 control-border 경계선이다. 기본 최소 높이는 (44px), 공지 검색 입력·버튼은 (48px)다. frontmatter의 버튼 패딩은 Q&A 기준이며 공지는 (.65rem 1.1rem), 계정은 (.8rem 1rem)로 구현되어 있다.
-
-주요 버튼 hover는 action-hover를 쓴다. 보조 버튼은 `data-variant="secondary"`로 지정한다. 로그아웃·구독 해제·채택 취소 등 보조 동작의 위계를 유지한다. 비활성 버튼은 불투명도(.6)와 대기 커서를 사용한다. 위험 동작의 현재 색은 주요 버튼과 같으며, 결과와 사유는 문구로 설명한다.
+주요 동작은 채움, 보조 동작은 중성 바탕과 입력 경계다. Q&A 기준 패딩은 frontmatter를 따르고 공지·계정의 패딩 차이는 해당 모듈에 남아 있다. 공통 굵기는 (600), hover는 action-hover다. 보조 동작에는 별도 채움 hover가 없다. disabled는 투명도(.6)와 대기 커서를 사용한다.
 
 ### Inputs / Fields
 
-라벨을 필드 위에 놓고 card 면, control-border 경계와 control 둥글기를 쓴다. placeholder는 라벨을 대신하지 않는다. checkbox·radio·hidden을 제외한 기본 입력의 최소 높이는 (44px)다. textarea는 세로로 조절할 수 있다. 브라우저의 네이티브 select·검증·포커스 동작을 유지한다.
+보이는 라벨, control-border와 card 바탕을 사용한다. placeholder가 라벨을 대체하지 않는다. 검색은 네이티브 search, 선택은 select, 장문은 세로 크기 조절 가능한 textarea다. 포커스는 공통 외곽선을 쓴다.
 
 ### Navigation
 
-공통 헤더는 공지·Q&A·내 계정의 세 목적지를 둔다. 기본은 muted, hover는 text와 surface-subtle, `aria-current="page"`는 accent와 accent-soft다. 링크의 최소 높이는 (44px)다. 섹션 탐색은 아래 구분선과 더 작은 라벨로 구분하며 모바일에서 줄바꿈한다.
+현재 위치는 `aria-current="page"`, 굵기와 아래 선으로 표시한다. 둥근 채움 탭은 사용하지 않는다. hover에만 중성 면을 쓰며 모바일에서는 줄바꿈한다.
+
+### Chips / Labels
+
+답변 종류·분류는 muted 글자 라벨이다. 적용 필터는 네이티브 details의 summary 안에 남아 접힌 상태에서도 읽힌다. 정적 라벨을 선택 버튼처럼 만들지 않는다.
 
 ### Cards / Containers
 
-공지·질문·답변·관리 목록은 card 면과 line 경계, panel 둥글기를 공유한다. 공지 목록은 한 컨테이너 안의 행을 경계선으로 나눈다. 질문·답변은 각각의 패널로 읽힌다. 답변 종류 배지는 accent-soft 면의 작은 정적 라벨이며 필터 버튼을 뜻하지 않는다.
-
-### Disclosures / Filters
-
-`details / summary`를 사용해 필터·갱신 상태·정보 평가·수정 이력과 신고를 펼친다. 공지 필터가 적용되면 처음부터 열리고, 접어도 summary에 적용된 출처·분류 값이 남는다. 검색·필터는 기존 GET 양식과 페이지 이동 조건을 유지한다.
-
-Q&A 정보 평가의 요약은 실제 참여 가능 상태에 맞춰 “결과 확인” 또는 “결과 확인·평가하기”를 표시한다. 정적 집계와 조작 버튼을 혼동하지 않는다. 선택된 도움 평가는 action 면, 선택된 정보 평가는 accent-soft 면과 accent 경계로 표시한다.
+질문·답변·폼은 가로 구분선과 세로 여백을 가진 읽기 영역이다. 공지 목록은 위·아래와 행 사이의 구분선을 쓰며 양옆의 장식 외곽은 없다. 제목을 온전히 줄바꿈하고 원문 링크에는 기존 inline SVG를 사용한다.
 
 ### Feedback
 
-성공·정보 안내는 의미색의 연한 면과 진한 글자를 짝지으며 상태 문장을 함께 둔다. 갱신 지연은 warning-soft 면으로 표시한다. 결과·현재 상태·가능한 다음 동작을 구체적인 한국어로 설명한다.
+공지·Q&A 결과는 가로 구분선 사이의 문장과 의미색으로 표현한다. 성공·정보는 기존 `status`, 오류는 기존 `alert` 역할을 유지한다. 계정 안내에 필요한 의미색 면은 유지하되 모든 영역의 기본 바탕으로 확장하지 않는다.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** 학교 레드와 Gothic A1을 유지하고 action과 accent의 역할을 구분한다.
-- **Do** 제목·검색·본문을 먼저 읽히게 하고 긴 한국어 제목을 자연스럽게 줄바꿈한다.
-- **Do** 네이티브 컨트롤, 보이는 라벨, 키보드 포커스와 현재 탐색 위치를 유지한다.
-- **Do** 상태와 권한을 문장으로 설명하고 실제 가능한 동작에 맞춰 표시한다.
+- **Do** action과 on-action을 짝으로 사용하고 밝은 모드·어두운 모드의 값을 함께 유지한다.
+- **Do** SUIT와 시스템 fallback, 한국어 어절 줄바꿈과 긴 문자열의 안전한 감싸기를 유지한다.
+- **Do** 글자·여백·구분선으로 그룹을 만들고 조작 경계에 작은 모서리를 사용한다.
+- **Do** 보이는 라벨, 키보드 포커스, 현재 탐색 위치와 구체적인 상태 문장을 유지한다.
 
 ### Don't:
 
+- **Don't** 학교 레드·Gothic A1이나 반복되는 둥근 파스텔 카드를 현재 공통 기본값으로 되돌리지 않는다.
 - **Don't** 보조 동작을 주요 저장·제출과 같은 채운 버튼으로 올리지 않는다.
-- **Don't** 색만으로 선택·성공·주의 상태를 전달하지 않는다.
-- **Don't** 현재 화면의 수치·기능을 넘어서는 장식용 지표나 새 시각 정체성을 추가하지 않는다.
-- **Don't** 공지 경로가 더 이상 import하지 않는 terminal 스타일을 현재 공통 시스템으로 확대하지 않는다.
+- **Don't** 색만으로 선택·성공·주의·오류를 전달하거나 정적 라벨을 조작 요소처럼 꾸미지 않는다.
+- **Don't** 이전 리뷰 캡처·빌드 통과를 현재 렌더 검증이나 서체 비교 결과로 기록하지 않는다.
+
+현재 렌더의 대비·넘침·200% 글자·fallback·좁은 화면 품질은 미검증 상태로 남긴다. 오래된 전역 클래스와 사용하지 않는 terminal 스타일은 이번 공통 규칙으로 정착시키지 않는다. 문서화가 이 제한을 수리하거나 finish 판정을 대신하지 않는다.
 
