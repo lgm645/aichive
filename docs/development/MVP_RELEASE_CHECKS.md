@@ -44,22 +44,11 @@ Observed UX follow-ups: notice detail currently uses the generic document title 
 
 Current release observations and limitations are tracked in [Evidence #57](../../harness/evidence/57-release-readiness.md). Secret absence and legacy scheduler disablement have been verified. A fresh sign-in and hosted write journeys remain unverified; the [isolated QA plan](WRITE_FLOW_VERIFICATION_PLAN.md) defines their approval boundary.
 
-## 4. Proposed recurring collection contract — not activated
+## 4. Recurring collection implementation and activation
 
-Create a separate Issue/contract after core deployed journeys are checked. One-time permission does not authorize an indefinite schedule.
+[Issue #65's contract](../../harness/tasks/65-hourly-notice-refresh.md) scopes the user-approved hourly implementation. The [hourly runbook](NOTICE_HOURLY.md) owns its exact revision/enable gates, request limits, private health metadata, diagnostic-first activation and stop sequence. The earlier 24-hour-window proposal was a proposal, not a running schedule. This implementation has an operator-controlled enable flag; it does not implement an automatic expiry.
 
-| Decision | Proposed bound requiring review |
-| --- | --- |
-| Duration/frequency | Explicit UTC start/end; proposed maximum one batch per hour for a 24-hour demo window. Renew source permission for that period and frequency before activation. |
-| HTTP targets | Same eleven configured first-list URLs, GET-only, no redirects/details/attachments/backfill, three attempts per source and thirty-three per batch maximum; retain host pacing and respect access blocks. |
-| Activation | Dedicated workflow disabled by default; explicit enable flag and expiry before any fetch; missing/invalid settings fail closed. Keep generic `scrape.yml` disabled. Diagnostic fetches/writes nothing. |
-| Identity | Bounded writer, no elevated flags/private-user access, scoped RLS, finite credential expiry and connection limits. No collector credential in web code. Secret entry is operator-controlled. |
-| Overlap/retry | One active run, finite timeout, no automatic retry of a failed batch. Preserve successful writes and report partial failures. Manual retry is a deliberate operator decision. |
-| Health | Durable per-source last-attempt, last-success and safe failure status; do not infer success from `last_refresh`. Schema/UI changes need explicit scope and migration review. |
-| Exit/failure | Fail closed on expiry, identity mismatch or unexpected access blocks. Stop at expiry, verify zero sessions, revoke credential/delete Secret; preserve notices. |
-| Verification | Offline request-budget/expiry/overlap/partial-failure/identity tests, safe checks, exact-head review/CI, then one separately approved diagnostic/live acceptance. No real scraping in quality CI. |
-
-This proposal does not authorize a schedule, credentials, database changes or upstream requests. Choose an operator owner and notification channel in the separate contract.
+Code and isolated checks do not establish hosted operation. Before activation, confirm ongoing source permission, the intended operating period/owner, credential provision, migration state and reviewed SHA. Keep the legacy scheduler disabled. The first live run and sustained recurrence need their own observed evidence; a one-time collection does not establish recurring reliability.
 
 ## 5. Deferred work and release gates
 

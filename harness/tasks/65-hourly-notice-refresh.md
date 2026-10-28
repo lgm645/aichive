@@ -23,16 +23,17 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: verified implementation; Draft PR review checkpoint
 - Branch: feat/65-hourly-notice-refresh
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Hourly runner, health SQL/RPC and feed/source UI implemented; focused tests passed. Full suite exposed one existing VM test dependency stub, now repaired.
-- Next exact action: Confirm full verification, perform isolated PostgreSQL/browser smoke checks and full-range review, then publish Draft PR.
+- Last remote checkpoint SHA: 33ed65959cb8dbb234f31e2207fe32bd443d57d4
+- Last verified commit SHA: 33ed65959cb8dbb234f31e2207fe32bd443d57d4 (Linux CI; final local source diff also passed, see evidence)
+- Last completed milestone: Final safe-memory verification passed 279/279 tests, typecheck, harness and build; PostgreSQL 17.11 health smoke passed; full-range self-review repair completed. Draft PR #66 and activation runbook are available.
+- Next exact action: Push review repairs/evidence, confirm exact-head CI, then obtain maintainer review and the concrete merge/deployment decision.
 - Blockers: none for implementation; collector credential is absent from the last operational record.
-- Checks still required: Repeated full verification/build, isolated PostgreSQL/browser smoke, review, push/CI and concrete activation checkpoint.
+- Checks still required: Final push/CI, maintainer review and concrete activation checkpoint. Browser smoke is BLOCKED by the app's disabled local-browser setting; component SSR checks cover the health states and GET form. Update PROJECT_STATE at merge readiness to reflect merged code, without claiming activation.
 
 ## Implementation discoveries
 
 - 2026-10-28: Existing role already scopes eleven sources and has connection limit one. Reuse its pool for health writes; do not open a second persistent connection.
 - 2026-10-28: Existing one-shot runner is exact-main/attempt-one/diagnostic-default. Keep it unchanged and reuse its URL guard from a separate scheduled entry.
+- 2026-10-28: Source IDs are opaque code-point-bounded identities. Health RPC calls now reuse the canonical validator, preserving astral Unicode, NFD, spaces, commas and percent characters exactly.

@@ -1,4 +1,5 @@
 import { noticeRPC, row, date, type NoticeClient } from "./read";
+import { opaqueId } from "./validation";
 
 export interface CollectionHealth {
   source_id: string;
@@ -24,8 +25,8 @@ export function healthLabel(health: CollectionHealth | undefined, now = Date.now
 // Health is optional operational metadata: missing rollout/RPC must not break a feed.
 export async function collectionHealth(client: NoticeClient, ids: string[]): Promise<HealthMap> {
   try {
-    const selected = [...new Set(ids)];
-    if (selected.length > 50 || selected.some(id => !id || id.length > 128)) return null;
+    if (ids.length > 50) return null;
+    const selected = [...new Set(ids.map(id => opaqueId(id, 128)))];
     if (!selected.length) return new Map();
     const data = await noticeRPC(client, "get_notice_collection_health", { p_source_ids: selected });
     if (!Array.isArray(data) || data.length > selected.length) return null;

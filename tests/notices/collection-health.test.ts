@@ -66,3 +66,16 @@ test("health RPC faults and foreign rows degrade independently of feed data", as
   const health = await collectionHealth(client([record]), ["cse"]);
   assert.equal(health?.get("cse")?.status, "success");
 });
+
+test("health preserves opaque Unicode source keys with the existing code-point limit", async () => {
+  const ids = ["😀".repeat(78), "가", "가", "a,b%", " cse "];
+  let received: unknown;
+  const client = { rpc: async (_: string, args: unknown) => {
+    received = args;
+    return { data: ids.map(source_id => ({ ...record, source_id })), error: null };
+  } } as any;
+  const health = await collectionHealth(client, ids);
+  assert.deepEqual(received, { p_source_ids: ids });
+  assert.deepEqual([...health!.keys()], ids);
+  assert.equal(await collectionHealth(client, ["😀".repeat(129)]), null);
+});

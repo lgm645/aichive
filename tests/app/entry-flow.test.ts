@@ -8,6 +8,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 import { NoticeError, sourceStates } from "../../src/notices/public";
 import { messageCode, sourcePath } from "../../src/notices/navigation";
+import * as healthModule from "../../src/notices/collection-health";
 
 const Link = ({ children, ...props }: any) => jsxRuntime.jsx("a", { ...props, children });
 function moduleFrom(file: string, dependencies: Record<string, unknown> = {}) {
@@ -91,5 +92,35 @@ test("feed failure retains a safe retry and sources path without rendering inter
     assert.match($('[role="alert"]').text(), /공지를 불러올 수 없습니다/);
     assert.deepEqual($("a").map((_, a) => $(a).attr("href")).get(),
       [personal ? "/notices" : "/notices/all", "/notices/sources"]);
+  }
+});
+
+test("missing health rollout preserves the successful feed and its saved-data refresh", async () => {
+  const healthView = moduleFrom("src/app/notices/collection-health.tsx", {
+    "../../notices/collection-health": healthModule,
+  });
+  const source = { source_id: "cse", display_name: "컴퓨터학부", state: "active" };
+  const data = { notices: [{ title: "기존 저장 공지", category: "학사" }], page: 1, page_size: 30, has_more: false };
+  const { FeedView } = moduleFrom("src/app/notices/feed-view.tsx", {
+    "../../notices/public": { NoticeError },
+    "../../notices/validation": { text: (value: string) => value },
+    "../../notices/read": { publicFeed: async () => data, listSources: async () => ({ sources: [source] }) },
+    "../../notices/feed": { myFeed: async () => data },
+    "../../notices/collection-health": healthModule,
+    "./collection-health": healthView,
+    "./context": { noticePageContext: async () => ({ state: "active", client: {
+      rpc: async () => ({ data: null, error: { code: "PGRST202", message: "synthetic-private-schema-detail" } }),
+    } }) },
+    "./shared": shared,
+    "./terminal-feed": { TerminalHeader: () => null, TerminalPagination: () => null,
+      TerminalNoticeTable: ({ notices }: any) => jsxRuntime.jsx("p", { children: notices[0].title }) },
+  });
+  for (const personal of [false, true]) {
+    const html = renderToStaticMarkup(await FeedView({ personal, searchParams: Promise.resolve({}) }));
+    const $ = load(html);
+    assert.match($.text(), /기존 저장 공지/);
+    assert.match($.text(), /갱신 상태를 확인할 수 없습니다/);
+    assert.equal($('form[aria-label="저장된 공지 새로고침"]').attr("method"), "get");
+    assert(!html.includes("synthetic-private-schema-detail"));
   }
 });
