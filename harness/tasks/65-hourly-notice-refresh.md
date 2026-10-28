@@ -25,12 +25,12 @@
 
 - State: verified implementation; Draft PR review checkpoint
 - Branch: feat/65-hourly-notice-refresh
-- Last remote checkpoint SHA: 33ed65959cb8dbb234f31e2207fe32bd443d57d4
-- Last verified commit SHA: 33ed65959cb8dbb234f31e2207fe32bd443d57d4 (Linux CI; final local source diff also passed, see evidence)
+- Last remote checkpoint SHA: 2f2ca5b5f73e8e9a12393be67720d668c387d728
+- Last verified commit SHA: 2f2ca5b5f73e8e9a12393be67720d668c387d728 (source/test files match the final local verify; earlier 33ed659 Linux CI also passed)
 - Last completed milestone: Final safe-memory verification passed 279/279 tests, typecheck, harness and build; PostgreSQL 17.11 health smoke passed; full-range self-review repair completed. Draft PR #66 and activation runbook are available.
-- Next exact action: Push review repairs/evidence, confirm exact-head CI, then obtain maintainer review and the concrete merge/deployment decision.
+- Next exact action: Confirm final metadata-head CI in PR #66, then obtain maintainer review and the concrete merge/deployment decision. Do not activate the schedule as part of CI verification.
 - Blockers: none for implementation; collector credential is absent from the last operational record.
-- Checks still required: Final push/CI, maintainer review and concrete activation checkpoint. Browser smoke is BLOCKED by the app's disabled local-browser setting; component SSR checks cover the health states and GET form. Update PROJECT_STATE at merge readiness to reflect merged code, without claiming activation.
+- Checks still required: Final-head CI, maintainer review and concrete activation checkpoint. Browser smoke is BLOCKED by the app's disabled local-browser setting; component SSR checks cover the health states and GET form. Update PROJECT_STATE at merge readiness to reflect merged code, without claiming activation.
 
 ## Implementation discoveries
 

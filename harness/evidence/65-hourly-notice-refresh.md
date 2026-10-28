@@ -29,3 +29,8 @@
 - PASS: `git diff --check` and `npm run check:harness` after documentation updates. Only the new migration/hash is added; all 47 prior SQL files and hash entries, adapters/URLs, old workflows, notice_all and Auth/Q&A/admin implementation remain unchanged.
 - PASS: first remote checkpoint confirmed at `33ed65959cb8dbb234f31e2207fe32bd443d57d4`; [Draft PR #66](https://github.com/lgm645/aichive/pull/66) attached. Its [Linux CI](https://github.com/lgm645/aichive/actions/runs/40642718045) and Vercel preview checks passed on that SHA. Final-head CI must be confirmed separately after the review repair checkpoint.
 - NOT_RUN: production merge/release, hosted migration, collector LOGIN/password/Secret provisioning, ongoing source-permission attestation, enable flag, real collection or sustained hourly operation. The [activation runbook](../../docs/development/NOTICE_HOURLY.md) provides the concrete sequence and rollback; these are final operator/review steps, not implied by the tests. AC-5.
+
+## Recovery checkpoint
+
+- Confirmed remote implementation head: `2f2ca5b5f73e8e9a12393be67720d668c387d728`; its source/test files are the same files exercised by the final 279-test/typecheck/build run. The following checkpoint edits only these task/evidence records.
+- PR #66's head and checks are authoritative for the final metadata snapshot. Await its exact-head quality result; do not treat the earlier 33ed659 run as evidence for a later SHA. No remaining source edits are planned before maintainer review.
