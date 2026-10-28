@@ -25,7 +25,7 @@ Collect school notices into a searchable feed, let members subscribe to sources,
 
 ## Brand Commitments
 
-Preserve the AICHIVE name and existing school-red identity while applying the user's approved readability-first B direction. Proposal A remains an independent alternative. Users explicitly prioritize consistency, clean hierarchy, intuitive functions, Korean reading and mobile searching.
+Preserve the AICHIVE name and the readability-first B composition. On 2026-10-29 the user approved refining the provisional visual system to reduce generic tinted cards, reconsider the representative color and prioritize Korean typography from their six-font shortlist. Use restrained charcoal-led actions, typography and functional grouping; keep status/error meaning explicit. The prior school-red/Gothic A1 combination is historical, not a binding identity. Proposal A remains an independent alternative. Users prioritize consistency, clean hierarchy, intuitive functions, Korean reading and mobile searching.
 
 ## Product Principles
 

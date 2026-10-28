@@ -9,6 +9,9 @@ const React = require('react');
 const jsx = require('react/jsx-runtime');
 const { renderToStaticMarkup: render } = require('react-dom/server');
 const root = path.resolve(__dirname, '..');
+// Optional local font comparison asset; never shipped or read by the app.
+const compareIndex = process.argv.indexOf('--compare-pretendard');
+const compareFont = compareIndex >= 0 ? process.argv[compareIndex + 1] : null;
 const file = relative => path.join(root, relative).replaceAll('\\', '/');
 const element = (type, props, ...children) => React.createElement(type, props, ...children);
 const source = { source_id: 'demo-campus', display_name: '경북대학교 학사공지', public_url: 'https://example.edu', description: '합성 검토용 출처', category: '학사', state: 'active' };
@@ -21,6 +24,9 @@ const answer = { answer_id: 'demo-answer', question_id: 'demo', body: '신청하
 async function page(url) {
   const role = ['guest', 'member', 'questioner', 'answerer', 'admin', 'denied'].includes(url.searchParams.get('role')) ? url.searchParams.get('role') : 'guest';
   const access = role === 'guest' ? 'guest' : 'eligible';
+  const stress = url.searchParams.get('stress') === 'long';
+  const sampleNotices = stress ? [...notices, { ...notices[0], notice_id: 'demo:long', title: '한국어어절이매우길고띄어쓰기가없는공지제목에대한줄넘김검증과ABC1234567890'.repeat(3), url: null }] : notices;
+  const sampleQuestion = stress ? { ...question, title: '2026학년도 장학금 신청·증빙 서류(학생증/재학증명서)와 AI 전공 수강 신청 Q&A', body: question.body + '\n\n공백 없는 주소: https://example.edu/notice/' + 'LongIdentifier0123456789'.repeat(8) + '\n\n사용자가 넣은 줄바꿈은 유지합니다.\n두 번째 줄입니다.' } : question;
   const cache = new Map(), css = new Map();
   const client = { rpc: async () => ({ data: role === 'admin', error: null }) };
   const management = { expected_grant_version: 'synthetic', expected_actor_version: 'synthetic', expected_target_version: 'synthetic' };
@@ -30,14 +36,15 @@ async function page(url) {
   stub('src/app/auth/context', { pageAuth: async () => client, authConfigured: () => true });
   stub('src/auth/account', { requireAccount: async () => { if (role === 'guest') return denied(); return { account_id: 'synthetic', lifecycle: 'active', member_verification: 'verified', verified_cohort: 2024 }; }, ownProfile: async () => ({ nickname: author.nickname }), publicIdentity: () => author });
   stub('src/app/notices/context', { noticePageContext: async () => ({ client, state: role === 'guest' ? 'guest' : 'active' }) });
-  const feed = async (_client, filters = {}) => { const matched = notices.filter(n => (!filters.q || n.title.includes(filters.q)) && (!filters.category || n.category.includes(filters.category))); return { notices: matched, page: 1, page_size: 50, has_more: false, has_subscriptions: true }; };
+  const feed = async (_client, filters = {}) => { const matched = sampleNotices.filter(n => (!filters.q || n.title.includes(filters.q)) && (!filters.category || n.category.includes(filters.category))); return { notices: matched, page: 1, page_size: 50, has_more: false, has_subscriptions: true }; };
   stub('src/notices/read', { publicFeed: feed, listSources: async () => ({ sources: [source], page: 1, has_more: false }), noticeDetail: async () => notices[0] });
   stub('src/notices/feed', { myFeed: feed });
+  stub('src/notices/subscriptions', { myCatalog: async () => ({ sources: [{ ...source, subscribed: true }], page: 1, has_more: false }) });
   // The component receives a fixture health map; actual pure status formatting still runs.
   const health = load('src/notices/collection-health.ts');
   stub('src/notices/collection-health', { ...health, collectionHealth: async () => new Map([[source.source_id, { source_id: source.source_id, status: 'success', last_success_at: new Date().toISOString(), last_attempt_at: new Date().toISOString() }]]) });
   stub('src/app/qna/context', { qnaPageContext: async () => ({ client, access }) });
-  stub('src/qna/read', { questionDetail: async () => ({ question: { ...question, is_mine: role === 'questioner' }, answers: [{ ...answer, is_mine: role === 'answerer' }], accepted_answer: null, acceptance_token: null, sort: 'newest', has_more: false, page: 1, page_size: 20 }) });
+  stub('src/qna/read', { listQuestions: async () => ({ questions: [{ ...sampleQuestion, is_mine: false, excerpt: '합성 검토 질문입니다. 장학금 공고의 제출 서류와 발급 기간을 확인하는 방법이 궁금합니다.' }], page: 1, has_more: false }), questionDetail: async () => ({ question: { ...sampleQuestion, is_mine: role === 'questioner' }, answers: [{ ...answer, is_mine: role === 'answerer' }], accepted_answer: null, acceptance_token: null, sort: 'newest', has_more: false, page: 1, page_size: 20 }) });
   stub('src/qna/write', { qnaLimits: async () => ({ title_max: 200, body_max: 10000 }) });
   stub('src/qna/currentness', { myCurrentness: async () => ({ 'demo-answer': { revision_id: answer.revision_id, value: null, token: null } }) });
   stub('src/qna/moderation', { reportingAccess: async () => ({ can_report: role !== 'guest', is_moderator: role === 'admin' }), moderationQueue: async () => ({ cases: [{ case_id: 'demo-case', target_kind: 'answer', status: 'pending', submitted_at: '2026-10-27T02:00:00Z', submission_count: 1, pending_hide_id: null }], reconsiderations: [], page: 1, limit: 20, management }) });
@@ -80,6 +87,9 @@ async function page(url) {
   if (url.pathname.startsWith('/qna/moderation')) {
     const body = await load('src/app/qna/moderation/page.tsx').default({ searchParams: Promise.resolve(query) });
     content = await load('src/app/qna/layout.tsx').default({ children: body });
+  } else if (url.pathname === '/qna' || url.pathname === '/qna/new') {
+    const body = await load(url.pathname === '/qna/new' ? 'src/app/qna/new/page.tsx' : 'src/app/qna/page.tsx').default({ searchParams: Promise.resolve(query) });
+    content = await load('src/app/qna/layout.tsx').default({ children: body });
   } else if (url.pathname.startsWith('/qna')) {
     const body = await load('src/app/qna/[id]/page.tsx').default({ params: Promise.resolve({ id: 'demo' }), searchParams: Promise.resolve(query) });
     content = await load('src/app/qna/layout.tsx').default({ children: body });
@@ -91,6 +101,9 @@ async function page(url) {
     content = await load('src/app/admin/account-sanctions/page.tsx').default({ searchParams: Promise.resolve(query) });
   } else if (url.pathname.startsWith('/account')) {
     content = await load('src/app/account/profile/page.tsx').default({ searchParams: Promise.resolve(query) });
+  } else if (url.pathname === '/notices/sources') {
+    const body = await load('src/app/notices/sources/page.tsx').default({ searchParams: Promise.resolve(query) });
+    content = element(load('src/app/notices/layout.tsx').default, { children: body });
   } else if (url.pathname.startsWith('/notices/detail/')) {
     const body = await load('src/app/notices/detail/[id]/page.tsx').default({ params: Promise.resolve({ id: 'demo:0' }) });
     content = element(load('src/app/notices/layout.tsx').default, { children: body });
@@ -100,9 +113,13 @@ async function page(url) {
   }
   const header = element(load('src/app/auth/entry.tsx').AccountEntry);
   const markup = render(element(React.Fragment, null, header, content));
-  const fontCss = [400, 500, 600, 700].map(weight => fs.readFileSync(path.join(root, 'node_modules/@fontsource/gothic-a1', `${weight}.css`), 'utf8').replaceAll('./files/', '/fonts/')).join('\n');
+  const fontCss = '@font-face{font-family:"SUIT Variable";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/SUIT-Variable.woff2") format("woff2");}' + (compareFont ? '@font-face{font-family:"Pretendard Variable";font-style:normal;font-weight:45 920;font-display:swap;src:url("/fonts/compare-pretendard.woff2") format("woff2");}' : '');
   const toolbar = '<aside class="qa-tools"><strong>합성 데이터 검토 · 저장 불가</strong> · ' + ['/notices/all', '/qna/demo?role=questioner', '/qna/demo?role=answerer', '/qna/demo?role=guest', '/account/profile?role=admin', '/account/admin?role=admin', '/account/verification/reviewer?role=admin', '/qna/moderation?role=admin', '/admin/account-sanctions?role=admin', '/account/admin?role=denied'].map((href, i) => `<a href="${href}">${['공지', '질문자', '답변자', '비회원', '내 계정', '관리자', '인증 심사', '신고 검토', '경고·제한', '권한 없음'][i]}</a>`).join(' ') + '</aside>';
-  const globalCss = fs.readFileSync(file('src/app/globals.css'), 'utf8').replace('@media (prefers-color-scheme: dark)', url.searchParams.get('theme') === 'dark' ? '@media all' : '@media (prefers-color-scheme: dark)');
+  let globalCss = fs.readFileSync(file('src/app/globals.css'), 'utf8').replace('@media (prefers-color-scheme: dark)', url.searchParams.get('theme') === 'dark' ? '@media all' : '@media (prefers-color-scheme: dark)');
+  if (url.searchParams.get('font') === 'pretendard' && compareFont) globalCss += 'body{--font-ko-sans:"Pretendard Variable";}';
+  if (url.searchParams.get('font') === 'fallback') globalCss += 'body{--font-ko-sans:"Unavailable UI Face";}';
+  if (url.searchParams.get('scale') === '200') globalCss += 'html{font-size:200%;}';
+  if (url.searchParams.get('stress') === 'spacing') globalCss += '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICHIVE · 합성 UI 검토</title><style>' + fontCss + globalCss + [...css.values()].join('\n') + '.qa-tools{padding:12px 16px;border-top:1px solid var(--control-border);font-size:13px;max-width:1120px;margin:32px auto;color:var(--muted)}.qa-tools a{display:inline-flex;min-height:44px;align-items:center;margin-right:16px;color:var(--accent)}</style></head><body><a class="skipLink" href="#main-content">본문으로 바로가기</a>' + markup + toolbar + '</body></html>';
 }
 
@@ -113,7 +130,8 @@ http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1:4177');
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-src 'none'; base-uri 'none'");
-    if (/^\/fonts\/[\w.-]+\.woff2?$/.test(url.pathname)) { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(path.join(root, 'node_modules/@fontsource/gothic-a1/files', url.pathname.slice(7)))); return; }
+    if (url.pathname === '/fonts/SUIT-Variable.woff2') { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(file('src/app/fonts/SUIT-Variable.woff2'))); return; }
+    if (url.pathname === '/fonts/compare-pretendard.woff2' && compareFont) { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(compareFont)); return; }
     res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(await page(url));
   } catch (error) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end(String(error)); }
 }).listen(4177, '127.0.0.1', () => console.log('Synthetic read-only UI preview: http://127.0.0.1:4177/notices/all'));

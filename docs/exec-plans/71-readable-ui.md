@@ -24,3 +24,7 @@ Rollback is the task branch/PR; the primary checkout and deployed site remain un
 ## Outcome
 
 Milestones 1–6 completed for the reviewable implementation: shared presentation, readable feed, role-aware Q&A/management, isolated synthetic preview, local safe checks, reviewed fixes and actual system documentation. Independent correction verdict scored all three findings resolved. Required user review and final-head CI remain visible on draft PR #72; authenticated writes, merge and production release have not been performed. Existing Vercel integration generated automatic branch previews on push.
+
+## 2026-10-29 refinement
+
+User approved applying less generic visual treatment and Korean typography recommendations. Keep Issue/branch/PR #71/#72; preserve first iteration at 9d53abf. Evaluate both tools' capabilities and six font candidates, then use distillation, native-control hierarchy, word-aware wrapping and accessible monochrome semantics. Source assets are pinned and licensed; package manifests and backend remain unchanged. Expand synthetic fixtures to Q&A list/forms and notice source views, stress long mixed-language content and text enlargement, then safe checks and a fresh finish/documentation pass. Document rejected generic generator output rather than mechanically applying a marketing layout to an archive.

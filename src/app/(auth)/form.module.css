@@ -1,7 +1,7 @@
 .frame { max-width: 36rem; margin: 1.5rem auto; padding: 1.5rem 1.5rem 4rem; color: var(--fg, var(--text)); overflow-wrap: anywhere; }
 .frame[data-wide] { max-width: 54rem; }
 .frame a { color: inherit; text-underline-offset: .15em; }
-.frame h1 { font-size: 1.875rem; line-height: 1.5; margin: 0 0 1rem; letter-spacing: -.025em; word-break: keep-all; }
+.frame h1 { font-size: var(--text-title); line-height: 1.45; margin: 0 0 1rem; letter-spacing: -.02em; word-break: keep-all; }
 .frame h2 { font-size: 1.25rem; margin: 2rem 0 .75rem; }
 .frame :is(p, li) { line-height: 1.8; }
 .frame form, .frame label { display: flex; flex-direction: column; gap: .5rem; }
@@ -11,13 +11,13 @@
 .frame label { font-size: .875rem; font-weight: 700; min-width: 0; }
 .frame label :is(input, select, textarea), .frame small { font-weight: 400; }
 .frame input[type="checkbox"] { width: auto; align-self: flex-start; }
-.frame button { padding: .8rem 1rem; background: var(--action); color: #fff; border: 1px solid var(--action); border-radius: var(--control-radius); font-weight: 700; }
+.frame button { padding: .8rem 1rem; background: var(--action); color: var(--on-action); border: 1px solid var(--action); border-radius: var(--control-radius); font-weight: 600; }
 .frame button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--action-hover); }
 .frame nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
 .frame small { font-size: .85rem; }
 .frame nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .frame nav[aria-label="관리 기능"] { display: block; margin: 1.5rem 0 2rem; }
-.frame nav[aria-label="관리 기능"] ul { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: var(--panel-radius); background: var(--card); }
+.frame nav[aria-label="관리 기능"] ul { list-style: none; padding: 0; margin: 0; border-block: 1px solid var(--line); }
 .frame nav[aria-label="관리 기능"] li + li { border-top: 1px solid var(--line); }
-.frame nav[aria-label="관리 기능"] a { display: flex; padding: 1rem 1.25rem; color: var(--accent); font-weight: 700; }
+.frame nav[aria-label="관리 기능"] a { display: flex; padding: 1rem 0; color: var(--accent); font-weight: 600; }
 @media (max-width: 600px) { .frame { margin: .5rem auto; padding: 1rem 1rem 3rem; } .frame h1 { font-size: 1.5rem; } }

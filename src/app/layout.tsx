@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-// 자체 호스팅 웹폰트(fontsource): woff2 를 번들에 포함해 내 도메인(Vercel)에서 서빙 →
-// 외부 폰트 CDN(Google/jsdelivr) 왕복 제거. 필요한 서브셋·가중치만 import 해 용량 최소화.
-// (Google Fonts 를 빌드 시 받아오는 next/font/google 과 달리 빌드에 외부 접속 불필요)
-import "@fontsource/gothic-a1/korean-400.css";
-import "@fontsource/gothic-a1/korean-700.css";
-import "@fontsource/gothic-a1/latin-400.css";
-import "@fontsource/gothic-a1/latin-700.css";
+import localFont from "next/font/local";
+// Version-pinned OFL font; no external font request at build or runtime.
+const suit = localFont({
+  src: "./fonts/SUIT-Variable.woff2", weight: "100 900", style: "normal",
+  variable: "--font-ko-sans", display: "swap", preload: true,
+  fallback: ["Apple SD Gothic Neo", "Malgun Gothic", "sans-serif"],
+});
 import "./globals.css";
 import { AccountEntry } from "./auth/entry";
 
@@ -29,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body><a className="skipLink" href="#main-content">본문으로 건너뛰기</a><AccountEntry />{children}</body>
+      <body className={suit.variable}><a className="skipLink" href="#main-content">본문으로 건너뛰기</a><AccountEntry />{children}</body>
     </html>
   );
 }

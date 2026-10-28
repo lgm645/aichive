@@ -1,0 +1,108 @@
+[
+  {
+    "theme": "light",
+    "pairs": [
+      {
+        "foreground": "--text",
+        "background": "--bg",
+        "ratio": 16.29,
+        "pass": true
+      },
+      {
+        "foreground": "--muted",
+        "background": "--bg",
+        "ratio": 6.1,
+        "pass": true
+      },
+      {
+        "foreground": "--on-action",
+        "background": "--action",
+        "ratio": 15.33,
+        "pass": true
+      },
+      {
+        "foreground": "--danger",
+        "background": "--bg",
+        "ratio": 7.41,
+        "pass": true
+      },
+      {
+        "foreground": "--warning",
+        "background": "--bg",
+        "ratio": 6.7,
+        "pass": true
+      },
+      {
+        "foreground": "--success",
+        "background": "--bg",
+        "ratio": 6.49,
+        "pass": true
+      },
+      {
+        "foreground": "--info",
+        "background": "--bg",
+        "ratio": 7.62,
+        "pass": true
+      },
+      {
+        "foreground": "--control-border",
+        "background": "--bg",
+        "ratio": 3.45,
+        "pass": true
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "pairs": [
+      {
+        "foreground": "--text",
+        "background": "--bg",
+        "ratio": 15.6,
+        "pass": true
+      },
+      {
+        "foreground": "--muted",
+        "background": "--bg",
+        "ratio": 8.42,
+        "pass": true
+      },
+      {
+        "foreground": "--on-action",
+        "background": "--action",
+        "ratio": 15.6,
+        "pass": true
+      },
+      {
+        "foreground": "--danger",
+        "background": "--bg",
+        "ratio": 9.88,
+        "pass": true
+      },
+      {
+        "foreground": "--warning",
+        "background": "--bg",
+        "ratio": 11.25,
+        "pass": true
+      },
+      {
+        "foreground": "--success",
+        "background": "--bg",
+        "ratio": 11.14,
+        "pass": true
+      },
+      {
+        "foreground": "--info",
+        "background": "--bg",
+        "ratio": 10.93,
+        "pass": true
+      },
+      {
+        "foreground": "--control-border",
+        "background": "--bg",
+        "ratio": 4.95,
+        "pass": true
+      }
+    ]
+  }
+]

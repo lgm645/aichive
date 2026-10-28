@@ -6,8 +6,8 @@
 - Product requirement/decision: User approved beginning the previously recommended readability-first B direction on 2026-10-28 KST, including author/admin UI. Preserve proposal A independently. Product policies remain in docs/product/SPEC.md and accepted ADRs.
 - Outcome: A consistent Korean interface with readable mobile notice titles, search-first composition and clear role-specific actions, delivered for review.
 - Base commit: 4075f13403cd3ad979a1f67571f8b9e7e93475da
-- Dependencies: Existing React/Next.js, self-hosted Gothic A1, CSS Modules, public DTOs and server-provided authorization state.
-- Allowed modification areas: Presentation TSX/CSS under src/app excluding mutation/evidence/proof handlers; tests/app; scripts/ui-preview.cjs and synthetic presentation fixtures; PRODUCT.md, DESIGN.md and .impeccable design/surface metadata; this task, evidence and ExecPlan.
+- Dependencies: Existing React/Next.js, CSS Modules, public DTOs and server-provided authorization state. The 2026-10-29 refinement may replace the Korean face with a reviewed, locally served OFL font without a dependency/framework migration.
+- Allowed modification areas: Presentation TSX/CSS and font assets/license/provenance under src/app excluding mutation/evidence/proof handlers; tests/app; scripts/ui-preview.cjs and synthetic presentation fixtures; PRODUCT.md, DESIGN.md and .impeccable design/surface metadata; docs/design/71-ui-engineering.md; this task, evidence and ExecPlan.
 - Forbidden modification areas: src/auth, src/qna, src/notices, src/platform and data/permission internals; supabase/migrations; mutation/ingestion handlers; workflows/collectors; credentials; live accounts/databases; notice_all; deferred admin-security work.
 - Non-goals: Dependency/framework migration, new notification or notice-body capabilities, new authority, live POST QA, production deployment or main merge.
 - Acceptance criteria:
@@ -16,6 +16,8 @@
   - AC-3: Existing GET filters/paging, dates, original links, source IDs and role gates are preserved; unavailable global totals and metrics are not invented.
   - AC-4: Author/admin actions remain conditional on existing server state; locking, revision consequences, public/internal reasons and pending moderation are explicit.
   - AC-5: Safe harness/typecheck/test/build and isolated synthetic visual/interaction checks are observed and recorded. Live authenticated journeys remain explicitly unverified.
+  - AC-6: Apply the 2026-10-29 approved simplification: neutral charcoal actions, fewer decorative cards/tints, small control corners, explicit semantic status/error colors and consistent hierarchy. Preserve readable search, touch targets and role truth.
+  - AC-7: Evaluate SUIT/Pretendard/S-Core Dream/Noto Sans KR/Spoqa Han Sans/Apple SD Gothic Neo; select a locally served licensed Korean face. Word-based wrapping preserves normal Korean phrases while long URLs/identifiers, user line breaks, 320px, 200% text and font fallback remain usable.
 - Required verification: npm ci; npm run check:harness; npm run typecheck; npm test; npm run build in workflow's pglite memory environment. Impeccable detector once after implementation; 320/390/desktop read-only synthetic browser checks and finish review.
 - Approval boundaries: User approved local implementation; merge, deployment, real account/data writes, policy or architecture changes require separate approval.
 - ExecPlan: ../../docs/exec-plans/71-readable-ui.md
@@ -23,16 +25,18 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 17ebd7123faad393458658ca867d2c293022c18e (implementation checkpoint; subsequent documentation-only head is discoverable on PR #72)
+- Last remote checkpoint SHA: 9d53abfbd78de24702b48ef2e5c8b3ca54b07a4f
 - Last verified commit SHA: 17ebd7123faad393458658ca867d2c293022c18e (same app/test tree as the observed passing safe verification)
-- Last completed milestone: All three review fixes scored resolved; 291 safe tests/build passed; DESIGN.md and token sidecar extracted and validated; draft PR #72 attached for user review.
-- Next exact action: Review the synthetic UI with the user, observe final-head CI, and separately scope any authenticated QA or production release before merging.
+- Last completed milestone: 2026-10-29 refinement authorized; clean branch and remote SHA confirmed; current card/tint/font defaults and six Korean font candidates researched.
+- Next exact action: Apply the scoped charcoal/typography simplification, expand representative synthetic coverage and verify reflow/roles before fresh review and documentation.
 - Blockers: none
-- Checks still required: final-head CI and human design review. Live authenticated QA and production release remain separate, explicitly unexecuted work.
+- Checks still required: refinement implementation, Korean reflow and typography evidence, safe checks, fresh finish review, final documentation and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
+
+- 2026-10-29: User explicitly requested less generic AI-looking UI and implementation of engineering-based recommendations; font shortlist and word-wrapping tip are inputs for evaluation, not mandatory CSS prescriptions. This authorizes updating the provisional visual system while retaining services and permission rules.
 
 - 2026-10-28: Primary checkout contains unrelated collector edits and is behind origin/main. Work is isolated without changing that checkout.
 - 2026-10-28: Existing feed DTO has no notice body, global result total or view count. Presentation must use existing metadata and original links.
