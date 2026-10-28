@@ -34,3 +34,4 @@
 
 - Confirmed remote implementation head: `2f2ca5b5f73e8e9a12393be67720d668c387d728`; its source/test files are the same files exercised by the final 279-test/typecheck/build run. The following checkpoint edits only these task/evidence records.
 - PR #66's head and checks are authoritative for the final metadata snapshot. Await its exact-head quality result; do not treat the earlier 33ed659 run as evidence for a later SHA. No remaining source edits are planned before maintainer review.
+- FAIL / repaired documentation: harness rejected the descriptive checkpoint State in 2f2ca5b/cdd40fb. Replaced it with the permitted `ready-for-review` value; no source/test change. This does not affect the observed 279-test/typecheck/build result, but those intermediate heads do not have a passing harness check.
