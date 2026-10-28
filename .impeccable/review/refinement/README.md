@@ -1,6 +1,6 @@
 # Current rendered refinement evidence — 2026-10-29 KST
 
-Subject: b8c354f6ad7951a1278c42944eeabf84297639b3 plus the scoped globals.css skip-link and qna.module.css sort reflow fixes. Final captures use this source tree. Historical parent-folder JPGs are the first red/Gothic iteration, not evidence for this refinement.
+Subject:944ddf3ce4010d7ea3735c2c2956589a31e1d780 plus the review correction diff in notices.module.css, qna/page.tsx, qna/[id]/page.tsx and qna.module.css. Relevant search/Q&A/expanded/evaluation captures were overwritten after these corrections; unaffected account/admin captures remain from944ddf3. Historical parent-folder JPGs are the first red/Gothic iteration, not evidence for this refinement.
 
 Browser access is restored. Final captures use the in-app browser with root16px, network-idle font loading and measured CSS viewports. An initial external Chrome attempt inherited zoom80% and root12px; it is excluded. All temporary viewport overrides were reset. JPEG files are actual browser screenshots; no generated mockups or shipping product art.
 
@@ -8,7 +8,7 @@ Browser access is restored. Final captures use the in-app browser with root16px,
 
 - notices-desktop.jpg, notices-dark-desktop.jpg:1440×1000 CSS viewport; complete light/dark feed.
 - notices-mobile.jpg:390×844; notices-320.jpg:320×800. Korean titles, search and source/date metadata.
-- notices-user-1280.jpg: observed default in-app1280×720 (content1265px with scrollbar), not the historical336px panel.
+- notices-user-1280.jpg: observed hidden default in-app1280×720 (content1265px with scrollbar). notices-user-528.jpg: actual visible Codex panel528×650 (content513px with scrollbar), scrollWidth=clientWidth=513. notices-preview-viewport.jpg shows its first viewport. Neither is the historical336px panel.
 - notices-filter-320.jpg, notices-empty-320.jpg: native GET filter application and empty recovery. Source/category remain in GET when query changes; reset returns four fixture rows. Enter search returned one matching row.
 - search-focused-320.jpg, skip-focused-dark.jpg: keyboard focus. Search field/button measured about49px high. Skip Enter changed hash/scroll, and the following native Tab reached main's 질문 목록 link rather than the header.
 - qna-questioner-mobile.jpg, qna-answerer-mobile.jpg, qna-guest-mobile.jpg:390×844; questioner has acceptance, answerer has edit/self-rating limitation, guest has reading/login guidance and no author actions.
@@ -27,8 +27,8 @@ Browser access is restored. Final captures use the in-app browser with root16px,
 
 Fixed-distance top:-100px leaked the skip link at200% text; hide by its own height and bound width. Native Q&A sort label/select retained intrinsic minimum width; constrain both flex item and select. Enlarged captures and native focus checks confirm corrections.
 
-qna-text200-320-before-skip-fix.jpg is retained FAIL evidence, not a current required capture. Earlier ../refinement-review.md recapture is historical; current full fresh review is pending in ../refinement-browser-review.md.
+qna-text200-320-before-skip-fix.jpg is retained FAIL evidence, not a current required capture. Earlier ../refinement-review.md recapture is historical. Full fresh review in ../refinement-browser-review.md found three material issues; correction scoring resolved all three with no regressions, final disposition ship covers the scored fixes. Enlarged search and pagination viewport close views are notices-text200-search.jpg and notices-text200-pagination.jpg.
 
-detector.json is the existing once-only source scan, no findings; token-contrast.json is source calculation only. No second detector for these fixes. Build/typecheck passed after both fixes.291 tests passed on35ba428 and b8c354f CI passed; neither is relabeled as post-fix testing.
+detector.json is the existing once-only source scan, no findings; token-contrast.json is source calculation only. No second detector for these fixes. Safe npm run verify after all review corrections passed harness/typecheck/291 tests/build. b8c354f CI passed;944ddf3 CI failed inside Node24.11.1 native V8/Wasm allocation check during admin-operator.test.ts (not an application assertion). Final correction-head CI remains independently required; no runtime/dependency/workflow change was made here.
 
 The4177 preview uses actual TSX/CSS with synthetic roles and read-only services. It proves composition/native GET/details/focus, not React hydration, server authorization or authenticated mutations. No real approval, rating, report, upload, login, merge or production release.

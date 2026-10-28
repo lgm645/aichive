@@ -27,12 +27,12 @@
 
 - State: implementing
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: b8c354f6ad7951a1278c42944eeabf84297639b3
-- Last verified commit SHA: 35ba42892d0686bbd223c28c14ea4c0bfa5622f9 (safe harness/typecheck/291 tests/build; later skip-link source correction has its own successful build/typecheck)
-- Last completed milestone: Browser blocker resolved; current in-app320/390/1440/default1280 matrix, actual Next font delivery and native search/disclosure/focus verified. Fixed200% skip-link leakage and sort width; safe build/typecheck passed. b8c354f CI passed.
-- Next exact action: Obtain full fresh Impeccable visual finish verdict; resolve findings, synchronize documentation and confirm final-head CI. Keep draft pending user review.
+- Last remote checkpoint SHA: 944ddf3ce4010d7ea3735c2c2956589a31e1d780
+- Last verified commit SHA: 944ddf3ce4010d7ea3735c2c2956589a31e1d780 plus explicit uncommitted review correction diff (notices.module.css, qna/page.tsx, qna/[id]/page.tsx, qna.module.css); safe harness/typecheck/291 tests/build PASS
+- Last completed milestone: Current rendered matrix and actual Next font delivery verified, two parent-discovered reflow defects and three independent-review findings resolved. Final scoring ship covers named fixes. Actual visible528px panel captured. Full local verification passed.
+- Next exact action: Complete documenter parity sync, checkpoint corrections and confirm final-head CI.944ddf3 CI crashed in native V8/Wasm; keep draft while new CI runs.
 - Blockers: none for presentation verification; authenticated writes and release remain outside scope.
-- Checks still required: full finish verdict, final documentation parity and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
+- Checks still required: final documentation parity and final-head CI. Live authenticated QA and production release remain separate, explicitly unexecuted work.
 
 ## Implementation discoveries
 

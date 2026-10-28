@@ -79,3 +79,12 @@ limitations: Synthetic V3 only; no live authenticated journey or mutation; indep
 - PASS, exit0: safe npm run build including TypeScript after both CSS fixes; log outside Git.291 tests remain tied to35ba428, not this CSS-only correction. No detector repeat.
 - PASS: b8c354f GitHub harness/types/tests/build CI, https://github.com/lgm645/aichive/actions/runs/40721247522/job/122932431996 . Later-head CI independently required.
 - Inventory/limits: ../../.impeccable/review/refinement/README.md . Full fresh finish review pending. No live private account, POST, merge or production release.
+
+## Current visual-review correction verification
+
+- Subject:944ddf3ce4010d7ea3735c2c2956589a31e1d780 plus notices.module.css and Q&A presentation review fixes, with their exact recaptured evidence.
+- Full fresh finish disposition was fix: enlarged notice search too narrow, vertically split pagination, category eyebrow above Q&A heading. Applied content-aware wrapping field/button, whole-control pagination and below-heading metadata in detail/list. Parent also replaced decorative evaluation-choice boundary with existing control-border.
+- PASS at independent scoring: all three findings resolved, no correction regressions, disposition ship for scored fixes. Full review and scoring: ../../.impeccable/review/refinement-browser-review.md . Current visible panel528×650, content513/scroll513, separately captured.
+- PASS, exit0: safe npm run verify after corrections; harness33contracts/52fixtures, typecheck,291/291 tests and optimized build. Node24.11.1/npm11.6.2/pglite memory/DATABASE_URL unset/telemetry off. Raw log outside Git at CreatorTemp/aichive-71-final-verify.txt.
+- FAIL:944ddf3 GitHub run40726033836/job122949431585 ended during admin-operator.test.ts with native V8 Check failed: jit_page_->allocations_.erase(addr) == 1 and UnregisterWasmAllocation stack. Observed runtime crash, no assertion-level UI failure established; cause not diagnosed here. No backend/runtime/workflow edits in this UI scope. Final correction-head CI will run separately.
+- No detector repeat, real account write, merge or production release. Final documentation parity and final-head CI remain to be confirmed.

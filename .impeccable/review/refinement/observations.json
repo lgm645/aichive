@@ -334,5 +334,17 @@
     "root": "16px",
     "scroll": 1265,
     "width": 1280
+  },
+  {
+    "capture": "notices-user-528",
+    "url": "http://127.0.0.1:4177/notices/all",
+    "document": 513,
+    "font": "\"SUIT Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Apple SD Gothic Neo\", \"Malgun Gothic\", Roboto, sans-serif",
+    "fontStatus": "loaded",
+    "heading": "전체 공지",
+    "height": 650,
+    "root": "16px",
+    "suit": true,
+    "width": 528
   }
 ]

@@ -17,7 +17,7 @@ export default async function QuestionDetail({ params, searchParams }: { params:
     const limits = access === "eligible" ? await qnaLimits(client) : null;
     const visible = [...(data.accepted_answer ? [data.accepted_answer] : []), ...data.answers];
     const mine = ["eligible", "unverified", "revoked", "restricted", "profile_required"].includes(access) ? await myCurrentness(client, visible.map(a => a.answer_id)) : {};
-    return <><Message code={query.message} /><article className={styles.panel}><span className={styles.badge}>{categories[question.category]}</span><h1>{question.title}</h1><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
+    return <><Message code={query.message} /><article className={styles.panel}><h1>{question.title}</h1><div className={styles.meta}><span>{categories[question.category]}</span></div><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
       {access === "eligible" && question.is_mine && !question.has_replies && <div className={styles.actions} aria-label="내 질문 관리"><Link href={`/qna/${question.question_id}/edit`}>질문 수정</Link>
         <Link href={`/qna/${question.question_id}/delete`}>질문 삭제</Link></div>}{question.has_replies && question.is_mine && <p className={styles.muted}>첫 답변이 등록되어 질문을 수정하거나 삭제할 수 없습니다.</p>}
       <details className={styles.utilities}><summary>수정 이력·신고</summary><div className={styles.actions}><Link href={`/qna/${question.question_id}/history`}>질문 수정 이력</Link>

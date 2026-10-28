@@ -16,8 +16,8 @@ export default async function QnaList({ searchParams }: { searchParams: Promise<
       <Eligibility access={access} writeLink />
       <form className={styles.search} method="get" action="/qna" aria-label="질문 검색"><label>검색<input type="search" name="q" defaultValue={q} maxLength={100} placeholder="제목과 본문에서 찾기" /></label>
         <label>카테고리<select name="category" defaultValue={category}><option value="">전체</option>{Object.entries(categories).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label><button type="submit">검색</button></form>
-      <div aria-label="질문 목록">{data.questions.map(question => <article className={styles.question} key={question.question_id}><span className={styles.badge}>{categories[question.category]}</span>
-        <h2><Link href={`/qna/${question.question_id}`}>{question.title}</Link></h2><AuthorTime {...question} /><span className={styles.muted}>답변 {question.answer_count}개</span><p className={styles.excerpt}>{question.excerpt}</p></article>)}</div>
+      <div aria-label="질문 목록">{data.questions.map(question => <article className={styles.question} key={question.question_id}>
+        <h2><Link href={`/qna/${question.question_id}`}>{question.title}</Link></h2><div className={styles.meta}><span>{categories[question.category]}</span></div><AuthorTime {...question} /><span className={styles.muted}>답변 {question.answer_count}개</span><p className={styles.excerpt}>{question.excerpt}</p></article>)}</div>
       {!data.questions.length && <p className={styles.empty}>{q || category ? "조건에 맞는 질문이 없습니다." : "아직 질문이 없습니다."}</p>}
       <Pagination path="/qna" page={data.page} has_more={data.has_more} filters={{ q, category }} /></>;
   } catch (error) { return <><h1>Q&A 지식 아카이브</h1><Message code={error instanceof QnaError ? error.code : "unavailable"} /><Link href="/qna">목록 다시 열기</Link></>; }

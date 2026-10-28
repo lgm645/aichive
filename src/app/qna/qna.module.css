@@ -57,7 +57,7 @@
 .currentness h4 { font-size: .9rem; margin: 1rem 0 .5rem; }
 .currentnessChoices { list-style: none; padding: 0; margin: .5rem 0 1rem; display: grid; gap: .65rem; }
 .currentnessChoices li { display: grid; grid-template-columns: minmax(0,1fr); gap: .3rem; }
-.currentnessChoices button { background: var(--card); color: var(--text) !important; border-color: var(--line); text-align: left; padding: .7rem; width: 100%; }
+.currentnessChoices button { background: var(--card); color: var(--text) !important; border-color: var(--control-border); text-align: left; padding: .7rem; width: 100%; }
 .currentnessChoices button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
 .shell .counts button:hover:not(:disabled), .shell .currentnessChoices button:hover:not(:disabled) { background: var(--surface-subtle); color: var(--text) !important; }
 .shell .counts button[aria-pressed="true"]:hover:not(:disabled) { background: var(--action-hover); color: var(--on-action) !important; }
