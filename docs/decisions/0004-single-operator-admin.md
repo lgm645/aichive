@@ -1,7 +1,7 @@
 # ADR 0004 — Single-operator initial administrator setup
 
 - Date: 2026-10-28 KST
-- Status: User-authorized scoped implementation; hosted activation pending concrete preview.
+- Status: Implemented in PR #69 and activated for the user-designated fixed pair after explicit release approval, independent review and exact-head CI. Operational limits below remain.
 - Task: [#68](../../harness/tasks/68-admin-bootstrap.md)
 
 The operator chose two email-confirmed personal accounts as primary/backup and instructed implementation of the recommended sequence. Distinct humans and app OTP are deferred for this initial setup. This supersedes ADR 0003's conflicting two-person, five-capability and MFA prerequisites for this task only; it is not completion of #32 security work or approval to process real student proofs.
