@@ -15,8 +15,8 @@
 .shell label { display: flex; flex-direction: column; flex: 1 1 180px; gap: .4rem; min-width: 0; font-size: .875rem; font-weight: 700; }
 .shell input, .shell select, .shell textarea { min-width: 0; width: 100%; border: 1px solid var(--control-border); border-radius: var(--control-radius); padding: .65rem .8rem; background: var(--card); color: var(--text); font: inherit; box-sizing: border-box; font-weight: 400; }
 .shell textarea { min-height: 120px; resize: vertical; }
-.shell button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; border: 1px solid var(--accent); border-radius: var(--control-radius); background: var(--accent); color: white; padding: .65rem 1.1rem; font: inherit; font-weight: 700; }
-.shell button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--accent-hover); }
+.shell button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; border: 1px solid var(--action); border-radius: var(--control-radius); background: var(--action); color: white; padding: .65rem 1.1rem; font: inherit; font-weight: 700; }
+.shell button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--action-hover); }
 .shell form[aria-busy="true"] button { opacity: .6; pointer-events: none; }
 .shell a { color: var(--accent); }
 .message { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--control-radius); background: var(--accent-soft); color: var(--accent-hover); }
@@ -73,7 +73,7 @@
 .pager a { border: 1px solid var(--control-border); background: var(--card); color: var(--text); }
 .pager strong { padding: 0 .5rem; font-size: .875rem; }
 .pager [aria-disabled="true"] { color: var(--muted); }
-.detailAction { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem 1rem; border-radius: var(--control-radius); background: var(--accent); color: white !important; font-weight: 700; text-decoration: none; }
+.detailAction { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem 1rem; border-radius: var(--control-radius); background: var(--action); color: white !important; font-weight: 700; text-decoration: none; }
 .detailLinks { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.5rem; }
 .detailLinks a { display: inline-flex; min-height: 44px; align-items: center; }
 @media (max-width: 650px) {

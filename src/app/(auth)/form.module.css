@@ -1,4 +1,4 @@
-.frame { max-width: 36rem; margin: 1.5rem auto; padding: 1.5rem 1.5rem 4rem; color: var(--text); overflow-wrap: anywhere; }
+.frame { max-width: 36rem; margin: 1.5rem auto; padding: 1.5rem 1.5rem 4rem; color: var(--fg, var(--text)); overflow-wrap: anywhere; }
 .frame[data-wide] { max-width: 54rem; }
 .frame a { color: inherit; text-underline-offset: .15em; }
 .frame h1 { font-size: 1.875rem; line-height: 1.5; margin: 0 0 1rem; letter-spacing: -.025em; word-break: keep-all; }
@@ -11,8 +11,8 @@
 .frame label { font-size: .875rem; font-weight: 700; min-width: 0; }
 .frame label :is(input, select, textarea), .frame small { font-weight: 400; }
 .frame input[type="checkbox"] { width: auto; align-self: flex-start; }
-.frame button { padding: .8rem 1rem; background: var(--accent); color: #fff; border: 1px solid var(--accent); border-radius: var(--control-radius); font-weight: 700; }
-.frame button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--accent-hover); }
+.frame button { padding: .8rem 1rem; background: var(--action); color: #fff; border: 1px solid var(--action); border-radius: var(--control-radius); font-weight: 700; }
+.frame button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--action-hover); }
 .frame nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
 .frame small { font-size: .85rem; }
 .frame nav a { display: inline-flex; align-items: center; min-height: 44px; }

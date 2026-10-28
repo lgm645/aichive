@@ -7,6 +7,8 @@
   --accent: #c8102e; /* 경북대 레드 */
   --accent-soft: #fff0f3;
   --accent-hover: #a90d27;
+  --action: #c8102e;
+  --action-hover: #a90d27;
   --new: #176b49;
   --surface-subtle: #eef1f5;
   --control-border: #a7b0bd;
@@ -42,6 +44,8 @@ body {
   font-family: var(--font-ko-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
     "Malgun Gothic", Roboto, sans-serif;
   line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -54,7 +58,7 @@ button { min-height: 44px; }
 button:not(:disabled) { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .6; }
 body button[data-variant="secondary"] { color: var(--text) !important; background: var(--card); border-color: var(--control-border); }
-body button[data-variant="danger"] { color: #fff !important; background: var(--accent); border-color: var(--accent); }
+body button[data-variant="danger"] { color: #fff !important; background: var(--action); border-color: var(--action); }
 a { text-underline-offset: .22em; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 summary { cursor: pointer; }
@@ -333,6 +337,17 @@ code {
     --line: #2a2e37;
     --accent: #ff6b81;
     --accent-soft: #2a1419;
+    --accent-hover: #ff9db0;
+    --surface-subtle: #232831;
+    --control-border: #697688;
+    --success: #8edab0;
+    --success-soft: #142c20;
+    --warning: #efc48b;
+    --warning-soft: #302414;
+    --info: #a6cdec;
+    --info-soft: #182937;
+    --new: #8edab0;
+    color-scheme: dark;
   }
   .empty pre {
     background: #20242c;

@@ -33,6 +33,7 @@ const Home = moduleFrom("src/app/page.tsx", {
   "next/navigation": { redirect(location: string) { throw new Redirect(location); } },
 }).default;
 const shared = moduleFrom("src/app/notices/shared.tsx", {
+  "./notice-feed": { ReadableNoticeList: () => null },
   "../../notices/public": { sourceStates },
   "../../notices/navigation": { messageCode, sourcePath },
   "./pending-form": { PendingForm() { throw new Error("Unexpected mutation form"); } },
@@ -55,12 +56,14 @@ test("entry preserves bookmark filters, first values and encoding with a fixed d
     e instanceof Redirect && e.location === "/notices/all");
 });
 test("static AICHIVE navigation reaches the current public, subscription, Q&A and account routes", () => {
-  const { AccountEntry } = moduleFrom("src/app/auth/entry.tsx");
+  const nav = moduleFrom("src/app/route-nav.tsx", { "next/navigation": { usePathname: () => "/notices/all" } });
+  const { AccountEntry } = moduleFrom("src/app/auth/entry.tsx", { "../route-nav": nav });
   const $ = load(renderToStaticMarkup(jsxRuntime.jsx(AccountEntry, {})));
   assert.equal($('header a[aria-label="AICHIVE 홈"]').attr("href"), "/");
-  assert.equal($("header strong").text(), "AICHIVE");
+  assert.equal($("header strong").text(), "AICHIVE.");
   assert.deepEqual($('nav[aria-label="AICHIVE 메뉴"] a').map((_, a) => $(a).attr("href")).get(),
-    ["/notices/all", "/notices", "/notices/sources", "/qna", "/account/profile"]);
+    ["/notices/all", "/qna", "/account/profile"]);
+  assert.equal($('nav a[aria-current="page"]').attr("href"), "/notices/all");
   assert.equal($("form").length, 0);
 });
 test("guest has login/signup entry; withdrawn account keeps the public path without signup invitation", () => {
@@ -83,7 +86,7 @@ test("feed failure retains a safe retry and sources path without rendering inter
     "./collection-health": { CollectionStatus() { throw new Error("Unexpected render after feed failure"); } },
     "./context": { noticePageContext() { throw new Error("synthetic-internal-connection-detail"); } },
     "./shared": shared,
-    "./terminal-feed": { TerminalHeader() { throw new Error("Unexpected render after feed failure"); }, TerminalNoticeTable() { throw new Error("Unexpected render after feed failure"); }, TerminalPagination() { throw new Error("Unexpected render after feed failure"); } },
+    "./notice-feed": { NoticeFeedHeader() { throw new Error("Unexpected render after feed failure"); } },
   });
   for (const personal of [false, true]) {
     const html = renderToStaticMarkup(await FeedView({ personal, searchParams: Promise.resolve({}) }));
@@ -112,8 +115,8 @@ test("missing health rollout preserves the successful feed and its saved-data re
       rpc: async () => ({ data: null, error: { code: "PGRST202", message: "synthetic-private-schema-detail" } }),
     } }) },
     "./shared": shared,
-    "./terminal-feed": { TerminalHeader: () => null, TerminalPagination: () => null,
-      TerminalNoticeTable: ({ notices }: any) => jsxRuntime.jsx("p", { children: notices[0].title }) },
+    "./notice-feed": { NoticeFeedHeader: () => null, NoticeSearch: () => null, NoticePager: () => null,
+      ReadableNoticeList: ({ notices }: any) => jsxRuntime.jsx("p", { children: notices[0].title }) },
   });
   for (const personal of [false, true]) {
     const html = renderToStaticMarkup(await FeedView({ personal, searchParams: Promise.resolve({}) }));

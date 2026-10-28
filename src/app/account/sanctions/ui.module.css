@@ -8,7 +8,7 @@
 .frame form { margin: 1rem 0; }
 .frame textarea, .frame button { width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: var(--control-radius); padding: .75rem; background: var(--card); color: var(--text); font: inherit; }
 .frame textarea { resize: vertical; }
-.frame button { min-height: 44px; background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+.frame button { min-height: 44px; background: var(--action); color: #fff; border-color: var(--action); font-weight: 700; }
 .frame nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .frame a { color: var(--accent, #2459bd); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
 .frame small { font-size: .875rem; }
