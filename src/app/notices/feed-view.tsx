@@ -6,6 +6,8 @@ import { myFeed } from "../../notices/feed";
 import { noticePageContext } from "./context";
 import { AccountPrompt, Message, messageCode, type Search } from "./shared";
 import { TerminalHeader, TerminalNoticeTable, TerminalPagination } from "./terminal-feed";
+import { collectionHealth } from "../../notices/collection-health";
+import { CollectionStatus } from "./collection-health";
 
 export async function FeedView({ searchParams, personal }: { searchParams: Search; personal: boolean }) {
   const params = await searchParams, path = personal ? "/notices" : "/notices/all", title = personal ? "내 공지" : "전체 공지";
@@ -15,9 +17,12 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
     const source = params.source === undefined || params.source === "" ? "" : opaqueId(params.source, 128), category = text(params.category ?? "", 80, false), q = text(params.q ?? "", 100, false);
     const [data, catalog] = await Promise.all([personal ? myFeed(client, { source, category, q, page: params.page }) : publicFeed(client, { source, category, q, page: params.page }), listSources(client, { activeOnly: false })]);
     const filters = { source, category, q };
+    const healthSources = source ? catalog.sources.filter(s => s.source_id === source) : catalog.sources;
+    const health = await collectionHealth(client, healthSources.map(s => s.source_id));
     return <section data-design="datatable" className="dt" aria-label={`${title} 터미널`}>
       <TerminalHeader title={title} visible={data.notices.length} sourceCount={catalog.sources.length} categories={new Set(data.notices.map(notice => notice.category)).size} page={data.page} pageSize={data.page_size} />
       <Message code={params.message} />
+      <CollectionStatus sources={healthSources} health={health} path={path} filters={{ ...filters, page: data.page }} />
       {!personal && state === "guest" && <AccountPrompt state={state} next="/notices" />}
       <form className="dt-cmd" method="get" action={path} aria-label="공지 검색">
         <span className="dt-prompt" aria-hidden="true">&gt;_</span>

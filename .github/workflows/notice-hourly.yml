@@ -1,0 +1,55 @@
+name: AICHIVE hourly notice collection
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      diagnostics_only:
+        description: Read-only readiness check (no source requests or writes)
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main' && (vars.AICHIVE_COLLECTION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.diagnostics_only))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Validate reviewed revision
+        env:
+          REVIEWED_SHA: ${{ vars.AICHIVE_COLLECTION_SHA }}
+          POLICY_APPROVED: ${{ vars.AICHIVE_COLLECTION_POLICY_APPROVED }}
+        run: |
+          [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ ]] || exit 1
+          [[ "$POLICY_APPROVED" == 'true' ]] || exit 1
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ vars.AICHIVE_COLLECTION_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without collector credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Collect approved first pages
+        env:
+          EXPECTED_SHA: ${{ vars.AICHIVE_COLLECTION_SHA }}
+          AICHIVE_COLLECTION_ENABLED: ${{ vars.AICHIVE_COLLECTION_ENABLED }}
+          POLICY_APPROVED: ${{ vars.AICHIVE_COLLECTION_POLICY_APPROVED }}
+          DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL }}
+          DB_DRIVER: postgres
+          PG_POOL_MAX: '1'
+          COLLECTOR_DIAGNOSTIC_ONLY: ${{ github.event_name == 'schedule' && 'false' || (inputs.diagnostics_only && 'true' || 'false') }}
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          export COLLECTOR_CHECKOUT_SHA="$(git rev-parse HEAD)"
+          npx --no-install tsx scripts/collect-hourly.ts
