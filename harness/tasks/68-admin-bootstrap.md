@@ -26,12 +26,12 @@
 
 - State: implementing
 - Branch: feat/68-admin-bootstrap
-- Last remote checkpoint SHA: 4af383da37b7c228566fd9b6802237d9cc2fd684
-- Last verified commit SHA: 4af383da37b7c228566fd9b6802237d9cc2fd684 (283 Windows serial tests, types/harness/build, actual synthetic PostgreSQL and GitHub CI #195)
-- Last completed milestone: Operator SQL/CLI, private audit/menu and runbook implemented; focused synthetic tests and actual PostgreSQL concurrency/denial checks passed. Both designated hosted accounts remain unchanged. Draft PR #69 attached.
-- Next exact action: Resolve independent-review findings, apply the identical reviewed forward SQL under the authorized release, align actual migration version, confirm final CI, merge/deploy and register both exact accounts. Retain actual receipts without identity data.
-- Blockers: no user approval outstanding; independent review is in progress.
-- Checks still required: independent review, final checkpoint CI, hosted application/grant and post-deployment reads. Daily audit cleanup/backup schedule and full authenticated browser behavior remain separately unverified.
+- Last remote checkpoint SHA: 60bfede0901eb7badf533e2a03de2a2d0a493976
+- Last verified commit SHA: 60bfede0901eb7badf533e2a03de2a2d0a493976 (independent REVIEW_PASS and 23 focused tests, actual synthetic PostgreSQL and exact CI #197; earlier full Windows 283 baseline also retained)
+- Last completed milestone: Independent review fixes passed. Hosted schema applied and SQL SHA/ACLs read back; actual version 20261028095203 aligned without SQL changes. The two designated accounts still have no administrator grants.
+- Next exact action: Confirm final filename/metadata checkpoint CI, merge/deploy PR #69, then preview/initialize the two exact accounts and read back eight grants/two audit events.
+- Blockers: none; no additional release approval needed.
+- Checks still required: final checkpoint CI, merge/deployment, hosted grants and post-deployment reads. Daily audit cleanup/backup schedule and full authenticated browser behavior remain separately unverified.
 
 ## Implementation discoveries
 
