@@ -7,7 +7,7 @@
 - Outcome: An app-independent operator can preview and atomically register exactly two existing accounts with the four implemented work capabilities, revoke/restore those same accounts, and retain minimal bounded audit records.
 - Base commit: 08b388a85c48a967e1564ca63bc5a2b61bd804e4
 - Dependencies: Existing 001–044 Auth/admin gates; later notice migrations remain unchanged.
-- Allowed modification areas: New forward SQL and hash entry; src/admin/operator.ts; scripts/admin-operator.ts; focused tests and test discovery; package.json script; this task/evidence/ExecPlan; ADR 0004; scoped security/architecture references and operator runbook.
+- Allowed modification areas: New forward SQL and hash entry; src/admin/operator.ts and audit.ts; scripts/admin-operator.ts; src/app/account/admin/page.tsx and profile navigation; focused tests and test discovery; package.json script; this task/evidence/ExecPlan; ADR 0004; scoped security/architecture references and operator runbook.
 - Forbidden modification areas: Existing SQL/hash entries; notice collection/configuration/workflows; notice_all; dependencies/lockfile/runtime; arbitrary account enumeration, real proof viewing/decisions, member-verification overrides, real account passwords/secrets/identities in tracked files; changes to existing Q&A/verification/sanction audits.
 - Non-goals: Generic administrator appointment, capability_manager, two-person identity checks, app MFA/Hold, automatic account recovery, student-proof processing, new admin dashboard, repository merge or release without reviewable results.
 - Acceptance criteria:
@@ -26,13 +26,14 @@
 
 - State: implementing
 - Branch: feat/68-admin-bootstrap
-- Last remote checkpoint SHA: none (new branch; origin/main confirmed at base)
+- Last remote checkpoint SHA: 1e80dbf7c00a73f6774a7b20801cb353f8389078
 - Last verified commit SHA: none
-- Last completed milestone: Clean preflight; isolated main base confirmed; Issue #68 created. Both designated accounts are confirmed, active, profiled, unrestricted and have no capabilities. No identities copied here.
-- Next exact action: Implement the private operator SQL boundary and CLI, then verify on synthetic data.
+- Last completed milestone: Operator SQL/CLI, private audit/menu and runbook implemented; focused synthetic tests and actual PostgreSQL concurrency/denial checks passed. Both designated hosted accounts remain unchanged. Draft PR #69 attached.
+- Next exact action: Complete full quality rerun, commit/push exact code checkpoint and inspect final CI/full diff before concrete hosted activation preview.
 - Blockers: none for implementation; hosted writes await concrete review.
 - Checks still required: AC-1–AC-6.
 
 ## Implementation discoveries
 
 - 2026-10-28: Existing grant_version and live capability gates provide revocation/freshness checks, but no registration API exists. Do not modify 001–044 or reuse an app service key as operator authority.
+- 2026-10-28: PostgreSQL 17's non-superuser role creator does not automatically receive SET ROLE. Synthetic operator provisioning explicitly grants SET membership; no application role receives it. Private grants and RLS alone are insufficient if operator membership is missing.

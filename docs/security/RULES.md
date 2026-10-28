@@ -22,6 +22,8 @@ The contest co-administrator policy baseline approved on 2026-10-18 is [ADR 0003
 
 Follow ADR 0003 and the [Issue #32 contract](../../harness/tasks/32-security-policy-contract.md) for the detailed invariants and acceptance gates. Policy approval is separate from design acceptance, code implementation authorization and actual operations approval; the administrator security implementation remains blocked pending design fixes/re-review and separate user authorization. This policy reference does not change the existing Auth or Stage A authorization rules.
 
+For the separately approved initial two-account, single-operator setup, [ADR 0004](../decisions/0004-single-operator-admin.md) and [Task #68](../../harness/tasks/68-admin-bootstrap.md) supersede conflicting two-person/five-capability/app-MFA prerequisites. Only the four existing work capabilities and a private app-independent operator boundary are in scope. This does not complete #32, authorize real proof processing, or supply generic app appointment/recovery. Retain live feature gates and keep operator credentials outside app runtime; see the [operator runbook](../development/ADMIN_OPERATOR.md).
+
 ## Existing limitations and follow-up
 
 The baseline has a public write-capable refresh API, exposed exception messages, runtime metadata DDL, and no automatic robots enforcement. These are follow-up concerns, not fixed by the harness. Historical dependency advisories must be rechecked before claiming current severity or resolution.

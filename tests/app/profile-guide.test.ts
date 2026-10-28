@@ -75,8 +75,9 @@ for (const verification of ["unverified", "verified", "revoked"] as const) for (
   });
 }
 
-function profilePage({ profile, denied = false }: { profile: Profile | null; denied?: boolean }) {
-  const calls: string[] = [], client = {};
+function profilePage({ profile, denied = false, admin = false, adminError = false }: { profile: Profile | null; denied?: boolean; admin?: boolean; adminError?: boolean }) {
+  const calls: string[] = [], client = { rpc: async (name: string) => { assert.equal(name, "has_initial_admin_access"); calls.push("adminAccess");
+    if (adminError) throw new Error("synthetic-admin-unavailable"); return { data: admin, error: null }; } };
   const account: Account = { account_id: "11111111-1111-4111-8111-111111111111", lifecycle: "active", member_verification: "unverified", verified_cohort: null };
   const { default: Page } = component("src/app/account/profile/page.tsx", {
     "../../(auth)/form": { AuthFrame: ({ title, message, children, signedIn }: any) => jsxRuntime.jsxs("main", { "data-signed-in": signedIn ? "true" : "false", children: [jsxRuntime.jsx("h1", { children: title }), message, children] }) },
@@ -95,7 +96,7 @@ test("profile page uses already-read state and preserves native profile/logout f
   for (const profile of [null, { account_id: "11111111-1111-4111-8111-111111111111", nickname: "새회원" }]) {
     const { Page, calls, account } = profilePage({ profile });
     const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) })), $ = load(html);
-    assert.deepEqual(calls, ["pageAuth", "requireAccount", "ownProfile"]);
+    assert.deepEqual(calls, ["pageAuth", "requireAccount", "ownProfile", "adminAccess"]);
     assert(!html.includes(account.account_id));
     assert.equal($("main").attr("data-signed-in"), "true");
     assert.equal($("form").length, 2);
@@ -106,6 +107,16 @@ test("profile page uses already-read state and preserves native profile/logout f
     assert.equal($('input#nickname').attr("maxlength"), "256");
     assert.equal($('input#nickname').attr("autocomplete"), "nickname");
     assert.equal($('input#nickname[required]').length, 1);
+  }
+});
+
+test("profile administrator entry requires confirmed server authority and optional rollout failure preserves profile", async () => {
+  for (const [admin, adminError, expected] of [[true, false, 1], [false, false, 0], [true, true, 0]] as const) {
+    const { Page } = profilePage({ profile: null, admin, adminError });
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) })), $ = load(html);
+    assert.equal($('a[href="/account/admin"]').length, expected);
+    assert.equal($("main").attr("data-signed-in"), "true");
+    assert(!html.includes("synthetic-admin"));
   }
 });
 test("denied account follows the existing safe error path without guidance or mutations", async () => {
