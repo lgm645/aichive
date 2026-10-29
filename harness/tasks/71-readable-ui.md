@@ -26,14 +26,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: complete
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba
-- Last verified commit SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba (patched app: safe harness/typecheck/291tests/build, full/production audit0, four actual Next response-lifecycle cases; later metadata only)
-- Last completed milestone: Approved bounded Next/undici update installed cleanly; audit findings0, full safe verification and actual Next/Q&A composition lifecycle checks passed. UI source unchanged from independently reviewed version. Full scoped diff reviewed for unchanged handlers/migrations/permissions/collector behavior.
-- Next exact action: Complete the authorized follow-up repair for the release-observed soft-navigation filter reset defect, verify against an actual synthetic Next runtime, then exact-head CI and deploy the focused follow-up PR.
+- Last remote checkpoint SHA: 354a1077dc38db227511405e28e9d88c741890ef (feature checkpoint); deployed main b925578656d8de0590399c766e0ea0f636074394 independently confirmed
+- Last verified commit SHA: b925578656d8de0590399c766e0ea0f636074394 (final deployed file tree identical to tested354a107; main CI40798857534 PASS; public reset/history/rendered verification PASS)
+- Last completed milestone: PR72 UI/security release and PR73 one-line hydrated reset repair merged/deployed. Full local291tests/typecheck/build, exact PR/main CI, full/production audit0 and four actual Next lifecycle cases passed. Final public alias320/390/1440/SUIT/search/reset/back-forward/detail/Q&A observations recorded.
+- Next exact action: None required for this approved scope. Collect ordinary design feedback separately; private write/provider-CDN and full Production-launch work retain their own task boundaries.
 - Blockers: none; explicit remediation/deployment approval received, no security exception accepted.
-- Checks still required: hydrated filter reset/back-forward verification, follow-up quality/CI/merge/deployment and final public-alias verification. Live authenticated writes/provider-CDN concurrency recertification remain outside scope.
+- Checks still required: none for the approved UI/security release. Live authenticated writes/provider-CDN concurrency recertification and full Production launch remain explicitly outside this completion claim.
 
 ## Implementation discoveries
 

@@ -1,0 +1,39 @@
+{
+  "subject": "b925578656d8de0590399c766e0ea0f636074394",
+  "liveApplied": {
+    "url": "https://aichive-eight.vercel.app/notices/all?q=%EC%88%98%EC%97%85&source=knu-haksa&category=%ED%95%99%EC%82%AC",
+    "fields": {
+      "category": "학사",
+      "q": "수업",
+      "source": "knu-haksa"
+    }
+  },
+  "liveReset": {
+    "url": "https://aichive-eight.vercel.app/notices/all",
+    "fields": {
+      "category": "",
+      "open": false,
+      "q": "",
+      "source": ""
+    },
+    "rows": 50
+  },
+  "liveBack": {
+    "url": "https://aichive-eight.vercel.app/notices/all?q=%EC%88%98%EC%97%85&source=knu-haksa&category=%ED%95%99%EC%82%AC",
+    "fields": {
+      "category": "학사",
+      "q": "수업",
+      "source": "knu-haksa"
+    }
+  },
+  "liveForward": {
+    "url": "https://aichive-eight.vercel.app/notices/all",
+    "fields": {
+      "category": "",
+      "q": "",
+      "source": ""
+    },
+    "rows": 50
+  },
+  "scope": "Public native GET/Link/history only; no writes"
+}
