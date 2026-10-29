@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Signup mail delivery status (Task #76)
+
+Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On2026-10-29, actual aichive-demo custom SMTP was observedOFF; general-recipient delivery remains blocked until an operator configures an approved sender. This code correction does not itself restore inbox delivery. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
+
 ### Korean interface and patched runtime (PR #72)
 
 The shared notice/Q&A/account/management presentation uses a locally hosted, licensed SUIT Variable face, neutral charcoal actions, small control corners and horizontal section rules. Notice search precedes auxiliary collection detail; complete Korean titles, source names, publication/first-seen dates and original links remain visible. Content-aware search/pagination and Korean/URL wrapping support narrow screens and enlarged text. Existing server-derived questioner/answerer/administrator actions remain unchanged; visible controls do not grant authority.
