@@ -12,6 +12,8 @@ Fresh actual HTTP/PostgreSQL tests must establish A started transfer/new denial,
 
 ## Implemented response lifecycle under HTTP policy B
 
+2026-10-29 dependency update verification: Task#71 updates Next to16.4.3. The historical16.3.8 evidence below remains historical. `tests/runtime/next-response-lifecycle.mjs` separately ran the actual unchanged Q&A GET composition in an optimized16.4.3 loopback app with synthetic auth/delivery imports. Held preparation, normal/denied response, deliberately failed finish and pre-response disconnect passed; the callback remains scheduled on server response closure. This narrowly verifies the updated framework boundary, not a rerun of the hosted Storage/PostgreSQL/CDN races or proof of client receipt. Source handler, SQL, permissions and HTTP policy B are unchanged. [Current task evidence](../../harness/evidence/71-readable-ui.md) records the exact version/check scope.
+
 The pinned Next16.3.8 route uses `after(() => delivery.finishAfterResponse())`, registered before the private fetch. Its Node adapter binds the callback to the server response close event. This proves the server cannot newly start that same response after close; it does not prove receipt of all bytes already handed to transport. The existing sender is retained.039 adds `revalidate_qna_evidence_delivery` for the exact unfinished permit/worker after byte/MIME/hash verification, with canonical identity/capability/parent/answer/visibility locks and historical ownership checks. It does not mark transport as started or release the permit.
 
 | Observed/request phase | Completion rule |

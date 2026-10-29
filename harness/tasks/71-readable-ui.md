@@ -6,10 +6,10 @@
 - Product requirement/decision: User approved beginning the previously recommended readability-first B direction on 2026-10-28 KST, including author/admin UI. Preserve proposal A independently. Product policies remain in docs/product/SPEC.md and accepted ADRs.
 - Outcome: A consistent Korean interface with readable mobile notice titles, search-first composition and clear role-specific actions, delivered for review.
 - Base commit: 4075f13403cd3ad979a1f67571f8b9e7e93475da
-- Dependencies: Existing React/Next.js, CSS Modules, public DTOs and server-provided authorization state. The 2026-10-29 refinement may replace the Korean face with a reviewed, locally served OFL font without a dependency/framework migration.
-- Allowed modification areas: Presentation TSX/CSS and font assets/license/provenance under src/app excluding mutation/evidence/proof handlers; tests/app; scripts/ui-preview.cjs and synthetic presentation fixtures; PRODUCT.md, DESIGN.md and .impeccable design/surface metadata; docs/design/71-ui-engineering.md; this task, evidence and ExecPlan.
+- Dependencies: Existing React/Next.js, CSS Modules, public DTOs and server-provided authorization state. User separately approved bounded security updates on2026-10-29: Next16.4.3 and transitive undici7.30.1, regression verification and deployment together with the UI.
+- Allowed modification areas: Presentation TSX/CSS and font assets/license/provenance under src/app excluding mutation/evidence/proof handlers; tests/app; scripts/ui-preview.cjs and synthetic presentation fixtures; PRODUCT.md, DESIGN.md and .impeccable design/surface metadata; docs/design/71-ui-engineering.md; this task, evidence and ExecPlan. The approved release extension adds package.json/package-lock.json for only Next/undici and required transitives, isolated runtime lifecycle regression fixtures under tests/runtime, docs/PROJECT_STATE.md for merged behavior and docs/development/QNA_EVIDENCE_VAULT.md for version-specific verification evidence.
 - Forbidden modification areas: src/auth, src/qna, src/notices, src/platform and data/permission internals; supabase/migrations; mutation/ingestion handlers; workflows/collectors; credentials; live accounts/databases; notice_all; deferred admin-security work.
-- Non-goals: Dependency/framework migration, new notification or notice-body capabilities, new authority and live POST QA. The user's 2026-10-29 service-application request separately authorizes merging the reviewed UI and deploying to the existing AICHIVE demo alias; it does not authorize database/credential/permission changes or launching previously gated evidence workflows.
+- Non-goals: Broad dependency/framework migration, new notification or notice-body capabilities, new authority and live POST QA. The user's service request authorizes merging the reviewed UI/security patch and deploying to the existing AICHIVE demo alias; it does not authorize database/credential/permission changes or launching previously gated evidence workflows.
 - Acceptance criteria:
   - AC-1: Shared typography, controls, navigation and feedback are consistent across notice, Q&A, account and existing management examples.
   - AC-2: At 320/390px notice search follows the page heading and titles wrap without independent horizontal scrolling; desktop remains scannable.
@@ -18,20 +18,21 @@
   - AC-5: Safe harness/typecheck/test/build and isolated synthetic visual/interaction checks are observed and recorded. Live authenticated journeys remain explicitly unverified.
   - AC-6: Apply the 2026-10-29 approved simplification: neutral charcoal actions, fewer decorative cards/tints, small control corners, explicit semantic status/error colors and consistent hierarchy. Preserve readable search, touch targets and role truth.
   - AC-7: Evaluate SUIT/Pretendard/S-Core Dream/Noto Sans KR/Spoqa Han Sans/Apple SD Gothic Neo; select a locally served licensed Korean face. Word-based wrapping preserves normal Korean phrases while long URLs/identifiers, user line breaks, 320px, 200% text and font fallback remain usable.
+  - AC-8: Approved Next/undici patches eliminate observed dependency audit findings without unrelated upgrades; safe full quality and actual Next after-response lifecycle verification pass. Deploy the reviewed UI/security patch to the existing alias and verify public rendered search/navigation/font behavior without live private writes.
 - Required verification: npm ci; npm run check:harness; npm run typecheck; npm test; npm run build in workflow's pglite memory environment. Impeccable detector once after implementation; 320/390/desktop read-only synthetic browser checks and finish review.
-- Approval boundaries: User approved local implementation and then service application on2026-10-29, covering the reviewed UI merge and existing-demo deployment. Real account/data writes, policy/architecture changes and the newly proposed dependency/security remediation remain separate scope. Do not merge while the recorded release prerequisite is unresolved.
+- Approval boundaries: User explicitly approved security patches, revalidation and deployment together with the UI on2026-10-29. No further merge/deploy approval is outstanding for this scope. Real account/data writes, policy/architecture changes or materially broader security changes require their own decision.
 - ExecPlan: ../../docs/exec-plans/71-readable-ui.md
 - Evidence: ../evidence/71-readable-ui.md
 
 ## Checkpoint
 
-- State: blocked
+- State: implementing
 - Branch: feat/71-readable-ui
 - Last remote checkpoint SHA: de361f3620035d9f5e06541cdb903813b897ce4e
 - Last verified commit SHA: cd49a1b808f11a3108ffb90867aa4505a1f54828 (exact app/test tree of passing safe harness/typecheck/291tests/build and reviewed recaptures; subsequent changes are documentation only)
 - Last completed milestone: Current UI/full local verification and final-head CI passed; exact reviewed head is clean and mergeable against unchanged main4075f134. User authorized service application. Fresh production-dependency audit still reports Next critical and undici high, matching the recorded pre-release prerequisite.
-- Next exact action: Resolve the user's pending scope question for bounded security updates, then perform the approved remediation and exact-code verification before UI merge/deployment. Concrete proposal: docs/design/71-ui-engineering.md release preflight section.
-- Blockers: Dependency update is explicitly outside the UI contract; approval requested for Next16.4.3/undici7.30.1 plus regression verification. No exception accepted and no merge/deployment performed.
+- Next exact action: Apply Next16.4.3/transitive undici7.30.1, install cleanly, audit and verify quality/response lifecycle, then checkpoint/CI and merge/deploy to the existing alias.
+- Blockers: none; explicit remediation/deployment approval received, no security exception accepted.
 - Checks still required: security-remediation exact-code audit/quality/Next response-lifecycle checks, subsequent final-head CI, approved merge/deployment and public alias rendered verification. Live authenticated writes remain outside scope.
 
 ## Implementation discoveries

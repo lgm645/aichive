@@ -119,7 +119,7 @@ UI 적용·기존 서비스 배포는 사용자가 승인했다. PR72의 최종 
 
 Next 경고는 SVG 이미지 최적화 RCE, Server Actions DoS, use-cache typed-array RCE다. 공식 수정 시작은16.4.1이며, 현재 audit가 제안하는 동일 메이저 수정본16.4.3을 사용한다. 소스에는 해당 opt-in 사용이 발견되지 않았지만, 이를 근거로 자동으로 배포 예외를 만들지 않는다. undici는 과도한 Content-Encoding/redirect/TLS 등의 High와 기타 Moderate 경고를 포함하며7.30.1이 수정 범위다. 실제 공격·호스팅 설정 우회·외부 scraping은 하지 않는다.
 
-이 제안은 아직 미실행이다. 승인 후 별도 보안 작업 계약에 package/lockfile과 필요한 회귀만 허용하고, DB·권한·credentials·notice_all을 건드리지 않는다. 현재 Next에 묶인 Q&A 응답 종료 증거를 새 버전에 그대로 붙이지 않는다. 검사와 재검토 통과 → UI와 보안 패치 병합 → 기존 Vercel 배포 성공 → 공개 alias의 제목·검색·모바일·폰트 확인 순서다. 병합 전에는 현재 서비스가 바뀌지 않는다.
+사용자가2026-10-29 보안 패치·재검증·UI와 함께 반영을 승인했다. 기존#71 계약을 명시적으로 확장해 package/lockfile과 격리 회귀만 허용했다. Next16.4.3/undici7.30.1과 매칭 Next 전용 바이너리 외에는 버전을 바꾸지 않았고, 전체/운영 의존성 audit 모두0건이다. 실제 Q&A 핸들러를 사용하는 최적화 Next16.4.3 격리 서버에서 응답 종료 네 경우가 통과했다. DB·권한·credentials·notice_all은 건드리지 않는다. 이전 버전의 provider/CDN 증거를 새 버전의 재실행으로 바꾸어 적지 않는다. 이후 전체 검사·정확한 head CI → UI와 보안 패치 병합 → 기존 Vercel 배포 성공 → 공개 alias의 제목·검색·모바일·폰트 확인 순서다.
 
 자료: [Next 이미지 최적화 경고](https://github.com/advisories/GHSA-2464-fhr4-w9xw), [Server Actions 경고](https://github.com/advisories/GHSA-p3m5-59mp-jv5r), [use-cache 경고](https://github.com/advisories/GHSA-673q-mjm6-r5xr), [undici Content-Encoding 경고](https://github.com/advisories/GHSA-xjj6-f33q-929c), [TLS 경고](https://github.com/advisories/GHSA-2m5v-pch6-74hx).
 
