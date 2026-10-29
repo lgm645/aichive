@@ -106,4 +106,24 @@ revoke all on function notice_private.reserve_collection_request(text,uuid),
  notice_private.postpone_collection_host(text,uuid,double precision) from public,anon,authenticated,service_role;
 grant execute on function notice_private.reserve_collection_request(text,uuid),
  notice_private.postpone_collection_host(text,uuid,double precision) to aichive_notice_collect_haksa;
+
+-- Fixed compiled-source scope, derived from the current account, in one bounded read.
+create function public.get_manual_notice_sources(p_scope text,p_source_id text default null) returns jsonb
+language plpgsql stable security definer set search_path='' as $$
+declare v_owner uuid:=notice_private.require_account();
+begin
+ if p_scope is null or p_scope not in ('all','mine','source')
+  or (p_scope='source' and p_source_id is null)
+  or (p_source_id is not null and (length(p_source_id)=0 or length(p_source_id)>128)) then
+  raise exception 'INVALID_COLLECTION_SCOPE' using errcode='22023'; end if;
+ return coalesce((select jsonb_agg(source_id order by source_id) from (
+  select s.source_id from public.notice_sources s join notice_private.collectors c using(source_id)
+  where s.state='active' and notice_private.collection_source_host(s.source_id) is not null
+   and (p_source_id is null or s.source_id=p_source_id)
+   and (p_scope<>'mine' or exists(select 1 from notice_private.subscriptions sub where sub.source_id=s.source_id and sub.account_id=v_owner))
+  order by s.source_id limit 11
+ ) eligible),'[]'::jsonb);
+end $$;
+revoke all on function public.get_manual_notice_sources(text,text) from public,anon,authenticated,service_role;
+grant execute on function public.get_manual_notice_sources(text,text) to authenticated;
 commit;

@@ -9,6 +9,8 @@ import { NoticeFeedHeader, NoticeSearch, ReadableNoticeList, NoticePager } from 
 import styles from "./notices.module.css";
 import { collectionHealth } from "../../notices/collection-health";
 import { CollectionStatus } from "./collection-health";
+import { ManualRefresh } from "./manual-refresh";
+import { manualRefreshAvailable } from "../../platform/notices/collector-config";
 
 export async function FeedView({ searchParams, personal }: { searchParams: Search; personal: boolean }) {
   const params = await searchParams, path = personal ? "/notices" : "/notices/all", title = personal ? "내 공지" : "전체 공지";
@@ -24,6 +26,7 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
       <NoticeFeedHeader title={title} personal={personal} />
       <Message code={params.message} />
       <NoticeSearch path={path} sources={catalog.sources} {...filters} />
+      <ManualRefresh key={`${personal}:${source}`} scope={personal?"mine":source?"source":"all"} source={source||undefined} active={state==="active"} available={manualRefreshAvailable()} />
       <CollectionStatus sources={healthSources} health={health} path={path} scopeLabel={source ? "선택한 출처 기준" : "전체 등록 출처 기준"} filters={{ ...filters, page: data.page }} />
       <div className={styles.resultHeading}><h2>공지 목록</h2><p>{data.page} 페이지 · 등록 출처 {catalog.sources.length}개</p></div>
       <ReadableNoticeList notices={data.notices} />

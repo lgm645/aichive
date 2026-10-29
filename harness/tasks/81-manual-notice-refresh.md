@@ -26,10 +26,10 @@
 
 - State: implementing
 - Branch: feat/81-manual-notice-refresh
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: 044737dda01305c33cdfdca0cc9becb7d5f255f0
 - Last verified commit SHA: none
-- Last completed milestone: Forward source/host admission and notice-only runtime role, scoped DB driver/fenced writes, bounded injected fetch and hourly hook implemented; seven focused memory tests passed.
-- Next exact action: Implement strict authenticated refresh route and user control; then actual local contention/HTTP/browser and safe full verification.
+- Last completed milestone: Authenticated bounded POST and scoped user control implemented; initial safe verify passed all299 tests and production build. Actual PostgreSQL admission/persistence/failure checks observed; fixture timestamp cleanup is being repaired before final HTTP/browser verification.
+- Next exact action: Finish actual SQL scope/cleanup checks, rebuild final source, then local HTTP/browser synthetic-upstream verification and final review/evidence.
 - Blockers: none for local implementation; operational setup remains a later review boundary.
 - Checks still required: All AC-1–AC-6 implementation/verification and remote checkpoint.
 

@@ -140,9 +140,15 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
       if (lifecycle && !token) throw new Error();
     }
     catch { return { source: s.id, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
-    const result = await scrapeOne(s, opts.delayMs, !!opts.dry,
-      token && opts.sourceFetcher ? opts.sourceFetcher(s.id,token) : opts.fetcher,
-      opts.fenceWrites && token ? {source:s.id,token} : undefined);
+    let result: RunResult;
+    try {
+      result = await scrapeOne(s, opts.delayMs, !!opts.dry,
+        token && opts.sourceFetcher ? opts.sourceFetcher(s.id, token) : opts.fetcher,
+        opts.fenceWrites && token ? { source: s.id, token } : undefined);
+    } catch {
+      // A fetch-context setup failure must release the same finite ownership too.
+      result = { source: s.id, status: "failed", error: "SOURCE_FETCH_FAILED" };
+    }
     try { if (lifecycle && token) await lifecycle.finish(s.id, token, result); }
     catch { return { ...result, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
     return result;

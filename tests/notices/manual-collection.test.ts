@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {databaseFixture} from "../auth/database-fixture";
+import {databaseFixture,userA,userB} from "../auth/database-fixture";
 import {upsertNotices,withDatabaseDriver,type Driver} from "../../src/lib/db";
 import {manualCollectorConfig} from "../../src/platform/notices/collector-config";
 import {refreshSelection} from "../../src/notices/manual-refresh";
@@ -46,6 +46,20 @@ test("manual config requires explicit gate, exact notice-only identity and isola
  }
  assert.deepEqual(refreshSelection({scope:"mine"}),{scope:"mine"});
  for(const input of [{scope:"source"},{scope:"all",url:"https://example.com"},{scope:"all",account_id:"forged"},{scope:"invalid"}])assert.throws(()=>refreshSelection(input));
+});
+
+test("manual scope derives subscriptions from current confirmed account and never includes unsupported/paused sources",async()=>{
+ const {db,asUser}=await databaseFixture();
+ try{
+  for(const who of [userA,userB])await asUser(who,tx=>tx.query("select public.ensure_my_account()"));
+  await asUser(userA,tx=>tx.query("select public.set_my_notice_subscription('cse',true)"));
+  const mine=async(who:string)=>asUser(who,async tx=>((await tx.query("select public.get_manual_notice_sources('mine') ids")).rows[0] as any).ids);
+  assert.ok((await mine(userA)).includes('cse'));assert.equal((await mine(userB)).includes('cse'),false);
+  await db.query("update public.notice_sources set state='paused' where source_id='cse'");
+  assert.equal((await mine(userA)).includes('cse'),false);
+  await assert.rejects(asUser(null,tx=>tx.query("select public.get_manual_notice_sources('all')")),{code:'42501'});
+  await assert.rejects(asUser(userA,tx=>tx.query("select public.get_manual_notice_sources('source')")),{code:'22023'});
+ }finally{await db.close();}
 });
 
 test("request fetch rejects arbitrary URLs/redirects, limits requests/body, and shares Retry-After without changing global fetch",async()=>{

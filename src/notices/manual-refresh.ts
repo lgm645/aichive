@@ -1,6 +1,5 @@
 import { requireAccount, type AccountClient } from "../auth/account";
-import { listSources } from "./read";
-import { mySources } from "./subscriptions";
+import { noticeRPC } from "./read";
 import { NoticeError } from "./public";
 import { opaqueId,payload } from "./validation";
 
@@ -14,11 +13,9 @@ export function refreshSelection(input:unknown):RefreshSelection {
 }
 export async function refreshSources(client:AccountClient,input:RefreshSelection):Promise<string[]> {
   await requireAccount(client);
-  const found:string[]=[];
-  for(let page=1;page<=200;page++){
-    const data=input.scope==="mine"?await mySources(client,{page}):await listSources(client,{page,activeOnly:true});
-    for(const source of data.sources)if(source.state==="active"&&(!input.source||source.source_id===input.source))found.push(source.source_id);
-    if(!data.has_more)return [...new Set(found)];
-  }
-  throw new NoticeError("unavailable");
+  const data=await noticeRPC(client,"get_manual_notice_sources",{p_scope:input.scope,p_source_id:input.source??null});
+  if(!Array.isArray(data)||data.length>11)throw new NoticeError("unavailable");
+  const ids=data.map(id=>opaqueId(id,128));
+  if(new Set(ids).size!==ids.length)throw new NoticeError("unavailable");
+  return ids;
 }

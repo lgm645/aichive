@@ -1,6 +1,7 @@
 import { databaseConfig } from "../../lib/db-config";
 
 export interface ManualCollectorConfig {url:string;local:boolean;}
+export function manualRefreshAvailable():boolean{try{return !!manualCollectorConfig(process.env);}catch{return false;}}
 export function manualCollectorConfig(env:Readonly<Record<string,string|undefined>>):ManualCollectorConfig|null {
   if(env.AICHIVE_MANUAL_COLLECTION_ENABLED!=="true")return null;
   const config=databaseConfig({DB_DRIVER:"postgres",DATABASE_URL:env.AICHIVE_MANUAL_COLLECTOR_DATABASE_URL});

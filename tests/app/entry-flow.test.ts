@@ -83,6 +83,8 @@ test("feed failure retains a safe retry and sources path without rendering inter
     "../../notices/read": {},
     "../../notices/feed": {},
     "../../notices/collection-health": {},
+    "../../platform/notices/collector-config": {manualRefreshAvailable:()=>false},
+    "./manual-refresh": {ManualRefresh:()=>null},
     "./collection-health": { CollectionStatus() { throw new Error("Unexpected render after feed failure"); } },
     "./context": { noticePageContext() { throw new Error("synthetic-internal-connection-detail"); } },
     "./shared": shared,
@@ -101,6 +103,8 @@ test("feed failure retains a safe retry and sources path without rendering inter
 test("missing health rollout preserves the successful feed and its saved-data refresh", async () => {
   const healthView = moduleFrom("src/app/notices/collection-health.tsx", {
     "../../notices/collection-health": healthModule,
+    "../../platform/notices/collector-config": {manualRefreshAvailable:()=>false},
+    "./manual-refresh": {ManualRefresh:()=>null},
   });
   const source = { source_id: "cse", display_name: "컴퓨터학부", state: "active" };
   const data = { notices: [{ title: "기존 저장 공지", category: "학사" }], page: 1, page_size: 30, has_more: false };
@@ -110,6 +114,8 @@ test("missing health rollout preserves the successful feed and its saved-data re
     "../../notices/read": { publicFeed: async () => data, listSources: async () => ({ sources: [source] }) },
     "../../notices/feed": { myFeed: async () => data },
     "../../notices/collection-health": healthModule,
+    "../../platform/notices/collector-config": { manualRefreshAvailable: () => false },
+    "./manual-refresh": { ManualRefresh: () => null },
     "./collection-health": healthView,
     "./context": { noticePageContext: async () => ({ state: "active", client: {
       rpc: async () => ({ data: null, error: { code: "PGRST202", message: "synthetic-private-schema-detail" } }),

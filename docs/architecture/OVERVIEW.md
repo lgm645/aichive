@@ -19,7 +19,7 @@ This document owns code boundaries and architecture, not product priorities, dat
 - `src/sources/config.ts`, `registry.ts`, `adapters/`: source configuration, adapter lookup, HTML-to-notice parsing.
 - `src/lib/types.ts`, `normalize.ts`, `http.ts`, `logger.ts`: shared contracts and utilities.
 
-Web refresh writes to the database; refresh status can initialize metadata. The web application is therefore not strictly read-only. Cached reads and ingestion share the database but ordinary feed reads do not require live scraping.
+Explicit authenticated refresh POST composes account-scoped source selection, a request-scoped notice-only database driver, and the existing collection core. GET/status polling and ordinary feed reads never collect or initialize schema. Manual and hourly collection share SQL source leases, five-second admission and per-host pacing; persisted writes/finalization require current ownership. See [ADR 0005](../decisions/0005-request-driven-notice-refresh.md) and [activation/recovery](../development/NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery).
 
 ## Approved direction: modular monolith
 

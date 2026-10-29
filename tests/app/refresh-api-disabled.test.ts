@@ -3,23 +3,20 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { GET, POST } from "../../src/app/api/refresh/route";
 
-test("legacy refresh GET and POST both refuse requests without exposing details", async () => {
-  const handlers = [GET, POST];
-  for (const handler of handlers) {
-    for (let repeat = 0; repeat < 3; repeat += 1) {
-      const response = await handler();
-      assert.equal(response.status, 403);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await response.json(), { ok: false, code: "REFRESH_DISABLED" });
-    }
+test("GET is read-only and manual POST defaults unavailable without exposing configuration", async () => {
+  for(let repeat=0;repeat<3;repeat++){
+    const read=await GET(),write=await POST();
+    assert.equal(read.status,200);assert.deepEqual(await read.json(),{ok:true,canRefresh:false});
+    assert.equal(write.status,503);assert.deepEqual(await write.json(),{ok:false,code:"manual_unavailable"});
+    for(const response of [read,write])assert.match(response.headers.get("cache-control")??"",/private.*no-store/);
   }
 });
 
-test("refresh route cannot import collectors, databases or cache mutation", () => {
+test("GET cannot trigger collection and explicit route preserves origin/account guards", () => {
   const route = readFileSync("src/app/api/refresh/route.ts", "utf8");
-  assert.doesNotMatch(route, /\b(?:import|require)\s*(?:\(|\{|\*|["'])/);
-  assert.doesNotMatch(route, /\b(?:runScrape|claimRefresh|getLastRefreshMs|revalidateTag)\b/);
-  assert.doesNotMatch(route, /\bprocess\.env\b/);
+  const get=route.slice(route.indexOf("export async function GET"),route.indexOf("export async function POST"));
+  assert.doesNotMatch(get,/manualCollection|runScrape|claimRefresh/);
+  assert.match(route,/sameOriginMutation/);assert.match(route,/await requireAccount\(client\)/);
 });
 
 test("legacy RefreshButton cannot enable manual collection after denied status", () => {
