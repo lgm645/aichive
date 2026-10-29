@@ -22,3 +22,7 @@ Fresh generated identities prevent collision with preserved volumes. Do not rese
 ## Approach notes
 
 Docker had to be started. Its named pipe requires host execution outside the filesystem sandbox. Local Mailpit captures test email; it does not establish hosted SMTP delivery.
+
+## Execution checkpoint
+
+Safe quality verification passed (295 tests and build). The fresh stack has 50 ledger versions with unchanged migrations. Windows reserves3100, so only the generated stack's callback configuration and app listener use localhost13100. Sixteen existing integration suites passed; notice provider/HTTP assertions fail against current approved contracts and are tracked in #79. Account instructions and evidence are in Draft PR #80. Continue with its task checkpoint; do not infer browser or hosted-mail acceptance from local results.

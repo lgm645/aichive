@@ -24,12 +24,12 @@
 
 - State: implementing
 - Branch: chore/78-final-submission-qa
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: 2602a3851c41bb15ba22222077636d21da6f21e5
 - Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 for safe quality gate; no complete functional PASS.
-- Last completed milestone: Locked install, 295 tests/typecheck/build passed; fresh local stack and built app running; minimum human account handoff written.
-- Next exact action: Finish existing local integration suites, record failures and browser limits, then final evidence checkpoint.
+- Last completed milestone: Locked install, 295 tests/typecheck/build and 16 existing local integration suites passed; two notice regression failures recorded in #79; fresh local stack/app ready and account handoff published in Draft PR #80.
+- Next exact action: Human completes the documented real signup/mail/login handoff; resume authenticated browser verification from that session, keeping hosted writes outside this contract.
 - Blockers: none for independent setup; human real-email/password actions remain a later handoff.
-- Checks still required: Remaining local integrations, authenticated browser journeys, human real-mail handoff, remote checkpoint.
+- Checks still required: #79 repair/re-run, authenticated browser/mobile journeys, human real-mail handoff, final-head CI and independent review.
 
 ## Implementation discoveries
 

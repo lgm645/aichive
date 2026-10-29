@@ -31,16 +31,48 @@ All runtime checks below target source commit 9b334c897ca1a22151c3c14489d8b26f41
 - acceptance_criteria: AC-1, AC-2
 - limitations: Local captured mail proves only local flow. No cloud DB/credentials or existing volumes used.
 
-### Existing local integration suites — in progress
+### Existing local integration suites — 2026-10-29 KST
 
 - command: node --import tsx .recon/qa78/run.mjs suites; wrapper loads existing guarded localStackEnvironment and executes existing tests serially with --import tsx and --conditions=react-server where required.
-- result: FAIL for notice suites; other suite results recorded at next checkpoint.
+- result: FAIL overall because both notice suites exit1; 16 other completed suites PASS.
 - observed: auth provider (7 PASS lines including summary) and auth HTTP (4) exited0. Notice provider exited1 at provider.ts:149: expected11 tables, actual12 including collection_health; all12 have RLS. Notice HTTP exited1 at http.ts:215: old status200/canRefresh expectation conflicts with deliberate 403/REFRESH_DISABLED route. Both cleaned owned fixtures. Provider failure reproduced once before continuing independent suites.
 - follow_up: https://github.com/lgm645/aichive/issues/79 tracks the outdated assertions; no test/application changes in this task.
 - limitations: PASS line counts include fixture cleanup and summary, and are not independent test-case counts. Neither notice suite is a full PASS.
 
+Each file below was executed as `node [--conditions=react-server] --import tsx <file>` with the generated AUTH_TEST_STACK, localStackEnvironment and guarded local PostgreSQL app environment. The react-server condition was used for provider/service suites and moderation-http; HTTP-only suites used normal Node conditions. Source remains 9b334c897ca1a22151c3c14489d8b26f41a64c17; subsequent tracked changes are only the four documentation files.
+
+| Existing suite file | Result | Exit |
+| --- | --- | --- |
+| tests/auth/integration/run.ts | PASS | 0 |
+| tests/auth/integration/http.ts | PASS | 0 |
+| tests/auth/integration/verification.ts | PASS | 0 |
+| tests/auth/integration/sanctions.ts | PASS | 0 |
+| tests/notices/integration/provider.ts | FAIL | 1 |
+| tests/notices/integration/http.ts | FAIL | 1 |
+| tests/qna/integration/provider.ts | PASS | 0 |
+| tests/qna/integration/http.ts | PASS | 0 |
+| tests/qna/integration/revisions.ts | PASS | 0 |
+| tests/qna/integration/revisions-http.ts | PASS | 0 |
+| tests/qna/integration/acceptance.ts | PASS | 0 |
+| tests/qna/integration/acceptance-http.ts | PASS | 0 |
+| tests/qna/integration/helpfulness.ts | PASS | 0 |
+| tests/qna/integration/helpfulness-http.ts | PASS | 0 |
+| tests/qna/integration/currentness.ts | PASS | 0 |
+| tests/qna/integration/currentness-http.ts | PASS | 0 |
+| tests/qna/integration/moderation.ts | PASS | 0 |
+| tests/qna/integration/moderation-http.ts | PASS | 0 |
+
 ### Browser observations — 2026-10-29 KST
 
 - result: PASS for limited public observation; authenticated flows NOT_RUN.
-- observed: CUA in-app browser displayed hosted /notices/all (11 registered sources, 50 items) and /qna (public question and answer count). Local /notices/all displayed generated fixture rows through the built app.
+- observed: CUA in-app browser displayed hosted /notices/all (11 registered sources, 50 items), /qna (public question and answer count), login and signup forms. Signup explicitly accepts non-school mail and asks for confirmation in the originating browser. Local /notices/all displayed generated fixture rows through the built app; guest /account/profile displayed a login-required message.
 - limitations: Hosted deployment SHA is not established by these observations. No hosted mutation, login, signup, real proof review or browser feature-suite PASS is claimed.
+
+Sanctions was executed separately with `node --conditions=react-server --import tsx .recon/qa78/run.mjs suites sanctions`. It exited0 after actual local PostgREST/RLS, restriction/appeal/release races, stale capability denial and withdrawal-retention checks; its eight PASS lines include cleanup. All 18 distinct selected suites have now finished; only the two notice suites fail. No claim covers unselected migration/race/browser suites.
+
+### Scope review and handoff
+
+- result: PASS for scoped self-review; independent fresh-context review NOT_RUN.
+- observed: PR #80 checkpoint 2602a3851c41bb15ba22222077636d21da6f21e5 changes four permitted documentation files only. No runtime/test/migration/lockfile change. The primary dirty checkout remains untouched. No secret values or raw command output included in tracked records.
+- remaining: #79 assertion repair/re-run; authenticated browser journeys and mobile check; actual recipient mail/signup/login performed by the human; independent review and final-head CI. These are not a full service-acceptance PASS.
+- handoff: docs/development/QA_ACCOUNT_SETUP.md specifies one fresh real recipient account. Existing admin login is needed only later for permitted hosted navigation; all local fixture roles are supplied automatically.
