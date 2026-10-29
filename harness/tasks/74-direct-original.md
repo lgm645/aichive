@@ -22,14 +22,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: complete
 - Branch: fix/74-direct-original
-- Last remote checkpoint SHA: none; base main confirmed at b925578656d8de0590399c766e0ea0f636074394 before editing
-- Last verified commit SHA: b925578656d8de0590399c766e0ea0f636074394 plus the explicitly scoped uncommitted #74 diff (local focused tests/typecheck/harness PASS); resulting commit and final CI are recorded by the PR head
-- Last completed milestone: Shared title uses the original anchor; null URLs have an unavailable status. Local 11 focused tests, typecheck and harness PASS. Scoped self-review found no changes outside the contract or handler/URL/data/auth boundaries.
-- Next exact action: Commit/push the five scoped files, create PR, confirm exact-head CI, merge and verify the released public list anchors.
+- Last remote checkpoint SHA: 05d96bd2b7eb17afcbf0e2a08d0d3c4b4df53e49 (feature branch confirmed); released main 9e4d3dba8549e2d75350ee0b11be3f788a42526e independently fetched/confirmed
+- Last verified commit SHA: 9e4d3dba8549e2d75350ee0b11be3f788a42526e (file tree identical to tested PR head05d96bd; PR CI40804044444 PASS; production deployment SUCCESS; public50-title link inspection PASS)
+- Last completed milestone: PR75 merged and deployed. Local11 focused tests/typecheck/harness and exact-head CI passed. Public list HTTP200 contained50 direct original title links, no internal detail detours, and correct new-tab protections. Null URL behavior and canonical session path passed focused regressions.
+- Next exact action: None for the approved correction. Preserve this evidence-only checkpoint remotely; no further test, upstream request or release is required.
 - Blockers: none
-- Checks still required: Exact-head PR CI; authorized release and public link inspection. Full local suite/build deliberately omitted in favor of mandatory CI to honor minimal verification.
+- Checks still required: None for the contract. Full local suite/build deliberately omitted in favor of mandatory PR CI. Main's automatically triggered duplicate CI is outside the required minimal verification receipt; do not claim its result from PR CI. No external-site availability or private-account journey claim.
 
 ## Implementation discoveries
 
