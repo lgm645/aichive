@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: complete
 - Branch: fix/76-signup-email-errors
-- Last remote checkpoint SHA: 9a85f06ef4e392e8962b3f50a14a849881ee5925 (evidence-only feature checkpoint confirmed); released main9b334c897ca1a22151c3c14489d8b26f41a64c17
+- Last remote checkpoint SHA: 0d71d87ae239d53628a02afbba69a825fddff04b (evidence-only feature checkpoint confirmed); released main9b334c897ca1a22151c3c14489d8b26f41a64c17
 - Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 (tree identical to exact PR head981f6bf; PR CI40807203580 and main CI40808119413 PASS; Production SUCCESS; two public message GETs PASS)
-- Last completed milestone: User configured SMTP; fresh read-only page shows Toggle SMTP=1 and disabled Save (persisted). Brevo TransactionalFree plan299/300 remaining, queue0, one school confirmation Delivered. User confirms the friend received/clicked the mail but mobile automatic login was not completed. Separate owner-address missing-mail report correlates exactly to3 user_repeated_signup events, not a new-send failure.
-- Next exact action: User signs into the already registered owner account with its existing password, or requests password recovery once if forgotten. Confirm outcome without handling credentials. Friend's mobile callback/manual login remains a separate observation; preserve PKCE and avoid repeated signup/new-mail tests.
-- Blockers: Original school-mail delivery is now observed working; final existing-account login/recovery outcome is awaiting the user. Mobile same-browser session continuity is not yet established. No new SMTP/configuration/code edit is indicated by the current evidence.
-- Checks still required: User's existing-account login/recovery outcome and any further clarification of the friend's mobile callback if needed. No repeat full suite/build or SMTP sends are required for the subscription/read-only diagnosis.
+- Last completed milestone: SMTP saved by user and observedenabled; school signup and owner recovery emails bothDelivered. User located the recovery mail, personally changed the password and explicitly confirmed AICHIVE login success. Free plan/actual quotas and the confirmed-account repeat-signup cause are documented without private addresses/keys.
+- Next exact action: None for the approved email-delivery/account-access fix. Preserve final evidence remotely; no more messages, credential operations, code changes or repeated test runs are required.
+- Blockers: none for the approved outcome. Friend's cross-browser mobile automatic session was not reproduced and is not certified; current PKCE browser binding remains explicit.
+- Checks still required: none for this scope. Future cross-device confirmation UX, sender-domain authentication, click-tracking policy or quota changes are separate work; no such changes were made here.
 
 ## Implementation discoveries
 
@@ -40,5 +40,6 @@
 - 2026-10-29: User explicitly selected Brevo free and approved its processing of recipients' email addresses/confirmation links. User completed signup/email verification. Actual Brevo UI shows a verified sender plus a warning requiring phone verification before first messages. No contacts imported, persistent credential generated/read, phone/OTP transmitted or message sent by the agent.
 - 2026-10-29 later: Persisted custom SMTP is enabled by the user. Actual limits: BrevoTransactionalFree300/day,299 remaining,0 paused; Supabase email30/h, per-user60s, signup/sign-in30 requests/5min/IP. The actual school confirmation showsDelivered and the user reports receipt/click by a friend. Read-only inspection caused no mail sends or settings changes.
 - 2026-10-29 later: A private exact-address log correlation returned only3 user_repeated_signup/HTTP200 events for the owner's reported school address. Current official Auth implementation emits that action when an already confirmed account signs up again, without sending new confirmation mail or replacing its password. Record no private address in Git. The public generic response remains intentionally non-enumerating.
+- 2026-10-29 final: Recent Auth recovery request returnedHTTP200/user_recovery_requested. Brevo recorded the owner's Reset your password messageSent/Delivered at13:34 Asia/Seoul. User found that message and independently confirmed password change plus successful AICHIVE login. No secret or callback link was read/entered by the agent, and no authentication policy was bypassed.
 
 Use the [workflow](../../docs/development/WORKFLOW.md).

@@ -87,3 +87,16 @@
 - observed: The user's reported school address correlates to3 user_repeated_signup events withHTTP200 and no new confirmation request. Official signup.go returns this action for an already confirmed account before mail sending, keeps its password unchanged and returns a sanitized response. This explains why repeated registration can show the generic accepted message without another email. Broader window contains one confirmation-request event, one school user_signedup event and7 invalid_credentials events; those failed logins are not attributed to a specific person. User was directed to existing-account login/recovery, not another signup. No mail/account/confirmation bypass was performed.
 - evidence: [Official Auth signup implementation](https://github.com/supabase/auth/blob/master/internal/api/signup.go); [PKCE browser binding](https://supabase.com/docs/guides/auth/sessions/pkce-flow)
 - limitations: Private user address is intentionally omitted. The failed mobile session is not conclusively diagnosed; same-browser PKCE, expired/reused links and tracked links remain possible distinctions. No provider schema/user record was changed or read via SQL, and no raw logs were committed. Current published implementation supports interpreting the audit action; deployed internal version was not independently pinned.
+
+## Owner recovery delivery and human-confirmed login
+
+- recorded_at: 2026-10-29 (Asia/Seoul)
+- subject_commit: released main9b334c897ca1a22151c3c14489d8b26f41a64c17; no further runtime change
+- environment: Read-only Supabase Auth log query, Brevo transactional status, direct user reports
+- check: Actual owner recovery send/receipt, user-performed credential change and sign-in
+- command: query_logs over2026-10-29T04:26:00Z through04:37:00Z selecting sanitized status/code/action counts; inspect Brevo existing recent activity; user manually locates the message, changes the password and signs in
+- result: PASS
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
+- observed: Auth user_recovery_requested/HTTP200 appeared once, with no corresponding SMTP/rate-limit error in the inspected window. Brevo recordedReset your passwordSent/Delivered to the user-identified school recipient at13:34 Asia/Seoul, with2 total deliveries and0 bounces in the current view. User first located the mail using a subject search, then explicitly reported that password change and AICHIVE login succeeded. Quota popup still displayed299 remaining and0 paused at inspection; UI usage counters and event totals were not assumed to be synchronously reconciled. No additional send, password/SMTP key entry, reset-link opening or provider setting change was performed by the agent.
+- evidence: User replies: mail found; password changed and login succeeded. Existing provider event and saved SMTP observations above; [SMTP key expiry/inactivity policy](https://help.brevo.com/hc/en-us/articles/7959631848850-Create-and-manage-your-SMTP-keys).
+- limitations: Human-confirmed password change/login, not an agent-operated live credential test. No mailbox content/token was read by the agent; folder placement is not established. Friend's mobile automatic login remains unobserved and does not become a new cross-device security guarantee. No claim of unlimited delivery or guaranteed inbox placement; plan/rate/key conditions remain in force.

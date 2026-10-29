@@ -8,7 +8,7 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ### Signup mail delivery status (Task #76)
 
-Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On2026-10-29, actual aichive-demo custom SMTP was observedOFF; general-recipient delivery remains blocked until an operator configures an approved sender. This code correction does not itself restore inbox delivery. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
+Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. The operator subsequently connected Brevo SMTP, and actual school signup/recovery delivery plus user-performed password recovery/login were observed. Already confirmed addresses receive a generic repeat-signup response without a new confirmation mail or password replacement. Current provider quotas and PKCE browser binding remain; cross-device automatic login is not certified. See [Auth email setup](development/AUTH_EMAIL.md), [Task #76](../harness/tasks/76-signup-email-errors.md) and its commit-specific evidence for the released code versus operator configuration distinction.
 
 ### Korean interface and patched runtime (PR #72)
 
