@@ -61,6 +61,7 @@
 - observed: The ignored long-running UI fixture helper exited with Windows process code3221226505 twice after preparing accounts; replacing its watcher did not resolve the process failure. Stopped retrying that helper, recovered only its four generated accounts, and confirmed zero remaining Auth users/profiles/notices. Owned synthetic app stopped; runtime role NOLOGIN, synthetic password absent; migration ledger51 preserved. No production accounts/data were involved.
 - check: Full PR range and immutable migration manifest review; result: PASS. Existing49 migration bytes/hash entries, source configuration/adapters, Auth/Q&A code, dependency manifests, hosting/workflow settings unchanged. Only the new forward migration has a new hash.
 - limitations: Independent fresh-context review NOT_RUN; PR stays Draft. Final PR-head CI is represented by GitHub checks after this evidence-only/test-cleanup checkpoint, not by the preceding source SHA. Human merge, hosted migration, separate secret/role provisioning, synchronized collector pin, manual enable/deployment and live school verification remain NOT_RUN and require their separate approval.
+- check: Evidence-only checkpoint43985da harness validation; result: FAIL (unsupported checkpoint State wording). Replaced it with the canonical ready-for-review enum; this was a task-record formatting error, with no runtime source change.
 
 ## Acceptance evidence map
 

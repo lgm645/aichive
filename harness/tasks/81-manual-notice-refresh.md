@@ -24,9 +24,9 @@
 
 ## Checkpoint
 
-- State: implemented; review pending
+- State: ready-for-review
 - Branch: feat/81-manual-notice-refresh
-- Last remote checkpoint SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
+- Last remote checkpoint SHA: 43985da03032d0b29406d4baba1623191e9e18d3
 - Last verified commit SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
 - Last completed milestone: Safe full verify passed306 tests/build; Linux CI passed on d2a8add. Actual tracked SQL/HTTP checks passed; synthetic accounts/rows removed, runtime role reset to NOLOGIN with password removed. Final test-only cleanup also verified. Scope/old migrations unchanged outside the allowlist.
 - Next exact action: Independent fresh-context review of Draft PR82 against main, final-head CI confirmation, then human merge and separate operational approval before activation using NOTICE_COLLECTION.md.
