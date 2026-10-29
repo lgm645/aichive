@@ -26,14 +26,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/71-readable-ui
-- Last remote checkpoint SHA: de361f3620035d9f5e06541cdb903813b897ce4e
-- Last verified commit SHA: cd49a1b808f11a3108ffb90867aa4505a1f54828 (exact app/test tree of passing safe harness/typecheck/291tests/build and reviewed recaptures; subsequent changes are documentation only)
-- Last completed milestone: Current UI/full local verification and final-head CI passed; exact reviewed head is clean and mergeable against unchanged main4075f134. User authorized service application. Fresh production-dependency audit still reports Next critical and undici high, matching the recorded pre-release prerequisite.
-- Next exact action: Apply Next16.4.3/transitive undici7.30.1, install cleanly, audit and verify quality/response lifecycle, then checkpoint/CI and merge/deploy to the existing alias.
+- Last remote checkpoint SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba
+- Last verified commit SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba (patched app: safe harness/typecheck/291tests/build, full/production audit0, four actual Next response-lifecycle cases; later metadata only)
+- Last completed milestone: Approved bounded Next/undici update installed cleanly; audit findings0, full safe verification and actual Next/Q&A composition lifecycle checks passed. UI source unchanged from independently reviewed version. Full scoped diff reviewed for unchanged handlers/migrations/permissions/collector behavior.
+- Next exact action: Confirm final PR-head CI/preview, mark PR72 ready, merge with exact-head guard and verify existing-alias deployment/rendering. User approval already covers these actions; retain branch and avoid unrelated operations.
 - Blockers: none; explicit remediation/deployment approval received, no security exception accepted.
-- Checks still required: security-remediation exact-code audit/quality/Next response-lifecycle checks, subsequent final-head CI, approved merge/deployment and public alias rendered verification. Live authenticated writes remain outside scope.
+- Checks still required: final PR-head CI, merge/deployment and public alias rendered verification. Live authenticated writes/provider-CDN concurrency recertification remain outside scope.
 
 ## Implementation discoveries
 
