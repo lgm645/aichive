@@ -40,6 +40,7 @@ function parseRetryAfter(value: string | null): number | null {
 }
 
 export interface FetchHtmlOptions {
+  fetcher?: typeof fetch;
   ua?: string;
   timeoutMs?: number;
   retries?: number; // 최초 요청을 제외한 재시도 횟수
@@ -55,7 +56,7 @@ export async function fetchHtml(
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
-      const res = await fetch(url, {
+      const res = await (opts.fetcher ?? fetch)(url, {
         headers: {
           "User-Agent": opts.ua ?? DEFAULT_USER_AGENT,
           Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",

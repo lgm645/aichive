@@ -22,6 +22,8 @@ test("health SQL enforces permissions, attempt ordering, failure preservation an
     await finish(first, null); const success = await snapshot();
     assert.equal(success.status, "success"); assert.ok(success.last_success_at);
     await assert.rejects(finish(first, null), { code: "40001" });
+    assert.equal(await begin(), null);
+    await db.exec("reset role; update notice_private.collection_health set last_attempt_at=clock_timestamp()-interval '6 seconds' where source_id='cse'; set role aichive_notice_collect_haksa");
     const second = await begin(); assert.deepEqual((await snapshot()).last_success_at, success.last_success_at);
     await assert.rejects(finish(first, "SOURCE_EMPTY"), { code: "40001" });
     await assert.rejects(finish(second, "foreign credential message"), { code: "22023" });

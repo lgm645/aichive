@@ -26,8 +26,8 @@ For the separately approved initial two-account, single-operator setup, [ADR 000
 
 ## Existing limitations and follow-up
 
-The baseline has a public write-capable refresh API, exposed exception messages, runtime metadata DDL, and no automatic robots enforcement. These are follow-up concerns, not fixed by the harness. Historical dependency advisories must be rechecked before claiming current severity or resolution.
+The historical pre-Auth baseline had a public write-capable refresh API, exposed exceptions and runtime metadata DDL; later tasks replaced that path. Request-driven collection now requires active verified Auth identity, same origin, bounded input and server-derived active source IDs. Its separate server-only `aichive_notice_manual` role inherits only notice collector access; operator, service-role and Actions credentials are not runtime fallbacks. Availability is disabled until separately reviewed provisioning. See [ADR 0005](../decisions/0005-request-driven-notice-refresh.md).
 
-Source policy, per-host concurrency, request deadlines, public refresh policy, and least-privilege database access need relevant scoped tasks. No real upstream scraping is permitted in harness verification.
+Source access/robots policy remains a separate operational prerequisite; bounded first-list requests do not confer new permission. No real upstream scraping is permitted in harness verification. Historical dependency advisories must be rechecked before claiming current severity or resolution.
 
 High/critical dependency findings require triage. Any accepted exception must name the advisory, owner, rationale, affected scope, expiry, and follow-up Issue in this document; link the observed audit evidence. No exceptions are granted by this initial harness. Required-check configuration is a human/operator action, not implicit permission to upgrade dependencies.

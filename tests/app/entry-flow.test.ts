@@ -83,6 +83,8 @@ test("feed failure retains a safe retry and sources path without rendering inter
     "../../notices/read": {},
     "../../notices/feed": {},
     "../../notices/collection-health": {},
+    "../../platform/notices/collector-config": {manualRefreshAvailable:()=>false},
+    "./manual-refresh": {ManualRefresh:()=>null},
     "./collection-health": { CollectionStatus() { throw new Error("Unexpected render after feed failure"); } },
     "./context": { noticePageContext() { throw new Error("synthetic-internal-connection-detail"); } },
     "./shared": shared,
@@ -110,6 +112,8 @@ test("missing health rollout preserves the successful feed and its saved-data re
     "../../notices/read": { publicFeed: async () => data, listSources: async () => ({ sources: [source] }) },
     "../../notices/feed": { myFeed: async () => data },
     "../../notices/collection-health": healthModule,
+    "../../platform/notices/collector-config": { manualRefreshAvailable: () => false },
+    "./manual-refresh": { ManualRefresh: () => null },
     "./collection-health": healthView,
     "./context": { noticePageContext: async () => ({ state: "active", client: {
       rpc: async () => ({ data: null, error: { code: "PGRST202", message: "synthetic-private-schema-detail" } }),

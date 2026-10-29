@@ -10,6 +10,7 @@ This document owns data invariants, schema-change expectations, and safe databas
 - Missing publication dates fall back to first-seen time for display/sorting. Future-date repair is a safety fallback, not proof of the original publication date.
 - SQL inputs use parameter binding. Query result shapes and indexes must be verified when their behavior changes.
 - The existing shared refresh cooldown is claimed atomically; changes need contention/failure verification.
+- Request-driven collection uses a shared per-source five-second attempt-start gate and finite ownership lease. Manual/hourly callers must share the gate and token-fence persistence/finalization. Preserve last successful observation on failures. Private host reservations preserve stricter upstream pacing and Retry-After; browser claims/timers are not authority.
 
 ## Environment isolation
 

@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Request-driven notice collection (PR #82)
+
+The merge-ready change in [PR #82](https://github.com/lgm645/aichive/pull/82) adds explicit authenticated collection on the notice refresh button. Manual/hourly callers share a five-second per-source start gate, finite ownership, fenced persistence and stricter host pacing/Retry-After. Personal refresh derives only the caller's subscriptions; failure preserves saved notices and prior success. GET/F5 remains a stored-data read. Implementation and deployment activation are distinct: the new forward migration, separate runtime role/secret, reviewed hourly pin and manual enable flag must be coordinated under [notice operations](development/NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery). This capability description does not itself claim a deployed activation; exact rollout receipts belong to [Evidence #81](../harness/evidence/81-manual-notice-refresh.md).
+
 ### Signup mail delivery status (Task #76)
 
 Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On2026-10-29, actual aichive-demo custom SMTP was observedOFF; general-recipient delivery remains blocked until an operator configures an approved sender. This code correction does not itself restore inbox delivery. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
