@@ -26,10 +26,10 @@
 
 - State: implementing
 - Branch: feat/81-manual-notice-refresh
-- Last remote checkpoint SHA: 044737dda01305c33cdfdca0cc9becb7d5f255f0
+- Last remote checkpoint SHA: a1ccde90f3d3ddd7aa61faa81480b87e15049d75
 - Last verified commit SHA: none
-- Last completed milestone: Authenticated bounded POST and scoped user control implemented; initial safe verify passed all299 tests and production build. Actual PostgreSQL admission/persistence/failure checks observed; fixture timestamp cleanup is being repaired before final HTTP/browser verification.
-- Next exact action: Finish actual SQL scope/cleanup checks, rebuild final source, then local HTTP/browser synthetic-upstream verification and final review/evidence.
+- Last completed milestone: Actual PostgreSQL manual scope/persistence suite, provider10 groups, manual HTTP6 groups and legacy HTTP7 groups passed. Browser success/failure/countdown/filter preservation observed. Corrected real PostgREST volatility issue and fixture timestamp/JSON cleanup. Added portable synthetic local runner and pending-request Retry-After recheck; five focused tests passed.
+- Next exact action: Verify final checkpoint with safe full suite and the tracked local runners, repeat browser smoke against final build, then final diff/CI review and evidence.
 - Blockers: none for local implementation; operational setup remains a later review boundary.
 - Checks still required: All AC-1–AC-6 implementation/verification and remote checkpoint.
 

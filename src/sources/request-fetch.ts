@@ -1,5 +1,5 @@
 import { SOURCES } from "./config";
-import { reserveCollectionRequest, postponeCollectionHost } from "../lib/db";
+import { reserveCollectionRequest, postponeCollectionHost, collectionRequestNotBefore } from "../lib/db";
 
 export function sourceListUrl(id: string): string {
   const source=SOURCES.find(s=>s.id===id&&s.enabled);
@@ -13,6 +13,7 @@ export function sourceListUrl(id: string): string {
 export interface RequestFetchIO {
   send: typeof fetch;
   reserve(source:string,token:string):Promise<number>;
+  ready(source:string,token:string):Promise<number>;
   postpone(source:string,token:string,seconds:number):Promise<void>;
   now():number;
   pause(ms:number,signal:AbortSignal):Promise<void>;
@@ -26,7 +27,7 @@ const pause:RequestFetchIO["pause"]=(ms,signal)=>new Promise((resolve,reject)=>{
 export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;io?:Partial<RequestFetchIO>}={}) {
   const deadline=AbortSignal.timeout(options.timeoutMs??180000);
   const signal=options.signal?AbortSignal.any([deadline,options.signal]):deadline;
-  const io:RequestFetchIO={send:fetch,reserve:reserveCollectionRequest,postpone:postponeCollectionHost,now:Date.now,pause,...options.io};
+  const io:RequestFetchIO={send:fetch,reserve:reserveCollectionRequest,ready:collectionRequestNotBefore,postpone:postponeCollectionHost,now:Date.now,pause,...options.io};
   let total=0;
   const counts=new Map<string,number>();
   return {signal,forSource:(source:string,token:string):typeof fetch=>async(input,init)=>{
@@ -40,6 +41,13 @@ export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;io
     signal.throwIfAborted();
     if(!Number.isFinite(at)||at-io.now()>180000)throw new Error("COLLECTOR_HOST_BUSY");
     await io.pause(Math.max(0,at-io.now()),signal);
+    while (true) {
+      signal.throwIfAborted();
+      const blockedUntil = await io.ready(source, token);
+      if (!Number.isFinite(blockedUntil) || blockedUntil-io.now()>180000) throw new Error("COLLECTOR_HOST_BUSY");
+      if (blockedUntil<=io.now()) break;
+      await io.pause(blockedUntil-io.now(),signal);
+    }
     const response=await io.send(url,{...init,redirect:"error",signal:init?.signal?AbortSignal.any([signal,init.signal]):signal});
     if(response.status===429||response.status===503){
       const header=response.headers.get("retry-after");

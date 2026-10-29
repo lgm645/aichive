@@ -42,7 +42,7 @@ async function run(){
   console.log('PASS actual manual refresh: empty upstream result fails truthfully without losing notices/last success');
   await a.client.rpc('set_my_notice_subscription',{p_source_id:'cse',p_subscribed:true});
   const scopeCheck=await a.client.rpc('get_manual_notice_sources',{p_scope:'mine',p_source_id:null});
-  if(scopeCheck.error)console.error(JSON.stringify({scopeRPC:scopeCheck.error.code,message:scopeCheck.error.message.slice(0,180)}));
+  assert.equal(scopeCheck.error,null,"real PostgREST account-scoped selection must succeed");
   assert.ok((await refreshSources(a.client,{scope:'mine'})).includes('cse'));
   assert.equal((await refreshSources(b.client,{scope:'mine'})).includes('cse'),false);
   const low=pools[0];await assert.rejects(low`select id from auth.users`);await assert.rejects(low`select account_id from notice_private.subscriptions`);

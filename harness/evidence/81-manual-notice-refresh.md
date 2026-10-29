@@ -27,3 +27,16 @@
 - check: Actual local tests/notices/integration/manual-refresh.ts.
 - result: FAIL; fixture cleanup fault (infinite timestamp serialized as Date); connection was explicitly stopped and four owned synthetic accounts recovered. A second attempt observed eight-connection single admission, immediate skip/real fetch after5s, changed-title persistence with preserved first_seen and failure preserving last success, then cleanup failed at the same timestamp binding. Test repair uses text input for timestamp cast and guarantees nested fixture cleanup. Final rerun pending.
 - limitations: Final changed-source verify, complete actual SQL/HTTP/browser acceptance and independent review NOT_RUN at this milestone.
+
+## Actual database, HTTP and browser observations
+
+- subject_commit: a1ccde90f3d3ddd7aa61faa81480b87e15049d75 plus corrected new RPC volatility/hash and scoped integration-test repairs.
+- environment: Owned fresh issue28 local Supabase,50 forward migrations plus bootstrap; generated accounts only; localhost13100 production build; all external first-list responses replaced with synthetic fixtures.
+- check: manual-refresh.ts, provider.ts, manual-refresh-http.ts and existing http.ts using guarded child environments.
+- result: PASS; each exit_code:0. Manual SQL4 groups, provider10, manual HTTP6 and legacy HTTP7 groups passed; owned fixture cleanup completed.
+- observed: Eight actual PostgreSQL connections admitted exactly one source attempt. Immediate second account skipped without network; after5s collection updated content while preserving first_seen. Auth/subscription reads denied to writer. Account-scoped source RPC worked through real PostgREST after removing STABLE: require_account intentionally performs idempotent account checks and PostgREST correctly rejected its earlier read-only transaction (25006). Memory checks had not exposed that issue.
+- observed: HTTP guest/origin/forged URL-owner/malformed/oversize/MIME denials made zero source requests; GET and page reads did not collect; own subscriptions stayed isolated; all11 known URLs/adapters persisted; partial and total failures retained notices and last successful observation. Initial HTTP cleanup double-serialized JSON; forcing text-to-jsonb input repaired it, and rerun passed.
+- check: Supported Computer Use on local synthetic account: explicit button, visible saved notice, selected source/search/page retained, failed response with saved row and disabled five-second countdown.
+- result: PASS. Screenshots kept outside Git: AICHIVE_5초_공지수집_성공.jpg and AICHIVE_5초_실패시_기존공지유지.jpg.
+- check: Pinned CLI db advisors --local --type security --level warn; result: PASS; exit_code:0; observed "No issues found". No hosted project selected.
+- limitations: Final subsequent Retry-After recheck and portable-runner source need final-build verification. Independent reviewer and hosted rollout remain NOT_RUN.

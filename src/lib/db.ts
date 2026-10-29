@@ -122,6 +122,13 @@ export async function reserveCollectionRequest(source: string, token: string): P
 export async function postponeCollectionHost(source: string, token: string, seconds: number): Promise<void> {
   await (await driver()).query("select notice_private.postpone_collection_host($1,$2::uuid,$3::double precision)", [source,token,seconds]);
 }
+export async function collectionRequestNotBefore(source: string, token: string): Promise<number> {
+  const [row] = await (await driver()).query("select notice_private.collection_request_not_before($1,$2::uuid) as slot", [source,token]);
+  if (row?.slot === null) return 0;
+  const at = new Date(row?.slot).getTime();
+  if (!Number.isFinite(at)) throw new CollectionError("COLLECTION_HEALTH_FAILED");
+  return at;
+}
 
 // Public source metadata never supplies a fetch URL. A normalized installation
 // may collect only active, repository-registered sources. Only PGlite retains

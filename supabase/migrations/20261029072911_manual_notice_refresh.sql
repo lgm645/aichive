@@ -14,7 +14,8 @@ grant aichive_notice_collect_haksa to aichive_notice_manual;
 create table notice_private.collection_hosts (
   host text primary key,
   interval_ms integer not null check(interval_ms between 2000 and 10000),
-  next_request_at timestamptz not null default '-infinity'
+  next_request_at timestamptz not null default '-infinity',
+  retry_after_until timestamptz not null default '-infinity'
 );
 insert into notice_private.collection_hosts(host,interval_ms) values
  ('cse.knu.ac.kr',10000),('home.knu.ac.kr',5000),('www.knu.ac.kr',2000),
@@ -22,7 +23,7 @@ insert into notice_private.collection_hosts(host,interval_ms) values
 alter table notice_private.collection_hosts enable row level security;
 revoke all on notice_private.collection_hosts from public,anon,authenticated,service_role;
 grant select on notice_private.collection_hosts to aichive_notice_collect_haksa;
-grant update(next_request_at) on notice_private.collection_hosts to aichive_notice_collect_haksa;
+grant update(next_request_at,retry_after_until) on notice_private.collection_hosts to aichive_notice_collect_haksa;
 create policy collection_hosts_collector on notice_private.collection_hosts
  for all to aichive_notice_collect_haksa using(true) with check(true);
 
@@ -82,7 +83,7 @@ begin
   and attempt_token=p_token and status='running' and lease_until>v_now for update;
  if not found then raise exception 'STALE_COLLECTION_ATTEMPT' using errcode='40001'; end if;
  update notice_private.collection_hosts set
-  next_request_at=greatest(next_request_at,v_now)+interval_ms*interval '1 millisecond'
+  next_request_at=greatest(next_request_at,retry_after_until,v_now)+interval_ms*interval '1 millisecond'
  where host=notice_private.collection_source_host(p_source_id) and next_request_at<v_now+interval '3 minutes'
  returning next_request_at-interval_ms*interval '1 millisecond' into v_slot;
  if v_slot is null then raise exception 'COLLECTION_HOST_BUSY' using errcode='55000'; end if;
@@ -99,9 +100,27 @@ begin
  if not found then raise exception 'STALE_COLLECTION_ATTEMPT' using errcode='40001'; end if;
  update notice_private.collection_hosts set next_request_at=greatest(next_request_at,
   case when p_seconds>31536000 then 'infinity'::timestamptz
+   else clock_timestamp()+p_seconds*interval '1 second' end),
+  retry_after_until=greatest(retry_after_until,case when p_seconds>31536000 then 'infinity'::timestamptz
    else clock_timestamp()+p_seconds*interval '1 second' end)
  where host=notice_private.collection_source_host(p_source_id);
 end $$;
+
+-- Already reserved requests must also observe a later sibling's Retry-After.
+create function notice_private.collection_request_not_before(p_source_id text,p_token uuid) returns timestamptz
+language plpgsql security invoker set search_path='' as $$
+declare v_slot timestamptz;
+begin
+ select case when host.retry_after_until>clock_timestamp() then host.retry_after_until else null end
+ into v_slot from notice_private.collection_hosts host join notice_private.collection_health health
+  on host.host=notice_private.collection_source_host(health.source_id)
+ where health.source_id=p_source_id and health.attempt_token=p_token
+  and health.status='running' and health.lease_until>clock_timestamp();
+ if not found then raise exception 'STALE_COLLECTION_ATTEMPT' using errcode='40001'; end if;
+ return v_slot;
+end $$;
+revoke all on function notice_private.collection_request_not_before(text,uuid) from public,anon,authenticated,service_role;
+grant execute on function notice_private.collection_request_not_before(text,uuid) to aichive_notice_collect_haksa;
 revoke all on function notice_private.reserve_collection_request(text,uuid),
  notice_private.postpone_collection_host(text,uuid,double precision) from public,anon,authenticated,service_role;
 grant execute on function notice_private.reserve_collection_request(text,uuid),
@@ -109,7 +128,7 @@ grant execute on function notice_private.reserve_collection_request(text,uuid),
 
 -- Fixed compiled-source scope, derived from the current account, in one bounded read.
 create function public.get_manual_notice_sources(p_scope text,p_source_id text default null) returns jsonb
-language plpgsql stable security definer set search_path='' as $$
+language plpgsql security definer set search_path='' as $$
 declare v_owner uuid:=notice_private.require_account();
 begin
  if p_scope is null or p_scope not in ('all','mine','source')
