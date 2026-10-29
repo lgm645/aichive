@@ -28,6 +28,13 @@ async function put(name, value) { const f = path.join(target, name); await mkdir
 await put('package.json', '{"private":true,"type":"module"}');
 await put('next.config.mjs', 'export default {distDir:".next",turbopack:{root:'+JSON.stringify(root)+'}};');
 await put('app/layout.js', 'import React from "react";export default function Layout({children}){return React.createElement("html",null,React.createElement("body",null,children));}');
+const searchImport = path.relative(path.join(target, 'app/search'), path.join(root, 'src/app/notices/notice-feed.tsx')).replaceAll('\\', '/');
+await put('app/search/page.jsx', `
+import {NoticeSearch} from ${JSON.stringify(searchImport)};
+export default async function Page({searchParams}){const p=await searchParams;return <main>
+<NoticeSearch path="/search" sources={[{source_id:'demo-source',display_name:'합성 학사공지'}]} source={p.source??''} category={p.category??''} q={p.q??''}/>
+<p>합성 GET 검토 · 저장 없음</p></main>;}
+`);
 await put('app/fixture.js', `
 const state=globalThis.__aichiveNextLifecycle??=new Map();
 export class QnaError extends Error { constructor(code){super(code);this.code=code;} }
@@ -92,6 +99,10 @@ try {
   await release('disconnect');await pause(120);assert.equal((await get('disconnect')).finish,1);
   console.log('PASS real Next / actual Q&A GET lifecycle: disconnect before preparation completes');
   console.log('PASS 4 lifecycle cases; synthetic auth/storage only, no provider/RLS/CDN claim');
+  if(process.argv.includes('--serve')){
+    console.log('Synthetic actual Next search verification: '+origin+'/search');
+    await new Promise(resolve=>process.once('SIGINT',resolve));
+  }
 } finally {
   if(child.exitCode===null){const ended=once(child,'exit');child.kill();await ended;}
 }

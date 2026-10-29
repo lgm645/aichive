@@ -10,7 +10,7 @@ export function NoticeFeedHeader({ title, personal }: { title: string; personal:
 
 export function NoticeSearch({ path, sources, source, category, q }: { path: string; sources: NoticeSource[]; source: string; category: string; q: string }) {
   const selected = sources.find(item => item.source_id === source);
-  return <form className={styles.searchForm} method="get" action={path} aria-label="공지 검색">
+  return <form key={JSON.stringify([path, source, category, q])} className={styles.searchForm} method="get" action={path} aria-label="공지 검색">
     <div className={styles.searchRow}><label htmlFor="notice-query">공지 제목 검색<input id="notice-query" name="q" type="search" enterKeyHint="search" maxLength={100} defaultValue={q} placeholder="장학금, 수강 신청 등" /></label><button type="submit"><SearchIcon />검색</button></div>
     <details className={styles.filters} open={!!(source || category)}><summary><span>출처·분류 필터</span>{source && <span className={styles.filterValue}>출처: {selected?.display_name ?? "선택한 출처"}</span>}{category && <span className={styles.filterValue}>분류: {category}</span>}</summary>
       <div className={styles.filterFields}><label htmlFor="notice-source">출처<select id="notice-source" name="source" defaultValue={source}><option value="">전체 출처</option>{source && !selected && <option value={source}>선택한 출처</option>}{sources.map(item => <option key={item.source_id} value={item.source_id}>{item.display_name}</option>)}</select></label>
