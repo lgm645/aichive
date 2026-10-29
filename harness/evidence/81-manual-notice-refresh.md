@@ -40,3 +40,12 @@
 - result: PASS. Screenshots kept outside Git: AICHIVE_5초_공지수집_성공.jpg and AICHIVE_5초_실패시_기존공지유지.jpg.
 - check: Pinned CLI db advisors --local --type security --level warn; result: PASS; exit_code:0; observed "No issues found". No hosted project selected.
 - limitations: Final subsequent Retry-After recheck and portable-runner source need final-build verification. Independent reviewer and hosted rollout remain NOT_RUN.
+
+## Final source checkpoint eedc849
+
+- subject_commit: eedc849ba9bd9e013726d95cd0dfac2317721583
+- check: Safe npm run verify; npm run test:notices:local -- manual-refresh; separate manual-serve then manual-refresh-http, with AUTH_TEST_STACK=issue28-bdedc1f38d30 and AUTH_TEST_APP_ORIGIN=http://localhost:13100.
+- result: PASS; exit_code:0 for full verify and both test suites;300 tests/build passed. Tracked server started successfully with a bounded synthetic preload. Actual SQL admission4 groups and manual HTTP6 groups passed with cleanup.
+- observed: Late shared Retry-After recheck covered in memory; server-scoped queries and approved routes retained actual persistence. No hosted mutations or live scraping.
+- check: Final full-range self-review versus origin/main, acceptance and forbidden boundaries.
+- result: PASS for inspected boundaries; found and repaired ambiguous UI when a skipped shared attempt failed or health was missing. Six new focused UI tests observed PASS; final changed-source verify/browser still pending. No independent review is claimed.

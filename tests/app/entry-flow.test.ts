@@ -103,8 +103,6 @@ test("feed failure retains a safe retry and sources path without rendering inter
 test("missing health rollout preserves the successful feed and its saved-data refresh", async () => {
   const healthView = moduleFrom("src/app/notices/collection-health.tsx", {
     "../../notices/collection-health": healthModule,
-    "../../platform/notices/collector-config": {manualRefreshAvailable:()=>false},
-    "./manual-refresh": {ManualRefresh:()=>null},
   });
   const source = { source_id: "cse", display_name: "컴퓨터학부", state: "active" };
   const data = { notices: [{ title: "기존 저장 공지", category: "학사" }], page: 1, page_size: 30, has_more: false };
