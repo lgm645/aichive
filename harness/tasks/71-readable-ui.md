@@ -26,16 +26,18 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: feat/71-readable-ui
 - Last remote checkpoint SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba
 - Last verified commit SHA: 038ed7e24d966d11af3b2a0d3d81a372758ff7ba (patched app: safe harness/typecheck/291tests/build, full/production audit0, four actual Next response-lifecycle cases; later metadata only)
 - Last completed milestone: Approved bounded Next/undici update installed cleanly; audit findings0, full safe verification and actual Next/Q&A composition lifecycle checks passed. UI source unchanged from independently reviewed version. Full scoped diff reviewed for unchanged handlers/migrations/permissions/collector behavior.
-- Next exact action: Confirm final PR-head CI/preview, mark PR72 ready, merge with exact-head guard and verify existing-alias deployment/rendering. User approval already covers these actions; retain branch and avoid unrelated operations.
+- Next exact action: Complete the authorized follow-up repair for the release-observed soft-navigation filter reset defect, verify against an actual synthetic Next runtime, then exact-head CI and deploy the focused follow-up PR.
 - Blockers: none; explicit remediation/deployment approval received, no security exception accepted.
-- Checks still required: final PR-head CI, merge/deployment and public alias rendered verification. Live authenticated writes/provider-CDN concurrency recertification remain outside scope.
+- Checks still required: hydrated filter reset/back-forward verification, follow-up quality/CI/merge/deployment and final public-alias verification. Live authenticated writes/provider-CDN concurrency recertification remain outside scope.
 
 ## Implementation discoveries
+
+- 2026-10-29 post-release: PR72 merged at79f840c50bc39953983ef07dc5215cf5dec9cccc and Vercel deployment succeeded. Public search/50-row reset/updated header/SUIT observed. A real hydrated reset exposed stale uncontrolled select state: URL /notices/all and50rows but select[name=source] still knu-haksa. Static/synthetic initial-state checks did not establish this behavior. Remount only the native search form when committed URL filter values change; preserve other feed interaction/GET/permissions. The existing task branch incorporated origin/main to base a focused follow-up PR on the deployed tree.
 
 - 2026-10-29 service preflight: main remains4075f134; de361f3 final CI passed and PR72 is clean/mergeable. npm audit --omit=dev still reports next16.3.8 critical and cheerio1.2.0→undici7.29.1 high. No use-cache/Server Action/next-image entry point was found in the sampled application, but this does not establish a production exception. Next's after(callback) evidence boundary is version-pinned, so the proposed patch also needs focused response-lifecycle regression evidence. The user is being asked only for this new dependency scope, not to reauthorize the UI deployment.
 
