@@ -29,13 +29,13 @@
 The user explicitly requested: "운영 사이트에도 반영, PR 검토 후 DB 변경·수집 전용 계정 설정·배포까지 진행". This supersedes the initial implementation-only exclusions for this bounded rollout. Authorize review/merge of PR82, AICHIVE-only forward migration and separate manual collector LOGIN/secret provisioning, coordinated hourly pause/pin/resume, Vercel production environment/deployment and bounded live verification on the existing registered sources. No notice_all access, account/proof/private-data mutation, credential disclosure, new paid infrastructure, source expansion or destructive recovery is authorized. Record public counts and non-identifying preservation fingerprints, never raw private rows. Disable manual collection and pause the hourly job while incompatible code/schema could overlap; recover by preserving data and disabling the new manual gate. Required hosting connection must be confirmed before secret delivery/activation.
 
 - State: ready-for-review
-- Branch: feat/81-manual-notice-refresh
-- Last remote checkpoint SHA: 43985da03032d0b29406d4baba1623191e9e18d3
-- Last verified commit SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
-- Last completed milestone: Safe full verify passed306 tests/build; Linux CI passed on d2a8add. Actual tracked SQL/HTTP checks passed; synthetic accounts/rows removed, runtime role reset to NOLOGIN with password removed. Final test-only cleanup also verified. Scope/old migrations unchanged outside the allowlist.
-- Next exact action: Complete current full-range PR review and release documentation; confirm hosting connection, then approved coordinated DB/collector/web rollout using NOTICE_COLLECTION.md.
-- Blockers: Final repeat browser smoke unavailable because local browser use is disabled in Work settings; earlier success/failure/countdown/filter browser observations plus final UI tests are recorded. No implementation blocker.
-- Checks still required: Current review/release documentation, resulting final-head CI, approved hosted migration/role/pin/activation and bounded live verification. Vercel plugin connection pending; no raw secrets requested.
+- Branch: chore/81-manual-refresh-rollout
+- Last remote checkpoint SHA: 3f1f28d2a136902539695c5f869b5be93c090e0b
+- Last verified commit SHA: 3f1f28d2a136902539695c5f869b5be93c090e0b
+- Last completed milestone: Authenticated user web refresh observed18:39:10–18:39:25KST through the deployed manual runtime role:11/11 successes, attempt marker/persistence complete, no failed/running sources or live leases,217 notices retained. Original206 IDs/first_seen and private fingerprints unchanged. Source/rollout CI and public HTTP checks passed; receipt finalized for PR83.
+- Next exact action: Review the final documentation-only receipt, confirm its exact-head CI and merge PR83 under the existing user approval. Collector stays pinned to tested runtime b58b94e; no additional school request or account setup is needed.
+- Blockers: none. Automated screenshot/browser interaction remains unavailable; the user performed the actual click and server/database evidence verified the boundary. No identity bypass or hosted synthetic account was used.
+- Checks still required: Final receipt PR83 review/CI/merge only. Actual production role/pooler/authenticated collection acceptance PASS. Rapid-repeat production stress was not performed; five-second admission is verified by exact deployed SQL plus prior eight-connection real local PostgreSQL contention tests.
 
 ## Implementation discoveries
 
