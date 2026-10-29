@@ -1,15 +1,15 @@
-.frame { max-width: 48rem; margin: 2rem auto; padding: 1rem; color: var(--text, #1a1a1a); overflow-wrap: anywhere; }
-.frame h1 { font-size: 1.7rem; margin-bottom: 1rem; }
+.frame { max-width: 54rem; margin: 1.5rem auto; padding: 1.5rem 1.5rem 4rem; color: var(--text); overflow-wrap: anywhere; }
+.frame h1 { font-size: var(--text-title); line-height: 1.45; margin-bottom: 1rem; }
 .frame h2 { font-size: 1.3rem; margin: 1.4rem 0 .7rem; }
 .frame h3 { font-size: 1.1rem; font-weight: 700; }
 .frame p { margin: .7rem 0; white-space: pre-wrap; }
-.frame article { border: 1px solid var(--line, #888); background: var(--card, #fff); border-radius: .4rem; padding: 1rem; margin: 1rem 0; min-width: 0; }
+.frame article { border-top: 1px solid var(--line); padding: 1.5rem 0; margin: 1rem 0; min-width: 0; }
 .frame form, .frame label { display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
 .frame form { margin: 1rem 0; }
-.frame textarea, .frame button { width: 100%; min-width: 0; border: 1px solid #888; border-radius: .3rem; padding: .75rem; background: #fff; color: #161616; font: inherit; }
+.frame textarea, .frame button { width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: var(--control-radius); padding: .75rem; background: var(--card); color: var(--text); font: inherit; }
 .frame textarea { resize: vertical; }
-.frame button { min-height: 44px; cursor: pointer; }
+.frame button { min-height: 44px; background: var(--action); color: var(--on-action); border-color: var(--action); font-weight: 600; }
 .frame nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: 1.5rem; }
 .frame a { color: var(--accent, #2459bd); text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
-.frame :is(a, button, textarea):focus-visible { outline: 3px solid #61aaff; outline-offset: 3px; }
 .frame small { font-size: .875rem; }
+@media (max-width: 600px) { .frame { margin: .5rem auto; padding: 1rem 1rem 3rem; } .frame h1 { font-size: 1.5rem; } .frame article { padding: 1rem 0; } }

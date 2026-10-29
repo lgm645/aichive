@@ -45,6 +45,7 @@ function qnaNavigation({ signedIn = true, isModerator = false, failAccess = fals
 }) {
   const calls: string[] = [], client = {};
   const { default: Layout } = component("src/app/qna/layout.tsx", {
+    "../route-nav": { RouteNav: ({ label, items }: any) => jsxRuntime.jsx("nav", { "aria-label": label, children: items.map((item: any) => jsxRuntime.jsx("a", { href: item.href, children: item.label }, item.href)) }) },
     "../auth/context": { pageAuth: async () => { calls.push("pageAuth"); return client; } },
     "../../auth/account": { requireAccount: async (value: unknown) => {
       assert.equal(value, client); calls.push("requireAccount");

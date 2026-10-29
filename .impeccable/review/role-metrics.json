@@ -1,0 +1,101 @@
+[
+  {
+    "case": "qna-questioner-mobile",
+    "accept": true,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "첫 답변이 등록되어 질문을 수정하거나 삭제할 수 없습니다.",
+    "scroll": 375,
+    "title": "장학금 신청 시 재학 증명서는 언제 발급받아야 하나요?",
+    "width": 390
+  },
+  {
+    "case": "qna-answerer-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": true,
+    "guestMenu": false,
+    "message": "질문자 채택 답변을 위에 표시하고, 나머지는 선택한 순서로 20개씩 표시합니다. 채택은 질문자의 선택이며 정확성 인증이 아닙니다. 채택 후에도 답변을 남길 수 있습니다.",
+    "scroll": 375,
+    "title": "장학금 신청 시 재학 증명서는 언제 발급받아야 하나요?",
+    "width": 390
+  },
+  {
+    "case": "qna-guest-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "질문자 채택 답변을 위에 표시하고, 나머지는 선택한 순서로 20개씩 표시합니다. 채택은 질문자의 선택이며 정확성 인증이 아닙니다. 채택 후에도 답변을 남길 수 있습니다.",
+    "scroll": 375,
+    "title": "장학금 신청 시 재학 증명서는 언제 발급받아야 하나요?",
+    "width": 390
+  },
+  {
+    "case": "admin-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "처리할 업무를 선택하세요. 각 기능은 별도의 관리 권한을 확인합니다.",
+    "scroll": 375,
+    "title": "관리자 메뉴",
+    "width": 390
+  },
+  {
+    "case": "reviewer-mobile",
+    "accept": false,
+    "client": 390,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "제출을 마치고 심사를 기다리는 신청입니다. 신입생에게 학생증을 필수로 요구하지 마세요.",
+    "scroll": 390,
+    "title": "회원 인증 심사",
+    "width": 390
+  },
+  {
+    "case": "moderation-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "Q&A 검토 권한이 있는 관리자 전용입니다. 신고 수만으로 콘텐츠를 숨기거나 계정을 제재하지 않습니다.",
+    "scroll": 375,
+    "title": "Q&A 신고 검토",
+    "width": 390
+  },
+  {
+    "case": "sanctions-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "공개 맥락에서 전달된 일반 회원의 사안을 개별 검토합니다. 신고·경고 횟수에 따른 자동 제재는 없습니다.",
+    "scroll": 375,
+    "title": "회원 경고·제한 관리",
+    "width": 390
+  },
+  {
+    "case": "denied-mobile",
+    "accept": false,
+    "client": 390,
+    "editAnswer": false,
+    "guestMenu": true,
+    "message": "지정된 관리자 계정으로 로그인해 주세요.",
+    "scroll": 390,
+    "title": "관리자 메뉴",
+    "width": 390
+  },
+  {
+    "case": "profile-mobile",
+    "accept": false,
+    "client": 375,
+    "editAnswer": false,
+    "guestMenu": false,
+    "message": "2024학번 · 검토용 학생",
+    "scroll": 375,
+    "title": "내 프로필",
+    "width": 390
+  }
+]

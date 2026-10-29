@@ -107,18 +107,3 @@ test("terminal pagination preserves all GET filters and disables unavailable nav
   assert.equal(last(".dt-pg-off").length, 1);
 });
 
-test("feed integrates the existing terminal stylesheet only within notice layout", () => {
-  const layout = readFileSync("src/app/notices/layout.tsx", "utf8");
-  const feed = readFileSync("src/app/notices/feed-view.tsx", "utf8");
-  const css = readFileSync("src/app/designs.css", "utf8");
-  const overrides = readFileSync("src/app/notices/terminal-overrides.css", "utf8");
-  assert.match(layout, /import "\.\.\/designs\.css"/);
-  assert.match(layout, /import "\.\/terminal-overrides\.css"/);
-  assert.match(feed, /data-design="datatable"/);
-  assert.match(feed, /method="get"/);
-  assert.match(feed, /<TerminalNoticeTable notices=\{data\.notices\}/);
-  assert.match(feed, /<TerminalPagination /);
-  for (const token of [".dt-topbar", ".dt-cmd", ".dt-table", ".dt-footbar"]) assert(css.includes(token), "missing original terminal style " + token);
-  assert.match(overrides, /max-width: 720px/);
-  assert.match(overrides, /:focus-visible/);
-});

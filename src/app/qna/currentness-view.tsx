@@ -12,11 +12,11 @@ function Choices({ summary, mine, interactive = false }: { summary: CurrentnessS
   })}</ul>;
 }
 function ReportHistory({ summary }: { summary: CurrentnessSummary }) {
-  return <div className={styles.reportHistory}><h4>변경 제보 이력</h4>
+  return <details className={styles.reportHistory}><summary>변경 제보 이력</summary>
     {summary.first_changed_report_at && summary.last_changed_report_at ? <><p>첫 변경 제보: <ReportTime at={summary.first_changed_report_at} /></p><p>최근 변경 제보: <ReportTime at={summary.last_changed_report_at} /></p></>
       : <p>아직 변경 제보가 없습니다.</p>}
     <p className={styles.muted}>사용자가 “지금은 달라요”를 선택한 시각입니다. 이후 평가를 변경하거나 취소해도 이력은 남으며, 실제 학교 제도 변경일을 뜻하지 않습니다.</p>
-  </div>;
+  </details>;
 }
 export function CurrentnessHistory({ summary }: { summary: CurrentnessSummary }) {
   return <section className={styles.currentness} aria-label="정보 현재성·정확성 평가"><h3>정보 현재성·정확성</h3><h4>이 버전의 활성 평가 현황</h4>
@@ -24,7 +24,8 @@ export function CurrentnessHistory({ summary }: { summary: CurrentnessSummary })
 }
 export function CurrentnessControls({ answer, mine, canVote, sort }: { answer: Answer; mine?: MyCurrentness; canVote: boolean; sort: AnswerSort }) {
   const interactive = canVote && !answer.is_mine && mine?.revision_id === answer.revision_id;
-  return <section className={styles.currentness} aria-label="정보 현재성·정확성 평가"><h3>정보 현재성·정확성</h3>
+  const total = answer.currentness.valid_count + answer.currentness.changed_count + answer.currentness.inaccurate_count;
+  return <details className={styles.currentness} aria-label="정보 현재성·정확성 평가"><summary><strong>정보 현재성·정확성</strong><span>평가 {total}명{mine?.value ? ` · 내 평가: ${currentnessOptions[mine.value]}` : interactive ? " · 결과 확인·평가하기" : " · 결과 확인"}</span></summary>
     <p className={styles.muted}>정보가 현재도 적용되는지와 사실 오류를 평가합니다. 도움 평가와 별개이며 공식 검증을 뜻하지 않습니다.</p><h4>현재 평가 현황</h4>
     {interactive ? <form action="/qna/actions" method="post" aria-label="정보 현재성·정확성 평가 선택">
       <input type="hidden" name="operation" value="set_currentness" /><input type="hidden" name="question_id" value={answer.question_id} />
@@ -37,5 +38,5 @@ export function CurrentnessControls({ answer, mine, canVote, sort }: { answer: A
     {canVote && !answer.is_mine && !interactive && <p className={styles.muted}>답변과 평가 상태를 새로고침한 뒤 평가해주세요.</p>}
     {!canVote && <p className={styles.muted}>평가 결과는 누구나 읽을 수 있습니다. 선택·변경·취소에는 회원 인증이 필요합니다.</p>}
     <ReportHistory summary={answer.currentness} />
-  </section>;
+  </details>;
 }

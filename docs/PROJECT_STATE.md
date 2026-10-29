@@ -6,6 +6,12 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Korean interface and patched runtime (PR #72)
+
+The shared notice/Q&A/account/management presentation uses a locally hosted, licensed SUIT Variable face, neutral charcoal actions, small control corners and horizontal section rules. Notice search precedes auxiliary collection detail; complete Korean titles, source names, publication/first-seen dates and original links remain visible. Content-aware search/pagination and Korean/URL wrapping support narrow screens and enlarged text. Existing server-derived questioner/answerer/administrator actions remain unchanged; visible controls do not grant authority.
+
+The runtime dependency baseline is Next16.4.3 with matching Next binaries and transitive undici7.30.1. The security update changes no schema, hosted data, permission, collector workflow or private evidence handler. Version-specific audit, quality, response-lifecycle and public-alias release receipts are maintained in [Evidence #71](../harness/evidence/71-readable-ui.md) and [PR #72](https://github.com/lgm645/aichive/pull/72); these do not certify new authenticated journeys or a complete Production launch. Earlier terminal-style public-demo observations below retain their historical scope.
+
 The earlier application baseline `932828fdc44bd4e07e557c70433adb308004496c` / `pre-hackathon-baseline` remains historical. Main now includes the following feature merges; first-MVP implementation is no longer NOT_STARTED.
 
 | Capability already implemented in main | Boundary and merged evidence |

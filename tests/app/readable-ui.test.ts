@@ -1,0 +1,88 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import test from "node:test";
+import { load } from "cheerio";
+import * as jsx from "react/jsx-runtime";
+import { renderToStaticMarkup } from "react-dom/server";
+import ts from "typescript";
+import * as publicQna from "../../src/qna/public";
+
+function component(file: string, dependencies: Record<string, any> = {}) {
+  const exports: Record<string, any> = {};
+  runInNewContext(ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText, {
+    exports, URLSearchParams, require(name: string) {
+      if (name === "react/jsx-runtime") return jsx;
+      if (name === "next/link") return { default: ({ children, ...props }: any) => jsx.jsx("a", { ...props, children }) };
+      if (name.endsWith(".module.css")) return { default: {} };
+      assert(Object.hasOwn(dependencies, name), name); return dependencies[name];
+    },
+  }); return exports;
+}
+const feed = component("src/app/notices/notice-feed.tsx", {
+  "../../notices/navigation": { sourcePath: (id: string) => `/notices/sources/${encodeURIComponent(id)}` },
+  "../icons": { ExternalLinkIcon: () => null, SearchIcon: () => null },
+});
+const source = { source_id: "test:source", display_name: "경북대학교 컴퓨터학부", state: "active" };
+const notice = { notice_id: "test:notice", source, title: "모바일에서도 장학금 신청 방법과 제출 서류를 끝까지 읽을 수 있는 긴 공지 제목", category: "장학", display_at: "2026-10-27T16:00:00Z", published_at: null, has_attachment: true, is_fixed: true, url: "https://example.edu/notice" };
+const html = (Component: any, props: any) => load(renderToStaticMarkup(jsx.jsx(Component, props)));
+
+test("readable notice preserves complete Korean content, date provenance and original-link safety", () => {
+  const $ = html(feed.ReadableNoticeList, { notices: [notice] });
+  assert.equal($("h2 a").text(), notice.title);
+  assert.equal($("h2 a").attr("href"), "/notices/detail/test%3Anotice");
+  assert.match($.text(), /최초 확인일.*2026.*10.*28/);
+  assert.match($.text(), /게시일 미제공/);
+  assert.match($.text(), /경북대학교 컴퓨터학부/);
+  const original = $('a[target="_blank"]');
+  assert.equal(original.attr("href"), notice.url);
+  assert.equal(original.attr("rel"), "noopener noreferrer");
+  assert.equal($("time").attr("datetime"), notice.display_at);
+});
+
+test("notice search preserves GET filters, exposes applied filters and resets page on search", () => {
+  const $ = html(feed.NoticeSearch, { path: "/notices/all", sources: [source], source: source.source_id, category: "장학 & 신청", q: "지원" });
+  assert.equal($("form").attr("method"), "get");
+  assert.equal($('input[name="q"]').val(), "지원");
+  assert.equal($('select[name="source"]').val(), source.source_id);
+  assert.equal($('input[name="category"]').val(), "장학 & 신청");
+  assert.match($("summary").text(), /경북대학교 컴퓨터학부/);
+  assert($("details").is("[open]"));
+  assert.equal($('[name="page"]').length, 0);
+  assert.equal($('a[href="/notices/all"]').text(), "검색 조건 지우기");
+});
+
+test("notice pager keeps encoded query values and never provides unavailable page links", () => {
+  const filters = { source: "test:source", category: "장학 & 신청", q: "서류" };
+  const $ = html(feed.NoticePager, { path: "/notices/all", page: 2, hasMore: true, filters, visible: 20 });
+  $("nav a").each((i, a) => { const url = new URL($(a).attr("href")!, "https://example.test");
+    assert.equal(url.searchParams.get("page"), i ? "3" : "1");
+    for (const [k, v] of Object.entries(filters)) assert.equal(url.searchParams.get(k), v);
+  });
+  const end = html(feed.NoticePager, { path: "/notices/all", page: 1, hasMore: false, filters: {}, visible: 0 });
+  assert.equal(end("nav a").length, 0); assert.equal(end('[aria-disabled="true"]').length, 2);
+});
+
+const { AnswerCard } = component("src/app/qna/answer-card.tsx", {
+  "../../qna/public": publicQna, "./shared": { AuthorTime: () => null },
+  "./helpfulness-view": { HelpfulnessControls: () => null }, "./currentness-view": { CurrentnessControls: () => null },
+});
+for (const isMine of [false, true]) for (const canAccept of [false, true]) {
+  test(`answer controls honor author and question-owner roles: own=${isMine}, questionOwner=${canAccept}`, () => {
+    const $ = html(AnswerCard, { answer: { answer_id: "answer", question_id: "question", body: "합성 검토 답변", answer_type: "opinion", is_mine: isMine, revision_number: 1 }, canEdit: true, canAccept, token: "test", hasAccepted: false, sort: "oldest" });
+    assert.equal($('a[href$="/edit"]').length, isMine ? 1 : 0);
+    assert.equal($('a[href*="target_kind=user"]').length, isMine ? 0 : 1);
+    assert.equal($('a[href*="target_kind=answer"]').length, 1);
+    assert.equal($('input[value="accept_answer"]').length, canAccept ? 1 : 0);
+    assert.equal($('a[href$="/delete"]').length, 0);
+  });
+}
+
+const { CurrentnessControls } = component("src/app/qna/currentness-view.tsx", { "../../qna/public": publicQna });
+test("evaluation disclosure promises voting only when the viewer can evaluate this revision", () => {
+  for (const [canVote, isMine, sameRevision, expected] of [[false, false, false, false], [true, true, true, false], [true, false, false, false], [true, false, true, true]] as const) {
+    const $ = html(CurrentnessControls, { answer: { ...notice, is_mine: isMine, revision_id: "r1", currentness: { valid_count: 0, changed_count: 0, inaccurate_count: 0 } }, canVote, mine: { revision_id: sameRevision ? "r1" : "old", value: null, token: null }, sort: "newest" });
+    assert.equal($("summary").first().text().includes("평가하기"), expected);
+    assert.equal($('form[aria-label="정보 현재성·정확성 평가 선택"]').length, expected ? 1 : 0);
+  }
+});

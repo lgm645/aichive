@@ -4,6 +4,7 @@ import { sourcePath } from "../../notices/navigation";
 export { messageCode, sourcePath } from "../../notices/navigation";
 import { PendingForm } from "./pending-form";
 import styles from "./notices.module.css";
+import { ReadableNoticeList } from "./notice-feed";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 const messages: Record<string, string> = {
@@ -19,24 +20,22 @@ const messages: Record<string, string> = {
 };
 export function Message({ code }: { code: unknown }) {
   if (typeof code !== "string" || !Object.hasOwn(messages, code)) return null;
-  return <p className={styles.message} role={["subscribed", "unsubscribed", "request_created", "request_cancelled", "saved"].includes(code) ? "status" : "alert"}>{messages[code]}</p>;
+  const success = ["subscribed", "unsubscribed", "request_created", "request_cancelled", "saved"].includes(code), info = code === "unauthenticated";
+  return <p className={styles.message} data-tone={success ? "success" : info ? "info" : "error"} role={success || info ? "status" : "alert"}>{messages[code]}</p>;
 }
-export function AccountPrompt({ state, next = "/notices" }: { state: "guest" | "withdrawn"; next?: string }) {
-  return <aside className={styles.panel}><Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />{state === "guest" && <><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인하고 구독하기</Link> · <Link href="/signup">회원가입</Link></>} <Link href="/notices/all">전체 공지 보기</Link></aside>;
+export function AccountPrompt({ state, next = "/notices", compact = false }: { state: "guest" | "withdrawn"; next?: string; compact?: boolean }) {
+  return <aside className={styles.accountPrompt}>{compact && state === "guest" ? <p>관심 출처를 구독하면 내 공지에서 모아 볼 수 있습니다.</p> : <Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />}{state === "guest" && <><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인하고 구독하기</Link><Link href="/signup">회원가입</Link></>}{!compact && <Link href="/notices/all">전체 공지 보기</Link>}</aside>;
 }
 export function SubscriptionControl({ source, state }: { source: NoticeSource | SubscriptionSource; state: "active" | "guest" | "withdrawn" }) {
   if (state !== "active") return state === "guest" ? <Link href={`/login?next=${encodeURIComponent(sourcePath(source.source_id))}`}>로그인하고 구독하기</Link> : <Message code="withdrawn" />;
   const subscribed = "subscribed" in source && source.subscribed;
   if (!subscribed && source.state !== "active") return <p className={styles.muted}>현재 신규 구독을 받지 않습니다.</p>;
   return <PendingForm label={`${source.display_name} 구독 변경`} source={source.source_id}><input type="hidden" name="operation" value={subscribed ? "unsubscribe" : "subscribe"} /><input type="hidden" name="source_id" value={source.source_id} />
-    <button type="submit">{subscribed ? "구독 해제" : "구독하기"}</button><span className={styles.muted}> {subscribed ? "구독 중" : "구독 안 함"}</span></PendingForm>;
+    <button type="submit" data-variant={subscribed ? "secondary" : undefined}>{subscribed ? "구독 해제" : "구독하기"}</button><span className={styles.muted}> {subscribed ? "구독 중" : "구독 안 함"}</span></PendingForm>;
 }
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" });
 export function NoticeTime({ notice }: { notice: Notice }) { return <span className={styles.muted}>{notice.published_at ? "게시" : "최초 관측"} <time dateTime={notice.display_at}>{dateFormat.format(new Date(notice.display_at))}</time>{!notice.published_at && " · 게시일 미제공"}</span>; }
-export function NoticeList({ notices }: { notices: Notice[] }) {
-  return <section aria-label="공지 목록">{notices.map(n => <article key={n.notice_id} className={styles.card} data-notice={n.notice_id}><div className={styles.meta}><Link href={sourcePath(n.source.source_id)}>{n.source.display_name}</Link><span>{n.category}</span><span>{sourceStates[n.source.state]}</span>{n.is_fixed && <span>고정</span>}{n.has_attachment && <span>첨부 있음</span>}</div>
-    <h2><Link href={`/notices/detail/${encodeURIComponent(n.notice_id)}`}>{n.title}</Link></h2><NoticeTime notice={n} />{n.url && <p><a href={n.url} target="_blank" rel="noopener noreferrer">원문 보기 ↗</a></p>}</article>)}</section>;
-}
+export function NoticeList({ notices }: { notices: Notice[] }) { return <ReadableNoticeList notices={notices} />; }
 export function urlWith(path: string, filters: Record<string, string | number>) { const params = new URLSearchParams(); for (const [key, value] of Object.entries(filters)) if (value !== "") params.set(key, String(value)); return `${path}?${params}`; }
 export function Pagination({ path, page, has_more, filters = {} }: { path: string; page: number; has_more: boolean; filters?: Record<string, string> }) {
   return <nav className={styles.nav} aria-label="페이지 이동">{page > 1 && <Link href={urlWith(path, { ...filters, page: page - 1 })}>이전</Link>}<span>{page} 페이지</span>{has_more && page < 10000 && <Link href={urlWith(path, { ...filters, page: page + 1 })}>다음</Link>}</nav>;

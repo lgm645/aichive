@@ -1,17 +1,39 @@
 :root {
-  --bg: #f7f7f8;
+  --bg: #ffffff;
   --card: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --accent: #c8102e; /* 경북대 레드 */
-  --accent-soft: #fdeaed;
-  --new: #1d9e75;
+  --text: #202020;
+  --muted: #626262;
+  --line: #d8d8d8;
+  --accent: #252525;
+  --accent-soft: #f1f1f1;
+  --accent-hover: #000000;
+  --action: #252525;
+  --action-hover: #444444;
+  --on-action: #ffffff;
+  --danger: #a32232;
+  --danger-action: #9c2438;
+  --danger-soft: #fff7f7;
+  --new: #176b49;
+  --surface-subtle: #f5f5f5;
+  --control-border: #8a8a8a;
+  --control-radius: 4px;
+  --panel-radius: 0px;
+  --content-width: 1120px;
+  --success: #176b49;
+  --success-soft: #f4f7f5;
+  --warning: #805215;
+  --warning-soft: #faf8f4;
+  --info: #315776;
+  --info-soft: #f4f6f8;
 
   /* 자체 호스팅 폰트(fontsource) 실제 패밀리명 — designs.css 의 var(--font-*) 가 참조 */
   --font-mono: "JetBrains Mono"; /* 라틴/숫자 모노 */
   --font-ko: "Nanum Gothic Coding"; /* 한글 모노 본문 */
-  --font-ko-sans: "Gothic A1"; /* 한글 비례 제목 */
+  --font-ko-sans: "SUIT Variable";
+  --text-title: 1.75rem;
+  --text-section: 1.125rem;
+  --text-body: 1rem;
+  --text-meta: .875rem;
 }
 
 * {
@@ -27,11 +49,36 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+  font-family: var(--font-ko-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
     "Malgun Gothic", Roboto, sans-serif;
-  line-height: 1.5;
+  font-size: var(--text-body);
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   -webkit-font-smoothing: antialiased;
 }
+
+::selection { background: var(--text); color: var(--bg); }
+/* Korean prose keeps words together; unspaced identifiers still wrap safely. */
+:where(h1, h2, h3) { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+:where(p, li, dd) { text-wrap: pretty; }
+:where(input, textarea, [contenteditable="true"]) { text-wrap: wrap; }
+input, textarea { caret-color: var(--accent); }
+button, input, select, textarea { font: inherit; }
+input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+button { min-height: 44px; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: wait; opacity: .6; }
+body button[data-variant="secondary"] { color: var(--text) !important; background: var(--card); border-color: var(--control-border); }
+body button[data-variant="danger"] { color: #fff !important; background: var(--danger-action); border-color: var(--danger-action); }
+a { text-underline-offset: .22em; }
+:where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+summary { cursor: pointer; }
+time { font-variant-numeric: tabular-nums; }
+.skipLink { position: absolute; top: 0; left: 1rem; max-width: calc(100% - 2rem); z-index: 100; transform: translateY(-100%); background: var(--text); color: var(--bg); padding: .75rem 1rem; border-radius: var(--control-radius); }
+.skipLink:focus { top: .75rem; transform: none; }
+@media (prefers-reduced-motion: no-preference) { :where(button, a, input, select, textarea) { transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out; } }
 
 .wrap {
   max-width: 760px;
@@ -296,13 +343,29 @@ code {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1115;
-    --card: #181b21;
-    --text: #e7e9ee;
-    --muted: #9aa1ad;
-    --line: #2a2e37;
-    --accent: #ff6b81;
-    --accent-soft: #2a1419;
+    --bg: #151515;
+    --card: #151515;
+    --text: #ededed;
+    --muted: #b0b0b0;
+    --line: #3a3a3a;
+    --accent: #ededed;
+    --accent-soft: #242424;
+    --accent-hover: #ffffff;
+    --action: #ededed;
+    --action-hover: #d4d4d4;
+    --on-action: #151515;
+    --danger: #ffa6b3;
+    --danger-soft: #2c1b1e;
+    --surface-subtle: #202020;
+    --control-border: #858585;
+    --success: #8edab0;
+    --success-soft: #142c20;
+    --warning: #efc48b;
+    --warning-soft: #302414;
+    --info: #a6cdec;
+    --info-soft: #182937;
+    --new: #8edab0;
+    color-scheme: dark;
   }
   .empty pre {
     background: #20242c;
