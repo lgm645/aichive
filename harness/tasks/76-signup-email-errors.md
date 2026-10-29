@@ -25,12 +25,12 @@
 
 - State: implementing
 - Branch: fix/76-signup-email-errors
-- Last remote checkpoint SHA: 981f6bf8a136e11aa6f94e1de40b3dd17b60e8be (feature branch confirmed); main9b334c897ca1a22151c3c14489d8b26f41a64c17 fetched/confirmed
+- Last remote checkpoint SHA: 9a85f06ef4e392e8962b3f50a14a849881ee5925 (evidence-only feature checkpoint confirmed); released main9b334c897ca1a22151c3c14489d8b26f41a64c17
 - Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 (tree identical to exact PR head981f6bf; PR CI40807203580 and main CI40808119413 PASS; Production SUCCESS; two public message GETs PASS)
-- Last completed milestone: PR77 merged and deployed. Nine focused tests/typecheck/harness and exact PR/main CI passed. Public signup shows delivery/throttle errors with the same signup form. User approved Brevo processing email/confirmation links and completed account/mail verification; an existing verified sender is visible. Phone verification and SMTP credential connection remain.
-- Next exact action: Prepare non-secret SMTP fields for the existing aichive-demo; user completes Brevo phone verification, creates/copies the SMTP key privately, enters credentials/sender and saves. Then inspect enabled state without exposing secrets and have the user request one confirmation email.
-- Blockers: AC-5 awaits provider phone verification/SMTP credentials and user-observed delivery. No further application code work or full test rerun is required for the current fix.
-- Checks still required: Actual approved SMTP connection, one user-confirmed school email and ownership-confirmation/login observation. Do not declare delivery restored from code/CI alone.
+- Last completed milestone: User configured SMTP; fresh read-only page shows Toggle SMTP=1 and disabled Save (persisted). Brevo TransactionalFree plan299/300 remaining, queue0, one school confirmation Delivered. User confirms the friend received/clicked the mail but mobile automatic login was not completed. Separate owner-address missing-mail report correlates exactly to3 user_repeated_signup events, not a new-send failure.
+- Next exact action: User signs into the already registered owner account with its existing password, or requests password recovery once if forgotten. Confirm outcome without handling credentials. Friend's mobile callback/manual login remains a separate observation; preserve PKCE and avoid repeated signup/new-mail tests.
+- Blockers: Original school-mail delivery is now observed working; final existing-account login/recovery outcome is awaiting the user. Mobile same-browser session continuity is not yet established. No new SMTP/configuration/code edit is indicated by the current evidence.
+- Checks still required: User's existing-account login/recovery outcome and any further clarification of the friend's mobile callback if needed. No repeat full suite/build or SMTP sends are required for the subscription/read-only diagnosis.
 
 ## Implementation discoveries
 
@@ -38,5 +38,7 @@
 - 2026-10-29: 24-hour aggregate Auth logs exposed no signup-specific delivery error to correlate to the reported attempt. Do not claim a particular error code or spam rejection was observed. The actual SMTP state and known built-in restriction identify a configuration blocker; source inspection independently establishes misleading success.
 - 2026-10-29: Actual URL Configuration already has Site URL=https://aichive-eight.vercel.app and both expected production confirmation/recovery redirect URLs. No URL change is needed for this diagnosis. Read-only inspection only.
 - 2026-10-29: User explicitly selected Brevo free and approved its processing of recipients' email addresses/confirmation links. User completed signup/email verification. Actual Brevo UI shows a verified sender plus a warning requiring phone verification before first messages. No contacts imported, persistent credential generated/read, phone/OTP transmitted or message sent by the agent.
+- 2026-10-29 later: Persisted custom SMTP is enabled by the user. Actual limits: BrevoTransactionalFree300/day,299 remaining,0 paused; Supabase email30/h, per-user60s, signup/sign-in30 requests/5min/IP. The actual school confirmation showsDelivered and the user reports receipt/click by a friend. Read-only inspection caused no mail sends or settings changes.
+- 2026-10-29 later: A private exact-address log correlation returned only3 user_repeated_signup/HTTP200 events for the owner's reported school address. Current official Auth implementation emits that action when an already confirmed account signs up again, without sending new confirmation mail or replacing its password. Record no private address in Git. The public generic response remains intentionally non-enumerating.
 
 Use the [workflow](../../docs/development/WORKFLOW.md).

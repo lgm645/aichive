@@ -62,3 +62,28 @@
 - acceptance_criteria: [AC-4, AC-5]
 - observed: User approved Brevo free and recipient-email/confirmation-link processing, then completed account creation/mail confirmation personally. Actual dashboard shows a verified sender and free300/day quota; first-message phone verification remains indicated. SMTP menu and Generate SMTP key control are available. No key was generated/revealed/copied, no phone/OTP entered and no email sent by the agent. Sender's private address is omitted from this record. A browser runtime reset changed browser IDs; recovery matched the same observed extension identity and reopened known settings, without switching user profiles.
 - limitations: Account creation is not SMTP activation or inbox delivery. User credential entry/final save and actual confirmation remain pending. Handoff screenshots live outside Git and contain no credential value.
+
+## Persisted SMTP, plan limits and school delivery
+
+- recorded_at: 2026-10-29 (Asia/Seoul)
+- subject_commit: released main9b334c897ca1a22151c3c14489d8b26f41a64c17; operator-managed external configuration
+- environment: Connected Brevo/Supabase browser, read-only pages opened separately from user credential-entry tabs
+- check: Actual Transactional subscription, saved SMTP and Auth limits
+- command: Read Brevo Home/Transactional usage popup and real-time summary; read Supabase Rate Limits; fresh SMTP page state (no changes)
+- result: PASS for actual SMTP delivery/configuration and subscription inspection
+- acceptance_criteria: [AC-4, AC-5]
+- observed: TransactionalFree plan,299 emails remaining of300/day,0 paused. One school confirmation email recordedSent/Delivered; user independently reports the friend received and clicked it on mobile. Fresh Supabase SMTP page shows Toggle SMTP=1 and disabledSave (persisted). Actual limits: email30/hour, per-user60 seconds and signup/sign-in30requests/5minutes/IP. Numeric email limit was read from the visible screenshot after the AX value was redacted; no secret value was recovered. One DOM selector timed out during navigation; a fresh AX state then established the persisted switch. No configuration write, key read/rotation or new send occurred.
+- evidence: [Brevo plan](https://app.brevo.com/transactional/email/real-time); [Free limits](https://help.brevo.com/hc/en-us/articles/208580669-FAQs-What-are-the-limits-of-the-Free-plan); [Supabase limits](https://supabase.com/docs/guides/auth/rate-limits)
+- limitations: Delivery does not prove successful app session creation or the human identity behind open/click tracking. The friend reached the login screen on mobile; their manual login was not observed. Free Gmail sender is replaced by a Brevo sending domain in actual logs; no private sender/recipient address or raw message is retained. Quotas are current observations, not guarantees of future traffic capacity.
+
+## Owner-address missing-mail correlation
+
+- recorded_at: 2026-10-29 (Asia/Seoul)
+- subject_commit: released main9b334c897ca1a22151c3c14489d8b26f41a64c17; no code/config mutation
+- check: Read-only recent Auth audit events with user-authorized exact-address correlation
+- command: connected query_logs over2026-10-29T03:57:00Z through04:28:00Z; aggregate error/action/domain query, then exact user-supplied address filter returning action/status/count only; inspect current official Auth signup implementation
+- result: PASS for cause classification; existing-account login outcome pending
+- acceptance_criteria: [AC-3, AC-4]
+- observed: The user's reported school address correlates to3 user_repeated_signup events withHTTP200 and no new confirmation request. Official signup.go returns this action for an already confirmed account before mail sending, keeps its password unchanged and returns a sanitized response. This explains why repeated registration can show the generic accepted message without another email. Broader window contains one confirmation-request event, one school user_signedup event and7 invalid_credentials events; those failed logins are not attributed to a specific person. User was directed to existing-account login/recovery, not another signup. No mail/account/confirmation bypass was performed.
+- evidence: [Official Auth signup implementation](https://github.com/supabase/auth/blob/master/internal/api/signup.go); [PKCE browser binding](https://supabase.com/docs/guides/auth/sessions/pkce-flow)
+- limitations: Private user address is intentionally omitted. The failed mobile session is not conclusively diagnosed; same-browser PKCE, expired/reused links and tracked links remain possible distinctions. No provider schema/user record was changed or read via SQL, and no raw logs were committed. Current published implementation supports interpreting the audit action; deployed internal version was not independently pinned.

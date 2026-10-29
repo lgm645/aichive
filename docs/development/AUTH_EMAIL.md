@@ -45,3 +45,9 @@ SMTP 비밀값은 Supabase의 발송 설정에만 저장한다. 이를 위해 Ve
 - 메일은 왔으나 확인 실패: 만료/기존 브라우저 PKCE/서비스 callback URL을 확인한다. 이번 발송 설정 문제와 별도로 진단한다.
 
 코드 회귀 테스트와 PR CI가 통과해도 SMTP 연결과 실제 이메일 소유 확인까지 관찰하지 못하면 **실제 발송 복구는 BLOCKED/NOT_RUN**이다. [Task #76](../../harness/tasks/76-signup-email-errors.md)과 [Evidence #76](../../harness/evidence/76-signup-email-errors.md)에 구분해서 기록한다.
+
+## 이미 가입된 주소와 모바일 링크
+
+이미 이메일 확인을 마친 계정이 다시 가입하면, provider가 `user_repeated_signup`으로 처리하면서 새 확인메일을 보내지 않을 수 있다. 계정 존재 여부를 공개하지 않는 일반적인 접수 안내는 유지한다. 재가입 입력은 기존 비밀번호를 바꾸지 않는다. 운영자가 사용자 동의 아래 진단할 때만 해당 요청의 정제된 audit action을 확인하고, 당사자에게 기존 계정 로그인 또는 비밀번호 재설정을 안내한다. 비밀번호/계정 확인 상태를 운영자가 임의로 바꾸지 않는다.
+
+현재 [PKCE 흐름](https://supabase.com/docs/guides/auth/sessions/pkce-flow)은 요청을 시작한 브라우저/기기의 verifier를 사용한다. 모바일 메일 앱의 별도 브라우저에서 링크를 열면 앱 세션 연결이 실패할 수 있다. 메일 수신, provider 이메일 확인, 앱 로그인 성공은 구분한다. 메일의 open/click 기록만으로 사람의 확인·로그인을 완료 처리하지 않는다. 가입/재설정 링크는 요청을 시작한 브라우저에서 열고, 실제 화면/오류와 직접 로그인 결과를 먼저 확인한다.
