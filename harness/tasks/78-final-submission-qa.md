@@ -22,14 +22,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/78-final-submission-qa
-- Last remote checkpoint SHA: 2602a3851c41bb15ba22222077636d21da6f21e5
+- Last remote checkpoint SHA: aa10d6f708865b4bcdc7d87e5d8c1ac22574a467
 - Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 for safe quality gate; no complete functional PASS.
-- Last completed milestone: Locked install, 295 tests/typecheck/build and 16 existing local integration suites passed; two notice regression failures recorded in #79; fresh local stack/app ready and account handoff published in Draft PR #80.
-- Next exact action: Human completes the documented real signup/mail/login handoff; resume authenticated browser verification from that session, keeping hosted writes outside this contract.
-- Blockers: none for independent setup; human real-email/password actions remain a later handoff.
-- Checks still required: #79 repair/re-run, authenticated browser/mobile journeys, human real-mail handoff, final-head CI and independent review.
+- Last completed milestone: User completed ordinary signup/mail/login and existing administrator login; hosted role screens verified read-only. Local browser journeys exercised question/answer/revisions/acceptance/evaluations/subscriptions/reports/moderation/member verification/source requests; synthetic fixtures cleaned, users/profiles0 and50 migration versions rechecked.
+- Next exact action: Review Draft PR #80 and its explicit verification limits; address #79's test assertions and re-run in its own scoped task before a full service-acceptance verdict.
+- Blockers: No human account setup remains. Two current-code notice-suite failures remain tracked in #79.
+- Checks still required: #79 repair/re-run; unselected UI/permutation/migration/concurrency checks when required for final acceptance; final-head CI and independent review. No production mutation or release authorized.
 
 ## Implementation discoveries
 

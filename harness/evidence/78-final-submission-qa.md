@@ -62,7 +62,7 @@ Each file below was executed as `node [--conditions=react-server] --import tsx <
 | tests/qna/integration/moderation.ts | PASS | 0 |
 | tests/qna/integration/moderation-http.ts | PASS | 0 |
 
-### Browser observations — 2026-10-29 KST
+### Initial browser observations — 2026-10-29 KST
 
 - result: PASS for limited public observation; authenticated flows NOT_RUN.
 - observed: CUA in-app browser displayed hosted /notices/all (11 registered sources, 50 items), /qna (public question and answer count), login and signup forms. Signup explicitly accepts non-school mail and asks for confirmation in the originating browser. Local /notices/all displayed generated fixture rows through the built app; guest /account/profile displayed a login-required message.
@@ -76,3 +76,36 @@ Sanctions was executed separately with `node --conditions=react-server --import 
 - observed: PR #80 checkpoint 2602a3851c41bb15ba22222077636d21da6f21e5 changes four permitted documentation files only. No runtime/test/migration/lockfile change. The primary dirty checkout remains untouched. No secret values or raw command output included in tracked records.
 - remaining: #79 assertion repair/re-run; authenticated browser journeys and mobile check; actual recipient mail/signup/login performed by the human; independent review and final-head CI. These are not a full service-acceptance PASS.
 - handoff: docs/development/QA_ACCOUNT_SETUP.md specifies one fresh real recipient account. Existing admin login is needed only later for permitted hosted navigation; all local fixture roles are supplied automatically.
+
+### Authenticated browser verification — 2026-10-29 15:16–15:35 KST
+
+- subject_commit: runtime source 9b334c897ca1a22151c3c14489d8b26f41a64c17; documentation checkpoint aa10d6f708865b4bcdc7d87e5d8c1ac22574a467. No runtime/test/migration changes.
+- environment: CUA; existing connected Chrome for permitted hosted reads; separate in-app browser and generated loopback stack for synthetic writes. Existing noticeFixtures/qnaFixtures supplied four owned local roles. No browser CDP/shell automation was executed.
+- result: PASS for the observed journeys below; this does not replace the two retained notice-suite FAIL results.
+- human_observation: User reported signup, real recipient email confirmation and normal login completed; later reported existing administrator login completed. Mail receipt was human-observed, not independently inspected through an inbox.
+
+| Surface | Observed result |
+| --- | --- |
+| Hosted ordinary profile | Signed-in profile and completed nickname displayed; member verification remained unverified independently of email confirmation. No identifier retained here. |
+| Hosted verification page | Unverified state, separate student verification, incoming-student option and permitted proof types/size displayed. No real proof submitted. |
+| Hosted notices | Personal feed loaded; source page displayed four subscribed defaults and eleven active sources with collection-health text. No hosted subscription changed. |
+| Hosted ordinary access | Source request required member verification; Q&A list/detail remained readable with writing/evaluation restriction; administrator menu refused access. |
+| Hosted administrator | Profile linked administrator menu; menu displayed initial authority audit entries. Verification queue, notice-source/defaults manager, moderation queue and sanction/appeal queue all loaded. Queues were empty; no decisions or settings changed. |
+| Local authenticated question | Question created and edited; entered markup appeared as literal text. Second account could read but had no question-edit controls. |
+| Local answer | Experience type exposed its period field; a different account submitted an experience answer. Own-answer evaluation was unavailable. |
+| Local first-answer lock | Question owner saw editing/deletion locked after the first answer. |
+| Local acceptance and evaluations | Owner selected the answer; adopted badge and original-revision link appeared. Helpfulness count became1 and currentness showed one "currently valid" evaluation. |
+| Local answer revision | Changed answer became version2 with zero current evaluations; adoption remained with an after-adoption-change notice. History showed version1's original text, helpfulness1 and currentness1. |
+| Local unverified subscriptions | Subscribed to cse; its two generated notices appeared in personal feed. Unsubscribed; those notices disappeared while the other subscribed sources remained. |
+| Local reporting | Email-confirmed but member-unverified account submitted a synthetic question report and received a receipt with received status. |
+| Local moderation | Explicit moderator reviewed the report, hid the synthetic question, and completed hide. Public question and child-answer history both displayed restricted-content placeholders. Restore returned the question to public visibility and recorded review/hide/finalize/restore events. |
+| Local member verification | Unverified account selected incoming student, attached the existing synthetic PNG through the file chooser and submitted. Pending state replaced the upload form. Explicit reviewer approved with cohort27; later profile showed27 cohort and verification complete. |
+| Local source request | Newly verified account submitted synthetic source metadata and saw received/pending status. Own cancellation produced cancelled status. This was metadata submission, not collection. |
+| Mobile-sized layout | Set390px inner width; measured document client/scroll widths375/375, with no horizontal overflow on the exercised Q&A detail. Visual inspection showed wrapped content and accessible evaluation controls. Viewport override reset afterward. |
+
+- evidence: Local screenshot artifacts supplied in the chat: AICHIVE_QA_채택_평가.jpg, AICHIVE_QA_버전별_평가.jpg, AICHIVE_QA_모바일_평가.jpg, AICHIVE_QA_숨김_접근차단.jpg and AICHIVE_QA_배포_관리자메뉴.jpg. Images are outside Git and contain no passwords/tokens or real proof files.
+- retained_attempts: Initial synthetic fixture process exited on stdin EOF and cleaned itself before browser use; replaced with an owned stop-file watcher. Some locator clicks/waits did not finish the intended navigation; current state was inspected, then exposed href navigation or fresh AX button clicks established the final visible result. No single-click latency/performance conclusion follows. The local feature-capability fixture was not in the separately initialized fixed operator roster, so its generic admin menu denied access while explicit feature pages worked; the actual hosted roster account's menu was verified separately.
+- cleanup: node --conditions=react-server --import tsx .recon/qa78/proof.mjs cleanup removed1 owned synthetic proof object. Owned stop-file triggered existing fixture cleanup, exit0; source/default/refresh metadata restored and owned content/accounts removed. Guarded preflight then observed users0/profiles0/migration ledger50 and unchanged copied migration hashes, exit0.
+- limitations: Hosted deployment SHA remains unestablished; actual hosted writes, real proof decisions and destructive account operations were not executed in the browser. Password recovery, sanctions/appeals and withdrawal retain the earlier provider/HTTP evidence; their full UI permutations are not claimed. Mobile evidence is a browser viewport check, not a physical-phone test. Unselected migration/concurrency suites and independent review remain NOT_RUN.
+- disposition: Human account handoff is complete; no additional real account is required for this verification record. #79 remains open for the two stale notice assertions and re-run. No full service-acceptance PASS or release is claimed.
+- retained_document_check: Initial final-record harness run exited1 because a descriptive checkpoint State was outside the template enum. Corrected that field to ready-for-review; no runtime source change or service failure was involved.

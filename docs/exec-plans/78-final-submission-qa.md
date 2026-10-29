@@ -26,3 +26,5 @@ Docker had to be started. Its named pipe requires host execution outside the fil
 ## Execution checkpoint
 
 Safe quality verification passed (295 tests and build). The fresh stack has 50 ledger versions with unchanged migrations. Windows reserves3100, so only the generated stack's callback configuration and app listener use localhost13100. Sixteen existing integration suites passed; notice provider/HTTP assertions fail against current approved contracts and are tracked in #79. Account instructions and evidence are in Draft PR #80. Continue with its task checkpoint; do not infer browser or hosted-mail acceptance from local results.
+
+Authenticated browser follow-through is recorded separately in Evidence #78: human ordinary/admin login handoffs completed; hosted pages read only; synthetic local writes covered core interaction/reviewer paths and were cleaned. The viewport override was reset. No additional real account is needed. Retain #79 failures and unselected-test/review limits when assessing final acceptance.
