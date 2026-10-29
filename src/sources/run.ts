@@ -16,7 +16,7 @@ export interface RunResult {
   updated?: number;
   rejectedFutureDates?: number;
   error?: CollectionErrorCode;
-  reason?: "SOURCE_DISABLED" | "SOURCE_NOT_COLLECTIBLE";
+  reason?: "SOURCE_DISABLED" | "SOURCE_NOT_COLLECTIBLE" | "COLLECTION_BUSY_OR_COOLDOWN";
   samples?: NoticeItem[];
 }
 
@@ -69,11 +69,13 @@ async function scrapeOne(
   s: SourceConfig,
   delayOverride: number | undefined,
   dry: boolean,
+  fetcher?: typeof fetch,
+  fence?: { source: string; token: string },
 ): Promise<RunResult> {
   const delayMs = delayOverride ?? Number(s.options?.delayMs ?? 1500);
   const ctx: FetchContext = {
     fetchHtml: async (url) => {
-      const html = await fetchHtml(url);
+      const html = await fetchHtml(url, {fetcher});
       if (delayMs) await sleep(delayMs); // 정중한 크롤링: 요청 사이 지연
       return html;
     },
@@ -88,7 +90,7 @@ async function scrapeOne(
     }
     if (dry) return { source: s.id, status: "success", total: items.length, rejectedFutureDates: rejected, samples: items.slice(0, 5) };
     phase = "NOTICE_WRITE_FAILED";
-    const r = await upsertNotices(items);
+    const r = await upsertNotices(items, fence);
     return { source: s.id, status: "success", rejectedFutureDates: rejected, ...r };
   } catch {
     // 소스별 에러 격리: 한 사이트가 깨져도 나머지는 계속.
@@ -99,19 +101,27 @@ async function scrapeOne(
 export interface RunOpts {
   trigger?: "scheduled" | "manual";
   sourceId?: string;
+  sourceIds?: readonly string[];
+  fetcher?: typeof fetch;
+  sourceFetcher?: (source: string, token: string) => typeof fetch;
+  fenceWrites?: boolean;
   concurrent?: boolean; // true = 소스 동시 수집(수동 새로고침: 빠르게, 서버리스 시간제한 내)
   delayMs?: number; // 요청 사이 지연 강제(동시 수집 시 0 권장)
   dry?: boolean;
   lifecycle?: {
-    start(source: string): Promise<string>;
+    start(source: string): Promise<string | null>;
     finish(source: string, token: string, result: RunResult): Promise<void>;
   };
 }
 
 export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) => void): Promise<CollectionReport> {
   validateSourceSelection(opts.sourceId);
+  if (opts.sourceIds) {
+    if (opts.sourceId !== undefined || opts.sourceIds.length > 11 || new Set(opts.sourceIds).size !== opts.sourceIds.length) throw new CollectionError("CLI_ARGUMENT_INVALID");
+    for (const id of opts.sourceIds) validateSourceSelection(id);
+  }
   await checkCollectionReadiness();
-  const selected = opts.sourceId === undefined ? SOURCES : SOURCES.filter(s => s.id === opts.sourceId);
+  const selected = opts.sourceIds ? SOURCES.filter(s => opts.sourceIds!.includes(s.id)) : opts.sourceId === undefined ? SOURCES : SOURCES.filter(s => s.id === opts.sourceId);
   const active = await activeCollectorIds();
   if (opts.sourceId !== undefined && active && !active.has(opts.sourceId)) throw new CollectionError("SOURCE_NOT_COLLECTIBLE");
   const targets = selected.filter(s => s.enabled && (!active || active.has(s.id)));
@@ -121,12 +131,18 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
   skipped.forEach(r => onResult?.(r));
 
   const collect = async (s: SourceConfig): Promise<RunResult> => {
-    let token: string | undefined;
+    let token: string | null | undefined;
     // Diagnostic/dry runs never write operational success metadata.
     const lifecycle = opts.dry ? undefined : opts.lifecycle;
-    try { token = await lifecycle?.start(s.id); if (lifecycle && !token) throw new Error(); }
+    try {
+      token = await lifecycle?.start(s.id);
+      if (lifecycle && token === null) return {source:s.id,status:"skipped",reason:"COLLECTION_BUSY_OR_COOLDOWN"};
+      if (lifecycle && !token) throw new Error();
+    }
     catch { return { source: s.id, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
-    const result = await scrapeOne(s, opts.delayMs, !!opts.dry);
+    const result = await scrapeOne(s, opts.delayMs, !!opts.dry,
+      token && opts.sourceFetcher ? opts.sourceFetcher(s.id,token) : opts.fetcher,
+      opts.fenceWrites && token ? {source:s.id,token} : undefined);
     try { if (lifecycle && token) await lifecycle.finish(s.id, token, result); }
     catch { return { ...result, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
     return result;
@@ -154,7 +170,8 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
 
   let repairedDates = 0;
   const failures: CollectionErrorCode[] = [];
-  if (!opts.dry && targets.length) {
+  const attempted = results.filter(r=>r.status!=="skipped").length;
+  if (!opts.dry && attempted) {
     try { repairedDates = await repairFuturePublishedDates(); }
     catch { failures.push("DATE_REPAIR_FAILED"); }
     // Preserve attempt/cooldown semantics even if every source failed or repair failed.
@@ -166,7 +183,7 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
   const rejectedFutureDates = results.reduce((a, r) => a + (r.rejectedFutureDates ?? 0), 0);
   const succeeded = results.filter(r => r.status === "success").length;
   const failed = results.filter(r => r.status === "failed").length;
-  const status = !targets.length ? "no_targets" : succeeded === 0 ? "failed" :
+  const status = !targets.length ? "no_targets" : !attempted ? "success" : succeeded === 0 ? "failed" :
     failed || failures.length ? "partial_failure" : "success";
   if (!targets.length) failures.push("NO_TARGETS");
   return {

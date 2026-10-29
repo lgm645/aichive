@@ -5,6 +5,7 @@ import { executeDbCheck, executeScrape } from "../src/scraper/cli";
 import { activeCollectorIds, beginCollectionAttempt, checkCollectionHealth, endDb, finishCollectionAttempt } from "../src/lib/db";
 import { SOURCES } from "../src/sources/config";
 import { runScrape, type RunResult } from "../src/sources/run";
+import { requestFetcher } from "../src/sources/request-fetch";
 
 export function validateHourly(env: Record<string,string|undefined>): string {
   const diagnostic = env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.COLLECTOR_DIAGNOSTIC_ONLY === "true";
@@ -26,7 +27,7 @@ const defaults = {
   },
   health: checkCollectionHealth, close: endDb,
   collect: () => executeScrape(["--all"], {
-    run: (opts, onResult) => runScrape({ ...opts, lifecycle: {
+    run: (opts, onResult) => runScrape({ ...opts, fenceWrites:true,sourceFetcher:requestFetcher({timeoutMs:600000}).forSource,lifecycle: {
       start: beginCollectionAttempt,
       finish: (source: string, token: string, r: RunResult) =>
         finishCollectionAttempt(source, token, r.status === "success" ? null : r.error ?? "COLLECTION_HEALTH_FAILED"),

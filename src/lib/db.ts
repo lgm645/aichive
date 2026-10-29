@@ -2,6 +2,7 @@ import type { NoticeItem } from "./types";
 import { makeNoticeId } from "./normalize";
 import { databaseConfig } from "./db-config";
 import { CollectionError } from "./collection-errors";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 // ── DB 드라이버 추상화 ────────────────────────────────────────────
 // 로컬:  PGlite (임베디드 Postgres, WASM) — 외부 서비스 불필요
@@ -9,7 +10,7 @@ import { CollectionError } from "./collection-errors";
 // 둘 다 진짜 Postgres 라 동일 SQL 이 그대로 동작한다. DB_DRIVER 로 선택.
 type Row = Record<string, any>;
 
-interface Driver {
+export interface Driver {
   kind: "postgres" | "pglite";
   query(text: string, params?: unknown[]): Promise<Row[]>;
   exec(text: string): Promise<void>;
@@ -17,8 +18,21 @@ interface Driver {
 }
 
 let _driver: Promise<Driver> | null = null;
+const scopedDriver = new AsyncLocalStorage<Driver>();
+export function withDatabaseDriver<T>(database: Driver, action: () => Promise<T>): Promise<T> {
+  return scopedDriver.run(database, action);
+}
+export async function collectorDriver(url: string, local: boolean): Promise<Driver> {
+  const { default: postgres } = await import("postgres");
+  const sql = postgres(url, { prepare: false, max: 1, ssl: local ? undefined : "require",
+    idle_timeout: 1, connect_timeout: 5, onnotice: () => {}, connection: { statement_timeout: 10000 } });
+  return { kind: "postgres", query: (t,p=[]) => sql.unsafe(t,p as never[]) as unknown as Promise<Row[]>,
+    exec: async t => { await sql.unsafe(t); }, end: () => sql.end({timeout:5}) };
+}
 
 function driver(): Promise<Driver> {
+  const scoped = scopedDriver.getStore();
+  if (scoped) return Promise.resolve(scoped);
   if (!_driver) _driver = init();
   return _driver;
 }
@@ -87,17 +101,26 @@ export async function checkCollectionHealth(): Promise<void> {
     if (!r?.allowed) throw new Error();
   } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
 }
-export async function beginCollectionAttempt(source: string): Promise<string> {
+export async function beginCollectionAttempt(source: string): Promise<string | null> {
   try {
     const [r] = await (await driver()).query("select notice_private.begin_collection_attempt($1)::text as token", [source]);
-    if (!r?.token) throw new Error();
-    return String(r.token);
+    if (!r || (r.token !== null && typeof r.token !== "string")) throw new Error();
+    return r.token === null ? null : String(r.token);
   } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
 }
 export async function finishCollectionAttempt(source: string, token: string, error: string | null): Promise<void> {
   try {
     await (await driver()).query("select notice_private.finish_collection_attempt($1,$2::uuid,$3)", [source,token,error]);
   } catch { throw new CollectionError("COLLECTION_HEALTH_FAILED"); }
+}
+export async function reserveCollectionRequest(source: string, token: string): Promise<number> {
+  const [r] = await (await driver()).query("select notice_private.reserve_collection_request($1,$2::uuid) as slot", [source,token]);
+  const at = new Date(r?.slot).getTime();
+  if (!Number.isFinite(at)) throw new CollectionError("COLLECTION_HEALTH_FAILED");
+  return at;
+}
+export async function postponeCollectionHost(source: string, token: string, seconds: number): Promise<void> {
+  await (await driver()).query("select notice_private.postpone_collection_host($1,$2::uuid,$3::double precision)", [source,token,seconds]);
 }
 
 // Public source metadata never supplies a fetch URL. A normalized installation
@@ -152,7 +175,7 @@ const COLS = [
   "published_at", "published_date", "has_attachment", "is_fixed", "views", "external_id",
 ] as const;
 
-export async function upsertNotices(items: NoticeItem[]) {
+export async function upsertNotices(items: NoticeItem[], fence?: { source: string; token: string }) {
   if (items.length === 0) return { total: 0, inserted: 0, updated: 0 };
   const d = await driver();
 
@@ -161,6 +184,7 @@ export async function upsertNotices(items: NoticeItem[]) {
   const byId = new Map<string, NoticeItem>();
   for (const n of items) byId.set(makeNoticeId(n.sourceId, n.externalId), n);
   const deduped = [...byId.values()];
+  if (fence && deduped.some(n=>n.sourceId!==fence.source)) throw new CollectionError("NOTICE_WRITE_FAILED");
 
   const params: unknown[] = [];
   const tuples = deduped
@@ -182,13 +206,20 @@ export async function upsertNotices(items: NoticeItem[]) {
       };
       const base = params.length;
       params.push(...COLS.map((c) => row[c]));
-      return `(${COLS.map((_, j) => `$${base + j + 1}`).join(",")})`;
+      const types: Record<string,string> = {published_at:"timestamptz",published_date:"date",has_attachment:"boolean",is_fixed:"boolean",views:"integer"};
+      return `(${COLS.map((name, j) => `$${base + j + 1}${fence ? `::${types[name]??"text"}` : ""}`).join(",")})`;
     })
     .join(",");
 
   // xmax = 0 → 이번에 새로 insert 된 행 (갱신과 구분).
-  const text = `
-    insert into notices (${COLS.join(",")}) values ${tuples}
+  const lease = fence ? `with lease as materialized (
+    select source_id from notice_private.collection_health
+    where source_id=$${params.length+1} and attempt_token=$${params.length+2}::uuid
+      and status='running' and lease_until>clock_timestamp() for update
+  ), incoming (${COLS.join(",")}) as (values ${tuples})` : "";
+  const values = fence ? "select incoming.* from incoming cross join lease where true" : `values ${tuples}`;
+  const text = `${lease}
+    insert into notices (${COLS.join(",")}) ${values}
     on conflict (id) do update set
       source_name    = excluded.source_name,
       category       = excluded.category,
@@ -203,7 +234,8 @@ export async function upsertNotices(items: NoticeItem[]) {
       scraped_at     = now()
     returning (xmax = 0) as inserted`;
 
-  const res = await d.query(text, params);
+  const res = await d.query(text, fence ? [...params,fence.source,fence.token] : params);
+  if (fence && res.length!==deduped.length) throw new CollectionError("COLLECTION_HEALTH_FAILED");
   const inserted = res.filter((r) => r.inserted).length;
   return { total: deduped.length, inserted, updated: deduped.length - inserted };
 }
