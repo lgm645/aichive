@@ -22,6 +22,8 @@ AICHIVE는 Supabase Auth에 이메일 발송을 요청한다. 앱 코드 배포�
 
 ## 실제 연결 순서
 
+이번 작업에서는 사용자가 Brevo 무료를 선택하고 가입/메일 확인을 마쳤다. 발신자 확인과 SMTP 연결·실제 도착은 별도다. 실제 초기 대시보드에는 첫 발송 전 휴대폰 확인이 필요하다고 표시됐다. 이 단계와 SMTP 키 생성/비밀값 입력은 운영자가 직접 완료한다. 현재 서비스 코드 수정은 PR77로 배포됐지만 SMTP 저장 및 실제 도착 전까지 발송 복구를 완료 처리하지 않는다.
+
 1. 선택한 공급자에서 계정/발신자 확인과 필요한 도메인 인증을 마친다. 키 생성·비밀번호 입력·약관 동의는 사용자가 직접 수행한다.
 2. [AICHIVE SMTP 설정](https://supabase.com/dashboard/project/hxxlyxcgkioadpqzdgnj/auth/smtp)을 열고 프로젝트명이 `aichive-demo`인지 확인한다. `notice_all`은 변경하지 않는다.
 3. 공급자 화면에서 제공한 **Host, Port, Username, SMTP password, Sender email**과 발신 이름 `AICHIVE`를 입력한다. Resend의 경우 Host=`smtp.resend.com`, Port=`465`, Username=`resend`, Password=사용자가 만든 제한된 발송 API 키다. Brevo는 [공식 SMTP 안내](https://help.brevo.com/hc/en-us/articles/7924908994450-Send-transactional-emails-using-Brevo-SMTP)의 실제 계정 값을 사용한다. Brevo의 SMTP 키와 일반 API 키를 혼동하지 않는다.

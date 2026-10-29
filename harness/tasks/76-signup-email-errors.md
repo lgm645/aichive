@@ -25,17 +25,18 @@
 
 - State: implementing
 - Branch: fix/76-signup-email-errors
-- Last remote checkpoint SHA: none; base main9e4d3dba8549e2d75350ee0b11be3f788a42526e fetched and confirmed
-- Last verified commit SHA: 9e4d3dba8549e2d75350ee0b11be3f788a42526e plus the explicitly scoped uncommitted #76 diff (9 focused tests/typecheck/harness PASS); exact-head CI pending
-- Last completed milestone: Signup now maps safe provider failures instead of false success; generic duplicate responses preserved. Nine focused tests, types and harness35/52 passed. Scoped self-review confirms no callback/permission/schema/dependency/settings change; concrete SMTP setup runbook prepared.
-- Next exact action: Commit/push the eight allowed files, create PR and confirm exact-head mandatory CI; release the bounded code fix and inspect public error-message GETs. Preserve SMTP setup as a separate user handoff.
-- Blockers: AC-5 actual delivery needs user-owned SMTP service/sender; all independent code work can proceed.
-- Checks still required: Focused local checks, exact-head CI, code release and public GET message smoke; operator SMTP setup and one user-confirmed email remain separate.
+- Last remote checkpoint SHA: 981f6bf8a136e11aa6f94e1de40b3dd17b60e8be (feature branch confirmed); main9b334c897ca1a22151c3c14489d8b26f41a64c17 fetched/confirmed
+- Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 (tree identical to exact PR head981f6bf; PR CI40807203580 and main CI40808119413 PASS; Production SUCCESS; two public message GETs PASS)
+- Last completed milestone: PR77 merged and deployed. Nine focused tests/typecheck/harness and exact PR/main CI passed. Public signup shows delivery/throttle errors with the same signup form. User approved Brevo processing email/confirmation links and completed account/mail verification; an existing verified sender is visible. Phone verification and SMTP credential connection remain.
+- Next exact action: Prepare non-secret SMTP fields for the existing aichive-demo; user completes Brevo phone verification, creates/copies the SMTP key privately, enters credentials/sender and saves. Then inspect enabled state without exposing secrets and have the user request one confirmation email.
+- Blockers: AC-5 awaits provider phone verification/SMTP credentials and user-observed delivery. No further application code work or full test rerun is required for the current fix.
+- Checks still required: Actual approved SMTP connection, one user-confirmed school email and ownership-confirmation/login observation. Do not declare delivery restored from code/CI alone.
 
 ## Implementation discoveries
 
 - 2026-10-29: Connected project inventory identifies aichive-demo=hxxlyxcgkioadpqzdgnj; notice_all is a distinct forbidden project. Live SMTP Settings shows Toggle SMTP=0 and Save disabled. Official Supabase docs restrict built-in delivery to project team addresses; a custom SMTP provider is required for ordinary recipients.
 - 2026-10-29: 24-hour aggregate Auth logs exposed no signup-specific delivery error to correlate to the reported attempt. Do not claim a particular error code or spam rejection was observed. The actual SMTP state and known built-in restriction identify a configuration blocker; source inspection independently establishes misleading success.
 - 2026-10-29: Actual URL Configuration already has Site URL=https://aichive-eight.vercel.app and both expected production confirmation/recovery redirect URLs. No URL change is needed for this diagnosis. Read-only inspection only.
+- 2026-10-29: User explicitly selected Brevo free and approved its processing of recipients' email addresses/confirmation links. User completed signup/email verification. Actual Brevo UI shows a verified sender plus a warning requiring phone verification before first messages. No contacts imported, persistent credential generated/read, phone/OTP transmitted or message sent by the agent.
 
 Use the [workflow](../../docs/development/WORKFLOW.md).

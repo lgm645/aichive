@@ -38,3 +38,27 @@
 - acceptance_criteria: [AC-1, AC-2, AC-3, AC-4]
 - observed: Harness35 contracts/52 dependency fixtures and diff whitespace check passed. Only signup logic/error codes/messages, focused tests and documentation changed. Actual Site URL and production confirm/recovery allowlist match the deployed origin, so no callback configuration edit is indicated. Existing PKCE, generic existing-address responses, ownership/student gates, SQL, dependencies and production settings remain unchanged.
 - limitations: Scoped self-review, not an independent reviewer claim. AC-4 setup documentation is prepared; AC-5 remains externally blocked. No real address, token or raw log is committed.
+
+## Code release and public message smoke
+
+- recorded_at: 2026-10-29 (Asia/Seoul)
+- subject_commit: exact PR head981f6bf8a136e11aa6f94e1de40b3dd17b60e8be; released main9b334c897ca1a22151c3c14489d8b26f41a64c17
+- environment: GitHub pinned Node/memory CI; Vercel existing Production alias; anonymous public GET only
+- check: Exact-head CI, code release identity and rendered error messages
+- command: gh run watch 40807203580 --exit-status; gh pr merge 77 --squash --match-head-commit 981f6bf8a136e11aa6f94e1de40b3dd17b60e8be; git fetch origin; git diff --exit-code 981f6bf8a136e11aa6f94e1de40b3dd17b60e8be origin/main; GitHub commit status; two native fetch/Cheerio public signup message checks; gh run list --branch main --workflow ci.yml
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4]
+- observed: Exact PR CI clean install/harness/types/full tests/build PASS. PR77 merged2026-10-29T02:44:13Z. Released tree equals tested head; Vercel ProductionSUCCESS. Public /signup?message=email_delivery_unavailable and /signup?message=email_rate_limited both returnedHTTP200, correct Korean status text and the existing POST signup form. Automatic main CI40808119413 separately observedSUCCESS for9b334c8. Mail sends0; no production signup POST or secret/data mutation.
+- evidence: [PR77](https://github.com/lgm645/aichive/pull/77); [PR CI](https://github.com/lgm645/aichive/actions/runs/40807203580/job/123228884472); [main CI](https://github.com/lgm645/aichive/actions/runs/40808119413); [Production deployment](https://vercel.com/aaa124/aichive/3oF7zfEaS3W5YzFQJtLVUBR4RvNi)
+- limitations: Public GET smoke establishes rendering, not actual failure occurrence or mail delivery. AC-5 remains BLOCKED until SMTP connection and one real user-owned confirmation are observed. Later task/evidence-only checkpoints are not additional app releases.
+
+## Brevo setup progress
+
+- recorded_at: 2026-10-29 (Asia/Seoul)
+- subject_commit: released main9b334c897ca1a22151c3c14489d8b26f41a64c17; external setup status only
+- check: Explicit provider choice, user-performed registration and read-only sender/SMTP UI
+- result: PASS for setup progress; BLOCKED for AC-5
+- acceptance_criteria: [AC-4, AC-5]
+- observed: User approved Brevo free and recipient-email/confirmation-link processing, then completed account creation/mail confirmation personally. Actual dashboard shows a verified sender and free300/day quota; first-message phone verification remains indicated. SMTP menu and Generate SMTP key control are available. No key was generated/revealed/copied, no phone/OTP entered and no email sent by the agent. Sender's private address is omitted from this record. A browser runtime reset changed browser IDs; recovery matched the same observed extension identity and reopened known settings, without switching user profiles.
+- limitations: Account creation is not SMTP activation or inbox delivery. User credential entry/final save and actual confirmation remain pending. Handoff screenshots live outside Git and contain no credential value.
