@@ -49,3 +49,26 @@
 - observed: Late shared Retry-After recheck covered in memory; server-scoped queries and approved routes retained actual persistence. No hosted mutations or live scraping.
 - check: Final full-range self-review versus origin/main, acceptance and forbidden boundaries.
 - result: PASS for inspected boundaries; found and repaired ambiguous UI when a skipped shared attempt failed or health was missing. Six new focused UI tests observed PASS; final changed-source verify/browser still pending. No independent review is claimed.
+
+## Final implementation verification — 2026-10-29 17:45 KST
+
+- subject_commit: d2a8addc70a41890798ac138a8addcc5999dd6fa; subsequent diff is test-only cleanup (reset local runtime role to NOLOGIN/password NULL) and evidence/checkpoint documentation.
+- environment: Windows Node24.11.1/npm11.6.2, safe PGlite memory; separate owned loopback Supabase and synthetic upstream app. No school request or hosted mutation.
+- check: npm run verify in safe environment; result: PASS; exit_code:0. Harness/typecheck,306 tests and production build passed.
+- check: Linux Harness quality CI on d2a8add; result: PASS. [Run40843350404](https://github.com/lgm645/aichive/actions/runs/40843350404) completed successfully, including npm ci/harness/typecheck/tests/build. Hosting's automatic Preview check passed; this does not activate the gated collector.
+- check: Tracked manual-serve plus manual-refresh-http on final build; result: PASS;6 actual HTTP groups, successful cleanup. Actual manual-refresh SQL suite rerun after test cleanup change: PASS;4 groups, owned accounts removed.
+- check: Final repeat Computer Use smoke; result: BLOCKED; tool explicitly returned "Local browser use is disabled in Work settings". No alternate local browser mechanism was used. Earlier local browser success/failure/countdown/filter evidence remains valid for its recorded source; final shared-failure/unknown UI changes passed six focused tests. Final-build visual repeat is NOT_RUN and not claimed.
+- observed: The ignored long-running UI fixture helper exited with Windows process code3221226505 twice after preparing accounts; replacing its watcher did not resolve the process failure. Stopped retrying that helper, recovered only its four generated accounts, and confirmed zero remaining Auth users/profiles/notices. Owned synthetic app stopped; runtime role NOLOGIN, synthetic password absent; migration ledger51 preserved. No production accounts/data were involved.
+- check: Full PR range and immutable migration manifest review; result: PASS. Existing49 migration bytes/hash entries, source configuration/adapters, Auth/Q&A code, dependency manifests, hosting/workflow settings unchanged. Only the new forward migration has a new hash.
+- limitations: Independent fresh-context review NOT_RUN; PR stays Draft. Final PR-head CI is represented by GitHub checks after this evidence-only/test-cleanup checkpoint, not by the preceding source SHA. Human merge, hosted migration, separate secret/role provisioning, synchronized collector pin, manual enable/deployment and live school verification remain NOT_RUN and require their separate approval.
+
+## Acceptance evidence map
+
+| Criterion | Observed evidence | Disposition |
+| --- | --- | --- |
+| AC-1 | Actual HTTP guest/origin/type/forged-owner/URL/oversize denial and scoped PostgREST selection | PASS |
+| AC-2 | Eight PostgreSQL connections/one claim, five-second repeat, stale-write refusal, failure preserving prior success | PASS |
+| AC-3 | Notice-only grants, exact URL/retry/body/deadline guards, shared host/Retry-After tests, local advisors | PASS |
+| AC-4 | Earlier browser success/failure/countdown/filters, final shared failure/unavailable UI tests | PASS with final visual-repeat limitation above |
+| AC-5 | Provider10 groups, legacy HTTP7 groups, manual HTTP6 groups; unchanged IDs/first_seen/hash manifest | PASS |
+| AC-6 | Documented gated role/migration/pin/enable/recovery sequence; no operational changes | PASS for implementation; activation NOT_RUN |

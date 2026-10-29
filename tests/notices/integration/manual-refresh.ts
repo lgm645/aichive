@@ -53,7 +53,10 @@ async function run(){
    await tx`delete from notice_private.collection_health where source_id in ('see','cse')`;
    for(const row of oldHealth)await tx`insert into notice_private.collection_health ${tx(row)}`;
    for(const row of oldHosts)await tx`update notice_private.collection_hosts set next_request_at=${row.next_request_at}::text::timestamptz where host=${row.host}`;
-  }); } finally { await f.cleanup(); }
+  }); } finally {
+   try { await sql`alter role aichive_notice_manual nologin password null`; }
+   finally { await f.cleanup(); }
+  }
  }
 }
 run().catch(e=>{console.error(JSON.stringify({result:'FAIL actual manual refresh',name:e.name,code:e.code,source:e.stack?.match(/manual-refresh\.ts:\d+:\d+/)?.[0],valuesSuppressed:true}));process.exitCode=1;});

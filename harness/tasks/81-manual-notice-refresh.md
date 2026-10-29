@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: implemented; review pending
 - Branch: feat/81-manual-notice-refresh
-- Last remote checkpoint SHA: eedc849ba9bd9e013726d95cd0dfac2317721583
-- Last verified commit SHA: eedc849ba9bd9e013726d95cd0dfac2317721583
-- Last completed milestone: Checkpoint eedc849 passed safe full verify (300 tests/build) and tracked SQL/HTTP runners. Review found ambiguous shared-result UI; failure/unavailable states now explicit and six focused button tests pass.
-- Next exact action: Verify final UI checkpoint/build, repeat browser smoke and cleanup, then update final evidence/PR with CI and independent review limitations.
-- Blockers: none for local implementation; operational setup remains a later review boundary.
-- Checks still required: All AC-1–AC-6 implementation/verification and remote checkpoint.
+- Last remote checkpoint SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
+- Last verified commit SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
+- Last completed milestone: Safe full verify passed306 tests/build; Linux CI passed on d2a8add. Actual tracked SQL/HTTP checks passed; synthetic accounts/rows removed, runtime role reset to NOLOGIN with password removed. Final test-only cleanup also verified. Scope/old migrations unchanged outside the allowlist.
+- Next exact action: Independent fresh-context review of Draft PR82 against main, final-head CI confirmation, then human merge and separate operational approval before activation using NOTICE_COLLECTION.md.
+- Blockers: Final repeat browser smoke unavailable because local browser use is disabled in Work settings; earlier success/failure/countdown/filter browser observations plus final UI tests are recorded. No implementation blocker.
+- Checks still required: Independent review, final-head CI after evidence/test-only checkpoint, authorized hosted activation and separately scoped live verification. Hosted work is outside this implementation contract.
 
 ## Implementation discoveries
 

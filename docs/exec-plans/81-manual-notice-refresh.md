@@ -19,3 +19,7 @@ Forward SQL adds source lease metadata and private host request slots, plus an i
 ## Recovery
 
 Runtime disabled by default. Provisioning is separate from shipping source. Apply forward SQL and update reviewed hourly pin before enabling manual collection. Roll back by disabling runtime manual flag first, leaving persisted notices and health intact; retain source/host gates until all callers use a compatible pin. Never edit an old migration or reset a hosted database. Lease expiry permits recovery; fenced persistence prevents stale workers from writing. Local fixtures are owned/generated; old QA stack/data remains separate until explicitly reused by validated helpers.
+
+## Result and remaining review
+
+Implementation milestones1–5 are complete. The [evidence](../../harness/evidence/81-manual-notice-refresh.md) records306 passing safe tests/build, actual isolated PostgreSQL/HTTP checks and earlier browser observations. Real PostgREST exposed an incorrect STABLE declaration around an idempotent account check; removing it repaired the actual transaction. Shared Retry-After is checked again after waiting on a reserved slot. Skipped work with failed/unavailable health is explicitly shown in the UI. The final visual repeat was blocked by the current local-browser setting; no bypass was attempted. Independent review/merge/activation remain separate and the PR stays Draft until review.
