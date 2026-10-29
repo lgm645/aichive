@@ -26,10 +26,10 @@
 
 - State: implementing
 - Branch: chore/78-final-submission-qa
-- Last remote checkpoint SHA: fd1e3b5368046073f7073d7e10ec9c4a94d7c347
-- Last verified commit SHA: 9b334c897ca1a22151c3c14489d8b26f41a64c17 for safe quality gate; no complete functional PASS.
-- Last completed milestone: User completed ordinary signup/mail/login and existing administrator login; hosted role screens verified read-only. Local browser journeys exercised question/answer/revisions/acceptance/evaluations/subscriptions/reports/moderation/member verification/source requests; synthetic fixtures cleaned, users/profiles0 and50 migration versions rechecked.
-- Next exact action: Reconcile each original checklist ID on runtime 2287b4041e081f43a61a8467d4075642580509bd, execute remaining isolated and browser checks, and record exact limits. #81 fixed and re-ran #79's notice assertions; retain historical failures without presenting them as current.
+- Last remote checkpoint SHA: fe9e7d5cb116d0b48bdb23fe426a770cf59d454e
+- Last verified commit SHA: fe9e7d5cb116d0b48bdb23fe426a770cf59d454e for exact-head Linux CI, 26 loopback provider/HTTP/freshness/closure/race suites and the limited CUA journeys recorded in Evidence; no full165-row PASS.
+- Last completed milestone: N18 updated and mirrored; current18 core plus8 added suites all pass. Current CUA covers additional question conflict/answer types/image/acceptance/evaluation/history/pagination/keyboard paths; first fixture cleanup verified0/0/0 and51 migrations. User reports actual mobile journey has no problem. Production RSS and two school originals checked. Controlled local mail-error and nickname/proof/health edge cases executed.
+- Next exact action: Finish synthetic PDF reviewer and controlled health/recovery observations, clean both owned fixture/error listeners, then reconcile all165 IDs with exact methods/remaining steps and update Draft PR80. #81 repaired both #79 assertions; their current re-runs pass.
 - Blockers: Physical-phone and unaided-human usability checks need human observations. PPT/report/form/video and actual submission are deferred by the user. New-pin scheduled-run evidence remains to be checked.
 - Checks still required: Per-row reconciliation; uncovered browser/exception/admin checks; current-version scheduled runs; scoped final-head CI and review. Broader hosted mutations remain forbidden; the separately authorized #81 notice rollout is complete.
 
