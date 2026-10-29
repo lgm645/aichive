@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: blocked
 - Branch: chore/78-final-submission-qa
-- Last remote checkpoint SHA: fe9e7d5cb116d0b48bdb23fe426a770cf59d454e
-- Last verified commit SHA: fe9e7d5cb116d0b48bdb23fe426a770cf59d454e for exact-head Linux CI, 26 loopback provider/HTTP/freshness/closure/race suites and the limited CUA journeys recorded in Evidence; no full165-row PASS.
-- Last completed milestone: N18 updated and mirrored; current18 core plus8 added suites all pass. Current CUA covers additional question conflict/answer types/image/acceptance/evaluation/history/pagination/keyboard paths; first fixture cleanup verified0/0/0 and51 migrations. User reports actual mobile journey has no problem. Production RSS and two school originals checked. Controlled local mail-error and nickname/proof/health edge cases executed.
-- Next exact action: Finish synthetic PDF reviewer and controlled health/recovery observations, clean both owned fixture/error listeners, then reconcile all165 IDs with exact methods/remaining steps and update Draft PR80. #81 repaired both #79 assertions; their current re-runs pass.
-- Blockers: Physical-phone and unaided-human usability checks need human observations. PPT/report/form/video and actual submission are deferred by the user. New-pin scheduled-run evidence remains to be checked.
-- Checks still required: Per-row reconciliation; uncovered browser/exception/admin checks; current-version scheduled runs; scoped final-head CI and review. Broader hosted mutations remain forbidden; the separately authorized #81 notice rollout is complete.
+- Last remote checkpoint SHA: 0c94f50db38f5764c44cb8505a72eb3c45b3af65
+- Last verified commit SHA: 0c94f50db38f5764c44cb8505a72eb3c45b3af65 for exact-head Linux CI, 26 actual loopback suites, seven scoped operator/recovery tests and recorded CUA/human observations. Final evidence/checklist diff requires its own harness/CI confirmation; no full165-row PASS.
+- Last completed milestone: All165 IDs mapped:151 PASS, N15/B06 BLOCKED, F01–F12 separate stage NOT_RUN. N18 corrected/current. Synthetic PNG/JPEG/PDF, nickname/profile/withdrawal, failure/retry and measured360/390 viewport checks completed; human mobile/200%/dark observations recorded. Interrupted second fixture recovered and cleaned to users0/profiles0/notices0/51 migrations, local manual roleNOLOGIN/passwordNULL. Draft PR80 rewritten.
+- Next exact action: Confirm final documentation head CI and cleanup; inspect real schedule events until two distinct new-pin collection runs satisfy N15/B06, preserving actual gaps/failures. Record exact collector checkout SHA, per-source completion and timings; do not substitute workflow_dispatch runs. Complete independent final review before ready/merge. Resume F01–F12 when the user starts usability/submission preparation.
+- Blockers: No new-pin scheduled event yet; latest schedule is old9b334c8 at2026-10-29 14:46 KST, later reviewed-pin runs were diagnostic/manual. PPT/report/form/video/rehearsal/send and unaided-human usability remain the separate final-submission stage. No further account or browser setup is needed.
+- Checks still required: Two actual new-pin scheduled runs (N15/B06); final documentation CI and independent review; separate F01–F12 stage. The current service-function checks otherwise pass by their explicit UI/API/integration/human methods; no claim that every browser permutation was clicked. No broader hosted mutation/release authorization is inferred.
 
 ## Implementation discoveries
 
