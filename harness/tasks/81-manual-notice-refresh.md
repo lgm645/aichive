@@ -30,12 +30,12 @@ The user explicitly requested: "운영 사이트에도 반영, PR 검토 후 DB 
 
 - State: implementing
 - Branch: chore/81-manual-refresh-rollout
-- Last remote checkpoint SHA: b58b94e71c144c07be74d83ade7fdb89220af289
+- Last remote checkpoint SHA: da226ef2770549fb5526e3b177b94a602005935d
 - Last verified commit SHA: b58b94e71c144c07be74d83ade7fdb89220af289
-- Last completed milestone: Approved PR82 merged, final PR/main CI passed; canonical hosted migration applied, existing206 notices/private fingerprints preserved, dedicated role/Sensitive production Secret configured, compatible hourly pin and readiness PASS, web production deployment READY with enabled capability and public HTTP denials/reads PASS.
+- Last completed milestone: Approved PR82 merged/main CI passed; hosted migration/role/Sensitive Production Secret/pin applied; web READY and public HTTP checks PASS. Actual compatible collector run40849185292 succeeded11/11 with11 new notices (206→217), all original IDs/first_seen and private data preserved. Remote rollout receipt PR83 exists.
 - Next exact action: Observe one authenticated source refresh from the existing user session, verify owned lease/persistence/first_seen and any cooldown result, then finalize release evidence and its documentation PR.
 - Blockers: User reported browser enabled, but refreshed Computer Use still explicitly denies local browser use. Awaiting the requested existing-account refresh click; no bypass/forged identity or hosted synthetic account created.
-- Checks still required: Authenticated live request, scheduled collection observation if it occurs, final preservation check and operational receipt review/CI. No deployment approval remains outstanding.
+- Checks still required: Authenticated web live request/new runtime-role pooler acceptance, any cooldown observation, and final rollout receipt review/CI. First actual collector and preservation checks PASS; no deployment approval remains outstanding.
 
 ## Implementation discoveries
 
