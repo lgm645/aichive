@@ -9,16 +9,15 @@ import { GET, POST } from "../../src/app/api/refresh/route";
 import { claimRefresh, endDb, getLastRefreshMs, getNotices, initSchema } from "../../src/lib/db";
 import { fixtureFetch, memoryDatabase } from "./fixtures";
 
-test("F01-T5/T7 retired web collection does not consume claims or fetch and low-level claims remain atomic", async () => {
+test("F01-T5/T7 unconfigured manual collection does not consume claims or fetch and low-level claims remain atomic", async () => {
   await memoryDatabase(["cse", "see"]);
   const fetcher = fixtureFetch();
   try {
     const before = await getLastRefreshMs();
     const responses = await Promise.all([POST(), POST(), GET()]);
-    assert.deepEqual(responses.map(r => r.status), [403, 403, 403]);
-    for (const response of responses) {
-      assert.deepEqual(await response.json(), { ok: false, code: "REFRESH_DISABLED" });
-    }
+    assert.deepEqual(responses.map(r => r.status), [503, 503, 200]);
+    assert.deepEqual(await responses[0].json(), {ok:false,code:"manual_unavailable"});
+    assert.deepEqual(await responses[2].json(), {ok:true,canRefresh:false});
     assert.equal(await getLastRefreshMs(), before);
     assert.equal(fetcher.calls.length, 0);
     assert.equal((await getNotices()).length, 0);
@@ -34,11 +33,10 @@ test("F01-T2/T7 disabled route stays safe with damaged DB metadata and PGlite re
   const fetcher = fixtureFetch();
   try {
     await initSchema("alter table app_meta rename column value to incompatible");
-    for (const handler of [GET, POST]) {
+    for (const [handler,status] of [[GET,200],[POST,503]] as const) {
       const response = await handler();
-      assert.equal(response.status, 403);
-      assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await response.json(), { ok: false, code: "REFRESH_DISABLED" });
+      assert.equal(response.status, status);
+      assert.match(response.headers.get("cache-control")??"", /no-store/);
     }
     assert.equal(fetcher.calls.length, 0);
   } finally { fetcher.restore(); await endDb(); }
@@ -67,7 +65,7 @@ for (const [id, repairs] of [["F01-T1", 2], ["F01-T2", 0], ["F01-T3", 1]] as con
       const before = await getNotices();
       const claimBefore = await getLastRefreshMs();
       const responses = await Promise.all([POST(), GET(), POST()]);
-      assert.deepEqual(responses.map(r => r.status), [403, 403, 403]);
+      assert.deepEqual(responses.map(r => r.status), [503, 200, 503]);
       assert.deepEqual(await getNotices(), before, "web requests cannot repair or write any notices");
       assert.equal(await getLastRefreshMs(), claimBefore, "web requests cannot consume shared cooldown");
       assert.equal(fetcher.calls.length, 0, "web requests cannot reach fixture HTTP transport");

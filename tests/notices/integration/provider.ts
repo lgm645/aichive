@@ -145,8 +145,12 @@ async function run() {
       assert.ok((await client.rpc("get_notice_default_sources")).error);
       assert.ok((await freshAdminRPC(client,"set_notice_default_sources",{ p_source_ids: [special.comma], p_reason: `denied ${tag}` })).error);
     }
-    const tables = await sql`select c.oid,c.relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and (n.nspname='notice_private' or n.nspname='public' and c.relname in ('notices','notice_sources','app_meta'))`;
-    assert.equal(tables.length, 11); assert.ok(tables.every(r => r.relrowsecurity));
+    const tables = await sql`select c.oid,c.relrowsecurity,n.nspname||'.'||c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind='r' and (n.nspname='notice_private' or n.nspname='public' and c.relname in ('notices','notice_sources','app_meta'))`;
+    assert.deepEqual(tables.map(t=>t.name).sort(),[
+      'notice_private.collection_health','notice_private.collection_hosts','notice_private.collectors','notice_private.default_sources',
+      'notice_private.settings','notice_private.source_audit','notice_private.source_requests','notice_private.subscription_initializations',
+      'notice_private.subscriptions','notice_private.write_windows','public.app_meta','public.notice_sources','public.notices'].sort());
+    assert.ok(tables.every(r => r.relrowsecurity));
     for (const table of tables) for (const role of ["anon", "authenticated"]) assert.equal((await sql`select has_table_privilege(${role},${table.oid}::oid,'SELECT,INSERT,UPDATE,DELETE') allowed`)[0].allowed, false);
     const definers = await sql`select p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.prosecdef and (n.nspname='notice_private' or n.nspname='public' and p.proname like '%notice%')`;
     assert.ok(definers.length > 0); assert.ok(definers.every(r => r.proconfig?.includes('search_path=""')));
@@ -157,7 +161,7 @@ async function run() {
     // The separately generated Issue 28 stack has one known test-only notice bootstrap.
     if (process.env.AUTH_TEST_STACK) versions.unshift("202610060000");
     assert.deepEqual(ledger.map(r => r.version), versions);
-    pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; 11 RLS tables/no raw grants, empty definer search paths/no helper grants and canonical forward-migration ledger");
+    pass("default duplicates/unknown/inactive/unregistered/over-limit/invalid/excess selections deny without mutations; guest/member direct default RPCs deny; exact 13 RLS tables/no raw grants, empty definer search paths/no helper grants and canonical forward-migration ledger");
 
     const catalog = await f.seedCatalog(), sourceStates = await sql`select source_id,state from notice_sources`;
     const accountIds = f.users.map(user => user.account_id);
