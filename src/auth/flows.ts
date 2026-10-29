@@ -12,9 +12,16 @@ export function recoveryHash(token: unknown): string {
 }
 
 export async function signup(client: AccountClient, origin: string, email: unknown, password: unknown) {
-  const { error } = await client.auth.signUp({ email: emailInput(email), password: passwordInput(password), options: { emailRedirectTo: `${origin}/auth/confirm` } });
-  // Never return provider diagnostics or whether an address already exists.
-  if (error && error.status && error.status >= 500) throw new AuthError("unavailable");
+  const { error } = await client.auth.signUp({ email: emailInput(email), password: passwordInput(password), options: { emailRedirectTo: `${origin}/auth/confirm` } })
+    .catch(() => { throw new AuthError("unavailable"); });
+  if (!error) return;
+  // Expose only actionable categories, never provider diagnostics or account existence.
+  if (error.status && error.status >= 500) throw new AuthError("unavailable");
+  if (error.code === "user_already_exists" || error.code === "email_exists") return;
+  if (error.status === 429 || error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") throw new AuthError("email_rate_limited");
+  if (error.code === "email_address_not_authorized" || error.code === "email_provider_disabled" || error.code === "signup_disabled") throw new AuthError("email_delivery_unavailable");
+  if (error.code === "weak_password" || error.code === "email_address_invalid" || error.code === "validation_failed") throw new AuthError("invalid_input");
+  throw new AuthError("unavailable");
 }
 
 export async function login(client: AccountClient, email: unknown, password: unknown, next: unknown) {
