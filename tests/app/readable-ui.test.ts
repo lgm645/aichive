@@ -30,7 +30,11 @@ const html = (Component: any, props: any) => load(renderToStaticMarkup(jsx.jsx(C
 test("readable notice preserves complete Korean content, date provenance and original-link safety", () => {
   const $ = html(feed.ReadableNoticeList, { notices: [notice] });
   assert.equal($("h2 a").text(), notice.title);
-  assert.equal($("h2 a").attr("href"), "/notices/detail/test%3Anotice");
+  assert.equal($("h2 a").attr("href"), notice.url);
+  assert.equal($("h2 a").attr("target"), "_blank");
+  assert.equal($("h2 a").attr("rel"), "noopener noreferrer");
+  assert.equal($("h2 a").attr("aria-label"), `${notice.title} 원문 새 탭에서 보기`);
+  assert.equal($('a[href^="/notices/detail/"]').length, 0);
   assert.match($.text(), /최초 확인일.*2026.*10.*28/);
   assert.match($.text(), /게시일 미제공/);
   assert.match($.text(), /경북대학교 컴퓨터학부/);
@@ -38,6 +42,20 @@ test("readable notice preserves complete Korean content, date provenance and ori
   assert.equal(original.attr("href"), notice.url);
   assert.equal(original.attr("rel"), "noopener noreferrer");
   assert.equal($("time").attr("datetime"), notice.display_at);
+});
+
+test("notice titles preserve the session redirect and explain unavailable originals without dead links", () => {
+  const url = "/go/knu-main?doc_no=12345&note_div=row";
+  const redirected = html(feed.ReadableNoticeList, { notices: [{ ...notice, source: { ...source, source_id: "knu-main" }, url }] });
+  assert.equal(redirected("h2 a").attr("href"), url);
+  assert.equal(redirected("h2 a").attr("target"), "_blank");
+  assert.equal(redirected("h2 a").attr("rel"), "noopener noreferrer");
+  const missing = html(feed.ReadableNoticeList, { notices: [{ ...notice, url: null }] });
+  assert(missing("h2").text().includes(notice.title));
+  assert.equal(missing("h2 a").length, 0);
+  assert.equal(missing('a[target="_blank"], a[href^="/notices/detail/"]').length, 0);
+  assert.match(missing.text(), /원문 링크 없음/);
+  assert.equal(missing(`a[href="/notices/sources/test%3Asource"]`).length, 1);
 });
 
 test("notice search preserves GET filters, exposes applied filters and resets page on search", () => {
