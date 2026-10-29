@@ -24,14 +24,18 @@
 
 ## Checkpoint
 
+### Operational authorization addendum — 2026-10-29
+
+The user explicitly requested: "운영 사이트에도 반영, PR 검토 후 DB 변경·수집 전용 계정 설정·배포까지 진행". This supersedes the initial implementation-only exclusions for this bounded rollout. Authorize review/merge of PR82, AICHIVE-only forward migration and separate manual collector LOGIN/secret provisioning, coordinated hourly pause/pin/resume, Vercel production environment/deployment and bounded live verification on the existing registered sources. No notice_all access, account/proof/private-data mutation, credential disclosure, new paid infrastructure, source expansion or destructive recovery is authorized. Record public counts and non-identifying preservation fingerprints, never raw private rows. Disable manual collection and pause the hourly job while incompatible code/schema could overlap; recover by preserving data and disabling the new manual gate. Required hosting connection must be confirmed before secret delivery/activation.
+
 - State: ready-for-review
 - Branch: feat/81-manual-notice-refresh
 - Last remote checkpoint SHA: 43985da03032d0b29406d4baba1623191e9e18d3
 - Last verified commit SHA: d2a8addc70a41890798ac138a8addcc5999dd6fa
 - Last completed milestone: Safe full verify passed306 tests/build; Linux CI passed on d2a8add. Actual tracked SQL/HTTP checks passed; synthetic accounts/rows removed, runtime role reset to NOLOGIN with password removed. Final test-only cleanup also verified. Scope/old migrations unchanged outside the allowlist.
-- Next exact action: Independent fresh-context review of Draft PR82 against main, final-head CI confirmation, then human merge and separate operational approval before activation using NOTICE_COLLECTION.md.
+- Next exact action: Complete current full-range PR review and release documentation; confirm hosting connection, then approved coordinated DB/collector/web rollout using NOTICE_COLLECTION.md.
 - Blockers: Final repeat browser smoke unavailable because local browser use is disabled in Work settings; earlier success/failure/countdown/filter browser observations plus final UI tests are recorded. No implementation blocker.
-- Checks still required: Independent review, final-head CI after evidence/test-only checkpoint, authorized hosted activation and separately scoped live verification. Hosted work is outside this implementation contract.
+- Checks still required: Current review/release documentation, resulting final-head CI, approved hosted migration/role/pin/activation and bounded live verification. Vercel plugin connection pending; no raw secrets requested.
 
 ## Implementation discoveries
 

@@ -73,3 +73,13 @@
 | AC-4 | Earlier browser success/failure/countdown/filters, final shared failure/unavailable UI tests | PASS with final visual-repeat limitation above |
 | AC-5 | Provider10 groups, legacy HTTP7 groups, manual HTTP6 groups; unchanged IDs/first_seen/hash manifest | PASS |
 | AC-6 | Documented gated role/migration/pin/enable/recovery sequence; no operational changes | PASS for implementation; activation NOT_RUN |
+
+## Approved rollout preflight and PR review — 2026-10-29
+
+- authorization: User explicitly approved PR review followed by operating-site DB change, dedicated collector account and deployment in this conversation. The task addendum records the bounded scope.
+- subject_commit: origin/main9b334c897ca1a22151c3c14489d8b26f41a64c17 to PR82 head66c23deec0c4f393b57c554106191502833f2bf8; later diff consists of scoped release documentation.
+- check: Full-range review of route Auth/origin/body guards, server-derived selection, scoped driver/identity, exact fetch URLs/budgets/host backoff, SQL grants/RLS/lease claims/write fences, UI outcome states and relevant actual-test evidence.
+- result: PASS for this executor's review; no unresolved release-blocking finding in inspected source. This is not an independent-review claim. User's requested review/merge authorization is explicit; any repository-required external review remains enforced by GitHub rather than bypassed.
+- check: Hosted read-only preflight on exact AICHIVE project hxxlyxcgkioadpqzdgnj (aichive-demo, Seoul, ACTIVE_HEALTHY); result: PASS. Existing49 migrations through admin_operator,206 notices,11 active sources, no manual role/host table yet, zero active legacy collector sessions. notice_all not accessed.
+- check: Repository collection settings/read-only status; result: PASS. Hourly enabled/policy-approved; old reviewed pin73cd9361da69c1f1c707b6d5053952279734967c; latest listed scheduled run40825297449 SUCCESS, no active run observed. Current PR head's required CI and Vercel Preview checks SUCCESS.
+- limitations: No operational mutations at this preflight. Hosting access absent locally; Vercel plugin suggestion awaiting actual connection. Baseline security advisors include existing intentional public DTO SECURITY DEFINER and private deny-all RLS notices; compare post-change rather than altering unrelated authorization policies.

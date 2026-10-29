@@ -2,7 +2,7 @@
 
 [Task #65](../../harness/tasks/65-hourly-notice-refresh.md) · [Evidence](../../harness/evidence/65-hourly-notice-refresh.md)
 
-GitHub Actions runs the bounded existing eleven-source collector at minute 17 each hour. GitHub may delay or omit scheduled runs. Web requests only read saved notices; `/api/refresh` stays disabled. The public GET refresh form preserves source/category/query/page. No writer credential belongs in Vercel.
+GitHub Actions runs the bounded existing eleven-source collector at minute17 each hour. GitHub may delay or omit scheduled runs. Under [Task #81](../../harness/tasks/81-manual-notice-refresh.md), an explicit authenticated manual POST also collects, using its separate gated notice-only runtime role. GET/F5 remains read-only and preserves feed filters. Actions retains its own collector credential; Vercel receives only the separate manual role. Follow the [coordinated activation sequence](NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery); hourly and manual callers must share compatible source leases, fenced writes and host pacing.
 
 ## Runtime contract
 
