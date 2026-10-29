@@ -8,6 +8,8 @@ Current main is 9b334c897ca1a22151c3c14489d8b26f41a64c17. Existing tests/auth/in
 
 ## Ordered work
 
+Continuation on released runtime 2287b404 (2026-10-29): reconcile the original 165 IDs into FINAL_SUBMISSION_QA.md and mirror the user's artifact; correct N18 first. Restart only the already-owned cleaned QA81 stack after config/hash checks, run uncovered existing provider/HTTP/race tests serially, then CUA browser checks against disposable fixtures. Check scheduled workflow records read-only. Keep full UI criteria pending when only API evidence exists. Physical-phone/unaided-human observations remain explicit human gates. PPT, report, video, rehearsal and sending are deferred by the user and do not block the present service-QA work. Update Draft PR #80 with current results instead of opening a duplicate.
+
 1. Install locked dependencies in the dedicated worktree. Run safe npm run verify with no hosted variables.
 2. Generate a new ignored config/migration copy with an existing notice schema bootstrap and unchanged current forward migrations. Start only owned local services, with no remote link and telemetry off.
 3. Read status privately into process memory, enforce localIntegrationTarget, confirm fresh counts and start the built app on localhost3100. Never print status secrets.
