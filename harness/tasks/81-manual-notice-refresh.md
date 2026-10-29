@@ -28,14 +28,14 @@
 
 The user explicitly requested: "운영 사이트에도 반영, PR 검토 후 DB 변경·수집 전용 계정 설정·배포까지 진행". This supersedes the initial implementation-only exclusions for this bounded rollout. Authorize review/merge of PR82, AICHIVE-only forward migration and separate manual collector LOGIN/secret provisioning, coordinated hourly pause/pin/resume, Vercel production environment/deployment and bounded live verification on the existing registered sources. No notice_all access, account/proof/private-data mutation, credential disclosure, new paid infrastructure, source expansion or destructive recovery is authorized. Record public counts and non-identifying preservation fingerprints, never raw private rows. Disable manual collection and pause the hourly job while incompatible code/schema could overlap; recover by preserving data and disabling the new manual gate. Required hosting connection must be confirmed before secret delivery/activation.
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/81-manual-refresh-rollout
-- Last remote checkpoint SHA: da226ef2770549fb5526e3b177b94a602005935d
-- Last verified commit SHA: b58b94e71c144c07be74d83ade7fdb89220af289
-- Last completed milestone: Approved PR82 merged/main CI passed; hosted migration/role/Sensitive Production Secret/pin applied; web READY and public HTTP checks PASS. Actual compatible collector run40849185292 succeeded11/11 with11 new notices (206→217), all original IDs/first_seen and private data preserved. Remote rollout receipt PR83 exists.
-- Next exact action: Observe one authenticated source refresh from the existing user session, verify owned lease/persistence/first_seen and any cooldown result, then finalize release evidence and its documentation PR.
-- Blockers: User reported browser enabled, but refreshed Computer Use still explicitly denies local browser use. Awaiting the requested existing-account refresh click; no bypass/forged identity or hosted synthetic account created.
-- Checks still required: Authenticated web live request/new runtime-role pooler acceptance, any cooldown observation, and final rollout receipt review/CI. First actual collector and preservation checks PASS; no deployment approval remains outstanding.
+- Last remote checkpoint SHA: 3f1f28d2a136902539695c5f869b5be93c090e0b
+- Last verified commit SHA: 3f1f28d2a136902539695c5f869b5be93c090e0b
+- Last completed milestone: Authenticated user web refresh observed18:39:10–18:39:25KST through the deployed manual runtime role:11/11 successes, attempt marker/persistence complete, no failed/running sources or live leases,217 notices retained. Original206 IDs/first_seen and private fingerprints unchanged. Source/rollout CI and public HTTP checks passed; receipt finalized for PR83.
+- Next exact action: Review the final documentation-only receipt, confirm its exact-head CI and merge PR83 under the existing user approval. Collector stays pinned to tested runtime b58b94e; no additional school request or account setup is needed.
+- Blockers: none. Automated screenshot/browser interaction remains unavailable; the user performed the actual click and server/database evidence verified the boundary. No identity bypass or hosted synthetic account was used.
+- Checks still required: Final receipt PR83 review/CI/merge only. Actual production role/pooler/authenticated collection acceptance PASS. Rapid-repeat production stress was not performed; five-second admission is verified by exact deployed SQL plus prior eight-connection real local PostgreSQL contention tests.
 
 ## Implementation discoveries
 
