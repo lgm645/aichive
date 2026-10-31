@@ -86,3 +86,54 @@ Within visible regions, the approved world's native devices are used: narrow rea
 ## keep
 
 Keep the selected stream/category/count composition, self-hosted SUIT, complete Korean titles, three base colors and actual product permissions; do not change source spacing or weaken the capture gate to conceal an unresolved evidence boundary.
+
+---
+
+disposition: ship
+
+Final visual recapture review — 2026-10-31 KST. Subject: `514acbbc072a878369b81e4b63ff3b3a6c2e7811`, base `2287b4041e081f43a61a8467d4075642580509bd`. The application, preview and tests remain identical to implementation `79e0d40a66134c4d524902aaf4a6f58091096683` (independent range diff exited 0). This follow-up supersedes the earlier visual evidence disposition while preserving both failed/provisional rounds above. Scope: Task #85's presentation and the explicitly observed synthetic GET journeys.
+
+## persistence
+
+- PASS: reread the task, selected-direction contract, current evidence and final capture manifest. PRODUCT.md, DESIGN.md and the design sidecar remain consistent with the approved three colors, SUIT and 760px campus feed. The earlier source/permission review and independently reproduced 34 focused tests/eight access-state SSR exercises remain applicable because implementation source is unchanged; the parent-recorded full 309 tests/build/CI are separate observations. No application tests were rerun for this evidence-only round.
+- PASS: independently inspected all 23 acceptance JPEGs directly in `.impeccable/review/85/final/`: eight notice/Q&A top viewport samples at requested 1024/390/341/320; four lower list frames at 390/320; two dark frames; expanded/submitted notice filters; Q&A detail top/body/currentness-controls/answer-form at 320; empty, focus and signature-detail frames. Named top captures show the document top; deliberately scrolled frames show their named content. All required current-source areas are legible and valid.
+- RESOLVED: the separate `diagnostic/` full-page/viewport comparison reproduces the earlier capture discrepancy. It is diagnostic evidence, not an acceptance image. Valid `fullPage:false` viewport frames include scrollbar and both insets; width and height scale together (390×844 → 375×811, 341×844 → 326×808, 320×844 → 305×805, 1024×844 → 1009×832). Before/after readings for all eight top frames are identical, with symmetric main padding (24px desktop/16px mobile), search/count bounds inside the main, equal body/client widths and no overflowing descendants. This clears the apparent right-edge defect without a speculative source change; the exact full-page API backend cause remains unestablished.
+- PASS: independently parsed layout.json/interactions.json and asserted the eight stable layouts, loaded fonts/SUIT, bounded controls, notice GET values/page reset, Q&A category/query/detail URL, visible button-focus geometry and restored viewport. All 23 final files exist with JPEG bytes. The 341px Q&A now records `fontStatus=loaded` and `suitLoaded=true` before and after capture.
+- The final manifest records recovered browser access and all missing journeys. This reviewer operated no browser and ran no detector. A read-only live remote-SHA attempt failed with a DNS/thread initialization error; cached origin/feat/85-campus-feed equals local HEAD514acbbc. The parent's final evidence checkpoint, remote confirmation and resulting-head CI remain workflow receipts rather than a visual finding.
+
+## fidelity
+
+| Salient element / promise | Final classification and evidence |
+| --- | --- |
+| THESIS / centered stream | match — desktop top frames show a bounded single reading stream; mobile top/lower frames retain clear grouping and complete titles. Verified geometry restores both insets. |
+| TYPE | match — settled self-hosted SUIT, clear title/body/meta steps and Korean wrapping; all named narrow samples retain complete titles. Existing SUIT is explicitly retained by FORM instead of reproducing a different proposal typeface. |
+| MATERIAL | match — plain reading fields, rules, joined search, compact outlined category links and a separate answer count. No decorative cards, fake material or shipping raster obligation was introduced. |
+| GROUND | match — visible white/ink grounds follow the contract; dark samples swap paper/ink roles and retain red filled actions. Source tokens remain exactly #ffffff/#202124/#c8102e; image antialiasing/compression does not define additional UI tokens. |
+| Shared navigation / FIRST VIEWPORT | match — brand, top destinations, section destinations, current heading and search remain visible. Writing entry is near the eligible heading, and the guest empty state keeps its participation guidance. |
+| Question row / count | match — full title, category/attribution, two-line excerpt and aligned count column match the selected campus-feed topology. “답변 대기” distinguishes zero without inventing acceptance, accuracy or ranking. |
+| Existing routes / control styling | adaptation — actual section destinations and account entry, red joined submits, 12px action corners and retained SUIT follow FIRST VIEWPORT, FORM, current service truth and DESIGN.md; the proposal is the approved composition reference rather than an authority to remove actual application navigation. |
+| STORY / notice GET | match — at320, expanded source/category controls and apply action fit. Native submission from q=장학&page=2 yields q=장학&source=demo-campus&category=장학, removes page and retains visible values. Safe original links and distinct publication/first-observation semantics remain covered by unchanged source and the prior focused tests. |
+| STORY / Q&A signature | match within synthetic scope — actual category→search retains q=파이썬 and category=courses, then opens /qna/demo-course. The preview intentionally returns the same scholarship detail fixture for every ID; this proves link/navigation and presentation, not production per-ID retrieval. It is a disclosed fixture limitation rather than a product regression. |
+| Detail / existing controls | match —320 top/body frames show the full heading, wrapped unspaced URL, preserved line breaks and post-answer edit lock. Sorting, helpfulness, expanded independent currentness choices and answer input/form remain within both insets. No vote, acceptance or answer mutation was submitted. |
+| Empty / focus / truth | match — empty search has a concrete message; focused search BUTTON has a complete visible outline and a right bound inside the content. Synthetic fixture labeling remains visible in lower/form frames. No fabricated feature or commercial claim appears. |
+
+No missing, contradicted or added-without-approval salient element remains in this scoped matrix. The first-viewport memory test holds: visible campus navigation, joined search, compact categories and title/excerpt/count reading stream identify the selected direction.
+
+## ceiling
+
+Reached for the approved task-oriented extension: typography, spacing, rules, real counts and native controls carry the interface without unrelated ornament, card scaffolding or simulated material. All required device widths and the user's341px sample have valid evidence. No banned kicker, glyph-icon substitute, decorative gradient or hard offset shadow appears in the reviewed regions. The extension exemption still applies to the seed/QUALITY BAR/comp tournament; no missing tournament or raster asset is inferred.
+
+## material_fixes
+
+None remaining in Task #85's reviewed presentation scope.
+
+- Prior fix1 resolved: valid viewport captures plus stable element geometry clear right-edge clipping and preserve matching JPEG filenames; diagnostic full-page files are excluded from acceptance.
+- Prior fix2 resolved: the341px Q&A has settled SUIT before/after and readable title/count/search reflow.
+- Prior fix3 resolved: native notice source/category GET and Q&A category→search→detail are observed;320 long-detail, expanded evaluation and answer form have current captures and no measured overflow. Fixture limitations remain explicit.
+- Prior fix4 resolved for review evidence: the dated final manifest and machine-readable observations identify the actual source SHA, distinguish failed/partial/final rounds and record viewport restoration. The parent will record the ensuing commit/push/CI receipts. No new material regression was found in the recaptures.
+
+This ship disposition covers the scoped synthetic presentation and observed GET flows. Live authentication/provider behavior, POSTs, production release and merge retain their separate authorization/verification boundaries.
+
+## keep
+
+Keep the approved campus stream, complete Korean titles, SUIT, three colors, encoded GET state, independent evaluation meanings and existing author/capability gates; retain the diagnostic and failed-review history so the valid viewport evidence remains distinguishable.

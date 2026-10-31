@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: blocked
+- State: ready-for-review
 - Branch: feat/85-campus-feed
-- Last remote checkpoint SHA: 9f8d8777ad757cf3e85cd8cfc96e827c8de96e86
-- Last verified commit SHA: 9f8d8777ad757cf3e85cd8cfc96e827c8de96e86 (Linux CI41184125807 PASS; partial browser samples, final visual checks pending)
-- Last completed milestone:309 tests/build/CI and independent code/doc review pass; twelve current-source captures plus actual Q&A GET/focus/empty checks saved and independently reviewed. Visual disposition recapture; evidence-only harness37/52 and diff check pass.
-- Next exact action: once Work applies the enabled local-browser setting, reset the viewport, verify actual main/body bounds versus scrollbar capture to resolve right-edge ambiguity, recapture Q&A341 after fonts settle, exercise notice source/category GET and long Q&A detail320, then obtain full visual finish review. Keep PR86 Draft.
-- Blockers: tool currently denies local browser use in Work settings even after user reported enabling it and the agent reset/rebound once. Original missing-path kernel error did not reproduce on the initial later retry; no unsupported causal diagnosis or bypass.
-- Checks still required: screenshot/bounds follow-up, settled-font341 and missing notice/detail interactions; final visual review; new evidence-head harness/remote/CI.
+- Last remote checkpoint SHA: 514acbbc072a878369b81e4b63ff3b3a6c2e7811
+- Last verified commit SHA: 514acbbc072a878369b81e4b63ff3b3a6c2e7811 (Linux CI41185562990 PASS; unchanged application source, final synthetic visual/GET round reviewed)
+- Last completed milestone:309 tests/build and CI pass; final23 viewport captures, eight stable loaded-font geometry samples, native notice/Q&A GET, long-detail320, focus/empty and dark samples reviewed. Independent final disposition: ship. Historical capture/tool failures retained separately.
+- Next exact action: commit/push the reviewed evidence-only update, confirm remote SHA and final-head CI in PR86, then mark ready for human review. Merge and release remain separate approvals; the PR carries the newest self-SHA/CI receipt.
+- Blockers: none in the scoped synthetic presentation verification. Earlier initialization/setting/local-server failures no longer reproduced after recovery; no security or settings bypass.
+- Checks still required: final evidence-head harness/diff/remote/CI receipts. No remaining material UI finding; live authentication/POST and production release are outside this task's verification scope.
 
 ## Implementation discoveries
 

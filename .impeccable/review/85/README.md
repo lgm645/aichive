@@ -1,5 +1,7 @@
 # Campus-feed browser evidence
 
+**Latest round:** [final viewport captures and interaction evidence](final/README.md), subject `514acbbc072a878369b81e4b63ff3b3a6c2e7811`. Browser access recovered, settled-font341 and complete viewport boundaries were measured, and notice GET/long-detail320 interactions were executed. The historical partial round below remains unchanged; final disposition is recorded in the linked independent review.
+
 - Subject: `9f8d8777ad757cf3e85cd8cfc96e827c8de96e86`; application source unchanged from implementation `79e0d40a66134c4d524902aaf4a6f58091096683`.
 - Recorded: 2026-10-31 KST; existing loopback-only `scripts/ui-preview.cjs`, synthetic fixtures, no provider/DB or real collection. No production request or mutation was made.
 - Capture: CUA in-app browser, full-page JPEG bytes from document top. The API returned JPEG; initially saved .png names were corrected to .jpg after checking the JPEG header, without re-encoding. Requested widths1024/390/341 produced files1009/375/326px wide. Requested320 files are304px wide while the preceding document-client measurement was305. Each filename identifies its area and requested width; scrollbar/capture geometry needs follow-up.
