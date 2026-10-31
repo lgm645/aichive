@@ -66,3 +66,12 @@
 - Final evidence-head harness/push/CI receipts follow when observed; no prior failure is rewritten.
 - FAIL (repaired metadata): harness rejected the unsupported checkpoint State `reviewed`; changed to the schema's `ready-for-review`. This changed no application source or acceptance criterion.
 - PASS: repaired final evidence diff ran `npm run check:harness` (37 contracts/52 deterministic fixtures) and `git diff --check`, exit0. Application source remains unchanged; the resulting evidence-commit SHA, remote confirmation and required final CI receipt are maintained in PR86 to avoid a self-referential commit record.
+
+## Approved merge and Production release — 2026-10-31
+
+- subject_commit: fd46dc69708c1e13d6f697babc2693b77c5c74b2 (reviewed UI/evidence head before release metadata).
+- PASS: [quality run41186803979](https://github.com/lgm645/aichive/actions/runs/41186803979) completed/success,5m16s; all PR checks passed, remote/local full SHA matched and PR86 was ready for review. The user then separately instructed `병합, 운영 배포 진행`.
+- PASS: release preflight found PR86 OPEN, non-Draft, MERGEABLE/CLEAN, headfd46dc6 and base2287b404 matching the inspected remote. Existing Vercel team/project aaa124/aichive (prj_fBb8MKfCf3BoUCuETO0qkkzBxpgM) owns verified public alias aichive-eight.vercel.app; current READY Production dpl_AjaDxTVDzk4YcuHUFtGzuyNR4TEj has the main2287b404 source and all three existing aliases. This build is the rollback baseline.
+- Scope: metadata/documentation update only before merge; runtime source remains79e0d40. Preserve data, settings, permissions and collector/hourly pin. No secrets retrieved, production DB operation, authenticated POST, real scraping or notice_all action.
+- Required receipts after this metadata commit: exact-head CI success, matched-head squash merge, main CI, exact-main-SHA READY Production/alias mapping and public GET/browser smoke. Resulting self-SHAs and release observations are recorded in PR86.
+- PASS: release-metadata `npm run check:harness` (37 contracts/52 fixtures) and `git diff --check`, exit0. No executable source change; final required CI still runs on the ensuing PR head.

@@ -1,10 +1,14 @@
 # Main and released project state
 
-Snapshot confirmed on 2026-10-29 (Asia/Seoul). The inspected remote `main` is **`b58b94e71c144c07be74d83ade7fdb89220af289`**, the squash merge of [PR #82](https://github.com/lgm645/aichive/pull/82). Its [main CI](https://github.com/lgm645/aichive/actions/runs/40847016259) passed. Production deployment `dpl_HqaYwLTx1gu8r5VBZXxdi7u35ppk` is READY on the existing public aliases, including [AICHIVE](https://aichive-eight.vercel.app). Historical observations below retain their dates and scope; deployed configuration, live collection acceptance and ongoing reliability are distinct.
+Last recorded release baseline confirmed on 2026-10-31 (Asia/Seoul): remote `main` **`2287b4041e081f43a61a8467d4075642580509bd`**, the squash merge of [PR #83](https://github.com/lgm645/aichive/pull/83), and READY Production deployment `dpl_AjaDxTVDzk4YcuHUFtGzuyNR4TEj` match. Its existing aliases include [AICHIVE](https://aichive-eight.vercel.app), aichive-aaa124.vercel.app and aichive-git-main-aaa124.vercel.app. The ensuing campus-feed merge/release receipts are maintained in [PR #86](https://github.com/lgm645/aichive/pull/86), with implementation and verification in [Task #85](../harness/tasks/85-campus-feed.md). Historical observations below retain their dates and scope; deployed configuration, live collection acceptance and ongoing reliability are distinct.
 
 This is the repository capability and release snapshot required by the [merge-ready documentation rule](development/WORKFLOW.md#fresh-context-review-and-definition-of-done). Implementation, policy approval, merge, isolated verification and Production deployment are separate states. Feature-branch checkpoints and individual test results belong to the corresponding task contracts and evidence files, not this main-state snapshot.
 
 ## Implemented in the inspected main
+
+### Campus feed interface (PR #86)
+
+Notices and Q&A use the selected centered campus feed: a760px reading column, complete Korean titles, joined search, compact question categories, two-line excerpts and separate answer counts. Mobile keeps the shared top navigation visible. Existing self-hosted SUIT and three base colors (white #ffffff, ink #202124, red #c8102e) define light/dark roles. Native GET state, safe original links, date provenance and all author/evaluation/access contracts are preserved; no schema, provider, collector or dependency change is included. The source passed309 tests/build and independent visual review at PC/390/341/320. Production smoke observations are separately recorded with the release receipts in PR86; synthetic fixtures are development-only.
 
 ### Request-driven notice collection (PR #82)
 
