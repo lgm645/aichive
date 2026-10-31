@@ -25,7 +25,9 @@ Collect school notices into a searchable feed, let members subscribe to sources,
 
 ## Brand Commitments
 
-Preserve the AICHIVE name and the readability-first B composition. On 2026-10-29 the user approved refining the provisional visual system to reduce generic tinted cards, reconsider the representative color and prioritize Korean typography from their six-font shortlist. Use restrained charcoal-led actions, typography and functional grouping; keep status/error meaning explicit. The prior school-red/Gothic A1 combination is historical, not a binding identity. Proposal A remains an independent alternative. Users prioritize consistency, clean hierarchy, intuitive functions, Korean reading and mobile searching.
+Preserve the AICHIVE name, self-hosted SUIT and Korean readability. On 2026-10-31 the user selected proposal 2, 캠퍼스 피드, for notices and Q&A with balanced phone and desktop use. White, ink and KNU red are the only three base colors; [DESIGN.md](DESIGN.md) owns the exact tokens and light/dark roles. This approval supersedes the earlier charcoal-only presentation direction.
+
+Keep hierarchy, familiar Korean labels and visible navigation consistent across roles. State and permission meaning remain explicit in text and semantics within the three-color palette. The selected composition belongs in the [surface contract](.impeccable/surfaces/src-app-notices.md); it adds no product features or access rules.
 
 ## Product Principles
 
@@ -36,4 +38,4 @@ Preserve the AICHIVE name and the readability-first B composition. On 2026-10-29
 
 ## Evidence on Hand
 
-The existing app and canonical documents are authoritative for behavior. Public deployed notices, sources, Q&A and login screens were visually inspected during analysis; the deployment's exact build SHA was not independently established. Authenticated author/admin states require separate isolated verification. [Task #71](harness/tasks/71-readable-ui.md) owns implementation evidence.
+The existing app and canonical documents are authoritative for behavior. [Task #85](harness/tasks/85-campus-feed.md) and its [evidence record](harness/evidence/85-campus-feed.md) own current implementation and verification status. Implementation commit `79e0d40a66134c4d524902aaf4a6f58091096683` passed the 309-test suite, focused checks and build. Current-source browser capture is BLOCKED: CUA and Node REPL kernel-asset initialization fail with missing-path OS error 3. Selected-proposal captures are comparison references; earlier [Task #71](harness/tasks/71-readable-ui.md) captures and font observations are historical evidence. Neither establishes current visual behavior. Authenticated author/operator interactions still require isolated verification.

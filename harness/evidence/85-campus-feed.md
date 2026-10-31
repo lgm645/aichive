@@ -20,3 +20,16 @@
 - BLOCKED: CUA and Node REPL both fail before executing any script: kernel assets cannot be written because a configured path is missing (OS error3). Reset/retry did not repair it. No new browser screenshots, rendered overflow measurements or visual PASS are claimed. Existing proposal captures are reference-only, not proof of this implementation.
 - NOT_RUN: production operations, scraping, DB mutations, merge or deployment.
 - Outstanding: rerun full suite after fixes; current-source visual verification and independent review; final remote/CI checkpoint.
+
+## Verified implementation checkpoint
+
+- recorded_at: 2026-10-31T17:14:37+09:00
+- subject_commit: 79e0d40a66134c4d524902aaf4a6f58091096683
+- PASS: local and confirmed remote branch feat/85-campus-feed agree at the full SHA above; [draft PR86](https://github.com/lgm645/aichive/pull/86) attached.
+- PASS: full npm test rerun after repaired assertions:309 tests,309 pass,0 fail,153.5s; TEST_CONCURRENCY=2; isolated memory PGlite. This does not execute real scraping.
+- PASS: eight synthetic preview GETs returned HTTP200 for notice/list/search, Q&A/member/category/empty/detail, account/admin and subscriptions; synthetic POST returns405. This proves rendering/fixture response only, not browser layout, hydration or live authority.
+- Observed: Impeccable detector executed once on changed UI targets. It reported type/radius advisories relative to existing design records, including historical legacy declarations. Design record updates and independent review disposition are separate; no clean detector/visual PASS is claimed.
+- BLOCKED: current-source visual capture remains unavailable due to tool kernel-asset initialization; prior concept screenshots are not implementation evidence. Draft remains until AC-2 visual checks and scoped finish review can complete.
+- PASS: implementation-head [Linux Harness quality run41183481122](https://github.com/lgm645/aichive/actions/runs/41183481122) completed/success at79e0d40. This is distinct from the later documentation/evidence head.
+- Independent source review: [review report](85-campus-feed-review.md); reviewer reproduced34 focused tests and exercised real Q&A SSR across8 synthetic access states. No material functional/GET/permission regression found. Disposition remains recapture for missing current-source visual evidence.
+- Design documentation: PRODUCT.md, DESIGN.md and .impeccable/design.json updated for the approved three colors, SUIT,760px feed and visible mobile navigation. Documenter parsed JSON and checked token references/17 local links. One reviewed category preview typo was corrected from scholarship to scholarships. Final documentation inspection is recorded in the independent report.

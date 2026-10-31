@@ -23,15 +23,16 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: blocked
 - Branch: feat/85-campus-feed
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: campus feed, three-color tokens and native GET category navigation implemented; targeted28 tests and build pass.
-- Next exact action: push implementation checkpoint, rerun full tests, review code and update design records.
+- Last remote checkpoint SHA: 79e0d40a66134c4d524902aaf4a6f58091096683
+- Last verified commit SHA: 79e0d40a66134c4d524902aaf4a6f58091096683 (harness/typecheck,309 tests,build; visual checks pending)
+- Last completed milestone: campus feed and GET category navigation implemented;309 tests/build/Linux CI pass at79e0d40; design records updated and independent source review reproduced34 tests plus8 access states.
+- Next exact action: after browser/Node REPL initialization is restored, run scripts/ui-preview.cjs, capture current-source notices/Q&A at320/390/desktop and dark mode, verify GET/focus/overflow, then request a full visual finish review. Keep PR86 Draft until then.
 - Blockers: browser/Node REPL kernel asset initialization fails with missing-path OS error3; current-source visual checks pending.
-- Checks still required: full suite after two repaired assertions; AC-2 browser visual checks; independent review; final CI and remote checkpoint.
+- Checks still required: AC-2 browser visual checks and visual finish-review disposition; final documentation/evidence-head CI and remote checkpoint.
 
 ## Implementation discoveries
 
 - 2026-10-31: Current main already uses self-hosted SUIT, static shared navigation and readable original-title links. Preserve these; the selected proposal changes composition and palette, not contracts.
+- 2026-10-31: Independent source review is [recorded separately](../evidence/85-campus-feed-review.md). Source-level review and historical proposal screenshots cannot replace current-source visual verification.
