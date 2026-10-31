@@ -37,11 +37,13 @@ test("guide text and links have readable contrast in the actual light and dark p
       .map(n => n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4);
     return values[0] * .2126 + values[1] * .7152 + values[2] * .0722;
   };
+  const basePalette = Object.fromEntries([...roots[0][1].matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
   for (const [index, root] of roots.entries()) {
-    const palette = Object.fromEntries([...root[1].matchAll(/(--[\w-]+):\s*(#[\da-f]{6})/gi)].map(m => [m[1], m[2]]));
+    const palette = { ...basePalette, ...Object.fromEntries([...root[1].matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()])) };
     const resolve = (value: string) => {
       let previous;
-      do { previous = value; value = value.replace(/var\((--[\w-]+)(?:,\s*(#[\da-f]{6}))?\)/gi, (_, key, fallback) => palette[key] ?? fallback ?? ""); } while (value !== previous);
+      const seen = new Set<string>();
+      do { assert(!seen.has(value), "CSS variable cycle"); seen.add(value); previous = value; value = value.replace(/var\((--[\w-]+)(?:,\s*(#[\da-f]{6}))?\)/gi, (_, key, fallback) => palette[key] ?? fallback ?? ""); } while (value !== previous);
       return value;
     };
     const background = luminance(resolve(declaration(guide, "background")!));
