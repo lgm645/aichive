@@ -8,7 +8,7 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ### Campus feed interface (PR #86)
 
-Notices and Q&A use the selected centered campus feed: a760px reading column, complete Korean titles, joined search, compact question categories, two-line excerpts and separate answer counts. Mobile keeps the shared top navigation visible. Existing self-hosted SUIT and three base colors (white #ffffff, ink #202124, red #c8102e) define light/dark roles. Native GET state, safe original links, date provenance and all author/evaluation/access contracts are preserved; no schema, provider, collector or dependency change is included. The source passed309 tests/build and independent visual review at PC/390/341/320. Production smoke observations are separately recorded with the release receipts in PR86; synthetic fixtures are development-only.
+Notices and Q&A use the selected centered campus feed: a760px reading column, complete Korean titles, joined search, compact question categories, two-line excerpts and separate answer counts. Mobile keeps the shared top navigation visible. Existing self-hosted SUIT and three base colors (white #ffffff, ink #202124, red #c8102e) define light/dark roles. Native GET state, safe original links, date provenance and all author/evaluation/access contracts are preserved; no schema, provider, collector or dependency change is included. The source passed309 tests/build and independent visual review at PC/390/341/320. Production smoke and release status are tracked separately in PR86; synthetic fixtures are development-only.
 
 ### Request-driven notice collection (PR #82)
 

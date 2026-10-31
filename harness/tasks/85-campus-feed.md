@@ -26,7 +26,7 @@
 
 - State: ready-for-review
 - Branch: feat/85-campus-feed
-- Last remote checkpoint SHA: fd46dc69708c1e13d6f697babc2693b77c5c74b2
+- Last remote checkpoint SHA: e0869e8852cc020704e40a2a4368f23edd074574
 - Last verified commit SHA: fd46dc69708c1e13d6f697babc2693b77c5c74b2 (Linux CI41186803979 PASS; unchanged application source, final synthetic visual/GET round reviewed)
 - Last completed milestone:309 tests/build and CI pass; final23 viewport captures, eight stable loaded-font geometry samples, native notice/Q&A GET, long-detail320, focus/empty and dark samples reviewed. Independent final disposition: ship. Historical capture/tool failures retained separately.
 - Next exact action: commit/push the approved release metadata, confirm its final-head CI, squash-merge PR86 against the matched head, then observe the Git Production build/main CI and existing aliases. Preserve the old READY Production deployment for rollback; store resulting merge/deployment/HTTP receipts in PR86.
