@@ -131,7 +131,7 @@ components:
 
 소스 근거는 [전역 토큰](src/app/globals.css), [헤더](src/app/auth/entry.module.css), [탐색](src/app/route-nav.module.css), [공지](src/app/notices/notices.module.css), [Q&A](src/app/qna/qna.module.css), [질문 피드](src/app/qna/question-feed.tsx), [계정 양식](src/app/(auth)/form.module.css)이다. 구현 기준은 commit `79e0d40a66134c4d524902aaf4a6f58091096683`이다.
 
-**검증 한계:** 현재 소스 브라우저 캡처는 CUA·Node REPL kernel-asset 초기화의 missing-path OS error 3으로 BLOCKED다. 소스 추출 문서이며 현재 시각 PASS를 주장하지 않는다. 구현 커밋의 전체 309 tests·focused checks·build는 통과했으며 최종 검토 상태는 [Task #85](harness/tasks/85-campus-feed.md)와 [증거](harness/evidence/85-campus-feed.md)를 따른다. 이전 Task #71 및 선택안 캡처는 역사적·비교 참고다. 새 래스터 에셋은 없다.
+**검증 범위:** 구현 커밋의309 tests·focused checks·build와 문서 head9f8d877의CI가 통과했다. 이후 초기화가 일시 복구되어 [현재 소스의 목록·어두운 화면·빈 상태·포커스 캡처](.impeccable/review/85/README.md)와 Q&A GET 동작을 관측했다. 현재 Work 로컬 브라우저 설정의 접근 차단으로 추가 검사가 중단됐으며,341px 폰트 안정화와 이미지 오른쪽 경계/스크롤바 크기의 재확인이 남아 있다. 전체 시각 PASS를 주장하지 않으며 최종 상태는 [Task #85](harness/tasks/85-campus-feed.md)와 [증거](harness/evidence/85-campus-feed.md)를 따른다. 이전 Task #71 및 선택안 캡처는 역사적·비교 참고다. 새 제품용 래스터 에셋은 없다.
 
 ## Colors
 
@@ -185,7 +185,7 @@ SUIT 2.0.5를 `next/font/local`로 제공하며 가변 굵기 범위(100–900),
 
 공통 헤더·Q&A·계정 전환점은 (600px), 공지는 (650px)다. 좁은 헤더는 브랜드 아래 탐색 전체 행을 둔다. Q&A 제목 옆 작성 동작은 (420px) 이하에서 다음 행으로 이동한다. 일반 버튼·필드·피드 제목·분야 링크는 최소 높이(44px), 검색 입력·버튼은 (48px)이다. 탐색·페이지 이동의 줄바꿈을 유지한다.
 
-이는 소스 규칙이다. 현재 320/390px 무가로넘침과 실제 포커스·확대 동작의 브라우저 관측은 남아 있다.
+이는 소스 규칙이다.320/390px 목록의 폭 측정과 Q&A 검색 버튼의 실제 포커스는 표본으로 관측했다. 캡처 경계 문제,341px 폰트 안정화,긴 상세·확대·일부 필터 조작의 브라우저 검증은 남아 있다.
 
 ## Elevation & Depth
 
@@ -248,5 +248,5 @@ Q&A 분야는 조작 가능한 pill 링크다. 선택 시 text 바탕과 bg 글�
 - **Don't** 정적 라벨을 선택 버튼처럼 꾸미거나 보조 동작을 주요 제출과 같은 채운 버튼으로 올리지 않는다.
 - **Don't** 이전 캡처·선택안 캡처·빌드 통과를 현재 렌더 검증으로 기록하지 않는다.
 
-남아 있는 전역 레거시·terminal 스타일과 모듈별 소수 크기·모서리는 이번 공통 규칙으로 정착시키지 않는다. 브라우저 관측이 막힌 상태에서 문서화는 별도 finish 판정, 전체 접근성 적합성, 실인증·POST·hydration·배포 승인을 대신하지 않는다.
+남아 있는 전역 레거시·terminal 스타일과 모듈별 소수 크기·모서리는 이번 공통 규칙으로 정착시키지 않는다. 문서와 현재의 부분 캡처는 최종 finish 판정, 전체 접근성 적합성, 실인증·POST·hydration·배포 승인을 대신하지 않는다.
 

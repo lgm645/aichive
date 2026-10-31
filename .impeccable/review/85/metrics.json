@@ -1,0 +1,66 @@
+[
+  {
+    "bodyWidth": 326,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/notices/all",
+    "viewport": 326,
+    "width": 341
+  },
+  {
+    "bodyWidth": 326,
+    "fontStatus": "loading",
+    "navVisible": true,
+    "route": "/qna",
+    "viewport": 326,
+    "width": 341
+  },
+  {
+    "bodyWidth": 1009,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/notices/all",
+    "viewport": 1009,
+    "width": 1024
+  },
+  {
+    "bodyWidth": 1009,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/qna",
+    "viewport": 1009,
+    "width": 1024
+  },
+  {
+    "bodyWidth": 375,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/notices/all",
+    "viewport": 375,
+    "width": 390
+  },
+  {
+    "bodyWidth": 375,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/qna",
+    "viewport": 375,
+    "width": 390
+  },
+  {
+    "bodyWidth": 305,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/notices/all",
+    "viewport": 305,
+    "width": 320
+  },
+  {
+    "bodyWidth": 305,
+    "fontStatus": "loaded",
+    "navVisible": true,
+    "route": "/qna",
+    "viewport": 305,
+    "width": 320
+  }
+]

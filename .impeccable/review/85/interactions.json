@@ -1,0 +1,10 @@
+{
+  "searchOk": true,
+  "categoryURL": "http://127.0.0.1:4177/qna?q=%ED%8C%8C%EC%9D%B4%EC%8D%AC&category=courses",
+  "emptyOk": true,
+  "focus": {
+    "outline": "solid",
+    "tag": "BUTTON",
+    "text": "검색"
+  }
+}

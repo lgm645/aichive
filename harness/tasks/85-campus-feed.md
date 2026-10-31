@@ -25,12 +25,12 @@
 
 - State: blocked
 - Branch: feat/85-campus-feed
-- Last remote checkpoint SHA: 79e0d40a66134c4d524902aaf4a6f58091096683
-- Last verified commit SHA: 79e0d40a66134c4d524902aaf4a6f58091096683 (harness/typecheck,309 tests,build; visual checks pending)
-- Last completed milestone: campus feed and GET category navigation implemented;309 tests/build/Linux CI pass at79e0d40; design records updated and independent source review reproduced34 tests plus8 access states.
-- Next exact action: after browser/Node REPL initialization is restored, run scripts/ui-preview.cjs, capture current-source notices/Q&A at320/390/desktop and dark mode, verify GET/focus/overflow, then request a full visual finish review. Keep PR86 Draft until then.
-- Blockers: browser/Node REPL kernel asset initialization fails with missing-path OS error3; current-source visual checks pending.
-- Checks still required: AC-2 browser visual checks and visual finish-review disposition; final documentation/evidence-head CI and remote checkpoint.
+- Last remote checkpoint SHA: 9f8d8777ad757cf3e85cd8cfc96e827c8de96e86
+- Last verified commit SHA: 9f8d8777ad757cf3e85cd8cfc96e827c8de96e86 (Linux CI41184125807 PASS; partial browser samples, final visual checks pending)
+- Last completed milestone:309 tests/build/CI and independent code/doc review pass; twelve current-source captures plus actual Q&A GET/focus/empty checks saved and independently reviewed. Visual disposition recapture; evidence-only harness37/52 and diff check pass.
+- Next exact action: once Work applies the enabled local-browser setting, reset the viewport, verify actual main/body bounds versus scrollbar capture to resolve right-edge ambiguity, recapture Q&A341 after fonts settle, exercise notice source/category GET and long Q&A detail320, then obtain full visual finish review. Keep PR86 Draft.
+- Blockers: tool currently denies local browser use in Work settings even after user reported enabling it and the agent reset/rebound once. Original missing-path kernel error did not reproduce on the initial later retry; no unsupported causal diagnosis or bypass.
+- Checks still required: screenshot/bounds follow-up, settled-font341 and missing notice/detail interactions; final visual review; new evidence-head harness/remote/CI.
 
 ## Implementation discoveries
 
