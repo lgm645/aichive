@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { categories, type Category, type QuestionSummary } from "../../qna/public";
+import { AuthorTime, urlWith } from "./shared";
+import styles from "./qna.module.css";
+
+export function QuestionSearch({ q, category }: { q: string; category: Category | "" }) {
+  return <><form className={styles.feedSearch} method="get" action="/qna" aria-label="질문 검색">
+    <label htmlFor="question-query">질문 검색<input id="question-query" type="search" name="q" defaultValue={q} maxLength={100} enterKeyHint="search" placeholder="제목과 본문에서 궁금한 내용을 찾아보세요" /></label>
+    <input type="hidden" name="category" value={category} /><button type="submit">검색</button>
+  </form><nav className={styles.categories} aria-label="질문 분야">
+    <Link href={urlWith("/qna", { q })} aria-current={category === "" ? "page" : undefined}>전체</Link>
+    {Object.entries(categories).map(([key, name]) => <Link key={key} href={urlWith("/qna", { q, category: key })} aria-current={category === key ? "page" : undefined}>{name}</Link>)}
+  </nav></>;
+}
+
+export function QuestionFeed({ questions }: { questions: QuestionSummary[] }) {
+  return <div className={styles.questionList} aria-label="질문 목록">{questions.map(question => <article className={styles.question} key={question.question_id}>
+    <div className={styles.questionContent}><h2><Link href={`/qna/${question.question_id}`}>{question.title}</Link></h2>
+      <span className={styles.badge}>{categories[question.category]}</span><AuthorTime {...question} />
+      <p className={styles.excerpt}>{question.excerpt}</p></div>
+    <div className={styles.answerCount} data-waiting={question.answer_count === 0} aria-label={`답변 ${question.answer_count}개${question.answer_count === 0 ? ", 답변 대기" : ""}`}>
+      <strong>{question.answer_count}</strong><span>{question.answer_count === 0 ? "답변 대기" : "답변"}</span>
+    </div>
+  </article>)}</div>;
+}

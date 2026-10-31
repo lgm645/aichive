@@ -27,6 +27,46 @@ const source = { source_id: "test:source", display_name: "경북대학교 컴퓨
 const notice = { notice_id: "test:notice", source, title: "모바일에서도 장학금 신청 방법과 제출 서류를 끝까지 읽을 수 있는 긴 공지 제목", category: "장학", display_at: "2026-10-27T16:00:00Z", published_at: null, has_attachment: true, is_fixed: true, url: "https://example.edu/notice" };
 const html = (Component: any, props: any) => load(renderToStaticMarkup(jsx.jsx(Component, props)));
 
+test("campus palette keeps the same three base colors in light and dark modes", () => {
+  const css = readFileSync("src/app/globals.css", "utf8");
+  const colors = [...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([hex]) => hex.length === 4 ? "#" + [...hex.slice(1)].map(char => char + char).join("") : hex.toLowerCase());
+  assert.deepEqual([...new Set(colors)].sort(), ["#202124", "#c8102e", "#ffffff"]);
+  assert.match(css, /prefers-color-scheme: dark/);
+});
+
+const qnaShared = component("src/app/qna/shared.tsx", { "../../qna/public": publicQna });
+const questionFeed = component("src/app/qna/question-feed.tsx", { "../../qna/public": publicQna, "./shared": qnaShared });
+
+test("campus question search keeps the selected category and category links preserve the query but reset page", () => {
+  const $ = html(questionFeed.QuestionSearch, { q: "장학 & 서류", category: "scholarships" });
+  assert.equal($("form").attr("method"), "get");
+  assert.equal($("form").attr("action"), "/qna");
+  assert.equal($('input[name="q"]').val(), "장학 & 서류");
+  assert.equal($('input[name="category"]').val(), "scholarships");
+  assert.equal($('[name="page"]').length, 0);
+  assert.equal($('a[aria-current="page"]').text(), "장학·지원");
+  $('nav a').each((_, link) => {
+    const url = new URL($(link).attr("href")!, "https://example.test");
+    assert.equal(url.searchParams.get("q"), "장학 & 서류");
+    assert.equal(url.searchParams.has("page"), false);
+  });
+  assert.equal(new URL($("nav a").first().attr("href")!, "https://example.test").searchParams.has("category"), false);
+});
+
+test("campus question rows preserve complete titles, attribution and answer waiting semantics without claiming accuracy", () => {
+  const title = "모바일에서도 제목을 끝까지 읽을 수 있는 전공 수업과 장학금에 관한 질문";
+  const question = { question_id: "question", title, excerpt: "실제 질문의 미리보기", category: "courses", author: { nickname: "아카이버", cohort: 2026, withdrawn: false }, created_at: "2026-10-31T01:00:00Z", edited_at: null, is_mine: false, answer_count: 0 };
+  const $ = html(questionFeed.QuestionFeed, { questions: [question] });
+  assert.equal($("h2 a").text(), title);
+  assert.equal($("h2 a").attr("href"), "/qna/question");
+  assert.match($.text(), /2026학번.*아카이버/);
+  assert.equal($('[aria-label="답변 0개, 답변 대기"]').length, 1);
+  assert.equal($('[data-waiting="true"] strong').text(), "0");
+  assert(!$.text().includes("채택"));
+  assert(!$.text().includes("정확성"));
+  assert.equal($("p").text(), question.excerpt);
+});
+
 test("readable notice preserves complete Korean content, date provenance and original-link safety", () => {
   const $ = html(feed.ReadableNoticeList, { notices: [notice] });
   assert.equal($("h2 a").text(), notice.title);

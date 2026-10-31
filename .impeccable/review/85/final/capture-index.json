@@ -1,0 +1,177 @@
+[
+  {
+    "file": "diagnostic/notices-390-full.jpg",
+    "width": 375,
+    "height": 1812,
+    "format": "JPEG",
+    "acceptance": false
+  },
+  {
+    "file": "diagnostic/notices-390-viewport.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": false
+  },
+  {
+    "file": "notices-1024-top.jpg",
+    "width": 1009,
+    "height": 832,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-320-lower.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-320-top.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-341-top.jpg",
+    "width": 326,
+    "height": 808,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-390-lower.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-390-top.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-dark-390-top.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-filtered-320.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "notices-filters-320.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-1024-top.jpg",
+    "width": 1009,
+    "height": 832,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-320-lower.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-320-top.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-341-top.jpg",
+    "width": 326,
+    "height": 808,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-390-lower.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-390-top.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-dark-390-top.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-detail-320-body.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-detail-320-controls.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-detail-320-form.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-detail-320-top.jpg",
+    "width": 305,
+    "height": 805,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-empty-390.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-focus-390.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  },
+  {
+    "file": "qna-signature-detail-390.jpg",
+    "width": 375,
+    "height": 811,
+    "format": "JPEG",
+    "acceptance": true
+  }
+]
