@@ -36,7 +36,8 @@ const shared = moduleFrom("src/app/notices/shared.tsx", {
   "./notice-feed": { ReadableNoticeList: () => null },
   "../../notices/public": { sourceStates },
   "../../notices/navigation": { messageCode, sourcePath },
-  "./pending-form": { PendingForm() { throw new Error("Unexpected mutation form"); } },
+  "./subscription-form": { SubscriptionForm() { throw new Error("Unexpected mutation form"); } },
+  "./message": moduleFrom("src/app/notices/message.tsx"),
 });
 
 test("entry redirects with no DB, session or network dependency", async () => {

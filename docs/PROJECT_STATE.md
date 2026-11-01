@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Subscription changes in place (PR #88)
+
+Notice source cards and details update subscriptions without navigating. Buttons follow the server-confirmed result, block duplicate submissions while saving, and show accessible inline feedback with retry after errors. The current route data refreshes in place. Existing account/origin/RPC checks, inactive-source restrictions, exact source identifiers and native form redirects are preserved. See [Task #87](../harness/tasks/87-inline-subscriptions.md) and [PR #88](https://github.com/lgm645/aichive/pull/88) for verification and release receipts.
+
 ### Campus feed interface (PR #86)
 
 Notices and Q&A use the selected centered campus feed: a760px reading column, complete Korean titles, joined search, compact question categories, two-line excerpts and separate answer counts. Mobile keeps the shared top navigation visible. Existing self-hosted SUIT and three base colors (white #ffffff, ink #202124, red #c8102e) define light/dark roles. Native GET state, safe original links, date provenance and all author/evaluation/access contracts are preserved; no schema, provider, collector or dependency change is included. The source passed309 tests/build and independent visual review at PC/390/341/320. Production smoke and release status are tracked separately in PR86; synthetic fixtures are development-only.
