@@ -21,14 +21,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: complete
 - Branch: fix/87-inline-subscriptions
-- Last remote checkpoint SHA: 0136eb9ff586b90ea4d43f6e504ba72e99b65b04
-- Last verified commit SHA: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1 (identical application/test content to the safe local verification diff; CI pending).
-- Last completed milestone: implemented in-place subscriptions and local verification; full CI identified an existing entry-flow VM dependency allowlist requiring the new component/message imports. Updated that fixture without changing application code.
-- Next exact action: confirm final PR CI, mark PR #88 ready, merge the approved SHA and confirm the exact Production deployment/alias.
+- Last remote checkpoint SHA: 4e85bfda481c0b54cf271d962a99d6fea2a89bd1 (PR branch); merged main 65b68cc732cb19702b2145c44d4b5dfb6e74b647 confirmed independently.
+- Last verified commit SHA: 4e85bfda481c0b54cf271d962a99d6fea2a89bd1; final PR CI 41349800201 PASS, 316 tests/typecheck/harness/build. Production confirms squash main 65b68cc732cb19702b2145c44d4b5dfb6e74b647.
+- Last completed milestone: PR #88 merged, Issue #87 closed; exact merged SHA deployed READY to existing AICHIVE aliases and public sources GET returned 200 with the correct heading.
+- Next exact action: none; retain this post-release receipt-only branch checkpoint. PR #88 records the authoritative merged/released commit and deployment.
 - Blockers: none
-- Checks still required: final HEAD CI, merge and Production release receipt. Actual provider/DB/RSC integration is not established by the synthetic smoke; independent review was not run (scoped self-review and explicit user merge approval recorded).
+- Checks still required: none within the requested minimal verification. Production account/subscription writes and independent review were not run; scoped self-review, explicit user approval, synthetic interaction and existing server/data CI checks are recorded.
 
 ## Implementation discoveries
 

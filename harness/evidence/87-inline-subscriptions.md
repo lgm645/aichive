@@ -37,3 +37,11 @@ Broader automated suites run in repository CI when the PR is pushed; no extra li
 - BLOCKED, resolved: restricted Windows build could not create a temporary junction. The same npm run build and memory DB settings succeeded outside that restriction; no source/dependency workaround.
 
 Use the [task contract](../tasks/87-inline-subscriptions.md).
+
+## Final release receipt — 2026-11-02 (Asia/Seoul)
+
+- PASS: exact final code/test PR HEAD 4e85bfda481c0b54cf271d962a99d6fea2a89bd1 CI https://github.com/lgm645/aichive/actions/runs/41349800201. Harness/typecheck/npm test/build all SUCCESS; 316 tests, 316 pass, 0 fail. This supersedes the failed fixture-mapping run above.
+- PASS: user-approved PR #88 squash merged at 2026-11-02T06:05:19+09:00 to 65b68cc732cb19702b2145c44d4b5dfb6e74b647. GitHub MERGED, Issue #87 CLOSED, actual remote main SHA equals fetched origin/main. No application/test changes between the tested PR HEAD and squash merge.
+- PASS: Vercel Production dpl_rYnkbC9mBrXj8dXVUg6C9VhcFUWe READY, git main SHA 65b68cc732cb19702b2145c44d4b5dfb6e74b647, aliasError null. Aliases include https://aichive-eight.vercel.app and existing project/main aliases. Deployment: https://vercel.com/aaa124/aichive/rYnkbC9mBrXj8dXVUg6C9VhcFUWe.
+- PASS: public GET https://aichive-eight.vercel.app/notices/sources returned 200; source-management heading and guest login prompt present. No production account/subscription mutation performed.
+- This final receipt commit changes Task/Evidence only after the release; it is not another application release and was not rerun through the full suite. The tested PR HEAD, deployed merge SHA and linked release receipt remain authoritative.
