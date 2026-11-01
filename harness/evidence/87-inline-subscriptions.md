@@ -27,6 +27,8 @@ Broader automated suites run in repository CI when the PR is pushed; no extra li
 - PASS: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1 local HEAD equals confirmed remote fix/87-inline-subscriptions; clean scoped worktree after commit. Application/test contents match the locally verified diff.
 - PR: https://github.com/lgm645/aichive/pull/88. Initial code CI: https://github.com/lgm645/aichive/actions/runs/41349006704 (pending at this metadata update).
 - Intended release: Vercel aaa124 / aichive, project prj_fBb8MKfCf3BoUCuETO0qkkzBxpgM, Production from approved main merge. No manual environment/configuration change or migration.
+- FAIL: final metadata HEAD 0136eb9ff586b90ea4d43f6e504ba72e99b65b04 CI https://github.com/lgm645/aichive/actions/runs/41349224982. The existing entry-flow VM allowlist still expected ./pending-form and rejected the new ./subscription-form dependency at module load. Updated only that fixture's dependency map, loading the real extracted Message; application code is unchanged. The earlier f6e099e code run was cancelled by the metadata push, not a passing CI result.
+- PASS: 0136eb9ff586b90ea4d43f6e504ba72e99b65b04 plus the explicit entry-flow fixture diff; node --import tsx --test tests/app/entry-flow.test.ts tests/app/subscription-actions.test.ts tests/app/subscription-form.test.ts tests/app/readable-ui.test.ts; exit 0, 25/25 tests. No additional application code or build change; final CI rerun required.
 
 ## Initial check
 

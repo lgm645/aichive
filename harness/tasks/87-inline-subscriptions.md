@@ -23,9 +23,9 @@
 
 - State: ready-for-review
 - Branch: fix/87-inline-subscriptions
-- Last remote checkpoint SHA: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1
+- Last remote checkpoint SHA: 0136eb9ff586b90ea4d43f6e504ba72e99b65b04
 - Last verified commit SHA: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1 (identical application/test content to the safe local verification diff; CI pending).
-- Last completed milestone: implemented in-place subscriptions, preserved server gates/native forms, passed 19 focused regressions, typecheck, harness, production build and disposable synthetic Edge interaction smoke.
+- Last completed milestone: implemented in-place subscriptions and local verification; full CI identified an existing entry-flow VM dependency allowlist requiring the new component/message imports. Updated that fixture without changing application code.
 - Next exact action: confirm final PR CI, mark PR #88 ready, merge the approved SHA and confirm the exact Production deployment/alias.
 - Blockers: none
 - Checks still required: final HEAD CI, merge and Production release receipt. Actual provider/DB/RSC integration is not established by the synthetic smoke; independent review was not run (scoped self-review and explicit user merge approval recorded).
