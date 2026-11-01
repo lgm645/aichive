@@ -20,7 +20,13 @@
 
 Browser fixture and 390/1280 captures are local ignored artifacts under .recon, not committed evidence or production data. The interactive smoke stubs Next router.refresh and the persistence endpoint; it proves client behavior, not an actual account/DB or RSC refresh integration. Visual inspection confirmed button/status wrapping; its CSS is a synthetic unscoped rendering. An optional additional CSS-module SSR preview was BLOCKED by localhost access between execution contexts and stopped; do not treat it as visual PASS.
 
-Broader automated suites run in repository CI when the PR is pushed; no extra live/integration suites are requested locally. Independent human review, main merge and deployment remain separate pending steps.
+Broader automated suites run in repository CI when the PR is pushed; no extra live/integration suites are requested locally. Scoped self-review found no mandatory issue; independent review was not run. The user explicitly approved PR #88 main merge and service deployment on 2026-11-02. Release/merge receipts are recorded in the PR and reported after observing them.
+
+## Remote checkpoint
+
+- PASS: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1 local HEAD equals confirmed remote fix/87-inline-subscriptions; clean scoped worktree after commit. Application/test contents match the locally verified diff.
+- PR: https://github.com/lgm645/aichive/pull/88. Initial code CI: https://github.com/lgm645/aichive/actions/runs/41349006704 (pending at this metadata update).
+- Intended release: Vercel aaa124 / aichive, project prj_fBb8MKfCf3BoUCuETO0qkkzBxpgM, Production from approved main merge. No manual environment/configuration change or migration.
 
 ## Initial check
 

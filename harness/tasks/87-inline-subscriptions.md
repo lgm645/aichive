@@ -7,7 +7,7 @@
 - Outcome: Subscribe/unsubscribe from source cards or source details without leaving the current page.
 - Base commit: e823f82ea6ff941e0310e75d35d80acffce68365
 - Dependencies: existing account/origin checks and subscription RPC, unchanged.
-- Allowed modification areas: src/app/notices subscription presentation, shared feedback and existing action response negotiation; focused tests/app regressions; this task/evidence.
+- Allowed modification areas: src/app/notices subscription presentation, shared feedback and existing action response negotiation; focused tests/app regressions; this task/evidence; docs/PROJECT_STATE.md for the required merge-ready capability note.
 - Forbidden modification areas: auth/data services, schema/migrations, collector, credentials, other notice/admin mutation behavior, unrelated working-tree changes.
 - Non-goals: change eligibility/defaults/rate limits; new dependencies; real scraping or production database verification.
 - Acceptance criteria:
@@ -15,7 +15,7 @@
   - AC-2: A synchronous pending guard and disabled button prevent duplicate submissions; success/error is accessible inline, and errors preserve the prior state with retry.
   - AC-3: Preserve account/origin/RLS gates, exact source IDs, response cookies/private caching, inactive-source rules and legacy native POST redirects. Other operations retain their existing behavior.
 - Required verification: pinned Node/npm ci; safe memory environment; harness/typecheck/build once; focused route/client regressions and one synthetic browser smoke. Broader integration/live suites NOT_RUN per the user's minimal-verification request.
-- Approval boundaries: main merge requires human approval under workflow; deployment requires separate authorization. No production credentials/database access.
+- Approval boundaries: user explicitly approved main merge and service deployment on 2026-11-02 after reviewing the PR #88 approval question. No production credentials/database mutation verification.
 - ExecPlan: none (small scoped fix).
 - Evidence: ../evidence/87-inline-subscriptions.md
 
@@ -23,12 +23,12 @@
 
 - State: ready-for-review
 - Branch: fix/87-inline-subscriptions
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
+- Last remote checkpoint SHA: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1
+- Last verified commit SHA: f6e099e0b158ef051c8c63c2c1cf19d5b97c80f1 (identical application/test content to the safe local verification diff; CI pending).
 - Last completed milestone: implemented in-place subscriptions, preserved server gates/native forms, passed 19 focused regressions, typecheck, harness, production build and disposable synthetic Edge interaction smoke.
-- Next exact action: push scoped checkpoint, create Draft PR, confirm remote SHA and obtain independent review/human merge approval.
+- Next exact action: confirm final PR CI, mark PR #88 ready, merge the approved SHA and confirm the exact Production deployment/alias.
 - Blockers: none
-- Checks still required: remote checkpoint/CI and independent review; main merge/deployment await separate approval. Actual provider/DB/RSC integration is not established by the synthetic smoke.
+- Checks still required: final HEAD CI, merge and Production release receipt. Actual provider/DB/RSC integration is not established by the synthetic smoke; independent review was not run (scoped self-review and explicit user merge approval recorded).
 
 ## Implementation discoveries
 
