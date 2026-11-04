@@ -63,7 +63,7 @@ test("static AICHIVE navigation reaches the current public, subscription, Q&A an
   assert.equal($('header a[aria-label="AICHIVE 홈"]').attr("href"), "/");
   assert.equal($("header strong").text(), "AICHIVE");
   assert.deepEqual($('nav[aria-label="AICHIVE 메뉴"] a').map((_, a) => $(a).attr("href")).get(),
-    ["/notices/all", "/qna", "/account/profile"]);
+    ["/notices/all", "/qna", "/account/notifications", "/account/profile"]);
   assert.equal($('nav a[aria-current="page"]').attr("href"), "/notices/all");
   assert.equal($("form").length, 0);
 });

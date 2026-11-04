@@ -49,7 +49,7 @@ async function page(url) {
     { ...question, question_id: 'demo-course', title: '파이썬을 처음 배워도 전공 수업을 따라갈 수 있나요?', category: 'courses', is_mine: false, answer_count: 3, excerpt: '입학 전에 어느 정도까지 준비하면 좋을지 먼저 수업을 들은 분들의 경험이 궁금해요.' },
     { ...question, question_id: 'demo-wait', title: '팀 프로젝트를 할 수 있는 교내 공간이 있나요?', category: 'campus', is_mine: false, answer_count: 0, excerpt: '노트북을 쓰면서 회의할 공간을 찾고 있어요. 예약 방법도 함께 알고 싶어요.' },
   ];
-  stub('src/qna/read', { listQuestions: async (_client, filters = {}) => ({ questions: sampleQuestions.filter(q => (!filters.q || (q.title + q.excerpt).includes(filters.q)) && (!filters.category || q.category === filters.category)), page: 1, has_more: false }), questionDetail: async () => ({ question: { ...sampleQuestion, is_mine: role === 'questioner' }, answers: [{ ...answer, is_mine: role === 'answerer' }], accepted_answer: null, acceptance_token: null, sort: 'newest', has_more: false, page: 1, page_size: 20 }) });
+  stub('src/qna/read', { qnaRPC: async () => ({}), listQuestions: async (_client, filters = {}) => ({ questions: sampleQuestions.filter(q => (!filters.q || (q.title + q.excerpt).includes(filters.q)) && (!filters.category || q.category === filters.category)), page: 1, has_more: false }), questionDetail: async () => ({ question: { ...sampleQuestion, is_mine: role === 'questioner' }, answers: [{ ...answer, is_mine: role === 'answerer' }], accepted_answer: null, acceptance_token: null, sort: 'newest', has_more: false, page: 1, page_size: 20 }) });
   stub('src/platform/notices/collector-config', { manualRefreshAvailable: () => false });
   stub('src/qna/write', { qnaLimits: async () => ({ title_max: 200, body_max: 10000 }) });
   stub('src/qna/currentness', { myCurrentness: async () => ({ 'demo-answer': { revision_id: answer.revision_id, value: null, token: null } }) });
@@ -74,6 +74,7 @@ async function page(url) {
     vm.runInNewContext(code, { exports, URLSearchParams, require(name) {
       if (name === 'react/jsx-runtime') return jsx;
       if (name === 'react') return React;
+      if (name === 'node:crypto' && absolute.endsWith('/qna/comment-thread.tsx')) return { randomUUID: () => '11111111-1111-4111-8111-111111111111' };
       if (name === 'next/link') return { __esModule: true, default: ({ children, prefetch, ...props }) => element('a', props, children) };
       if (name === 'next/navigation') return { usePathname: () => url.pathname, useRouter: () => ({ refresh: () => { throw Error('Preview mutations disabled'); } }), notFound: () => { throw Error('Preview not found'); } };
       if (!name.startsWith('.')) throw Error('Unsupported preview dependency: ' + name);

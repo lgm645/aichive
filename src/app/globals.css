@@ -370,3 +370,20 @@ code {
     color-scheme: dark;
   }
 }
+
+.newPostBadge {
+  display: inline-flex;
+  inline-size: 0.94rem;
+  block-size: 0.94rem;
+  margin-inline-start: 0.4rem;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: #c8102e;
+  color: #ffffff;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.newPostBadge[hidden] { display: none; }

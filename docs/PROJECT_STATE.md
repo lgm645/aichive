@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Fresh activity and Q&A notifications
+
+Recent unopened notices and questions show a small n for 48 hours. Signed-in read receipts are private and follow the account. Q&A answers support a single level of comments. New answers and direct comments produce notifications for their respective authors. Members can opt in to Web Push per device and separately mute each push type from the inbox. See [Task #91](../harness/tasks/91-activity.md) for rollout and verification evidence.
+
 ### My Q&A posts
 
 The Q&A menu includes a private authored-content list with separately paginated questions and answers. Entries open the question or the answer's current location in the thread. The list derives ownership from the active account and applies the archive's visibility rules. Release requires the additive read-function migration before the application rollout. See [Task #89](../harness/tasks/89-qna-my-posts.md).

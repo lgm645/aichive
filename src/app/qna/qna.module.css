@@ -95,3 +95,9 @@
 .utilities { margin-top: .75rem; border-top: 1px solid var(--line); font-size: .875rem; }
 .utilities summary, .reportHistory summary { min-height: 44px; padding: .65rem 0; color: var(--muted); }
 @media (max-width: 600px) { .shell { padding: 1rem 1rem 3rem; } .shell h1 { font-size: 1.5rem; } .currentness summary span { margin: .25rem 0 0; display: block; } }
+
+.commentThread { margin: 0 0 1.5rem; padding-inline-start: .9rem; border-inline-start: 1px solid var(--line); }
+.comment { padding-block: .6rem; border-bottom: 1px solid var(--line); scroll-margin-block-start: 5rem; }
+.comment p { margin: .25rem 0 .6rem; }
+.activityEvent { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.activityPreference { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
