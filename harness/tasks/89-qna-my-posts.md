@@ -23,13 +23,14 @@
 
 - State: ready-for-review
 - Branch: feat/89-qna-my-posts
-- Last remote checkpoint SHA: 937cb869e85c8887af6c39b424615a6a293b339a
-- Last verified commit SHA: 937cb869e85c8887af6c39b424615a6a293b339a (focused local diff verification; final CI tracked in the PR).
-- Last completed milestone: Implemented both views and verified existing data, ownership, visibility, answer rank, page states and responsive synthetic render.
-- Next exact action: Observe the final PR CI and obtain human merge/release approval when a service rollout is requested.
+- Last remote checkpoint SHA: ffb9f53758c54c9af3cf5f620f78d68be99470b5
+- Last verified commit SHA: ffb9f53758c54c9af3cf5f620f78d68be99470b5 (318 tests, types, harness and build passed in CI).
+- Last completed milestone: User approved Production rollout. Applied the verified SQL to the AICHIVE project and confirmed its function body and grants. The provider assigned version 20261104092335.
+- Next exact action: Confirm CI on the PR with the canonical provider version, merge PR #90 and verify the Vercel Production deployment and public route.
 - Blockers: none
-- Checks still required: final PR CI. Hosted migration and release are separately gated.
+- Checks still required: final PR CI, main merge, Vercel Production alias and public route.
 
 ## Implementation discoveries
 
 - 2026-11-04: Existing public RPC returns only a global page and has no owner filter. Existing author IDs and content are private tables. The archive already has author indexes, canonical visibility helpers and an answer detail RPC with rank-derived page numbers.
+- 2026-11-04: Supabase assigned its own migration version. The pre-merge SQL file and checksum key adopt the recorded version while preserving the SQL bytes. The production ledger was not edited.

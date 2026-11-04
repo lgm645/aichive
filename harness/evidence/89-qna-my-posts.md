@@ -15,5 +15,11 @@ See the [task contract](../tasks/89-qna-my-posts.md).
 | node --import tsx .recon/qna89-smoke.cjs | PASS | Exit 0. Synthetic Edge 156 rendered the real Q&A layout/page and CSS at 390 and 1280 px. Checked selected views, question/answer destinations, view-preserving pagination, empty recovery and the guest login return. Captures were inspected. Browser substitutes auth/reads. |
 | impeccable detect on changed Q&A UI | PASS | No new findings. One advisory about a pre-existing .4rem radius in the shared stylesheet. |
 | Scoped diff review | PASS | Forward migration adds one read-only function. Existing migration hashes and grants remain intact. The RPC accepts no owner input, uses the existing active-account and visibility functions, and returns five fields. |
-| Full suite and production build | Pending | Use the repository CI run for the final PR head. |
-| Supabase hosted integration and production rollout | NOT_RUN | Isolated model verification only. Production rollout requires separately authorized migration and release. |
+| Full suite and production build | PASS | PR #90 head ffb9f53758c54c9af3cf5f620f78d68be99470b5 passed [CI](https://github.com/lgm645/aichive/actions/runs/41805162181), 318/318 tests, types, harness and build. The migration filename adjustment needs its own final CI. |
+
+## Production rollout — 2026-11-04 KST
+
+- The user approved the rollout of PR #90. AICHIVE's documented Production Supabase project, aichive-demo (hxxlyxcgkioadpqzdgnj), was healthy and contained the required private tables and functions, with 50 ledger rows through manual_notice_refresh.
+- PASS: Applied the exact reviewed SQL (SHA-256 4a4c9f222a199f6bf1d8bc4d0285f874c1f245ce476bc209418df1b43bf1b1e7) with Supabase apply_migration. PostgreSQL reported the same function body and an empty search path. Only authenticated may execute. Anonymous and service_role cannot execute, and authenticated has no direct SELECT grant on the questions/answers tables. No live content was read for verification.
+- Supabase registered qna_my_posts as 20261104092335, the sole new ledger row (51 total). Automatic review rejected a direct ledger version change because it was a separate Production bookkeeping mutation. The operation did not run. The feature branch adopts the recorded version in its filename and manifest, preserving the exact reviewed SQL hash.
+- Pending: final commit CI, PR merge and application deployment evidence.
