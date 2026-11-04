@@ -25,3 +25,17 @@
 - observed: 18 focused tests passed. A subsequent 3-test proof run also passed, including the added assertion for 403 without creating the signer, 503 on signer failure, and 302 for an authorized request.
 - evidence: Focused Node test summaries
 - limitations: Uses provider fixtures and synthetic data. Production inbox delivery and live proof reads are separate checks.
+
+## Production migration and configuration
+
+- recorded_at: 2026-11-04T21:46:03+09:00
+- subject_commit: fcb0860872993daa371a9f2f38c1835078c8dde8
+- environment: AICHIVE Supabase and Vercel Production
+- check: Approved migration and server-side proof signer prerequisite
+- command: Supabase apply_migration and list_migrations; Vercel environment-name inventory
+- result: PASS
+- exit_code: null
+- acceptance_criteria: [AC-3, AC-4]
+- observed: Production has the proof signer variable as a sensitive entry scoped only to Production. Supabase recorded 20261104124445_search_spacing.sql after applying reviewed SQL with SHA-256 6798155a6ab94ce07bc019fcdaf881d10e77932a09bfff725d7e561e31a83bc2.
+- evidence: Migration inventory and [required CI for the reviewed SQL](https://github.com/lgm645/aichive/actions/runs/41829626125)
+- limitations: Credential contents, actual proofs and mailbox delivery were not inspected.

@@ -24,12 +24,12 @@
 
 - State: implementing
 - Branch: fix/95-production-feedback
-- Last remote checkpoint SHA: 4f9b7caf9b20bcdcf9ce49e648815eb4bbc80551
-- Last verified commit SHA: 4f9b7caf9b20bcdcf9ce49e648815eb4bbc80551 (focused runtime checks and typecheck; subsequent edits are documentation only)
-- Last completed milestone: Implemented the four fixes and passed focused memory/provider fixture tests.
-- Next exact action: Review required CI on PR #96, then provision the proof signer and coordinate release.
-- Blockers: Production proof signing key absent. Original message delivery status has not been established.
-- Checks still required: PR CI, review, release verification.
+- Last remote checkpoint SHA: fcb0860872993daa371a9f2f38c1835078c8dde8
+- Last verified commit SHA: fcb0860872993daa371a9f2f38c1835078c8dde8 (required PR CI; migration bytes remain identical after version alignment)
+- Last completed milestone: Required CI passed. Production signer configuration is present and Supabase recorded migration 20261104124445_search_spacing.sql.
+- Next exact action: Confirm required CI on the aligned head, then squash-merge PR #96 and inspect the Production alias.
+- Blockers: None for release. Original mailbox delivery has not been established.
+- Checks still required: PR CI on the aligned head, public release smoke.
 
 ## Implementation discoveries
 
@@ -39,3 +39,5 @@
 - Existing search performs a literal title substring in notices and token-prefix matching in Q&A.
 
 Production credential setup: create a dedicated Secret key in the [AICHIVE Supabase project](https://supabase.com/dashboard/project/hxxlyxcgkioadpqzdgnj/settings/api-keys). Save it as the Production-only Secret `AICHIVE_VERIFICATION_STORAGE_SECRET` in [AICHIVE Vercel settings](https://vercel.com/aaa124/aichive/settings/environment-variables) before deploying the release. Confirm presence by name only.
+
+The operator approved merge, the additive Production search migration, and deployment. Supabase assigned its own timestamp. The local filename and checksum manifest were aligned to the hosted version with identical SQL bytes.
