@@ -22,14 +22,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: complete
 - Branch: fix/95-production-feedback
-- Last remote checkpoint SHA: fcb0860872993daa371a9f2f38c1835078c8dde8
-- Last verified commit SHA: fcb0860872993daa371a9f2f38c1835078c8dde8 (required PR CI; migration bytes remain identical after version alignment)
-- Last completed milestone: Required CI passed. Production signer configuration is present and Supabase recorded migration 20261104124445_search_spacing.sql.
-- Next exact action: Confirm required CI on the aligned head, then squash-merge PR #96 and inspect the Production alias.
+- Last remote checkpoint SHA: ac13d1b0190f7ff263fef8b22da56d3d1ac8a5b5
+- Last verified commit SHA: 1d2a3519268a652e3bed5f76ede4d4fa6e650d37 (public release smoke). The identical merged tree passed required CI at ac13d1b0190f7ff263fef8b22da56d3d1ac8a5b5.
+- Last completed milestone: PR #96 merged. Production deployment dpl_2egVfZcvj7eBn6J7ie2fc1Uog15A is ready and the public smoke checks passed.
+- Next exact action: Release complete. An operator can check actual proof opening on the next eligible request.
 - Blockers: None for release. Original mailbox delivery has not been established.
-- Checks still required: PR CI on the aligned head, public release smoke.
+- Checks still required: None for the approved release. Real proof viewing and mailbox delivery were not exercised.
 
 ## Implementation discoveries
 

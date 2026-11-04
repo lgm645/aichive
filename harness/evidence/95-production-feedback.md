@@ -39,3 +39,17 @@
 - observed: Production has the proof signer variable as a sensitive entry scoped only to Production. Supabase recorded 20261104124445_search_spacing.sql after applying reviewed SQL with SHA-256 6798155a6ab94ce07bc019fcdaf881d10e77932a09bfff725d7e561e31a83bc2.
 - evidence: Migration inventory and [required CI for the reviewed SQL](https://github.com/lgm645/aichive/actions/runs/41829626125)
 - limitations: Credential contents, actual proofs and mailbox delivery were not inspected.
+
+## Released verification
+
+- recorded_at: 2026-11-04T21:53:05+09:00
+- subject_commit: 1d2a3519268a652e3bed5f76ede4d4fa6e650d37
+- environment: AICHIVE Production, public HTTP and hosting release metadata
+- check: CI, matching deployed Git commit, public search and signup, anonymous proof denial
+- command: GitHub PR and Actions inspection, Vercel deployment lookup, public HTTP smoke
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-3, AC-4]
+- observed: Required CI passed on ac13d1b0190f7ff263fef8b22da56d3d1ac8a5b5, whose Git tree matches the squash commit. Production deployment dpl_2egVfZcvj7eBn6J7ie2fc1Uog15A was ready on the canonical alias. Each public list returned the same selected entry for spaced and compact searches. Signup displayed email-only resend, and an anonymous synthetic proof path returned 403 without a redirect.
+- evidence: [PR #96](https://github.com/lgm645/aichive/pull/96), [required CI](https://github.com/lgm645/aichive/actions/runs/41832143277), [Vercel deployment](https://vercel.com/aaa124/aichive/2egVfZcvj7eBn6J7ie2fc1Uog15A)
+- limitations: The release smoke did not submit requests, send mail, or open any actual proof. The verified-member source request and authorized proof paths were covered by isolated fixtures.
