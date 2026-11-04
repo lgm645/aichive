@@ -24,10 +24,10 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "2
 
 export function ReadableNoticeList({ notices }: { notices: Notice[] }) {
   if (!notices.length) return null;
-  return <ul className={styles.noticeList} aria-label="공지 목록">{notices.map(notice => <li key={notice.notice_id} data-notice={notice.notice_id}>
-    <article className={styles.noticeRow}><h2>{notice.is_fixed && <span className={styles.fixed}>고정 공지</span>}{notice.url ? <a href={notice.url} target="_blank" rel="noopener noreferrer" aria-label={`${notice.title} 원문 새 탭에서 보기`}>{notice.title}</a> : notice.title}</h2>
+  return <ul className={styles.noticeList} aria-label="공지 목록">{notices.map(notice => <li key={notice.notice_id} data-notice={notice.notice_id} data-fresh-kind="notice" data-fresh-id={notice.notice_id} data-fresh-at={notice.published_at ?? notice.first_seen_at}>
+    <article className={styles.noticeRow}><h2>{notice.is_fixed && <span className={styles.fixed}>고정 공지</span>}{notice.url ? <a data-mark-link href={notice.url} target="_blank" rel="noopener noreferrer" aria-label={`${notice.title} 원문 새 탭에서 보기`}>{notice.title}</a> : notice.title}<span data-fresh-badge className="newPostBadge" role="img" aria-label="새 글" hidden>n</span></h2>
       <div className={styles.noticeMeta}><Link href={sourcePath(notice.source.source_id)}>{notice.source.display_name}</Link>{notice.category && <span>{notice.category}</span>}<span>{notice.published_at ? "게시일" : "최초 확인일"} <time dateTime={notice.display_at}>{dateFormat.format(new Date(notice.display_at))}</time></span>{!notice.published_at && <span>게시일 미제공</span>}{notice.has_attachment && <span>첨부 있음</span>}{!notice.url && <span>원문 링크 없음</span>}</div>
-      {notice.url && <a className={styles.original} href={notice.url} target="_blank" rel="noopener noreferrer" aria-label={`${notice.title} 원문 새 탭에서 보기`}>원문<ExternalLinkIcon /></a>}
+      {notice.url && <a data-mark-link className={styles.original} href={notice.url} target="_blank" rel="noopener noreferrer" aria-label={`${notice.title} 원문 새 탭에서 보기`}>원문<ExternalLinkIcon /></a>}
     </article>
   </li>)}</ul>;
 }

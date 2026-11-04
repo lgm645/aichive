@@ -26,7 +26,14 @@ export async function POST(request: NextRequest) {
         response.cookies.set(recoveryCookie, "", { path: "/", httpOnly: true, sameSite: "lax", secure: origin.startsWith("https:"), maxAge: 0 });
         await updateRecoveredPassword(client, token, form.get("password")); destination = "/login?message=password_updated"; break;
       }
-      case "logout": await logout(client); destination = "/login"; break;
+      case "logout": {
+        const device = request.cookies.get("aichive-push-device")?.value;
+        if (device && /^[0-9a-f]{64}$/.test(device)) {
+          try { await client.rpc("clear_my_push_device", { p_endpoint_hash: device }); } catch { /* Sign-out must still complete. */ }
+          response.cookies.set("aichive-push-device", "", { path: "/", httpOnly: true, sameSite: "lax", secure: origin.startsWith("https:"), maxAge: 0 });
+        }
+        await logout(client); destination = "/login"; break;
+      }
       case "profile": await setNickname(client, form.get("nickname")); destination = "/account/profile?message=profile_saved"; break;
       case "withdraw": {
         if (form.get("confirm") !== "withdraw") throw new AuthError("invalid_input");

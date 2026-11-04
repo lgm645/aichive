@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { after, NextRequest, NextResponse } from "next/server";
 import { routeAuth } from "../../auth/context";
 import { sameOriginMutation } from "../../../auth/validation";
 import { AuthError } from "../../../auth/public";
@@ -13,6 +13,7 @@ import { answerDetail } from "../../../qna/read";
 import { evidenceFile } from "../../../qna/evidence";
 import { answerSort, publicId } from "../../../qna/validation";
 import { evidenceStorage } from "../../../platform/qna/evidence-storage";
+import { kickActivityPush } from "../../../activity/push";
 
 export async function POST(request: NextRequest) {
   const response = new NextResponse(null, { status: 303 }); response.headers.set("Cache-Control", "private, no-store, max-age=0");
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest) {
         destination = `/qna/${question_id}?answers=${updated.answer_page}&message=answer_updated#answer-${answer_id}`;
       } else {
         const id = await createAnswer(client, input, image, storage); destination += `?message=answer_created#answer-${id}`;
+        after(kickActivityPush);
       }
     }
   } catch (error) {
