@@ -6,14 +6,14 @@ import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 
 type Element = { type: string; props: Record<string, any> };
-const code = ts.transpileModule(readFileSync("src/app/(auth)/recovery-form.tsx", "utf8"), {
+const code = ts.transpileModule(readFileSync("src/app/(auth)/email-request-form.tsx", "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 
-function mountedForm() {
+function mountedForm(operation = "recovery") {
   const slots: any[] = [], listeners = new Map<string, (event: { persisted: boolean }) => void>();
   let cursor = 0, cleanup: (() => void) | undefined, mounted = false, tree: Element;
-  const exported = {} as { RecoveryForm: (props: { children: unknown }) => Element };
+  const exported = {} as { EmailRequestForm: (props: { children: unknown; operation: string; label: string }) => Element };
   runInNewContext(code, {
     exports: exported,
     require(name: string) {
@@ -36,7 +36,7 @@ function mountedForm() {
   const children = jsxRuntime.jsx("input", { type: "email", name: "email", required: true });
   return {
     render() {
-      cursor = 0; tree = exported.RecoveryForm({ children });
+      cursor = 0; tree = exported.EmailRequestForm({ children, operation, label: "확인 이메일 받기" });
       return tree.props.children.find((node: Element) => node?.type === "form") as Element;
     },
     status() { return tree.props.children.find((node: Element) => node?.props.role === "status") as Element; },
@@ -86,4 +86,14 @@ test("a fresh document after a native success or error response has an enabled f
   assert.equal(button(form).props.disabled, false); assert.equal(form.props["aria-busy"], false);
   assert.equal(incoming.status().props.children, "");
   assert.equal(submit(form), true); incoming.unmount();
+});
+
+test("signup and confirmation resend use the same duplicate submission lock", () => {
+  for (const operation of ["signup", "resend_signup"]) {
+    const ui = mountedForm(operation), form = ui.render();
+    assert.equal(form.props.children[0].props.value, operation);
+    assert.equal(submit(form), true);
+    assert.equal(submit(form), false);
+    ui.unmount();
+  }
 });

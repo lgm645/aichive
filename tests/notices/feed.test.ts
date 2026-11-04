@@ -21,6 +21,11 @@ test("Personal feed joins only caller subscriptions with A/C versus B, bounded p
     assert.ok(b.notices.every((n: any) => n.source.source_id === "cse")); assert.equal(b.notices.length, 31);
     assert.equal((await feed(userA, 1, "cse")).notices.length, 0);
     assert.equal((await feed(userA, 1, "see", "장학 공지 31")).notices.length, 1);
+    assert.equal((await feed(userA, 1, "see", "한글장학 공지31")).notices[0].notice_id, "see:31");
+    await db.exec("update notices set title=E'한국장학재단\\t공지' where id='see:31'");
+    const publicResult = await asUser(null, tx => tx.query<{ value: { notices: { notice_id: string }[] } }>(
+      "select list_public_notice_feed(p_query=>$1) value", ["한국 장학 재단 공지"]));
+    assert.deepEqual(publicResult.rows[0].value.notices.map(notice => notice.notice_id), ["see:31"]);
     await sub(userA, "see", false); assert.ok((await feed(userA)).notices.every((n: any) => n.source.source_id === "seeai"));
     await sub(userA, "cse"); assert.deepEqual([...new Set((await feed(userA)).notices.map((n: any) => n.source.source_id))].sort(), ["cse", "seeai"]);
     await db.exec("update notice_sources set state='paused' where source_id='seeai'");

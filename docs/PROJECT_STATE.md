@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Signup, source requests and archive search
+
+Signup prevents repeat clicks while submitting and offers email-only confirmation resend. Notice source requests accept domain addresses such as `www.example.com` and use HTTPS when the scheme is omitted. Notice title search and Q&A title/body search also match spacing variants. Private verification proof links use the server-side signer after the reviewer and application checks. See [Task #95](../harness/tasks/95-production-feedback.md) for operational prerequisites.
+
 ### Fresh activity and Q&A notifications
 
 Recent unopened notices and questions show a small n for 48 hours. Signed-in read receipts are private and follow the account. Q&A answers support a single level of comments. New answers and direct comments produce notifications for their respective authors. Members can opt in to Web Push per device and separately mute each push type from the inbox. See [Task #91](../harness/tasks/91-activity.md) for rollout and verification evidence.

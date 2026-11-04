@@ -24,6 +24,15 @@ export async function signup(client: AccountClient, origin: string, email: unkno
   throw new AuthError("unavailable");
 }
 
+export async function resendSignup(client: AccountClient, origin: string, email: unknown) {
+  const address = emailInput(email);
+  // Keep the response uniform for confirmed, pending, unknown and throttled addresses.
+  // The provider keeps its own rate limits and only resends pending confirmations.
+  await client.auth.resend({
+    type: "signup", email: address, options: { emailRedirectTo: `${origin}/auth/confirm` },
+  }).catch(() => undefined);
+}
+
 export async function login(client: AccountClient, email: unknown, password: unknown, next: unknown) {
   const { error } = await client.auth.signInWithPassword({ email: emailInput(email), password: passwordInput(password) });
   if (error) throw new AuthError("unauthenticated");

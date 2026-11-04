@@ -28,7 +28,10 @@ export async function sourceRequests(client: AccountClient, page?: unknown, mana
 export async function createRequest(client: AccountClient, input: unknown): Promise<SourceRequest> {
   const access = await noticeAccess(client);
   if (!access.can_request) throw new NoticeError("verification_required");
-  const r = payload(input, ["name", "url", "reason", "notes"]), url = safeHttpUrl(r.url);
+  const r = payload(input, ["name", "url", "reason", "notes"]);
+  const candidate = typeof r.url === "string" ? r.url.trim() : "";
+  const bareDomain = /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*(?::[0-9]{1,5})?(?:[/?#]|$)/i;
+  const url = safeHttpUrl(bareDomain.test(candidate) ? "https://" + candidate : candidate);
   if (!url) throw new NoticeError("invalid_input");
   return requestDTO(await noticeRPC(client, "create_notice_source_request", { p_name: text(r.name, 120), p_url: url,
     p_reason: multiline(r.reason, 1000), p_notes: multiline(r.notes ?? "", 1000, false) }));
