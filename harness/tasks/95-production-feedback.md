@@ -24,10 +24,10 @@
 
 - State: implementing
 - Branch: fix/95-production-feedback
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
+- Last remote checkpoint SHA: 4f9b7caf9b20bcdcf9ce49e648815eb4bbc80551
+- Last verified commit SHA: 4f9b7caf9b20bcdcf9ce49e648815eb4bbc80551 (focused runtime checks and typecheck; subsequent edits are documentation only)
 - Last completed milestone: Implemented the four fixes and passed focused memory/provider fixture tests.
-- Next exact action: Open PR and review required CI, then provision the proof signer and coordinate release.
+- Next exact action: Review required CI on PR #96, then provision the proof signer and coordinate release.
 - Blockers: Production proof signing key absent. Original message delivery status has not been established.
 - Checks still required: PR CI, review, release verification.
 
@@ -37,3 +37,5 @@
 - The deployed app has neither a dedicated proof signing key nor the legacy server key. The original route turned every signer failure into a 403.
 - The browser blocks bare source URLs before POST. The server also requires an HTTP(S) URL.
 - Existing search performs a literal title substring in notices and token-prefix matching in Q&A.
+
+Production credential setup: create a dedicated Secret key in the [AICHIVE Supabase project](https://supabase.com/dashboard/project/hxxlyxcgkioadpqzdgnj/settings/api-keys). Save it as the Production-only Secret `AICHIVE_VERIFICATION_STORAGE_SECRET` in [AICHIVE Vercel settings](https://vercel.com/aaa124/aichive/settings/environment-variables) before deploying the release. Confirm presence by name only.

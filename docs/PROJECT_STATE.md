@@ -32,7 +32,7 @@ The merged [PR #82](https://github.com/lgm645/aichive/pull/82) adds explicit aut
 
 ### Signup mail delivery status (Task #76)
 
-Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On2026-10-29, actual aichive-demo custom SMTP was observedOFF; general-recipient delivery remains blocked until an operator configures an approved sender. This code correction does not itself restore inbox delivery. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
+Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On 2026-10-29 the custom SMTP was disabled. On 2026-11-04 it was observed enabled with Brevo. Supabase enforces the configured email request limits, and provider acceptance and inbox delivery are separate checks. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
 
 ### Korean interface and patched runtime (PR #72)
 
