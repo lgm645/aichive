@@ -19,14 +19,14 @@
 - Evidence: ../evidence/91-activity.md
 
 ## Checkpoint
-- State: ready-for-review
+- State: complete
 - Branch: feat/91-activity
-- Last remote checkpoint SHA: 2262b98eab29b1fe25a1a0284d3ecba82e2d3ebb
-- Last verified commit SHA: 2262b98eab29b1fe25a1a0284d3ecba82e2d3ebb (focused checks and full PR CI 41813572303).
-- Last completed milestone: focused local and synthetic browser checks, CI, reviewed Production SQL and scoped Web Push configuration.
-- Next exact action: Confirm final CI for the canonical migration filename, merge approved PR #92, and verify the exact Production deployment and read-only service routes.
+- Last remote checkpoint SHA: 25ed068e6ddce4e253a67d03bf6f739ccfab1333 (final PR head). Remote main is 2fd8e93864f782df176b9cfa9b0401aad61b3711.
+- Last verified commit SHA: 25ed068e6ddce4e253a67d03bf6f739ccfab1333 (final CI 41814738856, 320 tests, types, harness, build).
+- Last completed milestone: PR #92 merged. The exact main commit is READY in Vercel Production with the canonical alias. Public navigation, PWA assets and private endpoint gates passed the live smoke.
+- Next exact action: none. Post-release evidence is recorded on PR #92 and this branch.
 - Blockers: none
-- Checks still required: final-head CI and app release confirmation.
+- Checks still required: none in the requested minimal verification scope. Delivery to an opted-in physical phone was not exercised.
 
 ## Implementation discoveries
 - Existing Q&A is flat and uses guarded SQL writer and visibility helpers. Notifications can be inserted by the same database transaction as new content.
