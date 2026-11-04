@@ -13,7 +13,12 @@ export function date(input: unknown): string { const value = string(input); if (
 export function sourceDTO(input: unknown): NoticeSource {
   const s = row(input), state = string(s.state);
   if (!Object.hasOwn(sourceStates, state)) throw new NoticeError("unavailable");
-  return { source_id: string(s.source_id), display_name: string(s.display_name), public_url: safeHttpUrl(s.public_url),
+  // Expand the old school and major labels on read, including labels seeded by
+  // historical migrations. This field is separate from a collected notice title.
+  const display_name = string(s.display_name)
+    .replace(/^경북대(?=$|[\s·])/u, "경북대학교")
+    .replace(/(?<![A-Za-z])AI[ \t]*전공/giu, "인공지능전공");
+  return { source_id: string(s.source_id), display_name, public_url: safeHttpUrl(s.public_url),
     description: string(s.description), category: string(s.category), state: state as NoticeSource["state"] };
 }
 export function noticeDTO(input: unknown): Notice {

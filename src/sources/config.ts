@@ -13,7 +13,7 @@ export const SOURCES: SourceConfig[] = [
   // ── gnuboard ──
   {
     id: "cse",
-    name: "경북대 컴퓨터학부",
+    name: "경북대학교 컴퓨터학부",
     category: "소식",
     platform: "gnuboard",
     // 2026-08 홈페이지 개편으로 기존 sub5_1 폐기 → 새 "학부 공지사항" 게시판.
@@ -23,7 +23,7 @@ export const SOURCES: SourceConfig[] = [
   },
   {
     id: "startup",
-    name: "경북대 창업지원단",
+    name: "경북대학교 창업지원단",
     category: "혜택",
     platform: "gnuboard",
     listUrl: "https://startup.knu.ac.kr/bbs/board.php?bo_table=noti2",
@@ -59,7 +59,7 @@ export const SOURCES: SourceConfig[] = [
   // ── see (전자공학부) ──
   {
     id: "see",
-    name: "경북대 전자공학부",
+    name: "경북대학교 전자공학부",
     category: "소식",
     platform: "see",
     listUrl: "https://see.knu.ac.kr/content/board/notice.html",
@@ -70,7 +70,7 @@ export const SOURCES: SourceConfig[] = [
   // ── home-knu-cms (home.knu.ac.kr/HOME/*) — robots Disallow:/H* (정중히 수집) ──
   {
     id: "seeai",
-    name: "경북대 전자공학부 인공지능전공",
+    name: "경북대학교 전자공학부 인공지능전공",
     category: "소식",
     platform: "home-knu-cms",
     listUrl: "https://home.knu.ac.kr/HOME/seeai/sub.htm?nav_code=see1667180581",
@@ -79,7 +79,7 @@ export const SOURCES: SourceConfig[] = [
   },
   {
     id: "volunteer",
-    name: "경북대 자원봉사센터",
+    name: "경북대학교 자원봉사센터",
     category: "혜택",
     platform: "home-knu-cms",
     listUrl: "https://home.knu.ac.kr/HOME/volunteer/sub.htm?nav_code=vol1623744108",
@@ -88,7 +88,7 @@ export const SOURCES: SourceConfig[] = [
   },
   {
     id: "knussw",
-    name: "경북대 장학복지제도",
+    name: "경북대학교 장학복지제도",
     category: "혜택",
     platform: "home-knu-cms",
     listUrl: "https://home.knu.ac.kr/HOME/knussw/sub.htm?nav_code=knu1619416593",
@@ -97,7 +97,7 @@ export const SOURCES: SourceConfig[] = [
   },
   {
     id: "aic",
-    name: "경북대 인공지능혁신융합대학사업단",
+    name: "경북대학교 인공지능혁신융합대학사업단",
     category: "소식",
     platform: "home-knu-cms",
     listUrl: "https://home.knu.ac.kr/HOME/aic/sub.htm?nav_code=aic1635293208",
@@ -106,7 +106,7 @@ export const SOURCES: SourceConfig[] = [
   },
   {
     id: "library",
-    name: "경북대 도서관",
+    name: "경북대학교 도서관",
     category: "소식",
     platform: "home-knu-cms", // kudos.knu.ac.kr — 같은 CMS, 호스트만 다름
     listUrl: "https://kudos.knu.ac.kr/pages/sub.htm?nav_code=kud1641347165",

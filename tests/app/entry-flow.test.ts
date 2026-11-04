@@ -62,6 +62,7 @@ test("static AICHIVE navigation reaches the current public, subscription, Q&A an
   const $ = load(renderToStaticMarkup(jsxRuntime.jsx(AccountEntry, {})));
   assert.equal($('header a[aria-label="AICHIVE 홈"]').attr("href"), "/");
   assert.equal($("header strong").text(), "AICHIVE");
+  assert.match($("header").text(), /경북대학교 인공지능전공의 공지와 Q&A/);
   assert.deepEqual($('nav[aria-label="AICHIVE 메뉴"] a').map((_, a) => $(a).attr("href")).get(),
     ["/notices/all", "/qna", "/account/notifications", "/account/profile"]);
   assert.equal($('nav a[aria-current="page"]').attr("href"), "/notices/all");
