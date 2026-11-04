@@ -24,3 +24,21 @@
 - observed: One click opened the answer disclosure, made the textarea visible, moved focus to the summary, and navigated to the answer anchor.
 - evidence: Observed open, visible textarea, and focused write-answer in browser DOM
 - limitations: Uses a synthetic form and does not send an answer.
+
+## Readable UI fixtures
+
+- subject_commit: 680c78fabec43b179242cd2689f6a6bd6a23e9c4
+- environment: Ubuntu, Node from `.node-version`, memory PGlite
+- check: Required PR CI
+- result: FAIL
+- observed: Harness and types passed. The readable UI test loader rejected the added `../icons` import, and the build was skipped.
+- evidence: https://github.com/lgm645/aichive/actions/runs/41837845883
+
+- subject_commit: 680c78fabec43b179242cd2689f6a6bd6a23e9c4 plus the readable UI test correction
+- environment: Windows, Node 24.11.1, memory PGlite
+- check: Existing notice, Q&A and profile presentation and authorization tests
+- command: `node --import tsx --test tests/app/readable-ui.test.ts tests/app/profile-guide.test.ts tests/app/navigation-visibility.test.ts`
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-3]
+- observed: All 28 tests passed after wiring the real icon exports into the fixture and checking the visible waiting text and answers anchor.
