@@ -11,7 +11,7 @@ GitHub Actions runs the bounded existing eleven-source collector at minute17 eac
 - The enable flag has no automatic expiry. Record an operator and intended operating period; if source permission is time-limited, provision matching credential expiry and stop the workflow at that boundary.
 - Use only `AICHIVE_NOTICE_COLLECTOR_DATABASE_URL` in the collection step, with the existing `aichive_notice_collect_haksa` role in isolated AICHIVE. It already has eleven-source RLS, column-limited notice writes and one connection. Installation never receives the credential. NO postgres/service_role fallback, db:init, migration, runtime DDL or private user access.
 - Identity, database/registry readiness, known active-source scope and health-schema readiness precede source requests. Paused/retired sources are skipped; no eligible source fails before fetching. Existing source URLs and adapters remain network authority.
-- Same eleven first-list URLs only, GET only, no redirects/detail/attachment/backfill, at most three attempts per URL and 33 per batch. Existing pacing (CSE 10s, home.knu.ac.kr 5s, other hosts 2s) and Retry-After behavior remain. Shared `scrape` concurrency serializes all collector workflows; timeout is 15 minutes. Partial success is preserved and produces a failing workflow.
+- By default, the same eleven first-list URLs are allowed, at most three attempts per URL and 33 per batch. All modes use GET only and disallow redirects, detail and attachment requests. Existing pacing (CSE 10s, home.knu.ac.kr 5s, other hosts 2s) and Retry-After behavior remain. Shared `scrape` concurrency serializes all collector workflows. The workflow timeout is 15 minutes and partial failures produce a failing workflow.
 
 ## Success and delay semantics
 
@@ -34,6 +34,12 @@ The first-page scope can miss notices after a long outage or unusually large pos
 ## Stop and rollback
 
 Set `AICHIVE_COLLECTION_ENABLED=false` and disable the new workflow. Check for an active run before revoking collector LOGIN/password; NOLOGIN alone does not terminate an existing session. End only collector sessions where necessary, then remove its Secret. Preserve notices and health history. Do not drop schemas, roles, data, migration ledger or grant broad replacement access. UI rollback can remove the new status panel without changing existing feeds. Correct schema defects with a later forward migration.
+
+## Expanded list pages
+
+[Task #101](../../harness/tasks/101-notice-pagination.md) adds an optional `AICHIVE_COLLECTION_PAGINATED_SOURCES` repository variable for the hourly job. An empty or missing variable retains first-page operation, as does the web refresh. The value is a comma-separated list of distinct registered source IDs. Review each source's permission, list routing and request budget for the wider scope before enabling it. A source served by the KNU CMS expands only when its own list exposes a validated numbered link for the next page.
+
+With expansion authorized, pin the reviewed collector SHA and set the variable while the schedule is disabled. Follow the existing diagnostic-first sequence before resuming the schedule. The job requests up to ten distinct list pages per enabled source, with a batch budget of three attempts per allowed page. It stops at empty or repeated results and preserves stable IDs. When a later fetch fails, it saves previously parsed results if the write fence is still valid and records the attempt as failed. Clear the variable to return the next run to first pages. Historic notices already stored remain available.
 
 ## Adding future sources
 

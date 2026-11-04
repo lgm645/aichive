@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { fetchNoticePages } from "../list-pagination";
 import type { CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 import type { NoticeItem, SourceAdapter, SourceConfig } from "../../lib/types";
@@ -10,12 +10,6 @@ import { cleanText, normDate, parseIntSafe, resolveUrl, toKstIso } from "../../l
 //  - knu-main : 제목 a 의 href 안 btin.doc_no
 //  - knu-haksa: 제목 a 의 onclick doRead(bbs_cde, note_div, bltn_no) 3번째 인자
 //    (이 경우 상세 URL 은 options.detailTemplate 로 구성: {id} 치환)
-
-function setPage(listUrl: string, page: number): string {
-  const u = new URL(listUrl);
-  u.searchParams.set("pageIndex", String(page));
-  return u.toString();
-}
 
 function doReadArg(s: string, index: number): string | null {
   const m = /doRead\(([^)]*)\)/.exec(s);
@@ -79,18 +73,5 @@ function parseRow($: CheerioAPI, tr: AnyNode, source: SourceConfig): NoticeItem 
 
 export const knuWbbsAdapter: SourceAdapter = {
   platform: "knu-wbbs",
-  async fetchList(source, ctx) {
-    const pages = Number(source.options?.pages ?? 1);
-    const items: NoticeItem[] = [];
-    for (let page = 1; page <= pages; page++) {
-      const html = await ctx.fetchHtml(setPage(source.listUrl, page));
-      const $ = cheerio.load(html);
-      $("table tbody tr").each((_, tr) => {
-        const it = parseRow($, tr, source);
-        if (it) items.push(it);
-      });
-      if (page < pages) await ctx.delay();
-    }
-    return items;
-  },
+  fetchList: (source, ctx) => fetchNoticePages(source, ctx, "table tbody tr", parseRow),
 };

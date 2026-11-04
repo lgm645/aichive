@@ -5,7 +5,7 @@ import { runInNewContext } from "node:vm";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 
-function control(health: unknown[], available = true) {
+function control(health: unknown[], available = true, active = true, failed = false) {
   const states: unknown[] = [], calls: { url: string; init: RequestInit }[] = [];
   let nextState = 0, refreshed = 0;
   const exported: Record<string, any> = {};
@@ -17,6 +17,7 @@ function control(health: unknown[], available = true) {
     setTimeout: (action: () => void) => { action(); return 0; },
     fetch: async (url: string, init: RequestInit) => {
       calls.push({ url, init });
+      if (failed) throw new Error("synthetic offline");
       return { ok: true, status: 200, json: async () => calls.length === 1
         ? { state: "success", succeeded: 0, failed: 0, skipped: 1, results: [{ source: "see", status: "skipped" }] }
         : { health: health.shift() } };
@@ -25,13 +26,13 @@ function control(health: unknown[], available = true) {
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "next/navigation") return { useRouter: () => ({ refresh: () => refreshed++ }) };
       assert.equal(name, "react");
-      return { useEffect: () => {}, useState: (value: unknown) => {
+      return { useEffect: () => {}, useTransition: () => [false, (action: () => void) => action()], useState: (value: unknown) => {
         const index = nextState++; states[index] = value;
         return [value, (updated: unknown) => { states[index] = updated; }];
       } };
     },
   });
-  const view = exported.ManualRefresh({ scope: "source", source: "see", active: true, available });
+  const view = exported.ManualRefresh({ scope: "source", source: "see", active, available });
   return { click: () => view.props.children[0].props.onClick(), states, calls, refreshed: () => refreshed,
     disabled: view.props.children[0].props.disabled };
 }
@@ -53,9 +54,15 @@ for (const health of [null, [], [{ source_id: "other", status: "success" }], [{ 
   });
 }
 
-test("manual button reuses a confirmed recent success and disabled capability cannot fetch", async () => {
+test("the single refresh reuses recent success and reloads stored data when collection is unavailable", async () => {
   const ui = control([[{ source_id: "see", status: "success" }]]); await ui.click();
   assert.match(String(ui.states[1]), /최근 5초/); assert.equal(ui.refreshed(), 1);
-  const disabled = control([], false); assert.equal(disabled.disabled, true); await disabled.click();
-  assert.equal(disabled.calls.length, 0);
+  for (const fallback of [control([], false), control([], true, false)]) {
+    assert.equal(fallback.disabled, false);
+    await fallback.click();
+    assert.equal(fallback.calls.length, 0); assert.equal(fallback.refreshed(), 1);
+  }
+  const failed = control([], true, true, true); await failed.click();
+  assert.equal(failed.refreshed(), 1);
+  assert.match(String(failed.states[1]), /저장된 공지를 다시 불러옵니다/);
 });

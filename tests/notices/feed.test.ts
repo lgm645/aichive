@@ -53,4 +53,10 @@ test("Personal feed service derives identity and refuses owner fields or unbound
   await assert.rejects(myFeed(client, { account_id: userB } as never), /invalid_input/);
   for (const page of [0, -1, 10001, 1.5, "Infinity", "1e8"]) await assert.rejects(myFeed(client, { page }), /invalid_input/);
   assert.equal(calls.length, 1);
+  await myFeed(client, { limit: "30", page: "2" });
+  await myFeed(client, { limit: "999" });
+  assert.deepEqual(calls.slice(1).map(({ args }) => {
+    const { p_page, p_limit } = args as { p_page: number; p_limit: number };
+    return [p_page, p_limit];
+  }), [[2, 30], [1, 20]]);
 });

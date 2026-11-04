@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { fetchNoticePages } from "../list-pagination";
 import type { CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 import type { NoticeItem, SourceAdapter, SourceConfig } from "../../lib/types";
@@ -8,12 +8,6 @@ import { cleanText, normDate, parseIntSafe, toKstIso } from "../../lib/normalize
 // 대상: 경북대 컴퓨터학부(cse), 창업지원단(startup) 등 bbs/board.php 게시판.
 // 목록: board.php?bo_table=...&page=N  /  상세: ...&wr_id=[ID]  (wr_id = 안정 ID)
 // 컬럼은 GNUBoard 기본 스킨 클래스(td_subject/bo_tit/td_datetime ...)로 매핑한다.
-
-function withPage(listUrl: string, page: number): string {
-  const u = new URL(listUrl);
-  u.searchParams.set("page", String(page));
-  return u.toString();
-}
 
 function parseWrId(href: string): string | null {
   return /[?&]wr_id=(\d+)/.exec(href)?.[1] ?? null;
@@ -70,19 +64,5 @@ function parseRow(
 
 export const gnuboardAdapter: SourceAdapter = {
   platform: "gnuboard",
-  async fetchList(source, ctx) {
-    const pages = Number(source.options?.pages ?? 1);
-    const items: NoticeItem[] = [];
-
-    for (let page = 1; page <= pages; page++) {
-      const html = await ctx.fetchHtml(withPage(source.listUrl, page));
-      const $ = cheerio.load(html);
-      $("table tbody tr").each((_, tr) => {
-        const item = parseRow($, tr, source);
-        if (item) items.push(item);
-      });
-      if (page < pages) await ctx.delay();
-    }
-    return items;
-  },
+  fetchList: (source, ctx) => fetchNoticePages(source, ctx, "table tbody tr", parseRow),
 };

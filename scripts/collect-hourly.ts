@@ -26,8 +26,9 @@ const defaults = {
     if (!active || !active.size || [...active].some(id => !SOURCES.some(s => s.id === id))) throw new Error("HOURLY_SCOPE_INVALID");
   },
   health: checkCollectionHealth, close: endDb,
-  collect: () => executeScrape(["--all"], {
-    run: (opts, onResult) => runScrape({ ...opts, fenceWrites:true,sourceFetcher:requestFetcher({timeoutMs:600000}).forSource,lifecycle: {
+  collect: (expandedSources: readonly string[], send: typeof fetch) => executeScrape(["--all"], {
+    run: (opts, onResult) => runScrape({ ...opts, expandedSources, fenceWrites:true,
+      sourceFetcher:requestFetcher({timeoutMs:600000,expandedSources,io:{send}}).forSource,lifecycle: {
       start: beginCollectionAttempt,
       finish: (source: string, token: string, r: RunResult) =>
         finishCollectionAttempt(source, token, r.status === "success" ? null : r.error ?? "COLLECTION_HEALTH_FAILED"),
@@ -35,11 +36,14 @@ const defaults = {
   }),
 };
 export async function collectHourly(env: Record<string,string|undefined> = process.env, io = defaults): Promise<number> {
-  const original = globalThis.fetch;
   let stage = "VALIDATION";
   let code = 1;
   try {
     const url = validateHourly(env), urls = batchListUrls();
+    const expandedSources = env.AICHIVE_COLLECTION_PAGINATED_SOURCES?.trim()
+      ? env.AICHIVE_COLLECTION_PAGINATED_SOURCES.split(",").map(id=>id.trim()) : [];
+    if (new Set(expandedSources).size !== expandedSources.length ||
+        expandedSources.some(id=>!SOURCES.some(s=>s.id===id&&s.enabled))) throw new Error("HOURLY_PAGINATION_SCOPE_INVALID");
     stage = "IDENTITY"; await io.identity(url);
     stage = "READINESS"; if (await io.readiness() !== 0) throw new Error();
     stage = "SCOPE"; await io.scope(url);
@@ -48,13 +52,12 @@ export async function collectHourly(env: Record<string,string|undefined> = proce
       console.log("HOURLY_READONLY_DIAGNOSTIC_READY"); code = 0;
     } else {
       stage = "COLLECTION";
-      globalThis.fetch = boundedBatchFetch(original, urls);
-      code = await io.collect();
+      const send = expandedSources.length ? fetch : boundedBatchFetch(fetch, urls);
+      code = await io.collect(expandedSources, send);
     }
   } catch {
     console.error(`HOURLY_${stage}_FAILED`); code = 1;
   } finally {
-    globalThis.fetch = original;
     await io.close().catch(() => { console.error("HOURLY_CLOSE_FAILED"); code = 1; });
   }
   return code;

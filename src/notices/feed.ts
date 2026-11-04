@@ -5,7 +5,7 @@ import { payload } from "./validation";
 
 export async function myFeed(client: AccountClient, input: FeedInput = {}): Promise<PersonalNoticePage> {
   await requireAccount(client);
-  payload(input, ["source", "category", "q", "page"]);
+  payload(input, ["source", "category", "q", "page", "limit"]);
   const data = await noticeRPC(client, "list_my_notice_feed", feedArgs(input));
   return { ...feedDTO(data), has_subscriptions: boolean(row(data).has_subscriptions) };
 }

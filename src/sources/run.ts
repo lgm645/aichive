@@ -4,6 +4,7 @@ import { activeCollectorIds, checkCollectionReadiness, repairFuturePublishedDate
 import { CollectionError, type CollectionErrorCode } from "../lib/collection-errors";
 import { fetchHtml } from "../lib/http";
 import type { FetchContext, NoticeItem, SourceConfig } from "../lib/types";
+import { IncompleteListError, maxListPages } from "./list-pagination";
 
 // 수집 코어 — CLI(스케줄)와 API(수동 새로고침)가 공유한다.
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
@@ -83,7 +84,12 @@ async function scrapeOne(
   };
   let phase: CollectionErrorCode = "SOURCE_FETCH_FAILED";
   try {
-    const parsed = await getAdapter(s.platform).fetchList(s, ctx);
+    let incomplete = false;
+    const parsed = await getAdapter(s.platform).fetchList(s, ctx).catch(error => {
+      if (!(error instanceof IncompleteListError)) throw error;
+      incomplete = true;
+      return error.items;
+    });
     const { items, rejected } = rejectFuturePublishedDates(parsed);
     if (items.length === 0) {
       return { source: s.id, status: "failed", error: "SOURCE_EMPTY" };
@@ -91,7 +97,8 @@ async function scrapeOne(
     if (dry) return { source: s.id, status: "success", total: items.length, rejectedFutureDates: rejected, samples: items.slice(0, 5) };
     phase = "NOTICE_WRITE_FAILED";
     const r = await upsertNotices(items, fence);
-    return { source: s.id, status: "success", rejectedFutureDates: rejected, ...r };
+    return { source: s.id, ...(incomplete ? { status: "failed", error: "SOURCE_FETCH_FAILED" } as const : { status: "success" } as const),
+      rejectedFutureDates: rejected, ...r };
   } catch {
     // 소스별 에러 격리: 한 사이트가 깨져도 나머지는 계속.
     return { source: s.id, status: "failed", error: phase };
@@ -102,6 +109,7 @@ export interface RunOpts {
   trigger?: "scheduled" | "manual";
   sourceId?: string;
   sourceIds?: readonly string[];
+  expandedSources?: readonly string[];
   fetcher?: typeof fetch;
   sourceFetcher?: (source: string, token: string) => typeof fetch;
   fenceWrites?: boolean;
@@ -142,7 +150,8 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
     catch { return { source: s.id, status: "failed", error: "COLLECTION_HEALTH_FAILED" }; }
     let result: RunResult;
     try {
-      result = await scrapeOne(s, opts.delayMs, !!opts.dry,
+      const config = opts.expandedSources?.includes(s.id) ? { ...s, options: { ...s.options, pages: maxListPages } } : s;
+      result = await scrapeOne(config, opts.delayMs, !!opts.dry,
         token && opts.sourceFetcher ? opts.sourceFetcher(s.id, token) : opts.fetcher,
         opts.fenceWrites && token ? { source: s.id, token } : undefined);
     } catch {

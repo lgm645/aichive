@@ -1,13 +1,21 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useEffect,useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 
 interface RefreshReply {ok:boolean;code?:string;state?:string;succeeded?:number;failed?:number;skipped?:number;totalNew?:number;results?:{source:string;status:string}[];}
 export function ManualRefresh({scope,source,active,available}:{scope:"all"|"mine"|"source";source?:string;active:boolean;available:boolean}){
  const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[until,setUntil]=useState(0),[remaining,setRemaining]=useState(0);
- useEffect(()=>{const tick=()=>setRemaining(Math.max(0,Math.ceil((until-Date.now())/1000)));tick();const timer=setInterval(tick,250);return()=>clearInterval(timer);},[until]);
+ const [reloading,reload]=useTransition();
+ const canCollect=active&&available;
+ useEffect(()=>{
+  if(!until)return;
+  const tick=()=>{const seconds=Math.max(0,Math.ceil((until-Date.now())/1000));setRemaining(seconds);if(!seconds)setUntil(0);};
+  const timer=setInterval(tick,250);tick();return()=>clearInterval(timer);
+ },[until]);
  const refresh=async()=>{
-  if(!available||busy||remaining)return;const started=Date.now();setBusy(true);setMessage("선택한 출처에서 최신 공지를 확인하고 있습니다.");
+  if(busy||reloading||remaining)return;
+  if(!canCollect){reload(()=>router.refresh());return;}
+  const started=Date.now();setBusy(true);setMessage("선택한 출처에서 최신 공지를 확인하고 있습니다.");
   try{
    const response=await fetch("/api/refresh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scope,...(source?{source}:{})}),signal:AbortSignal.timeout(230000)});
    const data:RefreshReply=await response.json();
@@ -35,14 +43,15 @@ export function ManualRefresh({scope,source,active,available}:{scope:"all"|"mine
     data.state==="partial_failure"?"공지는 확인했지만 일부 후속 처리가 완료되지 않았습니다. 저장된 결과를 다시 불러옵니다.":
     data.succeeded?`${data.succeeded}개 출처를 확인했습니다. 새 공지 ${data.totalNew??0}개. ${data.skipped?"일부 출처는 진행 중이거나 최근 확인한 결과를 함께 사용합니다.":""}`:
     "진행 중이거나 최근 5초 안에 확인한 출처의 저장된 결과를 불러왔습니다.");
-   router.refresh();
-  }catch{setMessage("확인 결과를 불러오지 못했습니다. 저장된 공지는 유지됩니다. 잠시 후 다시 시도해 주세요.");}
-  finally{setUntil(started+5000);setBusy(false);}
+  }catch{setMessage("최신 공지 확인 결과를 받지 못했습니다. 저장된 공지를 다시 불러옵니다.");}
+  finally{
+   reload(()=>router.refresh());
+   setRemaining(Math.max(0,Math.ceil((started+5000-Date.now())/1000)));
+   setUntil(started+5000);setBusy(false);
+  }
  };
- return <div aria-label="최신 공지 확인">
-  {active?<button type="button" onClick={refresh} disabled={!available||busy||remaining>0} aria-busy={busy}>{!available?"최신 공지 확인 일시 이용 불가":busy?"최신 공지 확인 중…":remaining?`${remaining}초 후 다시 확인`:"최신 공지 확인"}</button>:
-   <a href="/login?next=%2Fnotices">로그인하고 최신 공지 확인</a>}
-  <p>확인 결과는 모든 사용자가 공유합니다. 같은 출처는 최소 5초 간격으로 확인하며, 수집 중인 출처는 중복 실행하지 않습니다.</p>
-  {message&&<p role="status" aria-live="polite">{message}</p>}
+ return <div aria-label="공지 새로고침">
+  <button type="button" onClick={refresh} disabled={busy||reloading||remaining>0} aria-busy={busy||reloading}>새로고침</button>
+  <p role="status">{reloading&&!canCollect?"저장된 공지 목록을 불러오는 중입니다.":message|| (canCollect?"최신 공지를 확인하고 목록을 갱신합니다.":"저장된 공지 목록을 다시 불러옵니다.")}{remaining>0&&` ${remaining}초 후 다시 시도할 수 있습니다.`}</p>
  </div>;
 }

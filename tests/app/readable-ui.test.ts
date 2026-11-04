@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import * as icons from "../../src/app/icons";
 import * as publicQna from "../../src/qna/public";
+import * as publicNotices from "../../src/notices/public";
 
 function component(file: string, dependencies: Record<string, any> = {}) {
   const exports: Record<string, any> = {};
@@ -21,6 +22,7 @@ function component(file: string, dependencies: Record<string, any> = {}) {
   }); return exports;
 }
 const feed = component("src/app/notices/notice-feed.tsx", {
+  "../../notices/public": publicNotices,
   "../../notices/navigation": { sourcePath: (id: string) => `/notices/sources/${encodeURIComponent(id)}` },
   "../icons": icons,
 });
@@ -114,13 +116,28 @@ test("notice search preserves GET filters, exposes applied filters and resets pa
 
 test("notice pager keeps encoded query values and never provides unavailable page links", () => {
   const filters = { source: "test:source", category: "장학 & 신청", q: "서류" };
-  const $ = html(feed.NoticePager, { path: "/notices/all", page: 2, hasMore: true, filters, visible: 20 });
+  const $ = html(feed.NoticePager, { path: "/notices/all", page: 2, hasMore: true, filters, limit: 30, visible: 30 });
   $("nav a").each((i, a) => { const url = new URL($(a).attr("href")!, "https://example.test");
     assert.equal(url.searchParams.get("page"), i ? "3" : "1");
+    assert.equal(url.searchParams.get("limit"), "30");
     for (const [k, v] of Object.entries(filters)) assert.equal(url.searchParams.get(k), v);
   });
-  const end = html(feed.NoticePager, { path: "/notices/all", page: 1, hasMore: false, filters: {}, visible: 0 });
+  assert.equal($('[aria-current="page"]').text(), "2 페이지");
+  assert.match($("footer p").text(), /31–60/);
+  const end = html(feed.NoticePager, { path: "/notices/all", page: 1, hasMore: false, filters: {}, limit: 20, visible: 0 });
   assert.equal(end("nav a").length, 0); assert.equal(end('[aria-disabled="true"]').length, 2);
+});
+
+test("notice page size and search keep each other's settings and reset page", () => {
+  const path = "/notices/all", filters = { source: source.source_id, category: "장학", q: "한글 & 서류" };
+  const size = html(feed.NoticePageSizeForm, { path, filters, limit: 20 });
+  assert.deepEqual(size("option").map((_, option) => size(option).val()).get(), ["10", "20", "30", "50"]);
+  assert.equal(size("select").val(), "20");
+  assert.equal(size("[name=page]").length, 0);
+  for (const [key, value] of Object.entries(filters)) assert.equal(size(`[name=${key}]`).val(), value);
+  const search = html(feed.NoticeSearch, { path, sources: [source], ...filters, limit: 30 });
+  assert.equal(search("[name=limit]").val(), "30");
+  assert.equal(search("a").attr("href"), path + "?limit=30");
 });
 
 const { AnswerCard } = component("src/app/qna/answer-card.tsx", {
