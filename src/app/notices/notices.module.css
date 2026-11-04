@@ -3,8 +3,10 @@
 .shell h2 { font-size: 1.125rem; line-height: 1.6; margin: 1.5rem 0 .65rem; overflow-wrap: anywhere; }
 .sourceTitle { overflow-wrap: anywhere; }
 .feed { min-width: 0; }
-.healthDetail > [aria-label="최신 공지 확인"] { font-size: .8125rem; }
-.healthDetail > [aria-label="최신 공지 확인"] button { background: var(--card); color: var(--text); border-color: var(--control-border); font-size: .875rem; }
+.refreshBar { margin: 0 0 1rem; }
+.refreshBar > div { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .8rem; }
+.refreshBar button { min-height: 44px; }
+.refreshBar p { margin: 0; color: var(--muted); font-size: .8125rem; }
 .defaultSelector { flex: 1 1 100%; min-width: 0; }
 .nav, .meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .nav { padding: .75rem 0; }
@@ -50,7 +52,6 @@
 .healthPanel summary span { display: inline; overflow-wrap: anywhere; }
 .healthDetail { padding: 0 0 1rem; }
 .healthDetail p { margin: .5rem 0 1rem; }
-.healthDetail form { align-items: center; }
 .healthDetail ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0; }
 .healthDetail li { min-width: 0; padding-top: .75rem; border-top: 1px solid var(--line); }
 .healthLine { display: flex; flex-direction: column; gap: .2rem; font-size: .8125rem; color: var(--muted); overflow-wrap: anywhere; }
@@ -66,12 +67,16 @@
 .noticeMeta a:hover { text-decoration: underline; }
 .shell .original { grid-column: 2; grid-row: 1 / 3; display: inline-flex; gap: .4rem; justify-content: center; align-items: center; align-self: center; min-height: 44px; padding: .4rem .5rem; font-size: .8125rem; white-space: nowrap; color: var(--muted); text-decoration: none; }
 .shell .original:hover { color: var(--accent); background: var(--accent-soft); border-radius: var(--control-radius); }
-.feedFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin: 1.25rem 0; }
+.shell .pageSizeForm { justify-content: flex-end; align-items: center; gap: .5rem; margin: .75rem 0; }
+.shell .pageSizeForm label { flex: 0 1 auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.pageSizeForm select { width: auto; min-height: 44px; }
+.pageSizeForm button { min-height: 44px; }
+.feedFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin: 1rem 0; padding-top: .75rem; border-top: 1px solid var(--line); }
 .feedFooter > p { color: var(--muted); font-size: .8125rem; margin: 0; }
 .pager { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .pager a, .pager > span { min-width: 52px; min-height: 44px; display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; border-radius: var(--control-radius); padding: .5rem .75rem; font-size: .875rem; text-decoration: none; white-space: nowrap; }
 .pager a { border: 1px solid var(--control-border); background: var(--card); color: var(--text); }
-.pager strong { padding: 0 .5rem; font-size: .875rem; white-space: nowrap; }
+.pager strong { padding: .4rem .7rem; border: 1px solid var(--accent); border-radius: var(--control-radius); color: var(--accent); font-size: .875rem; white-space: nowrap; }
 .pager [aria-disabled="true"] { color: var(--muted); }
 .detailAction { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem 1rem; border-radius: var(--control-radius); background: var(--action); color: var(--on-action) !important; font-weight: 600; text-decoration: none; }
 .detailLinks { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.5rem; }

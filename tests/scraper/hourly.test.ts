@@ -29,6 +29,14 @@ test("diagnostic runs never fetch/write; health preflight, partial failure and c
   assert.deepEqual(events,["identity","ready","scope","health","close"]);
   events.length=0; assert.equal(await collectHourly(env,io),2); assert.ok(events.includes("collect"));
   assert.equal(globalThis.fetch,original);
+  events.length=0;
+  assert.equal(await collectHourly({...env,AICHIVE_COLLECTION_PAGINATED_SOURCES:"see, library"},{...io,
+    collect:async(ids)=>{assert.deepEqual(ids,["see","library"]);return 0;}}),0);
+  events.length=0;
+  for(const invalid of ["see,see","other","see,"]) {
+    assert.equal(await collectHourly({...env,AICHIVE_COLLECTION_PAGINATED_SOURCES:invalid},io),1);
+    assert.equal(events.includes("collect"),false);
+  }
   events.length=0; assert.equal(await collectHourly(env,{...io,health:async()=>{throw new Error("secret");}}),1);
   assert.equal(events.includes("collect"),false); assert.equal(events.at(-1),"close");
   assert.equal(await collectHourly({...env,COLLECTOR_DIAGNOSTIC_ONLY:"true"},{...io,close:async()=>{throw new Error();}}),1);

@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { NoticeError } from "../../notices/public";
+import { NoticeError, noticePageSize } from "../../notices/public";
 import { opaqueId, text } from "../../notices/validation";
 import { listSources, publicFeed } from "../../notices/read";
 import { myFeed } from "../../notices/feed";
 import { noticePageContext } from "./context";
 import { AccountPrompt, Message, messageCode, type Search } from "./shared";
-import { NoticeFeedHeader, NoticeSearch, ReadableNoticeList, NoticePager } from "./notice-feed";
+import { NoticeFeedHeader, NoticeSearch, ReadableNoticeList, NoticePageSizeForm, NoticePager } from "./notice-feed";
 import styles from "./notices.module.css";
 import { collectionHealth } from "../../notices/collection-health";
 import { CollectionStatus } from "./collection-health";
@@ -18,23 +18,25 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
     const { client, state } = await noticePageContext();
     if (personal && state !== "active") return <><h1>{title}</h1><Message code={params.message} /><AccountPrompt state={state} /></>;
     const source = params.source === undefined || params.source === "" ? "" : opaqueId(params.source, 128), category = text(params.category ?? "", 80, false), q = text(params.q ?? "", 100, false);
-    const [data, catalog] = await Promise.all([personal ? myFeed(client, { source, category, q, page: params.page }) : publicFeed(client, { source, category, q, page: params.page }), listSources(client, { activeOnly: false })]);
+    const limit = noticePageSize(params.limit);
     const filters = { source, category, q };
+    const input = { ...filters, page: params.page, limit };
+    const [data, catalog] = await Promise.all([(personal ? myFeed : publicFeed)(client, input), listSources(client, { activeOnly: false })]);
     const healthSources = source ? catalog.sources.filter(s => s.source_id === source) : catalog.sources;
     const health = await collectionHealth(client, healthSources.map(s => s.source_id));
     return <section className={styles.feed} aria-label={title}>
       <NoticeFeedHeader title={title} />
       <Message code={params.message} />
-      <NoticeSearch path={path} sources={catalog.sources} {...filters} />
-      <CollectionStatus sources={healthSources} health={health} path={path} scopeLabel={source ? "선택한 출처 기준" : "전체 등록 출처 기준"} filters={{ ...filters, page: data.page }}>
-        <ManualRefresh key={`${personal}:${source}`} scope={personal ? "mine" : source ? "source" : "all"} source={source || undefined} active={state === "active"} available={manualRefreshAvailable()} />
-      </CollectionStatus>
+      <div className={styles.refreshBar}><ManualRefresh key={`${personal}:${source}`} scope={personal ? "mine" : source ? "source" : "all"} source={source || undefined} active={state === "active"} available={manualRefreshAvailable()} /></div>
+      <NoticeSearch path={path} sources={catalog.sources} {...filters} limit={limit} />
+      <CollectionStatus sources={healthSources} health={health} scopeLabel={source ? "선택한 출처 기준" : "전체 등록 출처 기준"} />
+      <NoticePageSizeForm path={path} filters={filters} limit={limit} />
       <ReadableNoticeList notices={data.notices} />
       {!data.notices.length && <div className={styles.empty}>
         {personal && "has_subscriptions" in data && !data.has_subscriptions ? <span>구독한 출처가 없습니다. <Link href="/notices/sources">출처 선택하고 구독하기</Link> · <Link href="/notices/all">전체 공지 보기</Link></span>
           : <span>{source || category || q ? "조건에 맞는 공지가 없습니다." : personal ? "구독한 출처에 아직 공지가 없습니다." : "아직 수집된 공지가 없습니다."} <Link href={personal ? "/notices/sources?view=subscribed" : "/notices/sources"}>출처 확인하기</Link></span>}
       </div>}
-      <NoticePager path={path} page={data.page} hasMore={data.has_more} filters={filters} visible={data.notices.length} />
+      <NoticePager path={path} page={data.page} hasMore={data.has_more} filters={filters} limit={data.page_size} visible={data.notices.length} />
       {!personal && state === "guest" && <AccountPrompt state={state} next="/notices" compact />}
     </section>;
   } catch (error) { return <><h1>{title}</h1><Message code={error instanceof NoticeError ? error.code : messageCode(error)} /><Link href={path}>다시 열기</Link> · <Link href="/notices/sources">출처 목록 보기</Link></>; }

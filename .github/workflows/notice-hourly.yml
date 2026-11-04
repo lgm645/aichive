@@ -40,10 +40,11 @@ jobs:
           cache: npm
       - name: Install without collector credentials
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Collect approved first pages
+      - name: Collect approved notice list pages
         env:
           EXPECTED_SHA: ${{ vars.AICHIVE_COLLECTION_SHA }}
           AICHIVE_COLLECTION_ENABLED: ${{ vars.AICHIVE_COLLECTION_ENABLED }}
+          AICHIVE_COLLECTION_PAGINATED_SOURCES: ${{ vars.AICHIVE_COLLECTION_PAGINATED_SOURCES }}
           POLICY_APPROVED: ${{ vars.AICHIVE_COLLECTION_POLICY_APPROVED }}
           DATABASE_URL: ${{ secrets.AICHIVE_NOTICE_COLLECTOR_DATABASE_URL }}
           DB_DRIVER: postgres

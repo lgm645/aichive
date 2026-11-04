@@ -77,7 +77,7 @@ async function run() {
     const subscribe = async (ctx: typeof a, source: string, flag: boolean) => { await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(source)); await ctx.submit(flag ? "subscribe" : "unsubscribe", {}); await ctx.wait(`location.search.includes(${JSON.stringify(flag ? "subscribed" : "unsubscribed")})`); };
     const xss = async (ctx: typeof a) => { assert.equal(await ctx.evaluate("window.__notice_xss===undefined"), true); assert.equal(await ctx.evaluate("!!document.querySelector('[onerror],a[href^=\"javascript:\"],a[href^=\"data:\"],a[href^=\"file:\"],a[href^=\"ftp:\"]')"), false); };
 
-    stage = "guest"; await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 50); await xss(guest);
+    stage = "guest"; await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 20); await xss(guest);
     assert.equal(await guest.evaluate("[...document.querySelectorAll('a[target=\"_blank\"]')].every(a=>a.rel.includes('noopener')&&a.rel.includes('noreferrer'))"), true);
     await guest.navigate(target.origin + "/notices/sources"); assert.equal(await guest.evaluate("document.querySelectorAll('form[action=\"/notices/actions\"]').length"), 0); assert.equal(await guest.evaluate("document.body.innerText.includes('로그인하고 구독하기')"), true); await xss(guest);
     await guest.navigate(target.origin + "/notices"); assert.equal(await count(guest), 0); assert.equal(await guest.evaluate("document.body.innerText.includes('전체 공지 보기')"), true);
@@ -88,17 +88,22 @@ async function run() {
     stage = "A unverified subscriptions"; await login(a, userA);
     for (const source of ["knu-main", "knu-haksa", "see", "seeai"]) await subscribe(a, source, false);
     await a.navigate(target.origin + "/notices"); assert.equal(await a.evaluate("document.body.innerText.includes('구독한 출처가 없습니다')"), true);
-    await subscribe(a, "see", true); await subscribe(a, "seeai", true); await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 50); assert.deepEqual(await sources(a), ["see", "seeai"]); await xss(a);
-    await a.evaluate("[...document.querySelectorAll('nav[aria-label=\"페이지 이동\"] a')].find(x=>x.textContent==='다음').click()"); await a.wait("location.search.includes('page=2') && document.querySelectorAll('[data-notice]').length===12");
-    await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 50); assert.deepEqual(await sources(a), ["see", "seeai"]);
+    await subscribe(a, "see", true); await subscribe(a, "seeai", true); await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 20);
+    await a.submitForm('form[aria-label="공지 표시 개수"]', { limit: "50" });
+    await a.wait("location.search.includes('limit=50') && document.querySelectorAll('[data-notice]').length===50");
+    assert.deepEqual(await sources(a), ["see", "seeai"]); await xss(a);
+    await a.evaluate("document.querySelector('nav[aria-label=\"공지 페이지 이동\"] a[rel=next]').click()");
+    await a.wait("location.search.includes('page=2') && location.search.includes('limit=50') && document.querySelectorAll('[data-notice]').length===12");
+    await a.evaluate("document.querySelector('nav[aria-label=\"공지 페이지 이동\"] a[rel=prev]').click()");
+    await a.wait("location.search.includes('page=1') && document.querySelectorAll('[data-notice]').length===50");
     await a.submitForm('form[aria-label="공지 검색"]', { q: `한국어 장학 ${tag}`.normalize("NFD"), source: "see", category: "학사" }); await a.wait("document.querySelectorAll('[data-notice]').length===30"); assert.deepEqual(await sources(a), ["see"]);
     await a.submitForm('form[aria-label="공지 검색"]', { q: "없는조건 " + tag, source: "see", category: "학사" }); assert.equal(await a.evaluate("document.body.innerText.includes('조건에 맞는 공지가 없습니다')"), true);
     pass("unverified A native subscriptions, empty state, only A/C 50+12 pages, actual next-link/reload persistence and Korean NFC literal search/source/category/no-match");
 
     stage = "B and preference changes"; await login(b, userB); for (const source of ["knu-main", "knu-haksa", "see", "seeai"]) await subscribe(b, source, false);
-    await subscribe(b, "cse", true); await b.navigate(target.origin + "/notices"); assert.deepEqual(await sources(b), ["cse"]); assert.equal(await count(b), 32); await xss(b);
-    await subscribe(a, "see", false); await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["seeai"]); assert.equal(await count(a), 31);
-    await subscribe(a, "cse", true); await a.navigate(target.origin + "/notices"); assert.deepEqual(await sources(a), ["cse", "seeai"]);
+    await subscribe(b, "cse", true); await b.navigate(target.origin + "/notices?limit=50"); assert.deepEqual(await sources(b), ["cse"]); assert.equal(await count(b), 32); await xss(b);
+    await subscribe(a, "see", false); await a.navigate(target.origin + "/notices?limit=50"); assert.deepEqual(await sources(a), ["seeai"]); assert.equal(await count(a), 31);
+    await subscribe(a, "cse", true); await a.navigate(target.origin + "/notices?limit=50"); assert.deepEqual(await sources(a), ["cse", "seeai"]);
     await subscribe(a, "cse", false); await subscribe(a, "seeai", false); await a.navigate(target.origin + "/notices"); assert.equal(await count(a), 0); assert.equal(await a.evaluate("!!document.querySelector('a[href=\"/notices/sources\"]')"), true);
     await b.navigate(target.origin + "/notices"); assert.deepEqual(await sources(b), ["cse"]);
     pass("unverified B sees B only including inert unsafe-link row; A unsubscribe A/subscribe B yields B/C, zero subscriptions stays empty, B preferences unaffected");
@@ -312,7 +317,7 @@ async function run() {
     const denied = await stale.evaluate("(async()=>{const r=await fetch('/notices/actions',{method:'POST',body:new URLSearchParams({operation:'subscribe',source_id:'cse'})});return new URL(r.url).searchParams.get('message');})()"); assert.ok(["withdrawn", "unauthenticated"].includes(denied));
     assert.equal((await sql`select count(*)::int n from notice_private.subscriptions where account_id=${userA.account_id}`)[0].n, 0);
     assert.equal((await sql`select requester_id from notice_private.source_requests where request_id=${r.request_id}`)[0].requester_id, null);
-    await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 50); await xss(guest);
+    await guest.navigate(target.origin + "/notices/all"); assert.equal(await count(guest), 20); await xss(guest);
     pass("desktop/mobile screenshots captured, 390px no overflow; native withdrawal and stale-cookie UI/POST denial delete preferences/unlink requests while public notices remain");
     console.log(`PASS actual production notice browser suite: ${groups} groups`);
   } finally {

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { NoticeError, pageSize, sourceStates, type Notice, type NoticePage, type NoticeSource, type SourcePage } from "./public";
+import { NoticeError, noticePageSize, pageSize, sourceStates, type Notice, type NoticePage, type NoticeSource, type SourcePage } from "./public";
 import { opaqueId, pageNumber, safeHttpUrl, safeNoticeUrl, text } from "./validation";
 
 export type NoticeClient = Pick<SupabaseClient, "rpc">;
@@ -48,11 +48,12 @@ export async function sourceDetail(client: NoticeClient, id: unknown): Promise<N
   if (data === null) throw new NoticeError("not_found");
   return sourceDTO(data);
 }
-export interface FeedInput { source?: unknown; category?: unknown; q?: unknown; page?: unknown; }
+export interface FeedInput { source?: unknown; category?: unknown; q?: unknown; page?: unknown; limit?: unknown; }
 export function feedArgs(input: FeedInput) {
   return { p_source_id: input.source === undefined || input.source === "" ? null : opaqueId(input.source, 128),
     p_category: input.category === undefined || input.category === "" ? null : text(input.category, 80),
-    p_query: text(input.q ?? "", 100, false), p_page: pageNumber(input.page), p_limit: pageSize };
+    p_query: text(input.q ?? "", 100, false), p_page: pageNumber(input.page),
+    p_limit: input.limit === undefined ? pageSize : noticePageSize(input.limit) };
 }
 export function feedDTO(input: unknown): NoticePage {
   const data = row(input);

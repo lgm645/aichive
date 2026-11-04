@@ -1,5 +1,10 @@
 import type { ResourceAdminContext } from '../auth/admin-freshness';
 export const pageSize = 50;
+export const noticePageSizes = [10, 20, 30, pageSize] as const;
+export const defaultNoticePageSize = 20;
+export function noticePageSize(value: unknown): number {
+  return noticePageSizes.find(size => value === size || value === String(size)) ?? defaultNoticePageSize;
+}
 export const sourceStates = { active: "활성", paused: "일시 중단", retired: "지원 종료" } as const;
 export type SourceState = keyof typeof sourceStates;
 export interface NoticeSource { source_id: string; display_name: string; public_url: string | null; description: string; category: string; state: SourceState; }

@@ -33,12 +33,8 @@ test("source freshness shows stale failure with the retained successful timestam
   assert.match(html(SourceHealth,{source,health:null}).text(),/갱신 상태를 확인할 수 없습니다/);
   assert.match(html(SourceHealth,{source:{...source,state:"paused"},health:null}).text(),/신규 수집 중단/);
 });
-test("feed status exposes problems without expanding details; refresh is a GET preserving search and page",()=>{
-  const filters={source:"cse",q:"장학 & 지원",category:"장학",page:2};
-  const $=html(CollectionStatus,{sources:[source],health:new Map([["cse",stale]]),path:"/notices",filters});
+test("feed status exposes problems without expanding details and leaves refresh to the feed",()=>{
+  const $=html(CollectionStatus,{sources:[source],health:new Map([["cse",stale]])});
   assert.match($("[role=status]").text(),/갱신 지연 1개 · 최근 실패 1개 · 성공 기록 없음 0개/);
-  assert.equal($("form").attr("method"),"get"); assert.equal($("form").attr("action"),"/notices");
-  for(const [key,value] of Object.entries(filters)) assert.equal($(`input[name='${key}']`).val(),String(value));
-  assert.match($("button").text(),/저장된 공지 새로고침/);
-  assert.equal($("form[action='/api/refresh']").length,0);
+  assert.equal($("form, button").length,0);
 });

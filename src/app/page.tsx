@@ -10,7 +10,7 @@ export default async function Home({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const input = await searchParams, query = new URLSearchParams();
-  for (const key of ["source", "category", "q", "page"]) {
+  for (const key of ["source", "category", "q", "page", "limit"]) {
     const raw = input[key], value = Array.isArray(raw) ? raw[0] : raw;
     if (typeof value === "string" && value.trim()) query.set(key, value.trim());
   }

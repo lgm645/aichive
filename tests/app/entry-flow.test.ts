@@ -6,7 +6,7 @@ import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
-import { NoticeError, sourceStates } from "../../src/notices/public";
+import { NoticeError, noticePageSize, sourceStates } from "../../src/notices/public";
 import { messageCode, sourcePath } from "../../src/notices/navigation";
 import * as healthModule from "../../src/notices/collection-health";
 
@@ -45,12 +45,12 @@ test("entry redirects with no DB, session or network dependency", async () => {
     e instanceof Redirect && e.location === "/notices/all");
 });
 test("entry preserves bookmark filters, first values and encoding with a fixed destination", async () => {
-  const input = { source: [" cse ", "ignored"], category: " 학사 ", q: " 장학 & 신청 ", page: ["2", "3"], next: "https://invalid.example", code: "synthetic-not-for-forwarding" };
+  const input = { source: [" cse ", "ignored"], category: " 학사 ", q: " 장학 & 신청 ", page: ["2", "3"], limit: "30", next: "https://invalid.example", code: "synthetic-not-for-forwarding" };
   await assert.rejects(Home({ searchParams: Promise.resolve(input) }), (e: unknown) => {
     assert(e instanceof Redirect);
     const url = new URL(e.location, "http://localhost");
     assert.equal(url.pathname, "/notices/all");
-    assert.deepEqual([...url.searchParams], [["source", "cse"], ["category", "학사"], ["q", "장학 & 신청"], ["page", "2"]]);
+    assert.deepEqual([...url.searchParams], [["source", "cse"], ["category", "학사"], ["q", "장학 & 신청"], ["page", "2"], ["limit", "30"]]);
     return true;
   });
   await assert.rejects(Home({ searchParams: Promise.resolve({ source: [], q: " ", page: undefined }) }), (e: unknown) =>
@@ -80,7 +80,7 @@ test("guest has login/signup entry; withdrawn account keeps the public path with
 });
 test("feed failure retains a safe retry and sources path without rendering internal failures", async () => {
   const { FeedView } = moduleFrom("src/app/notices/feed-view.tsx", {
-    "../../notices/public": { NoticeError },
+    "../../notices/public": { NoticeError, noticePageSize },
     "../../notices/validation": {},
     "../../notices/read": {},
     "../../notices/feed": {},
@@ -109,19 +109,19 @@ test("missing health rollout preserves the successful feed and its saved-data re
   const source = { source_id: "cse", display_name: "컴퓨터학부", state: "active" };
   const data = { notices: [{ title: "기존 저장 공지", category: "학사" }], page: 1, page_size: 30, has_more: false };
   const { FeedView } = moduleFrom("src/app/notices/feed-view.tsx", {
-    "../../notices/public": { NoticeError },
+    "../../notices/public": { NoticeError, noticePageSize },
     "../../notices/validation": { text: (value: string) => value },
-    "../../notices/read": { publicFeed: async () => data, listSources: async () => ({ sources: [source] }) },
-    "../../notices/feed": { myFeed: async () => data },
+    "../../notices/read": { publicFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; }, listSources: async () => ({ sources: [source] }) },
+    "../../notices/feed": { myFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; } },
     "../../notices/collection-health": healthModule,
     "../../platform/notices/collector-config": { manualRefreshAvailable: () => false },
-    "./manual-refresh": { ManualRefresh: () => null },
+    "./manual-refresh": { ManualRefresh: () => jsxRuntime.jsx("button", { children: "새로고침" }) },
     "./collection-health": healthView,
     "./context": { noticePageContext: async () => ({ state: "active", client: {
       rpc: async () => ({ data: null, error: { code: "PGRST202", message: "synthetic-private-schema-detail" } }),
     } }) },
     "./shared": shared,
-    "./notice-feed": { NoticeFeedHeader: () => null, NoticeSearch: () => null, NoticePager: () => null,
+    "./notice-feed": { NoticeFeedHeader: () => null, NoticeSearch: () => jsxRuntime.jsx("form", { "aria-label": "공지 검색" }), NoticePager: () => null, NoticePageSizeForm: () => null,
       ReadableNoticeList: ({ notices }: any) => jsxRuntime.jsx("p", { children: notices[0].title }) },
   });
   for (const personal of [false, true]) {
@@ -129,7 +129,8 @@ test("missing health rollout preserves the successful feed and its saved-data re
     const $ = load(html);
     assert.match($.text(), /기존 저장 공지/);
     assert.match($.text(), /갱신 상태를 확인할 수 없습니다/);
-    assert.equal($('form[aria-label="저장된 공지 새로고침"]').attr("method"), "get");
+    assert.equal($("button").text(), "새로고침");
+    assert.ok(html.indexOf("새로고침") < html.indexOf('aria-label="공지 검색"'));
     assert(!html.includes("synthetic-private-schema-detail"));
   }
 });

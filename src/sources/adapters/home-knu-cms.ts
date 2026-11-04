@@ -1,4 +1,4 @@
-import * as cheerio from "cheerio";
+import { fetchNoticePages } from "../list-pagination";
 import type { CheerioAPI } from "cheerio";
 import type { AnyNode } from "domhandler";
 import type { NoticeItem, SourceAdapter, SourceConfig } from "../../lib/types";
@@ -96,15 +96,5 @@ function parseRow($: CheerioAPI, tr: AnyNode, source: SourceConfig): NoticeItem 
 
 export const homeKnuCmsAdapter: SourceAdapter = {
   platform: "home-knu-cms",
-  // 목록 1페이지만 수집(최신). 다음 페이지는 base64 mv_data 안 startPage 를 만들어야 해 추후 확장.
-  async fetchList(source, ctx) {
-    const html = await ctx.fetchHtml(source.listUrl);
-    const $ = cheerio.load(html);
-    const items: NoticeItem[] = [];
-    $("table tr").each((_, tr) => {
-      const it = parseRow($, tr, source);
-      if (it) items.push(it);
-    });
-    return items;
-  },
+  fetchList: (source, ctx) => fetchNoticePages(source, ctx, "table tr", parseRow),
 };
