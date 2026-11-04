@@ -21,14 +21,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/101-notice-pagination
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Implemented bounded collection, unified refresh and feed paging. Focused offline tests passed.
-- Next exact action: Run safe full verification and review the complete PR range.
+- Last remote checkpoint SHA: d483ca0f1ac0bdf3684f9fc62f5c8464ef79804d
+- Last verified commit SHA: d483ca0f1ac0bdf3684f9fc62f5c8464ef79804d, local harness, types, tests, build and synthetic layout.
+- Last completed milestone: Verified the bounded collector and notice controls offline, reviewed the full change, and opened PR #102.
+- Next exact action: Confirm required CI on the PR head, then obtain separate approvals for main merge, web deployment and expanded hourly source scope.
 - Blockers: none
-- Checks still required: Safe harness, typecheck, tests and build.
+- Checks still required: Exact-head CI and separately authorized release verification.
 
 ## Implementation discoveries
 

@@ -8,5 +8,5 @@ The public, personal and source feeds use the existing paginated read RPCs. Pass
 
 - [x] Confirm the initial list URL, item identity and feed RPC contracts.
 - [x] Implement both flows with isolated fixtures.
-- [ ] Run `npm run verify` with the in-memory database described in the [workflow](../development/WORKFLOW.md#safe-verification).
-- [ ] Review the complete diff and checkpoint the PR.
+- [x] Run the required verification steps with the in-memory database described in the [workflow](../development/WORKFLOW.md#safe-verification).
+- [x] Review the complete diff and checkpoint the PR.
