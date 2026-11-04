@@ -24,6 +24,8 @@ Notice source cards and details update subscriptions without navigating. Buttons
 
 ### Campus feed interface (PR #86)
 
+The shared header uses the knowledge archive tagline. Active notice filters and Q&A categories have outlined accents. My page highlights member verification in its profile card, notification settings use a device switch, and the review flow adds navigation breadcrumbs and a revocation confirmation. See [Task #99](../harness/tasks/99-review-cohort-select.md).
+
 The phone-first refinement groups collection controls into a disclosure, places question answer links under each result, and brings answer writing and sorting above the thread. My page groups profile, shortcuts, community destinations and account settings. See [Task #97](../harness/tasks/97-mobile-board-layout.md).
 
 Notices and Q&A use the selected centered campus feed: a760px reading column, complete Korean titles, joined search, compact question categories, two-line excerpts and separate answer counts. Mobile keeps the shared top navigation visible. Existing self-hosted SUIT and three base colors (white #ffffff, ink #202124, red #c8102e) define light/dark roles. Native GET state, safe original links, date provenance and all author/evaluation/access contracts are preserved; no schema, provider, collector or dependency change is included. The source passed309 tests/build and independent visual review at PC/390/341/320. Production smoke and release status are tracked separately in PR86; synthetic fixtures are development-only.

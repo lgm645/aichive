@@ -39,7 +39,7 @@
 .searchRow label input { min-height: 48px; }
 .filters { margin-top: .25rem; }
 .filters summary { min-height: 44px; padding: .55rem 0; color: var(--text); font-size: .875rem; }
-.filterValue { display: inline-block; margin: .2rem .25rem .2rem .5rem; padding: .15rem .45rem; border-radius: var(--control-radius); color: var(--text); background: var(--surface-subtle); max-width: 100%; overflow-wrap: anywhere; vertical-align: middle; }
+.filterValue { display: inline-block; margin: .2rem .25rem .2rem .5rem; padding: .15rem .45rem; border: 1px solid var(--accent); border-radius: var(--control-radius); color: var(--accent); font-weight: 700; max-width: calc(100% - .75rem); overflow-wrap: anywhere; vertical-align: middle; }
 .filterFields { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-top: .5rem; padding: .75rem 0; }
 .filterFields label { flex: 1 1 220px; }
 .reset { display: inline-flex; min-height: 44px; align-items: center; font-size: .875rem; }

@@ -1,0 +1,24 @@
+.breadcrumbs[aria-label] { margin: 0 0 .75rem; }
+.breadcrumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .5rem; list-style: none; margin: 0; padding: 0; font-size: var(--text-meta); }
+.breadcrumbs li { min-width: 0; }
+.breadcrumbs li + li::before { content: "›" / ""; margin-inline-end: .5rem; }
+.breadcrumbs [aria-current="page"] { font-weight: 700; }
+.application { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; margin-block-end: .75rem; }
+.application p { margin: 0; }
+.reviewStatus { padding: .15rem .55rem; border: 1px solid var(--line); border-radius: 24px; font-size: .8125rem; font-weight: 700; }
+.proof { margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--control-radius); padding: .75rem; }
+.proofHeader { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.proof .proofHeader h2 { margin: 0; font-size: 1rem; }
+.proof p { margin: .35rem 0 0; font-size: var(--text-meta); }
+.proof iframe { display: block; width: 100%; height: 480px; margin-top: .75rem; border: 1px solid var(--line); }
+.proofLink, .revokeTrigger { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .75rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); font-size: .875rem; font-weight: 700; text-decoration: none; }
+.proofLink:hover, .revokeTrigger:hover { border-color: var(--accent); text-decoration: underline; }
+.reject { margin: .75rem 0; border-block: 1px solid var(--line); }
+.reject summary { min-height: 44px; padding: .6rem 0; font-weight: 700; }
+.reviewQueue { display: inline-flex; min-height: 44px; align-items: center; }
+.confirmation { padding: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: var(--control-radius); overflow-wrap: anywhere; }
+dialog.confirmation { width: min(26rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); }
+dialog.confirmation::backdrop { background: color-mix(in srgb, var(--ink) 70%, transparent); }
+.confirmation h2 { margin: 0 0 .5rem; }
+.confirmation form { margin: .75rem 0 0; }
+.revokeActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; }

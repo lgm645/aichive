@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import styles from "./push-settings.module.css";
 
 type Preferences = { answer: boolean; comment: boolean };
+type DeviceState = "checking" | "ready" | "unsupported" | "unavailable";
 async function save(input: object) {
   const response = await fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
   if (!response.ok) throw new Error("저장하지 못했습니다.");
@@ -14,19 +16,29 @@ function decodeKey(key: string) {
 }
 
 export function PushSettings({ initial, publicKey }: { initial: Preferences; publicKey: string | undefined }) {
-  const [preferences, setPreferences] = useState(initial), [enabled, setEnabled] = useState(false);
-  const [supported, setSupported] = useState<boolean | null>(null), [status, setStatus] = useState("");
+  const [preferences, setPreferences] = useState(initial), [enabledEndpoint, setEnabledEndpoint] = useState<string | null>(null);
+  const [deviceState, setDeviceState] = useState<DeviceState>("checking"), [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false), lock = useRef(false);
+  const enabled = enabledEndpoint !== null;
   useEffect(() => {
-    const available = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
-    setSupported(available);
-    if (available) navigator.serviceWorker.getRegistration("/").then(async registration => {
-      const existing = await registration?.pushManager.getSubscription();
-      if (existing && Notification.permission === "granted") {
-        setEnabled(await save({ operation: "device_status", endpoint: existing.endpoint }) === true);
+    if (!publicKey) return;
+    if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
+      setDeviceState("unsupported");
+      return;
+    }
+    let active = true;
+    navigator.serviceWorker.getRegistration("/").then(async registration => {
+      const subscription = await registration?.pushManager.getSubscription();
+      const endpoint = subscription?.endpoint;
+      const registered = endpoint && Notification.permission === "granted" &&
+        await save({ operation: "device_status", endpoint }) === true;
+      if (active) {
+        setEnabledEndpoint(registered ? endpoint : null);
+        setDeviceState("ready");
       }
-    }).catch(() => {});
-  }, []);
+    }).catch(() => { if (active) setDeviceState("unavailable"); });
+    return () => { active = false; };
+  }, [publicKey]);
 
   async function update(action: () => Promise<void>) {
     if (lock.current) return;
@@ -39,41 +51,55 @@ export function PushSettings({ initial, publicKey }: { initial: Preferences; pub
 
   function toggleDevice() {
     void update(async () => {
-      if (!publicKey || !supported) return;
-      if (!enabled && await Notification.requestPermission() !== "granted") {
+      if (!publicKey || deviceState !== "ready") return;
+      if (enabledEndpoint !== null) {
+        await save({ operation: "device", endpoint: enabledEndpoint, enabled: false });
+        setEnabledEndpoint(null); setStatus("이 기기의 푸시를 껐습니다.");
+        try {
+          const registration = await navigator.serviceWorker.getRegistration("/");
+          const subscription = await registration?.pushManager.getSubscription();
+          if (subscription?.endpoint === enabledEndpoint) await subscription.unsubscribe();
+        } catch { /* The server has already disabled delivery for this endpoint. */ }
+        return;
+      }
+      if (await Notification.requestPermission() !== "granted") {
         throw new Error("알림을 허용하려면 휴대폰 또는 브라우저의 알림 설정을 확인해주세요.");
       }
       await navigator.serviceWorker.register("/activity-worker.js", { scope: "/" });
       const registration = await navigator.serviceWorker.ready;
       const previous = await registration.pushManager.getSubscription();
-      if (enabled && previous) {
-        await save({ operation: "device", endpoint: previous.endpoint, enabled: false });
-        await previous.unsubscribe().catch(() => false);
-        setEnabled(false); setStatus("이 기기의 푸시를 껐습니다.");
-        return;
-      }
       const subscription = previous ?? await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(publicKey) });
       const keys = subscription.toJSON().keys;
       try { await save({ operation: "device", enabled: true, endpoint: subscription.endpoint, p256dh: keys?.p256dh, auth: keys?.auth }); }
       catch (error) { if (!previous) await subscription.unsubscribe().catch(() => false); throw error; }
-      setEnabled(true); setStatus("이 기기의 푸시를 켰습니다.");
+      setEnabledEndpoint(subscription.endpoint); setStatus("이 기기의 푸시를 켰습니다.");
     });
   }
 
-  return <section aria-labelledby="push-heading">
+  return <section className={styles.settings} aria-labelledby="push-heading">
     <h2 id="push-heading">휴대폰 푸시</h2>
-    <p>푸시를 꺼도 아래 알림함에서 확인할 수 있어요.</p>
-    <fieldset disabled={busy}>
+    {publicKey && deviceState === "ready" ? <label className={styles.device}>
+      <span className={styles.deviceText}><strong>이 기기 푸시</strong><span id="device-push-help">푸시를 꺼도 알림함에서 확인할 수 있어요.</span></span>
+      <span className={styles.deviceControl}>
+        <span aria-hidden="true">{enabled ? "켜짐" : "꺼짐"}</span>
+        <span className={styles.switch}>
+          <input type="checkbox" role="switch" aria-label="이 기기 푸시" aria-describedby="device-push-help" checked={enabled} disabled={busy} onChange={toggleDevice} />
+          <span className={styles.track} aria-hidden="true" />
+        </span>
+      </span>
+    </label> : <p>{!publicKey ? "이 환경에서는 푸시를 아직 켤 수 없습니다."
+      : deviceState === "checking" ? "이 기기의 푸시 상태를 확인하고 있어요."
+      : deviceState === "unavailable" ? "푸시 상태를 확인하지 못했습니다. 페이지를 새로고침해 주세요."
+      : "iPhone에서는 홈 화면에 AICHIVE를 추가한 뒤 실행해 주세요. 푸시를 지원하는 브라우저에서 알림을 켤 수 있습니다."}</p>}
+    <fieldset className={styles.preferences} disabled={busy}>
       <legend>받을 푸시 종류</legend>
-      {(["answer", "comment"] as const).map(kind => <label key={kind} className="activityPreference">
+      {(["answer", "comment"] as const).map(kind => <label key={kind} className={styles.preference}>
         <input type="checkbox" checked={preferences[kind]} onChange={event => {
           const next = { ...preferences, [kind]: event.currentTarget.checked };
           void update(async () => { await save({ operation: "preferences", kind, enabled: next[kind] }); setPreferences(next); setStatus("푸시 설정을 저장했습니다."); });
         }} />{kind === "answer" ? "내 질문의 새 답변" : "내 답변의 새 댓글"}
       </label>)}
     </fieldset>
-    {publicKey && supported ? <button type="button" disabled={busy} onClick={toggleDevice}>{enabled ? "이 기기 푸시 끄기" : "이 기기 푸시 켜기"}</button> :
-      <p>{publicKey ? "iPhone에서는 홈 화면에 AICHIVE를 추가한 뒤 실행해 주세요. 푸시를 지원하는 브라우저에서 알림을 켤 수 있습니다." : "이 환경에서는 푸시를 아직 켤 수 없습니다."}</p>}
-    <p role="status">{status}</p>
+    <p className={styles.status} role="status">{status}</p>
   </section>;
 }

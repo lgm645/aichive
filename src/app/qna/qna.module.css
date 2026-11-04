@@ -27,7 +27,7 @@
 .shell .feedSearch button { min-height: 48px; flex-shrink: 0; border-radius: 0 12px 12px 0; padding: .7rem 1rem; }
 .categories { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 .75rem; }
 .categories a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .5rem .85rem; border: 1px solid var(--control-border); border-radius: 24px; color: var(--text); font-size: .875rem; text-decoration: none; }
-.categories a[aria-current="page"] { color: var(--bg); background: var(--text); font-weight: 700; }
+.categories a[aria-current="page"] { color: var(--accent); border-color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .categories a:hover { text-decoration: underline; }
 .questionList { border-top: 1px solid var(--line); }
 .question { min-width: 0; padding: .875rem 0; border-bottom: 1px solid var(--line); }
@@ -71,6 +71,9 @@
   scroll-margin-block-start: 1rem;
 }
 .composer summary:hover { border-color: var(--accent); text-decoration: underline; }
+@media (min-width: 601px) {
+  .composer details:not([open]) summary { width: fit-content; border-color: var(--action); background: var(--action); color: var(--on-action); }
+}
 .composer summary::-webkit-details-marker { display: none; }
 .composer > .floatingAction { display: none; }
 .answerHeader { display: flex; align-items: center; gap: .75rem; }
@@ -153,4 +156,3 @@
 .comment { padding-block: .6rem; border-bottom: 1px solid var(--line); scroll-margin-block-start: 5rem; }
 .comment p { margin: .25rem 0 .6rem; }
 .activityEvent { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
-.activityPreference { display: flex; align-items: center; gap: .5rem; min-height: 44px; }

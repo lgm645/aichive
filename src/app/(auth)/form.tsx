@@ -4,9 +4,10 @@ import { messages } from "../auth/messages";
 import styles from "./form.module.css";
 
 export type Search = Promise<{ message?: string; next?: string }>;
-export function AuthFrame({ title, message, children, signedIn = false, wide = false }: { title: string; message?: string; children: React.ReactNode; signedIn?: boolean; wide?: boolean }) {
+export function AuthFrame({ title, message, children, beforeTitle, signedIn = false, wide = false }: { title: string; message?: string; children: React.ReactNode; beforeTitle?: React.ReactNode; signedIn?: boolean; wide?: boolean }) {
   const configured = authConfigured();
   return <main id="main-content" className={styles.frame} data-wide={wide || undefined}>
+    {beforeTitle}
     <h1>{title}</h1>
     {configured && message && Object.hasOwn(messages, message) && <p role="status">{messages[message]}</p>}
     {!configured ? <p role="status">{messages.unavailable}</p> : children}

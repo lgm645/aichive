@@ -8,7 +8,7 @@ export function AnswerComposer({ children, openOnError }: { children: ReactNode;
   const disclosure = useRef<HTMLDetailsElement>(null);
   return <div className={styles.composer}>
     <details ref={disclosure} open={openOnError}>
-      <summary id="write-answer"><PencilIcon />답변을 입력해 주세요</summary>
+      <summary id="write-answer"><PencilIcon />나도 답변하기</summary>
       {children}
     </details>
     <a className={`${styles.button} ${styles.floatingAction}`} href="#write-answer" onClick={() => {
