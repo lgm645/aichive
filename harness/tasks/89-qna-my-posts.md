@@ -21,14 +21,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: complete
 - Branch: feat/89-qna-my-posts
-- Last remote checkpoint SHA: ffb9f53758c54c9af3cf5f620f78d68be99470b5
-- Last verified commit SHA: ffb9f53758c54c9af3cf5f620f78d68be99470b5 (318 tests, types, harness and build passed in CI).
-- Last completed milestone: User approved Production rollout. Applied the verified SQL to the AICHIVE project and confirmed its function body and grants. The provider assigned version 20261104092335.
-- Next exact action: Confirm CI on the PR with the canonical provider version, merge PR #90 and verify the Vercel Production deployment and public route.
+- Last remote checkpoint SHA: c60cf91ecd707b04e9faf5edc9dcb83d65a6ba3b. Remote main is df1cc44843f02985bd33eb13f864f9be31344300.
+- Last verified commit SHA: c60cf91ecd707b04e9faf5edc9dcb83d65a6ba3b (318 tests, types, harness and build passed). The matching application and migration are deployed from main df1cc44843f02985bd33eb13f864f9be31344300.
+- Last completed milestone: Confirmed the production migration and grants, all 51 migration versions, PR #90 merge, Vercel Production alias, and public menu/guest access paths.
+- Next exact action: none. PR #90 records the release.
 - Blockers: none
-- Checks still required: final PR CI, main merge, Vercel Production alias and public route.
+- Checks still required: none in the release scope. Live personal content was not used for verification.
 
 ## Implementation discoveries
 
