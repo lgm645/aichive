@@ -26,3 +26,7 @@ Routing provenance: `reference/new-work.md` exempts a local extension or precise
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 Proof uses existing metadata or clearly labeled synthetic development fixtures. No new totals, credentials, live writes, API permissions or raster assets are introduced.
+
+## Phone-first refinement
+
+[Task #97](../../harness/tasks/97-mobile-board-layout.md) adapts the supplied mobile Everytime and Knowledge iN screens. Use compact notice rows and keep the collection status and refresh tools together in a disclosure. On Q&A, show the six fields together, place the answer count below each question's excerpt and put the composer above the answer list. On phones, float eligible writing actions within the safe area. On my page, follow the identity row with three icon shortcuts, then group community destinations and account settings in plain lists. Retain the existing AICHIVE palette, type, data and permissions.

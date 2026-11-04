@@ -4,4 +4,4 @@
 .nav a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
 .section { margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .section a { font-size: .875rem; padding-inline: .85rem; }
-@media (max-width: 600px) { .nav { gap: .1rem; } .nav a { padding-inline: .6rem; } .section { margin-bottom: 1.25rem; } .section a { padding-inline: .45rem; font-size: .875rem; } }
+@media (max-width: 600px) { .nav { gap: .1rem; } .nav a { padding-inline: .6rem; } .section { margin-bottom: .75rem; } .section a { padding-inline: .45rem; font-size: .875rem; } }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { categories, type Category, type QuestionSummary } from "../../qna/public";
 import { AuthorTime, urlWith } from "./shared";
+import { DiscussionIcon } from "../icons";
 import styles from "./qna.module.css";
 
 export function QuestionSearch({ q, category }: { q: string; category: Category | "" }) {
@@ -16,10 +17,14 @@ export function QuestionSearch({ q, category }: { q: string; category: Category 
 export function QuestionFeed({ questions }: { questions: QuestionSummary[] }) {
   return <div className={styles.questionList} aria-label="질문 목록">{questions.map(question => <article className={styles.question} key={question.question_id} data-fresh-kind={question.is_mine ? undefined : "question"} data-fresh-id={question.question_id} data-fresh-at={question.created_at}>
     <div className={styles.questionContent}><h2><Link href={`/qna/${question.question_id}`}>{question.title}</Link>{!question.is_mine && <span data-fresh-badge className="newPostBadge" role="img" aria-label="새 글" hidden>n</span>}</h2>
-      <span className={styles.badge}>{categories[question.category]}</span><AuthorTime {...question} />
-      <p className={styles.excerpt}>{question.excerpt}</p></div>
-    <div className={styles.answerCount} data-waiting={question.answer_count === 0} aria-label={`답변 ${question.answer_count}개${question.answer_count === 0 ? ", 답변 대기" : ""}`}>
-      <strong>{question.answer_count}</strong><span>{question.answer_count === 0 ? "답변 대기" : "답변"}</span>
+      <p className={styles.excerpt}>{question.excerpt}</p>
+      <div className={styles.questionFacts}>
+        <span className={styles.badge}>{categories[question.category]}</span>
+        <AuthorTime {...question} />
+      </div>
+      <Link className={styles.answerCount} href={`/qna/${question.question_id}#answers-title`} data-waiting={question.answer_count === 0}>
+        <DiscussionIcon />{question.answer_count === 0 ? "답변 대기" : `답변 ${question.answer_count}개`}
+      </Link>
     </div>
   </article>)}</div>;
 }

@@ -4,6 +4,7 @@ import { AuthorTime } from "./shared";
 import { HelpfulnessControls } from "./helpfulness-view";
 import { CurrentnessControls } from "./currentness-view";
 import type { MyCurrentness } from "../../qna/currentness";
+import { PersonIcon } from "../icons";
 import styles from "./qna.module.css";
 
 export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAccepted, sort, currentness }: {
@@ -16,7 +17,10 @@ export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAcc
       <span>채택 시점: <time dateTime={accepted.accepted_at}>{new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }).format(new Date(accepted.accepted_at))}</time></span>
       {accepted.changed_since_acceptance && <span>채택 이후 내용이 변경되었습니다.</span>}
       <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/revisions/${accepted.accepted_revision_id}${sortQuery}`}>채택 당시 내용 보기</Link></div>}
-    <span className={styles.badge}>{answerTypes[answer.answer_type]}</span><AuthorTime {...answer} />
+    <header className={styles.answerHeader}>
+      <span className={styles.answerAvatar}><PersonIcon /></span>
+      <div><AuthorTime {...answer} /><span className={styles.badge}>{answerTypes[answer.answer_type]}</span></div>
+    </header>
     {answer.experience_period && <p className={styles.muted}>경험 시점: {answer.experience_period}</p>}{answer.source_description && <p className={styles.muted}>출처: {answer.source_description}</p>}
     <div className={styles.body}>{answer.body}</div>{answer.has_evidence && <img className={styles.image} src={`/qna/evidence/${answer.answer_id}`} alt="답변의 공식자료 근거 이미지" loading="lazy" />}
     <HelpfulnessControls answer={answer} canVote={canEdit} sort={sort} />
