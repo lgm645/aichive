@@ -31,6 +31,15 @@ export interface Answer extends RevisionState, HelpfulnessCounts {
 }
 export interface AnswerDetail extends Answer { answer_page: number; }
 export interface QuestionPage { questions: QuestionSummary[]; has_more: boolean; page: number; page_size: number; }
+export type MyPostView = "questions" | "answers";
+export interface MyPost {
+  question_id: string;
+  answer_id: string | null;
+  title: string;
+  excerpt: string;
+  created_at: string;
+}
+export interface MyPostPage { posts: MyPost[]; has_more: boolean; page: number; page_size: number; }
 export interface AcceptedAnswer extends Answer { accepted_revision_id: string; accepted_at: string; changed_since_acceptance: boolean; }
 export interface DetailPage { question: Question; answers: Answer[]; accepted_answer: AcceptedAnswer | null; acceptance_token: string | null; has_more: boolean; page: number; page_size: number; sort: AnswerSort; }
 export interface RevisionSnapshot { revision_id: string; revision_number: number; revision_at: string; is_current: boolean; author: PublicIdentity; }

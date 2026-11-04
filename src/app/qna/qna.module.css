@@ -32,6 +32,7 @@
 .categories a:hover { text-decoration: underline; }
 .questionList { border-top: 1px solid var(--line); }
 .question { display: grid; grid-template-columns: minmax(0,1fr) 3.5rem; gap: 1.25rem; align-items: center; min-width: 0; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+.question.myPost { grid-template-columns: minmax(0, 1fr); }
 .questionContent { min-width: 0; }
 .question h2 a { display: inline-flex; align-items: center; min-height: 44px; }
 .questionContent > .badge { font-size: .8125rem; }

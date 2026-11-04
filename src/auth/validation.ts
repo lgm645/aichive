@@ -14,7 +14,7 @@ export function passwordInput(value: unknown): string {
 }
 
 export function returnPath(value: unknown): string {
-  return typeof value === "string" && (["/", "/account/profile", "/account", "/qna", "/qna/new", "/notices", "/notices/all", "/notices/sources", "/notices/requests", "/notices/manage"].includes(value)
+  return typeof value === "string" && (["/", "/account/profile", "/account", "/qna", "/qna/new", "/qna/my-posts", "/qna/my-posts?view=answers", "/notices", "/notices/all", "/notices/sources", "/notices/requests", "/notices/manage"].includes(value)
     || /^\/notices\/sources\/[A-Za-z0-9_-]{1,128}$/.test(value)
     || /^\/qna\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) ? value : "/account/profile";
 }
