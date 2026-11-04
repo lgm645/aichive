@@ -21,12 +21,12 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/89-qna-my-posts
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
+- Last remote checkpoint SHA: 937cb869e85c8887af6c39b424615a6a293b339a
+- Last verified commit SHA: 937cb869e85c8887af6c39b424615a6a293b339a (focused local diff verification; final CI tracked in the PR).
 - Last completed milestone: Implemented both views and verified existing data, ownership, visibility, answer rank, page states and responsive synthetic render.
-- Next exact action: Confirm remote checkpoint, create Draft PR and observe repository CI. Mark ready after passing checks and scoped review.
+- Next exact action: Observe the final PR CI and obtain human merge/release approval when a service rollout is requested.
 - Blockers: none
 - Checks still required: final PR CI. Hosted migration and release are separately gated.
 
