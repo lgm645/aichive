@@ -22,12 +22,12 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/97-mobile-board-layout
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
+- Last remote checkpoint SHA: bc5ffa46d39faea56ee360ee886233e87f4beb64
+- Last verified commit SHA: bc5ffa46d39faea56ee360ee886233e87f4beb64 (synthetic browser, focused tests and detector)
 - Last completed milestone: Implemented the phone-first layout and checked the synthetic pages at 320px, 390px and desktop.
-- Next exact action: Push the reviewed presentation changes and inspect the required PR CI result.
+- Next exact action: Inspect required CI on PR #98 and report the reviewable result.
 - Blockers: None.
 - Checks still required: Required PR CI.
 

@@ -10,3 +10,17 @@
 - observed: Notice and question lists, long Q&A detail, and dark my page rendered without horizontal overflow at 320px, 390px and 1280px. At 390px, first notice moved from 669px to 428px and first question moved from 574px to 431px. Filter and answer disclosures opened, native answer sort submitted `sort=helpful`, and the answer count and sort appeared on one row at 390px. All 16 focused tests passed. The final detector reported zero findings.
 - evidence: Browser measurements, rendered previews and focused test summary
 - limitations: The static preview renders the existing React components against synthetic data. It covers native form navigation and disclosures. It does not exercise hydrated floating-button activation or real authenticated writes.
+
+## Interactive answer shortcut
+
+- recorded_at: 2026-11-04T22:24:32+09:00
+- subject_commit: bc5ffa46d39faea56ee360ee886233e87f4beb64
+- environment: Chrome-backed browser at 390px, loopback synthetic React render
+- check: Activate the floating answer link with the actual AnswerComposer component mounted
+- command: Local esbuild React harness and browser click
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-2]
+- observed: One click opened the answer disclosure, made the textarea visible, moved focus to the summary, and navigated to the answer anchor.
+- evidence: Observed open, visible textarea, and focused write-answer in browser DOM
+- limitations: Uses a synthetic form and does not send an answer.
