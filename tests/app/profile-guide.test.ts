@@ -66,6 +66,7 @@ for (const verification of ["unverified", "verified", "revoked"] as const) for (
     const verificationStep = guide.find("li").eq(1);
     assert.equal(verificationStep.text().includes("완료"), verification === "verified");
     assert.match(verificationStep.text(), /이메일 확인과 별개/);
+    assert.match(verificationStep.text(), /인공지능전공 재학생/);
     assert.equal(verificationStep.find('a[href="/account/verification"]').text(),
       verification === "unverified" ? "회원 인증 상태·신청" : "회원 인증 상태 확인");
     if (verification === "unverified") assert(!verificationStep.text().includes("신청하지"));

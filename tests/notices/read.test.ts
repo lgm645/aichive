@@ -17,6 +17,10 @@ test("Public source/list/detail/feed DTOs preserve historic state, timestamps, K
     assert.equal(new Set([...first.notices, ...second.notices].map(n => n.notice_id)).size, 40);
     assert.equal(first.notices[0].notice_id, "see:53");
     assert.equal(first.notices[0].source.display_name, "경북대 전자공학부");
+    assert.equal(noticeDTO(first.notices[0]).source.display_name, "경북대학교 전자공학부");
+    const legacyMajor = { ...first.notices[0].source, display_name: "경북대 전자공학부 AI 전공" };
+    assert.equal(sourceDTO(legacyMajor).display_name, "경북대학교 전자공학부 인공지능전공");
+    assert.equal(sourceDTO(sourceDTO(legacyMajor)).display_name, "경북대학교 전자공학부 인공지능전공");
     assert.equal((await rpc("select list_public_notice_feed(p_query=>$1) value", ["한글 장학"])).notices.length, 50);
     assert.equal((await rpc("select list_public_notice_feed(p_source_id=>'cse') value")).notices.length, 0);
     assert.equal((await rpc("select list_public_notice_feed(p_category=>'혜택') value")).notices.length, 0);

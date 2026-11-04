@@ -45,7 +45,7 @@ function rss(origin: string, query: string, notices: Notice[], suffix: string): 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<title>AICHIVE · 경북대 공지${xmlEscape(suffix)}</title>
+<title>AICHIVE · 경북대학교 공지${xmlEscape(suffix)}</title>
 <link>${xmlEscape(origin)}</link>
 <description>경북대학교와 관련 기관의 공개 공지를 한 곳에서 모아봅니다.</description>
 <language>ko</language>

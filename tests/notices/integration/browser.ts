@@ -195,7 +195,7 @@ async function run() {
       for (const source of ["cse", ids.nfc, ids.nfd]) {
         await ctx.navigate(target.origin + "/notices/sources/" + encodeURIComponent(source));
         assert.equal(await ctx.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth"), true);
-        if (source === "cse") assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), "경북대 컴퓨터학부");
+        if (source === "cse") assert.equal(await ctx.evaluate("document.querySelector('h1').textContent"), "경북대학교 컴퓨터학부");
       }
     }
     await sql`update notice_private.source_requests set name=${longName} where request_id=${exact.request_id}`;

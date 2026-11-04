@@ -14,8 +14,8 @@ import { ActivityController } from "./activity-controller";
 // (preferredRegion 라우트 설정은 Edge 런타임 전용 — 여기 nodejs 함수엔 무효)
 
 export const metadata: Metadata = {
-  title: "AICHIVE · 경북대 AI전공 공지와 Q&A",
-  description: "학교 공지를 모아보고 관심 출처를 구독하세요. 경북대 AI전공 구성원의 질문과 답변을 함께 기록합니다.",
+  title: "AICHIVE · 경북대학교 인공지능전공 공지와 Q&A",
+  description: "학교 공지를 모아보고 관심 출처를 구독하세요. 경북대학교 인공지능전공 구성원의 질문과 답변을 함께 기록합니다.",
 };
 
 export const viewport: Viewport = {

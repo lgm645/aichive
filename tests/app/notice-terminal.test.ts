@@ -32,7 +32,7 @@ function components() {
 }
 const { TerminalHeader, TerminalNoticeTable, TerminalPagination } = components();
 const source: NoticeSource = {
-  source_id: "see", display_name: "경북대 전자공학부", public_url: "https://example.edu",
+  source_id: "see", display_name: "경북대학교 전자공학부", public_url: "https://example.edu",
   description: "", category: "학과", state: "active",
 };
 const one: Notice = {
@@ -71,7 +71,7 @@ test("terminal table exposes accessible columns and safe notice links in Korean 
   assert.match(rows.eq(0).find("time").text(), /26\/10\/27/);
   assert.equal(rows.eq(0).find("time").attr("datetime"), one.display_at);
   assert.equal(rows.eq(0).find(".dt-src").attr("href"), "/notices/sources/see");
-  assert.equal(rows.eq(0).find(".dt-src-tick").text(), "경대전자공지");
+  assert.equal(rows.eq(0).find(".dt-src-tick").text(), source.display_name);
   assert.equal(rows.eq(0).find("a.dt-title").attr("href"), "/notices/detail/see%3A001");
   assert.equal(rows.eq(0).find("a.dt-title").text(), one.title);
   assert.equal(rows.eq(0).find(".dt-fixed").text(), "고정");
