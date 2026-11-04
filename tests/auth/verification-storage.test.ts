@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import {NextRequest,NextResponse} from 'next/server';
+import ts from 'typescript';
+import {AuthError} from '../../src/auth/public';
 import {databaseFixture,userA,userB} from './database-fixture';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {providerFixture} from './provider-fixture';
@@ -48,4 +53,52 @@ test('MIME-specific viewer selection exposes only authorized type and every late
   await assert.rejects(reviewerProofType(client,id),/forbidden/);await assert.rejects(reviewerProof(client,id,signer),/forbidden/);assert.equal(signed,1);
   capable=true;mime='text/html';await assert.rejects(reviewerProofType(client,id),/unavailable/);assert.equal(signed,1);
   f.state.withdrawn=true;await assert.rejects(reviewerProofType(client,id),/withdrawn/);
+});
+
+test('proof route denies before creating a signer and separates signer outages from denied access', async () => {
+  const id = '55555555-5555-4555-8555-555555555555';
+  const object = '66666666-6666-4666-8666-666666666666';
+  const f = providerFixture();
+  let allowed = false, configured = false, signerCalls = 0;
+  const client = { ...f.client, rpc: async (name: string) => {
+    if (name !== 'authorize_verification_proof') return f.client.rpc(name);
+    return allowed
+      ? { data: { object_name: object, mime_type: 'image/png' }, error: null }
+      : { data: null, error: { code: '42501' } };
+  } };
+  const code = ts.transpileModule(readFileSync('src/app/account/verification/proof/[id]/route.ts', 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  const dependencies: Record<string, unknown> = {
+    'next/server': { NextRequest, NextResponse },
+    '../../../../auth/context': { routeAuth: () => ({ client }) },
+    '../../../../../auth/public': { AuthError },
+    '../../../../../auth/verification': { reviewerProof },
+    '../../../../../platform/auth/verification-storage': { proofSigner: () => {
+      signerCalls++;
+      if (!configured) throw new Error('private storage diagnostic');
+      return async (name: string) => {
+        assert.equal(name, object);
+        return 'https://storage.example.invalid/temporary';
+      };
+    } },
+  };
+  const exports = {} as { GET: (request: NextRequest, context: { params: Promise<{ id: string }> }) => Promise<NextResponse> };
+  runInNewContext(code, { exports, process: { env: {} }, require(name: string) {
+    assert(Object.hasOwn(dependencies, name)); return dependencies[name];
+  } });
+  const get = () => exports.GET(new NextRequest('https://example.invalid/account/verification/proof/' + id), { params: Promise.resolve({ id }) });
+  const denied = await get();
+  assert.equal(denied.status, 403);
+  assert.equal(signerCalls, 0);
+  allowed = true;
+  const outage = await get();
+  assert.equal(outage.status, 503);
+  assert.equal(outage.headers.get('location'), null);
+  assert.doesNotMatch(await outage.text(), /private storage diagnostic/);
+  configured = true;
+  const authorized = await get();
+  assert.equal(authorized.status, 302);
+  assert.equal(authorized.headers.get('location'), 'https://storage.example.invalid/temporary');
+  for (const response of [denied, outage, authorized]) assert.match(response.headers.get('cache-control')!, /private, no-store/);
 });

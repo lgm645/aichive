@@ -1,6 +1,6 @@
 import { AuthError } from "./public";
 
-const fields: Record<string, string[]> = { signup: ["email", "password"], login: ["email", "password", "next"], recovery: ["email"], password: ["password"], logout: [], profile: ["nickname"], withdraw: ["confirm"] };
+const fields: Record<string, string[]> = { signup: ["email", "password"], resend_signup: ["email"], login: ["email", "password", "next"], recovery: ["email"], password: ["password"], logout: [], profile: ["nickname"], withdraw: ["confirm"] };
 export async function authForm(request: Request) {
   if (request.headers.get("content-type")?.split(";", 1)[0].trim() !== "application/x-www-form-urlencoded") throw new AuthError("invalid_input");
   if (Number(request.headers.get("content-length")) > 8192) throw new AuthError("invalid_input");

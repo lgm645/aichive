@@ -6,6 +6,10 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Signup, source requests and archive search
+
+Signup prevents repeat clicks while submitting and offers email-only confirmation resend. Notice source requests accept domain addresses such as `www.example.com` and use HTTPS when the scheme is omitted. Notice title search and Q&A title/body search also match spacing variants. Private verification proof links use the server-side signer after the reviewer and application checks. See [Task #95](../harness/tasks/95-production-feedback.md) for operational prerequisites.
+
 ### Fresh activity and Q&A notifications
 
 Recent unopened notices and questions show a small n for 48 hours. Signed-in read receipts are private and follow the account. Q&A answers support a single level of comments. New answers and direct comments produce notifications for their respective authors. Members can opt in to Web Push per device and separately mute each push type from the inbox. See [Task #91](../harness/tasks/91-activity.md) for rollout and verification evidence.
@@ -28,7 +32,7 @@ The merged [PR #82](https://github.com/lgm645/aichive/pull/82) adds explicit aut
 
 ### Signup mail delivery status (Task #76)
 
-Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On2026-10-29, actual aichive-demo custom SMTP was observedOFF; general-recipient delivery remains blocked until an operator configures an approved sender. This code correction does not itself restore inbox delivery. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
+Signup reports safe delivery, throttle, validation or temporary service errors instead of silently treating non-5xx failures as sent mail. Known existing-address responses retain a generic message; school and non-school addresses share the same PKCE flow and separate membership verification. On 2026-10-29 the custom SMTP was disabled. On 2026-11-04 it was observed enabled with Brevo. Supabase enforces the configured email request limits, and provider acceptance and inbox delivery are separate checks. See [Auth email setup](development/AUTH_EMAIL.md) and [Task #76](../harness/tasks/76-signup-email-errors.md).
 
 ### Korean interface and patched runtime (PR #72)
 

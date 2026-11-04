@@ -3,7 +3,7 @@ import { routeAuth } from "../context";
 import { errorMessageCode } from "../messages";
 import { AuthError } from "../../../auth/public";
 import { sameOriginMutation } from "../../../auth/validation";
-import { login, logout, requestRecovery, signup, updateRecoveredPassword, recoveryCookie } from "../../../auth/flows";
+import { login, logout, requestRecovery, resendSignup, signup, updateRecoveredPassword, recoveryCookie } from "../../../auth/flows";
 import { setNickname } from "../../../auth/account";
 import { withdraw } from "../../../auth/withdrawal";
 import { authForm } from "../../../auth/request";
@@ -16,9 +16,10 @@ export async function POST(request: NextRequest) {
     const { config, client } = routeAuth(request, response); origin = config.origin;
     sameOriginMutation(request.headers.get("origin"), origin);
     const { form, operation: op } = await authForm(request);
-    destination = op === "signup" ? "/signup" : op === "recovery" ? "/forgot-password" : op === "password" ? "/account/reset-password" : op === "profile" ? "/account/profile" : op === "withdraw" ? "/account/withdraw" : "/login";
+    destination = op === "signup" || op === "resend_signup" ? "/signup" : op === "recovery" ? "/forgot-password" : op === "password" ? "/account/reset-password" : op === "profile" ? "/account/profile" : op === "withdraw" ? "/account/withdraw" : "/login";
     switch (op) {
       case "signup": await signup(client, origin, form.get("email"), form.get("password")); destination += "?message=signup_sent"; break;
+      case "resend_signup": await resendSignup(client, origin, form.get("email")); destination += "?message=signup_resend_requested"; break;
       case "login": destination = await login(client, form.get("email"), form.get("password"), form.get("next")); break;
       case "recovery": await requestRecovery(client, origin, form.get("email")); destination += "?message=recovery_sent"; break;
       case "password": {

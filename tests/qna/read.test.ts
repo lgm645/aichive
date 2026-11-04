@@ -16,6 +16,10 @@ test("Guest DB read/search/category/pages use Korean prefix GIN search and deter
     assert.equal(new Set([...first.questions, ...second.questions, ...third.questions].map(q => q.question_id)).size, 43);
     assert.deepEqual(first, await list("수강"));
     for (const term of ["수강신청", "수강", "장학", "장학금 신청"]) assert.equal((await list(term)).questions.length, 20);
+    for (const term of ["수강 신청 일정", "장학금신청기간", "수강신청일정43"])
+      assert.ok((await list(term)).questions.length > 0, term);
+    assert.deepEqual(await list("수강 신청 일정", "courses", 2), await list("수강", "courses", 2));
+    assert.equal((await list("일정43장학금")).questions.length, 0, "title and body must not form a single word");
     for (const term of ["없는단어", "%%%%", "' | ! &"]) assert.equal((await list(term)).questions.length, 0);
     assert.equal((await list("수강", "courses", 2)).questions.length, 1);
     assert.equal((await list("", null, 10000)).questions.length, 0);

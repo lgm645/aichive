@@ -2,7 +2,8 @@ import { freshAdminSQL } from "../auth/admin-form-fixture";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { databaseFixture, userA, userB, unconfirmed } from "../auth/database-fixture";
-import { requestDTO } from "../../src/notices/requests";
+import { createRequest, requestDTO } from "../../src/notices/requests";
+import type { AccountClient } from "../../src/auth/account";
 import { multiline } from "../../src/notices/validation";
 
 test("Source requests require verification, remain metadata only, reject exact duplicates, conceal identity and support requester cancellation/withdrawal", async () => {
@@ -82,4 +83,31 @@ test("Request DTO and multiline text are explicit safe fields; stored markup sta
   assert.equal(data.name, '<img src=x onerror="alert(1)">'); assert.equal(Object.hasOwn(data, "requester_id"), false); assert.equal(Object.hasOwn(data, "email"), false);
   assert.equal(multiline("한글\r\n장학\t이유", 20), "한글\n장학\t이유");
   for (const value of ["x\u0000", "x\u202e", "x\ud800", "x".repeat(1001)]) assert.throws(() => multiline(value, 1000), /invalid_input/);
+});
+
+test("Source request form values use HTTPS for bare domains and keep the existing DB duplicate key", async () => {
+  const f = await databaseFixture();
+  try {
+    await f.asUser(userA, tx => tx.query("select ensure_my_account()"));
+    await f.db.exec("update auth_private.member_verifications set state='verified'");
+    const client = {
+      auth: { getUser: async () => ({ data: { user: { id: userA, email_confirmed_at: "2026-01-01Z" } }, error: null }) },
+      rpc: async (name: string, args?: Record<string, unknown>) => {
+        if (name === "ensure_my_account" || name === "my_notice_access")
+          return { data: (await f.asUser(userA, tx => tx.query<{ value: unknown }>(`select ${name}() value`))).rows[0].value };
+        assert.equal(name, "create_notice_source_request");
+        try {
+          return { data: (await f.asUser(userA, tx => tx.query<{ value: unknown }>("select create_notice_source_request($1,$2,$3,$4) value",
+            [args?.p_name, args?.p_url, args?.p_reason, args?.p_notes]))).rows[0].value };
+        } catch (error) { return { error }; }
+      },
+    } as unknown as AccountClient;
+    const request = (url: string) => createRequest(client, { name: "새 출처", reason: "새 공지", url });
+    for (const invalid of ["//www.naver.com", "javascript:alert(1)", "file:///etc/passwd", "https://u:p@example.invalid", "www.naver.com/white space"])
+      await assert.rejects(request(invalid), /invalid_input/);
+    const submitted = await request(" www.naver.com/notice?year=2026#recent ");
+    assert.equal(submitted.url, "https://www.naver.com/notice?year=2026#recent");
+    await assert.rejects(request("https://www.naver.com/notice?year=2026"), /duplicate_request/);
+    assert.equal((await request("http://example.invalid/notices")).url, "http://example.invalid/notices");
+  } finally { await f.db.close(); }
 });

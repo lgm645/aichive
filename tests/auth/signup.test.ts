@@ -46,9 +46,9 @@ function actions(client: AccountClient) {
   } });
   return exports.POST as (request: NextRequest) => Promise<NextResponse>;
 }
-const request = () => new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: {
+const request = (operation = "signup") => new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: {
   origin, "content-type": "application/x-www-form-urlencoded",
-}, body: new URLSearchParams({ operation: "signup", email: "student@mail.knu.ac.kr", password: "synthetic-password" }) });
+}, body: new URLSearchParams({ operation, email: "student@mail.knu.ac.kr", ...(operation === "signup" && { password: "synthetic-password" }) }) });
 
 test("school and non-school signup addresses preserve the same PKCE redirect and no privilege metadata", async () => {
   for (const email of ["student@knu.ac.kr", "student@mail.knu.ac.kr", "person@gmail.com"]) {
@@ -97,6 +97,24 @@ test("known and unknown account signup responses stay generic and expose no acco
     assert.equal(response.status, 303);
     assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_sent`);
     assert.equal(await response.text(), "");
+    assert(!JSON.stringify([...response.headers]).includes(diagnostic));
+  }
+});
+
+test("confirmation resend uses the original PKCE callback and a uniform response even when the provider throttles", async () => {
+  for (const error of [null, { code: "over_email_send_rate_limit", status: 429, message: diagnostic }, { code: "user_not_found", status: 404, message: diagnostic }]) {
+    const { client, calls } = provider(null);
+    const resend = async (input: unknown) => {
+      calls.push({ method: "resend", input });
+      return { data: { user: null, session: null }, error };
+    };
+    const fixture = { ...client, auth: { ...client.auth, resend } } as AccountClient;
+    const response = await actions(fixture)(request("resend_signup"));
+    assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_resend_requested`);
+    assert.match(response.headers.get("cache-control")!, /private, no-store/);
+    assert.deepEqual(calls, [{ method: "resend", input: {
+      type: "signup", email: "student@mail.knu.ac.kr", options: { emailRedirectTo: `${origin}/auth/confirm` },
+    } }]);
     assert(!JSON.stringify([...response.headers]).includes(diagnostic));
   }
 });
