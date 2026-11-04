@@ -102,8 +102,8 @@ components:
     rounded: "{rounded.pill}"
     padding: ".5rem .85rem"
   category-current:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.red}"
     rounded: "{rounded.pill}"
     padding: ".5rem .85rem"
   reading-section:
@@ -215,7 +215,9 @@ SUIT 2.0.5를 `next/font/local`로 제공하며 가변 굵기 범위(100–900),
 
 ### Chips / Labels
 
-Q&A 분야는 조작 가능한 pill 링크다. 선택 시 text 바탕과 bg 글자, 굵기와 `aria-current`를 함께 사용한다. 답변 종류와 작성 정보는 배경 없는 정적 라벨이다. 공지 적용 필터는 details의 summary 안에서 읽힌다.
+Q&A 분야는 조작 가능한 pill 링크다. 선택 시 accent 글자·테두리, 밑줄, 굵기와 `aria-current`를 함께 사용한다. 답변 종류와 작성 정보는 배경 없는 정적 라벨이다. 공지 적용 필터는 details를 접어도 summary 안의 테두리 칩으로 읽힌다.
+
+마이페이지는 프로필과 인증 상태를 한 카드에 묶는다. 인증이 필요한 회원의 주요 동작은 레드 채움과 paper 글자를 사용한다. 휴대폰 푸시는 이 기기의 스위치와 종류별 체크박스를 함께 표시한다. 회원 인증 심사는 경로를 표시하고, 인증 취소 전에 확인 화면을 제공한다.
 
 ### Cards / Containers
 

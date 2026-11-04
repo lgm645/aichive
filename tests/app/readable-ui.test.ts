@@ -107,7 +107,7 @@ test("notice search preserves GET filters, exposes applied filters and resets pa
   assert.equal($('select[name="source"]').val(), source.source_id);
   assert.equal($('input[name="category"]').val(), "장학 & 신청");
   assert.match($("summary").text(), /경북대학교 컴퓨터학부/);
-  assert($("details").is("[open]"));
+  assert(!$("details").is("[open]"));
   assert.equal($('[name="page"]').length, 0);
   assert.equal($('a[href="/notices/all"]').text(), "검색 조건 지우기");
 });

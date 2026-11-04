@@ -8,7 +8,7 @@ import { BellIcon, DiscussionIcon, NoticeIcon, PersonIcon } from "../../icons";
 import styles from "./profile.module.css";
 export const dynamic = "force-dynamic";
 
-const verificationLabels = { verified: "회원 인증 완료", unverified: "회원 미인증", revoked: "회원 인증 취소" };
+const verificationLabels = { verified: "회원 인증 완료", unverified: "회원 인증 필요", revoked: "회원 인증 취소" };
 
 export default async function ProfilePage({ searchParams }: { searchParams: Search }) {
   const { message } = await searchParams;
@@ -27,7 +27,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <p>{verificationLabels[account.member_verification]}{identity?.cohort != null && ` · ${identity.cohort}학번`}</p>
           </div>
         </div>
-        <Link href="/account/verification">{account.member_verification === "unverified" ? "회원 인증" : "인증 상태"}</Link>
+        <Link href="/account/verification" data-primary={account.member_verification === "unverified" || undefined}>
+          {account.member_verification === "unverified" ? "회원 인증" : "인증 상태"}
+        </Link>
       </section>
 
       <nav className={styles.shortcuts} aria-label="내 활동 바로가기">
