@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { answerTypes, QnaError, pageSize, type Answer, type DetailPage, type Question, type QuestionPage, type QuestionSummary,
-  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision, type HelpfulnessCounts, type CurrentnessSummary } from "./public";
+  type RevisionState, type QuestionHistory, type AnswerHistory, type RevisionSnapshot, type AnswerDetail, type AnswerRevision, type HelpfulnessCounts, type CurrentnessSummary, type MyPostPage, type MyPostView } from "./public";
 import type { PublicIdentity } from "../auth/public";
 import { answerSort, categoryValue, normalizedText, pageNumber, publicId } from "./validation";
 
@@ -89,6 +89,24 @@ export async function listQuestions(client: QnaClient, input: { q?: unknown; cat
   const data = row(await qnaRPC(client, "list_public_qna", { p_query, p_category, p_page: pageNumber(input.page), p_limit: pageSize }));
   if (!Array.isArray(data.questions) || data.questions.length > pageSize) throw new QnaError("unavailable");
   return { questions: data.questions.map(summaryDTO), ...pagination(data) };
+}
+export async function listMyPosts(client: QnaClient, view: MyPostView, page?: unknown): Promise<MyPostPage> {
+  const p_page = pageNumber(page);
+  const data = row(await qnaRPC(client, "list_my_qna_posts", { p_view: view, p_page }));
+  const pages = pagination(data);
+  if (pages.page !== p_page || pages.page_size !== pageSize || !Array.isArray(data.posts) || data.posts.length > pageSize) {
+    throw new QnaError("unavailable");
+  }
+  const posts = data.posts.map(value => {
+    const post = row(value);
+    if (view === "questions" && post.answer_id !== null) throw new QnaError("unavailable");
+    return {
+      question_id: publicId(post.question_id),
+      answer_id: view === "answers" ? publicId(post.answer_id) : null,
+      title: string(post.title), excerpt: string(post.excerpt), created_at: date(post.created_at),
+    };
+  });
+  return { posts, ...pages };
 }
 export async function questionDetail(client: QnaClient, id: unknown, page?: unknown, sort?: unknown): Promise<DetailPage> {
   const p_sort = answerSort(sort);
