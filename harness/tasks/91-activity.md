@@ -19,14 +19,15 @@
 - Evidence: ../evidence/91-activity.md
 
 ## Checkpoint
-- State: implementing
+- State: ready-for-review
 - Branch: feat/91-activity
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: preflight confirmed production base and opened the task.
-- Next exact action: implement private activity data and user-facing workflows.
+- Last remote checkpoint SHA: 2262b98eab29b1fe25a1a0284d3ecba82e2d3ebb
+- Last verified commit SHA: 2262b98eab29b1fe25a1a0284d3ecba82e2d3ebb (focused checks and full PR CI 41813572303).
+- Last completed milestone: focused local and synthetic browser checks, CI, reviewed Production SQL and scoped Web Push configuration.
+- Next exact action: Confirm final CI for the canonical migration filename, merge approved PR #92, and verify the exact Production deployment and read-only service routes.
 - Blockers: none
-- Checks still required: focused tests, CI and release.
+- Checks still required: final-head CI and app release confirmation.
 
 ## Implementation discoveries
 - Existing Q&A is flat and uses guarded SQL writer and visibility helpers. Notifications can be inserted by the same database transaction as new content.
+- Supabase assigned version 20261104102958. The unmerged migration filename was aligned to it without changing SQL or modifying the hosted migration ledger.
