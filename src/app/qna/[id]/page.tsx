@@ -7,6 +7,7 @@ import { categories, answerSorts, QnaError } from "../../../qna/public";
 import { qnaPageContext } from "../context";
 import { AuthorTime, Eligibility, Message, Pagination, Tombstone } from "../shared";
 import { AnswerForm } from "../answer-form";
+import { AnswerComposer } from "../answer-composer";
 import { AnswerCard } from "../answer-card";
 import { CommentThread, type Comment } from "../comment-thread";
 import styles from "../qna.module.css";
@@ -31,8 +32,15 @@ export default async function QuestionDetail({ params, searchParams }: { params:
       <details className={styles.utilities}><summary>수정 이력·신고</summary><div className={styles.actions}><Link href={`/qna/${question.question_id}/history`}>질문 수정 이력</Link>
         <Link href={`/qna/reports/new?target_kind=question&context_kind=question&context_id=${question.question_id}`}>질문 신고</Link>
         {!question.is_mine && <Link href={`/qna/reports/new?target_kind=user&context_kind=question&context_id=${question.question_id}`}>작성자 신고</Link>}</div></details></article>
-      <section aria-label="답변 목록"><h2>답변 {question.answer_count}개</h2><p className={styles.muted}>질문자 채택 답변을 위에 표시하고, 나머지는 선택한 순서로 20개씩 표시합니다. 채택은 질문자의 선택이며 정확성 인증이 아닙니다. 채택 후에도 답변을 남길 수 있습니다.</p>
-        <form className={styles.sort} action={`/qna/${question.question_id}`} method="get" aria-label="답변 정렬"><label>답변 정렬<select name="sort" defaultValue={data.sort}>{Object.entries(answerSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><button type="submit">정렬 적용</button></form>
+      <section aria-label="답변 목록">
+        <header className={styles.answerHeading}>
+          <h2 id="answers-title" tabIndex={-1}>답변 {question.answer_count}개</h2>
+          {question.answer_count > 0 && <form className={styles.sort} action={`/qna/${question.question_id}`} method="get" aria-label="답변 정렬"><select aria-label="답변 정렬 순서" name="sort" defaultValue={data.sort}>{Object.entries(answerSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><button type="submit" data-variant="secondary">적용</button></form>}
+        </header>
+        {limits ? <AnswerComposer openOnError={query.message === "invalid_input" || query.message === "invalid_evidence"}>
+          <AnswerForm questionId={question.question_id} bodyMax={limits.body_max} />
+        </AnswerComposer> : <Eligibility access={access} next={`/qna/${question.question_id}`} />}
+        {question.answer_count > 0 && <details className={styles.answerOrderGuide}><summary>채택·정렬 안내</summary><p className={styles.muted}>질문자 채택 답변을 위에 표시하고, 나머지는 선택한 순서로 20개씩 표시합니다. 채택은 질문자의 선택이며 정확성 인증이 아닙니다. 채택 후에도 답변을 남길 수 있습니다.</p></details>}
         {visible.map(answer => {
           const accepted = data.accepted_answer?.answer_id === answer.answer_id ? data.accepted_answer : undefined;
           const comments = previews[answer.answer_id] ?? [];
@@ -42,7 +50,7 @@ export default async function QuestionDetail({ params, searchParams }: { params:
           </div>;
         })}
         {!question.answer_count && <p className={styles.empty}>아직 답변이 없습니다.</p>}<Pagination path={`/qna/${question.question_id}`} page={data.page} has_more={data.has_more} field="answers" filters={{ sort: data.sort }} />
-      </section><section className={styles.panel}><h2>답변 남기기</h2><Eligibility access={access} next={`/qna/${question.question_id}`} />{limits && <AnswerForm questionId={question.question_id} bodyMax={limits.body_max} />}</section></>;
+      </section></>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />;
     if (error instanceof QnaError && (error.code === "not_found" || error.code === "invalid_input")) notFound();
     return <Message code="unavailable" />;

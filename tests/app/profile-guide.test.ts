@@ -23,6 +23,7 @@ function component(file: string, dependencies: Record<string, unknown> = {}) {
   return exports;
 }
 const { ProfileGuide } = component("src/app/account/profile/guide.tsx");
+const profileIcons = component("src/app/icons.tsx");
 test("guide text and links have readable contrast in the actual light and dark palettes", () => {
   const css = readFileSync("src/app/account/profile/guide.module.css", "utf8");
   const frame = readFileSync("src/app/(auth)/form.module.css", "utf8");
@@ -92,6 +93,7 @@ function profilePage({ profile, denied = false, admin = false, adminError = fals
       publicIdentity,
     },
     "./guide": { ProfileGuide },
+    "../../icons": profileIcons,
   });
   return { Page, calls, account };
 }
@@ -102,6 +104,9 @@ test("profile page uses already-read state and preserves native profile/logout f
     assert.deepEqual(calls, ["pageAuth", "requireAccount", "ownProfile", "adminAccess"]);
     assert(!html.includes(account.account_id));
     assert.equal($("main").attr("data-signed-in"), "true");
+    const shortcuts = $('nav[aria-label="내 활동 바로가기"]');
+    assert.deepEqual(shortcuts.find("a").map((_, link) => $(link).attr("href")).get(), ["/qna/my-posts", "/notices", "/account/notifications"]);
+    assert.equal($("#nickname").closest("details").is("[open]"), profile === null);
     assert.equal($("form").length, 2);
     assert.equal($('form[action="/auth/actions"][method="post"]').length, 2);
     assert.equal($('input[name="operation"][value="profile"]').length, 1);

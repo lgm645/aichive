@@ -6,6 +6,7 @@ import { load } from "cheerio";
 import * as jsx from "react/jsx-runtime";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import * as icons from "../../src/app/icons";
 import * as publicQna from "../../src/qna/public";
 
 function component(file: string, dependencies: Record<string, any> = {}) {
@@ -21,7 +22,7 @@ function component(file: string, dependencies: Record<string, any> = {}) {
 }
 const feed = component("src/app/notices/notice-feed.tsx", {
   "../../notices/navigation": { sourcePath: (id: string) => `/notices/sources/${encodeURIComponent(id)}` },
-  "../icons": { ExternalLinkIcon: () => null, SearchIcon: () => null },
+  "../icons": icons,
 });
 const source = { source_id: "test:source", display_name: "경북대학교 컴퓨터학부", state: "active" };
 const notice = { notice_id: "test:notice", source, title: "모바일에서도 장학금 신청 방법과 제출 서류를 끝까지 읽을 수 있는 긴 공지 제목", category: "장학", display_at: "2026-10-27T16:00:00Z", published_at: null, has_attachment: true, is_fixed: true, url: "https://example.edu/notice" };
@@ -35,7 +36,7 @@ test("campus palette keeps the same three base colors in light and dark modes", 
 });
 
 const qnaShared = component("src/app/qna/shared.tsx", { "../../qna/public": publicQna });
-const questionFeed = component("src/app/qna/question-feed.tsx", { "../../qna/public": publicQna, "./shared": qnaShared });
+const questionFeed = component("src/app/qna/question-feed.tsx", { "../../qna/public": publicQna, "./shared": qnaShared, "../icons": icons });
 
 test("campus question search keeps the selected category and category links preserve the query but reset page", () => {
   const $ = html(questionFeed.QuestionSearch, { q: "장학 & 서류", category: "scholarships" });
@@ -60,8 +61,9 @@ test("campus question rows preserve complete titles, attribution and answer wait
   assert.equal($("h2 a").text(), title);
   assert.equal($("h2 a").attr("href"), "/qna/question");
   assert.match($.text(), /2026학번.*아카이버/);
-  assert.equal($('[aria-label="답변 0개, 답변 대기"]').length, 1);
-  assert.equal($('[data-waiting="true"] strong').text(), "0");
+  const answers = $('a[href="/qna/question#answers-title"]');
+  assert.equal(answers.text(), "답변 대기");
+  assert.equal(answers.attr("data-waiting"), "true");
   assert(!$.text().includes("채택"));
   assert(!$.text().includes("정확성"));
   assert.equal($("p").text(), question.excerpt);
@@ -123,6 +125,7 @@ test("notice pager keeps encoded query values and never provides unavailable pag
 
 const { AnswerCard } = component("src/app/qna/answer-card.tsx", {
   "../../qna/public": publicQna, "./shared": { AuthorTime: () => null },
+  "../icons": icons,
   "./helpfulness-view": { HelpfulnessControls: () => null }, "./currentness-view": { CurrentnessControls: () => null },
 });
 for (const isMine of [false, true]) for (const canAccept of [false, true]) {

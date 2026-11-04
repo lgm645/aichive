@@ -46,7 +46,7 @@ export default async function MyPostsPage({ searchParams }: {
         {posts.map(post => {
           const questionPath = `/qna/${post.question_id}`;
           const href = post.answer_id ? `${questionPath}/answers/${post.answer_id}` : questionPath;
-          return <article className={`${styles.question} ${styles.myPost}`} key={post.answer_id ?? post.question_id}>
+          return <article className={styles.question} key={post.answer_id ?? post.question_id}>
             <div className={styles.questionContent}>
               <h2><Link href={href} prefetch={false}>{post.title}</Link></h2>
               <time className={styles.badge} dateTime={post.created_at}>{dateFormat.format(new Date(post.created_at))}</time>

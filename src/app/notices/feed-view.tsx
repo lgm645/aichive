@@ -23,12 +23,12 @@ export async function FeedView({ searchParams, personal }: { searchParams: Searc
     const healthSources = source ? catalog.sources.filter(s => s.source_id === source) : catalog.sources;
     const health = await collectionHealth(client, healthSources.map(s => s.source_id));
     return <section className={styles.feed} aria-label={title}>
-      <NoticeFeedHeader title={title} personal={personal} />
+      <NoticeFeedHeader title={title} />
       <Message code={params.message} />
       <NoticeSearch path={path} sources={catalog.sources} {...filters} />
-      <ManualRefresh key={`${personal}:${source}`} scope={personal?"mine":source?"source":"all"} source={source||undefined} active={state==="active"} available={manualRefreshAvailable()} />
-      <CollectionStatus sources={healthSources} health={health} path={path} scopeLabel={source ? "선택한 출처 기준" : "전체 등록 출처 기준"} filters={{ ...filters, page: data.page }} />
-      <div className={styles.resultHeading}><h2>공지 목록</h2><p>{data.page} 페이지 · 등록 출처 {catalog.sources.length}개</p></div>
+      <CollectionStatus sources={healthSources} health={health} path={path} scopeLabel={source ? "선택한 출처 기준" : "전체 등록 출처 기준"} filters={{ ...filters, page: data.page }}>
+        <ManualRefresh key={`${personal}:${source}`} scope={personal ? "mine" : source ? "source" : "all"} source={source || undefined} active={state === "active"} available={manualRefreshAvailable()} />
+      </CollectionStatus>
       <ReadableNoticeList notices={data.notices} />
       {!data.notices.length && <div className={styles.empty}>
         {personal && "has_subscriptions" in data && !data.has_subscriptions ? <span>구독한 출처가 없습니다. <Link href="/notices/sources">출처 선택하고 구독하기</Link> · <Link href="/notices/all">전체 공지 보기</Link></span>

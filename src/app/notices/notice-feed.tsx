@@ -4,8 +4,8 @@ import { sourcePath } from "../../notices/navigation";
 import { ExternalLinkIcon, SearchIcon } from "../icons";
 import styles from "./notices.module.css";
 
-export function NoticeFeedHeader({ title, personal }: { title: string; personal: boolean }) {
-  return <header className={styles.pageHeading}><h1>{title}</h1><p>{personal ? "구독한 출처의 공지를 한곳에서 확인하세요." : "학교와 관심 기관의 공지를 찾아보세요."}</p></header>;
+export function NoticeFeedHeader({ title }: { title: string }) {
+  return <header className={styles.pageHeading}><h1>{title}</h1></header>;
 }
 
 export function NoticeSearch({ path, sources, source, category, q }: { path: string; sources: NoticeSource[]; source: string; category: string; q: string }) {
