@@ -38,16 +38,22 @@ export function cmsListPage(source: SourceConfig, href: string) {
   if (bytes.toString("base64").replace(/=+$/, "") !== token.replace(/=+$/, "")) return null;
   const params = new URLSearchParams(bytes.toString("utf8"));
   if (params.size !== new Set(params.keys()).size) return null;
-  const site = /^\/HOME\/([a-z0-9]+)\/sub\.htm$/.exec(base.pathname)?.[1] ?? (source.id === "library" ? "kudos" : null);
-  if (!site || params.get("nav_code") !== nav || params.get("site_code") !== site ||
-      params.get("table") !== "cs_bbs_data" || !/^[a-zA-Z0-9_-]{1,48}$/.test(params.get("code") ?? "")) return null;
+  const board = source.options?.cmsListBoard;
+  const code = params.get("code");
+  if (params.get("nav_code") !== nav || params.get("table") !== (board?.table ?? "cs_bbs_data")) return null;
+  if (board) {
+    if (code !== board.code || params.get("site_code") !== board.siteCode) return null;
+  } else {
+    const site = /^\/HOME\/([a-z0-9]+)\/sub\.htm$/.exec(base.pathname)?.[1] ?? (source.id === "library" ? "kudos" : null);
+    if (!site || params.get("site_code") !== site || !/^[a-zA-Z0-9_-]{1,48}$/.test(code ?? "")) return null;
+  }
   for (const [key, value] of params) {
     if (["startPage", "nav_code", "site_code", "table", "code"].includes(key)) continue;
     if (!cmsEmptyFields.has(key) || value !== "") return null;
   }
   const rawOffset = params.get("startPage") ?? "";
   if (!/^[1-9]\d{0,2}$/.test(rawOffset) || Number(rawOffset) > (maxListPages - 1) * 50) return null;
-  return { url: url.href, offset: Number(rawOffset), board: params.get("code") };
+  return { url: url.href, offset: Number(rawOffset), board: code };
 }
 
 function nextCmsPage($: CheerioAPI, source: SourceConfig, page: number) {
