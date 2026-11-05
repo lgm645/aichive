@@ -64,7 +64,7 @@ test("static AICHIVE navigation reaches the current public, subscription, Q&A an
   assert.equal($("header strong").text(), "AICHIVE");
   assert.match($("header").text(), /경북대학교 인공지능전공 학생을 위한 지식 아카이브/);
   assert.deepEqual($('nav[aria-label="AICHIVE 메뉴"] a').map((_, a) => $(a).attr("href")).get(),
-    ["/notices/all", "/qna", "/account/notifications", "/account/profile"]);
+    ["/notices/all", "/qna", "/timetable", "/account/notifications", "/account/profile"]);
   assert.equal($('nav a[aria-current="page"]').attr("href"), "/notices/all");
   assert.equal($("form").length, 0);
 });

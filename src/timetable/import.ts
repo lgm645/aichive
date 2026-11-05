@@ -1,5 +1,5 @@
 import { load } from "cheerio";
-import { type Course, type CourseCatalog, type Meeting, type Semester, type SemesterCourses, termLabels, weekdays } from "./public";
+import { type Course, type CourseCatalog, type Meeting, type Semester, type SemesterCourses, termLabels, termOrder, weekdays } from "./public";
 
 export function parseActualTime(raw: string): Meeting[] {
   if (!raw.trim()) return [];
@@ -41,7 +41,7 @@ export function mergeCatalog(catalog: CourseCatalog, incoming: SemesterCourses):
   const courses = new Map(prior?.courses.map(course => [course.code, course]));
   for (const course of incoming.courses) courses.set(course.code, course);
   const merged = { ...incoming, courses: [...courses.values()].sort((a, b) => a.code.localeCompare(b.code)) };
-  return { version: 1, semesters: [...catalog.semesters.filter(item => item !== prior), merged].sort((a, b) => b.year - a.year || Object.keys(termLabels).indexOf(b.term) - Object.keys(termLabels).indexOf(a.term)) };
+  return { version: 1, semesters: [...catalog.semesters.filter(item => item !== prior), merged].sort((a, b) => b.year - a.year || termOrder.indexOf(b.term) - termOrder.indexOf(a.term)) };
 }
 
 export const knuTermCodes: Record<string, string> = {

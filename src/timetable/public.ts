@@ -3,6 +3,7 @@ export const termLabels = {
   "2": "2학기", winter: "계절학기(동계)", "winter-bridge": "디딤돌학기(동계)",
 } as const;
 export type Term = keyof typeof termLabels;
+export const termOrder: Term[] = ["1", "summer", "summer-bridge", "2", "winter", "winter-bridge"];
 export interface Semester { year: number; term: Term; }
 export interface Meeting { day: number; start: number; end: number; }
 export interface Course {
