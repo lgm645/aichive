@@ -25,19 +25,19 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/105-timetable
-- Last remote checkpoint SHA: 1f8366d7715746d6905d514795ae73a4b1d3020d
-- Last verified commit SHA: f132b297bfcf84b2ac4e06161571648198ae40a4 — safe full verification 338 tests/build; actual local synthetic HTTP/browser checks; four independent code findings resolved.
-- Last completed milestone: Expanded filter UI passed actual desktop/390px/320px checks, code-prefix/full-section searches, draft cancel/apply/reset/page transitions and private save/reopen. Independent review findings are resolved. The 346-test full verification passed before the final readable-remarks change; 9 focused checks and typecheck pass with it. Collector cache replay preserves all 552 nodes and 5,588 memberships.
-- Next exact action: Verify the next checkpoint with the complete safe suite, rebuild and inspect readable school remarks, record evidence and confirm final-head CI.
+- Last remote checkpoint SHA: 89482989d18ad9c23b6e0eaf2db34d5eebd02474
+- Last verified commit SHA: 89482989d18ad9c23b6e0eaf2db34d5eebd02474 — harness/typecheck/347 tests passed; Windows sandbox build failed on junction permissions, identical-code elevated build passed; actual local synthetic HTTP/browser checks passed; Linux CI run 42070076341 passed.
+- Last completed milestone: All seven filters, complete school hierarchy, full section identity and private timetable save/reopen are implemented. Final build confirms readable school remarks, search-failure retry, exact login return, three saved courses and contained scrolling at 1280/390/320px. Independent source findings and documentation gaps are resolved; see evidence for exact limits.
+- Next exact action: Confirm CI on the following evidence-only head and mark PR #106 ready for human review. Merge and release require separate approval.
 - Blockers: none
-- Checks still required: Final-code full verification/build, final rendered remarks check, remote checkpoint and final-head CI. Hosted Supabase and physical touch gesture verification remain release limitations.
+- Checks still required: Final evidence-only head CI. Hosted Supabase, production migration/deployment, physical touch gestures and independent screenshot-file review remain NOT_RUN release limitations, not claimed passes.
 
 ## Implementation discoveries
 
 - 2026-11-05 The user-supplied rendered school HTML has 19 complete grid rows for 2026 second semester, beginning with CLTR0090-001. No raw HTML/session metadata is committed.
-- 2026-11-05 GET https://knuin.knu.ac.kr/robots.txt returns User-agent * / Disallow /. No upstream course batch is executed.
+- 2026-11-05 Initial preflight: GET https://knuin.knu.ac.kr/robots.txt returns User-agent * / Disallow /. No upstream batch had run at this point; the subsequent school permission and authorized collection are recorded below.
 - 2026-11-05 The user subsequently confirmed permission from the school. One fixed-host public POST returned success=true with 5,588 unique section codes for 2026/CMBS001400002, paging=false. Per-row success=false is a default DTO field, distinct from the top-level success=true. The raw 6.5 MB response is temporary and excluded from Git. 5,453 sections have parseable actual meeting times.
 - 2026-11-05 Everytime UI research opened all 45 remaining expandable branches, leaving zero folded branches and 532 visible nodes. Verified 4 keyword modes, 9 sort choices, 1–4/other grade choices, 14 categories, 0–3.5/4+ credit choices and a 7-day by 08–23 hourly time grid. KNU has 20 root categories and six detailed search modes. No Everytime account timetable content is imported.
 - 2026-11-05 Representative KNU department query 1O02 returns 39 sections while the unfiltered snapshot has only 28 rows directly labeled 1O02. Department membership therefore needs source-query membership, rather than inferring it from a single canonical department or code prefix.
