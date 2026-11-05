@@ -4,6 +4,7 @@ import { databaseFixture, userA, userB } from "../auth/database-fixture";
 import { defaultAppearance } from "../../src/timetable/appearance";
 import { preparedAttachmentValue, questionTimetableIds, type PreparedTimetableAttachment, type TimetableAttachment } from "../../src/timetable/attachments-public";
 import type { Course, NamedTimetable } from "../../src/timetable/public";
+import catalog from "../../src/timetable/course-catalog.json";
 
 const course: Course = { code: "TEST0001-001", name: "합성 시간표 과목", instructor: "교수", department: "학과", category: "전공", location: "101", rawTime: "월 09:00 ~ 10:00", credits: 3, meetings: [{ day: 0, start: 540, end: 600 }] };
 test("attachment requests strictly bound unique IDs, courses and appearance", () => {
@@ -17,6 +18,14 @@ test("attachment requests strictly bound unique IDs, courses and appearance", ()
 test("copies freeze at attachment time, publish atomically and follow question visibility without exposing private drafts", async () => {
   const { db, asUser } = await databaseFixture();
   try {
+    for (const semester of catalog.semesters) {
+      const mismatches = await db.query<{ n: number }>(`select count(*)::int n from jsonb_array_elements($1::jsonb) c
+        left join timetable_private.catalog_fingerprints f on f.year=$2 and f.term=$3 and f.code=c->>'code'
+        where f.fingerprint is distinct from timetable_private.course_fingerprint(c)`, [JSON.stringify(semester.courses), semester.year, semester.term]);
+      assert.equal(mismatches.rows[0].n, 0, "every official course fingerprint matches the database canonical payload");
+    }
+    // Register only this synthetic fixture through the DB owner; authenticated callers cannot write the registry.
+    await db.query("insert into timetable_private.catalog_fingerprints values(2026,'2',$1,timetable_private.course_fingerprint($2::jsonb))", [course.code, JSON.stringify(course)]);
     for (const user of [userA, userB]) {
       await asUser(user, tx => tx.query("select public.ensure_my_account()"));
       await asUser(user, tx => tx.query("select public.set_my_nickname($1)", [user === userA ? "시간표작성자" : "다른작성자"]));
@@ -33,7 +42,12 @@ test("copies freeze at attachment time, publish atomically and follow question v
     await assert.rejects(prepare(null), /permission denied/);
     await assert.rejects(prepare(userB), /not found/);
     await assert.rejects(prepare(userA, 0), /changed/);
-    await assert.rejects(prepare(userA, 1, [{ ...course, code: "TEST0001-002" }]), /selection changed/);
+    await assert.rejects(prepare(userA, 1, [{ ...course, code: "TEST0001-002" }]), /published catalog/);
+    for (const forged of [{ ...course, name: "위조 과목명" }, { ...course, location: "위조 강의실" }, { ...course, meetings: [{ day: 0, start: 600, end: 660 }] }]) {
+      await assert.rejects(prepare(userA, 1, [forged]), /published catalog/);
+    }
+    await assert.rejects(asUser(userA, tx => tx.query("select timetable_private.prepare_my_timetable_attachment($1,1,$2::jsonb,$3::jsonb)", [saved.id, JSON.stringify([course]), JSON.stringify(defaultAppearance())])), /permission denied/);
+    await assert.rejects(asUser(userA, tx => tx.query("insert into timetable_private.catalog_fingerprints values(2026,'2','FORGED-001',repeat('0',64))")), /permission denied/);
     await assert.rejects(prepare(userA, 1, [course], { ...defaultAppearance(), fontSize: 99 }), /appearance bounds/);
     await assert.rejects(query(userB, "select public.get_my_prepared_timetable_attachment($1) value", [copy.id]), /not found/);
     await query(userA, "select public.save_my_named_timetable($1,2026,'2','변경 이름',array['TEST0001-001'],1) value", [saved.id]);

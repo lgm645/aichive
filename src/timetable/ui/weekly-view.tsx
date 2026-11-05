@@ -6,7 +6,7 @@ import { dayMeetings } from "../layout";
 import { appearanceStorageKey, blockFields, courseColors, defaultAppearance, nextColorSeed, normalizeAppearance, type BlockField, type TimetableAppearance } from "../appearance";
 import styles from "./timetable.module.css";
 
-export function WeeklyView({ courses }: { courses: Course[] }) {
+export function WeeklyView({ courses, onAppearanceChange }: { courses: Course[]; onAppearanceChange?: (appearance: TimetableAppearance) => void }) {
   const [appearance, setAppearance] = useState(defaultAppearance);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -20,6 +20,7 @@ export function WeeklyView({ courses }: { courses: Course[] }) {
   useEffect(() => {
     if (loaded) { try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); } catch { /* Appearance still works without storage. */ } }
   }, [appearance, loaded]);
+  useEffect(() => { onAppearanceChange?.(appearance); }, [appearance, onAppearanceChange]);
 
   function toggleField(field: BlockField) {
     setAppearance(current => {

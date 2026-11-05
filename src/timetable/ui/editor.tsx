@@ -6,6 +6,7 @@ import { courseCodes, overlaps, semesterKey, semesterLabel, timetableName, type 
 import type { TimetableEditorData } from "../contracts";
 import { CourseSearch } from "./course-search";
 import { WeeklyView } from "./weekly-view";
+import { defaultAppearance, type TimetableAppearance } from "../appearance";
 import styles from "./timetable.module.css";
 
 const errors: Record<string, string> = { conflict: "다른 창에서 시간표가 바뀌었습니다. 편집한 내용을 확인하고 다시 불러와주세요.", duplicate_name: "같은 이름의 시간표가 있습니다. 다른 이름을 입력해주세요.", limit: "한 학기에 시간표를 최대 20개 저장할 수 있습니다.", not_found: "시간표가 삭제됐거나 찾을 수 없습니다. 목록을 다시 불러와주세요.", unauthenticated: "다시 로그인한 뒤 저장해주세요.", unavailable: "처리하지 못했습니다. 편집한 내용은 그대로 남아 있습니다. 다시 시도해주세요." };
@@ -16,7 +17,7 @@ async function request<T>(url: string, body?: unknown): Promise<T> {
   if (!response.ok) throw new RequestError(typeof value?.error === "string" ? value.error : "unavailable");
   return value as T;
 }
-interface WorkspaceProps { initialData: TimetableEditorData; embedded?: boolean; onAttach?: (saved: NamedTimetable) => Promise<void>; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; }
+interface WorkspaceProps { initialData: TimetableEditorData; embedded?: boolean; onAttach?: (saved: NamedTimetable, appearance: TimetableAppearance) => Promise<void>; onDirtyChange?: (dirty: boolean) => void; onBusyChange?: (busy: boolean) => void; }
 export function TimetableWorkspace({ initialData, embedded, onAttach, onDirtyChange, onBusyChange }: WorkspaceProps) {
   const [data, setData] = useState(initialData), [generation, setGeneration] = useState(0);
   const [loading, setLoading] = useState(false), [error, setError] = useState(false);
@@ -42,7 +43,7 @@ export function TimetableWorkspace({ initialData, embedded, onAttach, onDirtyCha
 type Pending = { kind: "new" | "copy" | "refresh" } | { kind: "select"; id: string } | { kind: "semester"; key: string };
 function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttach, onDirtyChange, onBusyChange }: {
   data: TimetableEditorData; embedded?: boolean; externalBusy: boolean; changeSemester: (key: string) => Promise<void>;
-  onAttach?: (saved: NamedTimetable) => Promise<void>; onDirtyChange?: (dirty: boolean) => void;
+  onAttach?: (saved: NamedTimetable, appearance: TimetableAppearance) => Promise<void>; onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
   const { semester, semesters, initialResults, accountState } = data;
@@ -55,6 +56,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [message, setMessage] = useState(""), [error, setError] = useState("");
   const [pending, setPending] = useState<Pending | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   const lock = useRef(false);
+  const appearance = useRef(defaultAppearance());
   const busy = externalBusy || operation !== "idle";
   const codes = courseCodes([...selected.map(course => course.code), ...unknownCodes]);
   const dirty = saved ? JSON.stringify(codes) !== JSON.stringify(saved.codes) || name !== saved.name : touched;
@@ -132,11 +134,12 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     finally { lock.current = false; setOperation("idle"); }
   }
   async function attach() {
-    if (!onAttach || busy) return;
+    if (!onAttach || busy || lock.current) return;
+    const frozenAppearance = { ...appearance.current, fields: [...appearance.current.fields] };
     const value = dirty || !saved ? await save() : saved;
     if (!value) return;
     lock.current = true; setOperation("attach"); setError("");
-    try { await onAttach(value); } catch (reason) { report(reason); }
+    try { await onAttach(value, frozenAppearance); } catch (reason) { report(reason); }
     finally { lock.current = false; setOperation("idle"); }
   }
 
@@ -163,7 +166,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
       {error && <p role="alert">{error}</p>}
       {conflicting.length > 0 && <p role="alert" className={styles.notice}>수업시간이 겹칩니다. {conflicting.map(course => course.name).join(", ")}</p>}
       {!codes.length && <p className={styles.empty}>아래 강좌 목록에서 수업을 담으면 여기에 시간표가 만들어집니다.</p>}
-      <WeeklyView courses={selected} />
+      <WeeklyView courses={selected} onAppearanceChange={value => { appearance.current = value; }} />
       <ul className={styles.selected} aria-label="담은 과목">{selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div><button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setTouched(true); setMessage(""); }}>빼기</button></li>)}
         {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 과목 목록에서 정보를 찾을 수 없습니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setTouched(true); }}>빼기</button></li>)}
       </ul>

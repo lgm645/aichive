@@ -7,7 +7,7 @@
 - Outcome: Manage named private schedules per semester; use the same editor inside question creation; attach up to three immutable schedule snapshots without losing the question draft.
 - Base commit: 29633315777a2f85497e19c3fb341e0fac6a36d7
 - Dependencies: Issue #105 / PR #106 is not yet merged. Existing account identity, Q&A writer eligibility/archive/visibility contracts, stored school catalog and shared timetable UI.
-- Allowed modification areas: src/timetable/** and src/app/timetable/**; scoped question-composer/detail/actions and recovery-message files in src/app/qna/**; src/qna/request.ts, write.ts, the scoped public attachment error and a timetable-attachment bridge using timetable public interfaces; focused tests/timetable/** and tests/qna/**; two additive supabase/migrations files and appended tests/auth/migration-hashes.json entries; task/evidence/plan and scoped product/architecture records.
+- Allowed modification areas: src/timetable/** and src/app/timetable/**; scoped question-composer/detail/actions and recovery-message files in src/app/qna/**; src/qna/request.ts, write.ts, the scoped public attachment error and a timetable-attachment bridge using timetable public interfaces; focused tests/timetable/** and tests/qna/**; three additive supabase/migrations files (including the review correction for official catalog validation) and appended tests/auth/migration-hashes.json entries; task/evidence/plan and scoped product/architecture records.
 - Forbidden modification areas: Existing migrations/hashes; notice/feed/collector behavior; existing Q&A evidence image/Storage/permit mechanics; auth eligibility/policy changes; production services/credentials/databases, merge and deployment.
 - Non-goals: Automatic school/Everytime personal import, public timetable profile sharing, question attachment editing after publication, new raster upload/export pipeline.
 - Acceptance criteria:
@@ -26,12 +26,12 @@
 
 - State: implementing
 - Branch: feat/107-timetable-attachments
-- Last remote checkpoint SHA: c0b663fd7b091bf6026b281848d6f947c6a8b4bd
-- Last verified commit SHA: 29633315777a2f85497e19c3fb341e0fac6a36d7
-- Last completed milestone: Named management and the shared timetable editor are wired into the question composer. A second additive migration prepares owner-private frozen copies and publishes up to three atomically with questions through public feature interfaces. Focused storage/appearance/Q&A tests, typecheck and harness passed for the working implementation.
-- Next exact action: Checkpoint the shared editor and attachment implementation, verify the real composer flow with the isolated synthetic provider, then run the final safe checks and fresh-context review.
+- Last remote checkpoint SHA: 61977003c6d45cf4b76aa2948515a5f233005b53
+- Last verified commit SHA: 61977003c6d45cf4b76aa2948515a5f233005b53
+- Last completed milestone: Full suite passed 354 tests on the implementation. Fresh-context review identified direct-RPC catalog validation and current appearance handoff gaps; a third additive migration and editor callback fix address them. The correction passed catalog-wide fingerprint/forgery tests, typecheck, harness and production build. Design detector reported no findings.
+- Next exact action: Push the review corrections, obtain the two-finding verdict and final-head CI, and verify authenticated composer behavior when the requested synthetic-login approval arrives.
 - Blockers: Browser auto-review denied entering synthetic credentials at localhost twice; explicit user approval is pending. Other implementation and checks can continue.
-- Checks still required: New request-bridge regression, final safe verification/build, browser acceptance, review and final remote checkpoint.
+- Checks still required: Authenticated browser acceptance, correction review verdict, final-head CI and final remote checkpoint. Source review is not independent visual approval.
 
 ## Implementation discoveries
 
@@ -39,5 +39,6 @@
 - New questions are currently native forms with strict field allowlists and a single creation RPC. Embed the timetable editor outside that form so its search forms cannot become nested forms.
 - Q&A has a centralized question_visible SQL predicate. Structured copies use this predicate and do not enter the evidence image/Storage pipeline.
 - Existing Q&A author deletion before the first answer removes the parent question physically. Snapshot immutability permits only that existing parent cascade, preserving the deletion/archive contract.
+- Fresh-context review found that the bounded preparation RPC also needs official catalog validation against direct authenticated calls. A third additive migration seeds private SHA-256 fingerprints of the committed public catalog and gates preparation, preserving the already committed migrations and avoiding new privileged runtime credentials.
 
 See [workflow](../../docs/development/WORKFLOW.md).

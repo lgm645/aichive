@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categories } from "../../qna/public";
 import { TimetableAttachments, TimetableWorkspace, type TimetableEditorData } from "../../timetable/client";
-import { browserAppearance } from "../../timetable/appearance";
+import type { TimetableAppearance } from "../../timetable/appearance";
 import { preparedAttachmentValue, type PreparedTimetableAttachment } from "../../timetable/attachments-public";
 import type { NamedTimetable } from "../../timetable/public";
 import { Message } from "./shared";
@@ -15,8 +15,8 @@ export function QuestionComposer({ titleMax, bodyMax, initialTimetables }: { tit
   const [open, setOpen] = useState(false), [editorData, setEditorData] = useState(initialTimetables);
   const [editorDirty, setEditorDirty] = useState(false), [editorBusy, setEditorBusy] = useState(false), [discard, setDiscard] = useState(false);
   const [publishing, setPublishing] = useState(false), [preparing, setPreparing] = useState(false), [message, setMessage] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), publishingLock = useRef(false);
-  useEffect(() => { if (open) dialog.current?.showModal(); else opener.current?.focus(); }, [open]);
+  const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
+  useEffect(() => { if (open) { dialog.current?.showModal(); openedBefore.current = true; } else if (openedBefore.current) opener.current?.focus(); }, [open]);
   function close() { if (editorBusy || preparing) return; if (editorDirty) setDiscard(true); else setOpen(false); }
   async function show() {
     if (preparing || attachments.length >= 3) return;
@@ -31,11 +31,11 @@ export function QuestionComposer({ titleMax, bodyMax, initialTimetables }: { tit
     } catch { setMessage("unavailable"); }
     finally { setPreparing(false); }
   }
-  async function attach(saved: NamedTimetable) {
+  async function attach(saved: NamedTimetable, appearance: TimetableAppearance) {
     if (attachments.length >= 3) throw new Error();
     setPreparing(true);
     try {
-      const response = await fetch("/timetable/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation: "attach", id: saved.id, version: saved.version, appearance: browserAppearance() }) });
+      const response = await fetch("/timetable/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation: "attach", id: saved.id, version: saved.version, appearance }) });
       if (!response.ok) throw new Error();
       const value = preparedAttachmentValue(await response.json());
       setAttachments(current => current.some(item => item.id === value.id) ? current : [...current, value].slice(0, 3));
