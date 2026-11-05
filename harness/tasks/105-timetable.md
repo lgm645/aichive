@@ -17,8 +17,10 @@
   - AC-4: An active signed-in account can save/reopen its timetable per semester. Anonymous/other-account/withdrawn access is denied. Private reads and writes use no-store and same-origin checks. No browser credentials or privileged provider key are used.
   - AC-5: Conflicting saves are detected, retry of an already-applied save is safe, and failed saves keep local editing state. Unknown saved catalog keys are preserved and identified.
   - AC-6: Future regular/seasonal terms can be imported independently. Keyboard operation, mobile layout and empty/error states work.
-  - AC-7: Subsequent user approval on 2026-11-05 expands search to school classification and Everytime-style filters. Provide the complete official department/area hierarchy, keyword modes (name/instructor/code/place), sort menu, selectable weekday/hour windows, multiple grades/categories/credits, per-filter reset and clear-all. Conditions combine with AND, values within each multi-select with OR. Use fixed semester snapshots. Display unavailable rating/saved-count sorts disabled rather than inventing metrics, and label competition as school enrollment/capacity. Validate every finite option, tree branch, reset/page transition, unknown time and stable sorting with deterministic fixtures and representative actual browser checks.
+  - AC-7: Subsequent user approval on 2026-11-05 expands search to school classification and Everytime-style filters. Provide the complete official department/area hierarchy, keyword modes (name/instructor/code/place), sort menu, selectable weekday/hour windows, multiple grades/categories/credits, per-filter reset and clear-all. Conditions combine with AND, values within each multi-select with OR. Use fixed semester snapshots and label competition as school enrollment/capacity. Initially unavailable rating/saved-count sorts were disabled; AC-8 supersedes that presentation. Validate every finite option, tree branch, reset/page transition, unknown time and stable sorting with deterministic fixtures and representative actual browser checks.
+  - AC-8: User-approved presentation refinement: combine adjacent/overlapping meetings of the same full section on the same day into one block, without combining different sections or gaps. Let users choose block fields and font size, remember appearance in this browser, and assign distinct readable randomized course colors consistently across a course's blocks. Offer color reshuffling. Remove rating/saved-count sorts and their explanatory text entirely. Keep private timetable persistence and source data unchanged.
 - Required verification: pinned Node, npm ci, safe-memory npm run verify, focused importer/time/conflict and synthetic database authorization/concurrency tests, actual local Next browser checks. Real hosted-provider behavior remains a release check.
+- AC-8 verification exception: The user explicitly requested minimal verification for this presentation-only update. Use focused merge/preferences/color-contrast checks, typecheck, and one isolated development-server browser smoke; do not rerun the full local suite/build. Keep the existing preview's memory database intact. Automatic existing CI may run on push.
 - Approval boundaries: School permission is confirmed for hackathon collection. Production provisioning, public sharing, Q&A attachment, merge and release need their own authorization.
 - ExecPlan: ../../docs/exec-plans/105-timetable.md
 - Evidence: ../evidence/105-timetable.md
@@ -27,12 +29,12 @@
 
 - State: ready-for-review
 - Branch: feat/105-timetable
-- Last remote checkpoint SHA: 89482989d18ad9c23b6e0eaf2db34d5eebd02474
-- Last verified commit SHA: 89482989d18ad9c23b6e0eaf2db34d5eebd02474 — harness/typecheck/347 tests passed; Windows sandbox build failed on junction permissions, identical-code elevated build passed; actual local synthetic HTTP/browser checks passed; Linux CI run 42070076341 passed.
-- Last completed milestone: All seven filters, complete school hierarchy, full section identity and private timetable save/reopen are implemented. Final build confirms readable school remarks, search-failure retry, exact login return, three saved courses and contained scrolling at 1280/390/320px. Independent source findings and documentation gaps are resolved; see evidence for exact limits.
-- Next exact action: Confirm CI on the following evidence-only head and mark PR #106 ready for human review. Merge and release require separate approval.
+- Last remote checkpoint SHA: b2c5fc0ddf7406d4d41699adfed780c0a9875a79
+- Last verified commit SHA: b2c5fc0ddf7406d4d41699adfed780c0a9875a79 passed prior full CI; the scoped AC-8 working diff has three focused tests, typecheck and actual isolated-development UI PASS as recorded in evidence.
+- Last completed milestone: Continuous section blocks, six display-field choices, 10–20px text, browser-local appearance and 48 readable shuffled course colors are implemented. Rating/saved-count UI is removed. The actual CROS0222-001 four-hour example renders one 13:00–17:00 block; settings/colors survive reload. Source-only independent review is ship; documenter preserves incumbent design files.
+- Next exact action: Human review of updated PR #106 and its automatic CI. No further local full-suite run is requested for this display-only slice. Merge and release require separate approval.
 - Blockers: none
-- Checks still required: Final evidence-only head CI. Hosted Supabase, production migration/deployment, physical touch gestures and independent screenshot-file review remain NOT_RUN release limitations, not claimed passes.
+- Checks still required: Automatic PR-head CI after the next checkpoint. Per the explicit AC-8 minimal-verification exception, local full suite/build is NOT_RUN for this refinement. Prior hosted-provider, production migration/deployment, physical-touch and independent screenshot-file limitations remain unchanged.
 
 ## Implementation discoveries
 

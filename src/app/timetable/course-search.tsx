@@ -107,9 +107,8 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
       </form>}
       {open === "sort" && <form onSubmit={event => { event.preventDefault(); apply({ sort: sortDraft }); }}>
         <fieldset className={styles.choiceGrid}><legend>목록 정렬</legend>{(["default", "code", "name"] as const).map(value => <label key={value}><input type="radio" name="course-sort" checked={sortDraft === value} onChange={() => setSortDraft(value)} />{sortOptions[value]}</label>)}
-          {["별점 높은순", "별점 낮은순", "담은인원 많은순", "담은인원 적은순"].map(label => <label key={label}><input type="radio" disabled name="course-sort" />{label} · 정보 없음</label>)}
           {(["competition-high", "competition-low"] as const).map(value => <label key={value}><input type="radio" name="course-sort" checked={sortDraft === value} onChange={() => setSortDraft(value)} />{sortOptions[value]}</label>)}
-        </fieldset><p>경쟁률은 학교의 수강신청 인원을 정원으로 나눈 값입니다. 별점과 담은 인원 정보는 제공되지 않습니다.</p><button type="submit">적용</button>
+        </fieldset><p>경쟁률은 학교의 수강신청 인원을 정원으로 나눈 값입니다.</p><button type="submit">적용</button>
       </form>}
       {multiNames.includes(open) && <form onSubmit={event => { event.preventDefault(); apply({ [open]: multiDraft.length === multiOptions.length ? [] : multiDraft }); }}>
         <div className={styles.multiActions}><button type="button" onClick={() => setMultiDraft(multiOptions)}>전체 선택</button><button type="button" onClick={() => setMultiDraft([])}>선택 해제</button></div>

@@ -2,7 +2,15 @@ import type { Course, Meeting } from "./public";
 
 export interface PositionedMeeting extends Meeting { course: Course; lane: number; lanes: number; }
 export function dayMeetings(courses: Course[], day: number): PositionedMeeting[] {
-  const meetings = courses.flatMap(course => course.meetings.filter(meeting => meeting.day === day).map(meeting => ({ ...meeting, course, lane: 0, lanes: 1 })))
+  const meetings = courses.flatMap(course => {
+    const merged: PositionedMeeting[] = [];
+    for (const meeting of course.meetings.filter(item => item.day === day).sort((a, b) => a.start - b.start || a.end - b.end)) {
+      const prior = merged.at(-1);
+      if (prior && meeting.start <= prior.end) prior.end = Math.max(prior.end, meeting.end);
+      else merged.push({ ...meeting, course, lane: 0, lanes: 1 });
+    }
+    return merged;
+  })
     .sort((a, b) => a.start - b.start || a.end - b.end || a.course.code.localeCompare(b.course.code));
   let group: PositionedMeeting[] = [], groupEnd = 0, laneEnds: number[] = [];
   function finishGroup() {

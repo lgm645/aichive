@@ -26,3 +26,11 @@ Operator imports take an exclusive output lock before read/merge/rename. After a
 Fresh and cached metadata pass the same type/duplicate checks. Publication requires all known school root categories, preserves an existing semester's hierarchy branches and requires valid ancestor memberships for every stored section. Legitimate inactive colleges may have no department rows; successful-but-empty root responses cannot replace a working snapshot. School remarks are normalized to readable plain text, retaining line breaks without rendering upstream HTML.
 
 Time-grid painting uses pointer capture and pointermove hit-testing, with cleanup on pointer completion, cancellation, capture loss and blur. Browser checks covered clicks and keyboard toggles at narrow widths. The available browser-control surface does not synthesize touch drag; physical touch selection/deselection/cancellation is an explicit release check.
+
+## Presentation refinement — AC-8
+
+Merge a course's sorted same-day adjacent/overlapping meetings before assigning visual collision lanes. Do not change canonical source meetings, search windows, section identity or private persistence. A separate WeeklyView owns six field toggles, a bounded 10–20px text slider and a browser-local color seed. Defaults show name/time/room/instructor at 12px; keep at least one field visible. Long block content scrolls inside the fixed time interval.
+
+Assign 48 light, dark-text course colors with golden-angle hue spacing and seeded section-order shuffling. A course keeps one color across all its blocks and the same saved selection/seed is stable after reload; reshuffling changes the seed. This is an explicitly approved timetable data-color exception, preserving global brand/status/control colors and type scale. Remove the unsupported rating/saved-count choices and explanatory copy.
+
+The user requested minimal verification: three focused tests, typecheck and one isolated Next development-server UI pass. The development output uses .next/dev on port 3196 while the existing production preview/provider and its memory data stay running on 3195/54381. No full local suite or production build is repeated for AC-8; existing push CI remains unchanged.

@@ -20,6 +20,13 @@
 .notice button { margin-left: .5rem; }
 .saveStatus { min-height: 1.5rem; margin: .75rem 0; font-size: .875rem; }
 .empty { padding: 1rem 0; }
+.appearance { margin: 1rem 0; border-block: 1px solid var(--line); padding-block: .5rem; }
+.appearance summary { min-height: 44px; padding-block: .65rem; font-weight: 600; cursor: pointer; }
+.appearance p { margin: .5rem 0 1rem; font-size: .875rem; }
+.fontControl { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem 1rem; max-width: 24rem; }
+.fontControl output { font-variant-numeric: tabular-nums; }
+.fontControl input[type="range"] { grid-column: 1 / -1; padding-inline: 0; border: 0; accent-color: var(--action); }
+.appearanceActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
 .weekScroll { overflow-x: auto; border: 1px solid var(--line); }
 .weekScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .week { display: grid; min-width: 42rem; font-variant-numeric: tabular-nums; }
@@ -28,9 +35,10 @@
 .hourRail { position: relative; }
 .hourRail span { position: absolute; right: .2rem; font-size: .75rem; line-height: 1; }
 .hourLine { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--line) 18%, transparent); }
-.meeting { position: absolute; overflow: hidden; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--text); padding: .3rem; font-size: .75rem; line-height: 1.45; }
+.meeting { position: absolute; overflow: auto; border: 1px solid; padding: .3rem; line-height: 1.35; overflow-wrap: anywhere; scrollbar-width: thin; }
+.meeting:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; }
 .meeting strong, .meeting span { display: block; }
-.meeting strong { font-size: .8125rem; }
+.meeting strong { font-size: inherit; }
 .selected { list-style: none; margin: 0; padding: 0; }
 .selected li { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
 .selected li > div { min-width: 0; }

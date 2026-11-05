@@ -50,3 +50,18 @@
 - http_observed: PASS — expired synthetic sessions on /timetable and /timetable/api rotate Set-Cookie and return private/no-store; guest private read is 401 and cross-origin write is 403.
 - scope_review: PASS — full origin/main...89482989 range stays within the contract; only one additive migration/hash entry, no existing migration edits, notice/feed changes, Q&A attachment changes, production access or raw response/log/secret commits.
 - limitations: NOT_RUN — hosted Supabase, production migration/deployment and physical/synthesized touch drag (not supported by the available browser-control API). Independent screenshot-file visual review is NOT_RUN; root inspected inline captures, so no screenshot artifact is claimed. Snapshot enrollment/capacity is dated data, not a live registration feed. Q&A attachment/public sharing remain outside this slice. The following documentation-only commit is not this tested code SHA; final PR-head CI is checked separately.
+
+## AC-8 presentation refinement — minimal verification requested
+
+- recorded_at: 2026-11-06T02:37:09+09:00
+- subject_commit: b2c5fc0ddf7406d4d41699adfed780c0a9875a79 plus this scoped AC-8 working diff in layout.ts, appearance.ts, weekly-view.tsx, editor.tsx, course-search.tsx, timetable.module.css and appearance.test.ts
+- environment: Node 24.11.1; existing loopback synthetic provider retained, isolated Next development output on port 3196; no schema, course catalog or server-owned timetable changes
+- acceptance_criteria: AC-8
+- command: node --import tsx --test tests/timetable/appearance.test.ts; npm run typecheck
+- result: PASS
+- exit_code: 0
+- observed: Three focused tests cover full-section/day continuous and overlapping merge, gaps/other divisions and source immutability; damaged preferences and 10–20px bounds; 48 unique palette fills, 40 distinct course assignments, stable reordered input and sampled seeds with text contrast at least 7:1. Typecheck passed after the final seeded-shuffle adjustment.
+- browser_observed: PASS — actual CROS0222-001's four Wednesday entries render as exactly one 13:00–17:00 block (216px high); COMP0216-001's adjacent 15–16/16–17 meetings render as one block on each day. Six controls are visible; toggling room/instructor and setting 20px updates block content. The chosen font/fields and reshuffled same-course colors survive reload after hydration. Reset restores four fields/12px. The sort panel contains only five supported choices and no rating/saved-count text. Final inline desktop/user-width and 390px captures show readable course colors and contained scrolling (390px viewport, 375px document width). Temporary test selections were removed without saving, and viewport overrides were reset.
+- review: PASS at source scope — finish reviewer disposition ship, no material source findings, no additional test execution. Detector returned []. Documenter confirmed the course-color exception belongs in task/plan/SPEC, preserving PRODUCT.md, DESIGN.md, sidecar and global tokens; those scoped records are included here. Independent screenshot-file review remains unavailable.
+- scope: PASS — display/pure-layout changes only; browser appearance stores field/font/seed values, not private course selections. Existing preview memory data and personal schedule save behavior were retained. Next development startup's generated AGENTS.md addition was reverted and is excluded.
+- limitations: NOT_RUN — local full suite and production build intentionally omitted under the user's explicit minimal-verification instruction. Existing push CI is not disabled. This receipt does not replace the prior full-feature verification or claim hosted-provider/production/touch verification.

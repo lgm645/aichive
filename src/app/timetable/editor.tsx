@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clock, courseCodes, overlaps, semesterKey, semesterLabel, weekdays, type Course, type SavedTimetable } from "../../timetable/public";
-import { dayMeetings } from "../../timetable/layout";
+import { courseCodes, overlaps, semesterKey, semesterLabel, type Course, type SavedTimetable } from "../../timetable/public";
 import { CourseSearch, type SearchSemester } from "./course-search";
+import { WeeklyView } from "./weekly-view";
 import styles from "./timetable.module.css";
 
 type SemesterOption = SearchSemester;
@@ -17,31 +17,6 @@ interface Props {
   initialSaved: SavedTimetable;
   initialSelected: Course[];
   accountState: "guest" | "ready" | "unavailable";
-}
-
-function WeeklyView({ courses }: { courses: Course[] }) {
-  const meetings = courses.flatMap(course => course.meetings);
-  const start = Math.min(9 * 60, ...meetings.map(meeting => Math.floor(meeting.start / 60) * 60));
-  const end = Math.max(18 * 60, ...meetings.map(meeting => Math.ceil(meeting.end / 60) * 60));
-  const height = (end - start) * .9;
-  const days = meetings.some(meeting => meeting.day >= 5) ? weekdays : weekdays.slice(0, 5);
-  return <div className={styles.weekScroll} role="region" aria-label="주간 시간표. 좁은 화면에서 좌우로 스크롤할 수 있습니다." tabIndex={0}>
-    <div className={styles.week} style={{ gridTemplateColumns: `3rem repeat(${days.length}, minmax(7.5rem, 1fr))` }}>
-      <div aria-hidden="true"><div className={styles.dayLabel}>시간</div><div className={styles.hourRail} style={{ height }}>
-        {Array.from({ length: (end - start) / 60 }, (_, index) => <span key={index} style={{ top: index * 54 }}>{clock(start + index * 60)}</span>)}
-      </div></div>
-      {days.map((day, index) => <section key={day} aria-label={`${day}요일`}>
-        <h3 className={styles.dayLabel}>{day}</h3><div className={styles.day} style={{ height }}>
-          {Array.from({ length: (end - start) / 60 }, (_, hour) => <div key={hour} className={styles.hourLine} style={{ top: hour * 54 }} />)}
-          {dayMeetings(courses, index).map((meeting, position) => <div key={`${meeting.course.code}:${position}`} className={styles.meeting}
-            style={{ top: (meeting.start - start) * .9, height: (meeting.end - meeting.start) * .9, left: `${meeting.lane / meeting.lanes * 100}%`, width: `${100 / meeting.lanes}%` }}
-            title={`${meeting.course.name} · ${clock(meeting.start)}–${clock(meeting.end)} · ${meeting.course.location}`}>
-            <strong>{meeting.course.name}</strong><span>{clock(meeting.start)}–{clock(meeting.end)}</span><span>{meeting.course.instructor}</span>
-          </div>)}
-        </div>
-      </section>)}
-    </div>
-  </div>;
 }
 
 export function TimetableEditor({ semester, semesters, initialResults, initialSaved, initialSelected, accountState }: Props) {
