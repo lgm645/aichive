@@ -7,7 +7,7 @@
 - Outcome: Search stored school course sections, add/remove sections, view all meeting blocks, and save/reopen an account-owned timetable.
 - Base commit: ca0360f4dffbc04c8843b0e382da0b47f2ab6610
 - Dependencies: Existing account public contracts and Supabase RPC. The user explicitly confirmed school permission for hackathon collection after the robots preflight. A single unfiltered 2026 second-semester query returned 5,588 sections, now stored in the catalog.
-- Allowed modification areas: src/timetable/**, src/app/timetable/**, src/app/auth/entry.tsx, src/auth/validation.ts exact /timetable return path, scripts/import-knu-courses.ts, tests/timetable/**, tests/app/entry-flow.test.ts navigation expectation, tests/auth/migration-hashes.json, one additive supabase/migrations/*_timetable.sql, task/evidence/plan, scoped product decision update.
+- Allowed modification areas: src/timetable/**, src/app/timetable/**, src/app/auth/entry.tsx, src/auth/validation.ts exact /timetable return path, src/proxy.ts scoped timetable matcher, scripts/import-knu-courses.ts, tests/timetable/**, tests/app/entry-flow.test.ts navigation expectation, tests/auth/migration-hashes.json, one additive supabase/migrations/*_timetable.sql, task/evidence/plan, scoped product decision update.
 - Forbidden modification areas: Existing migration files/hashes, notice collection/feed, Q&A archive/attachments, auth policy changes, unrelated user edits, production DB/Storage/credentials and deployment.
 - Non-goals: Public timetable sharing, Q&A attachments, automatic scheduling, school login/session collection, automatic background collection.
 - Acceptance criteria:

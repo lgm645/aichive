@@ -19,7 +19,8 @@ export function importKnuHtml(html: string, semester: Semester, importedAt = new
   const $ = load(html), courses = new Map<string, Course>();
   for (const row of $("#grid01_body_table tbody tr").toArray()) {
     const fields = $(row).children("td").toArray().map(cell => $(cell).text().replace(/\s+/g, " ").trim());
-    if (fields.length < 17 || !fields[7]) continue;
+    if (!fields.some(Boolean)) continue;
+    if (fields.length < 17 || !fields[7]) throw new TypeError("Incomplete KNU course row");
     if (Number(fields[1]) !== semester.year || fields[2] !== termLabels[semester.term]) throw new TypeError("HTML semester does not match the requested semester");
     if (!/^[A-Z0-9]{2,24}-[A-Z0-9]{1,8}$/.test(fields[7]) || !fields[8]
       || !Number.isFinite(Number(fields[9])) || Number(fields[9]) < 0 || Number(fields[9]) > 30) throw new TypeError("Invalid course row");
@@ -50,7 +51,7 @@ export const knuTermCodes: Record<string, string> = {
 
 export function importKnuResponse(payload: unknown, semester: Semester, importedAt = new Date().toISOString()): SemesterCourses {
   const response = payload as { success?: boolean; data?: Record<string, unknown>[] };
-  if (!response?.success || !Array.isArray(response.data) || !response.data.length) throw new TypeError("Invalid or empty KNU course response");
+  if (response?.success !== true || !Array.isArray(response.data) || !response.data.length) throw new TypeError("Invalid or empty KNU course response");
   const courses = new Map<string, Course>();
   for (const row of response.data) {
     const code = String(row.crseNo ?? "");

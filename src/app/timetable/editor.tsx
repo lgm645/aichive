@@ -59,6 +59,7 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
   const [reloadState, setReloadState] = useState<"ready" | "loading" | "error">("ready");
   const [confirmReload, setConfirmReload] = useState(false);
   const [pendingSemester, setPendingSemester] = useState<string | null>(null);
+  const busy = saveState === "saving" || reloadState === "loading";
   const codes = courseCodes([...selected.map(course => course.code), ...unknownCodes]);
   const dirty = JSON.stringify(codes) !== JSON.stringify(saved.codes);
   const conflicting = selected.filter(course => selected.some(other => other !== course && overlaps(course, other)));
@@ -123,7 +124,7 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
 
   return <>
     <div className={styles.titleRow}><div><h1>시간표</h1><p>내 분반을 찾아 담고, 한 주의 수업을 확인하세요.</p></div>
-      <label className={styles.semester}>학기<select value={semesterKey(semester)} disabled={saveState === "saving"} onChange={event => {
+      <label className={styles.semester}>학기<select value={semesterKey(semester)} disabled={busy} onChange={event => {
         if (dirty) setPendingSemester(event.target.value);
         else changeSemester(event.target.value);
       }}>{semesters.map(item => <option key={semesterKey(item)} value={semesterKey(item)}>{semesterLabel(item)}</option>)}</select></label>
@@ -132,7 +133,7 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
     <div className={styles.workspace}>
       <section className={styles.planner} aria-labelledby="my-timetable-title">
         <div className={styles.sectionHeading}><div><h2 id="my-timetable-title">내 시간표</h2><p>{selected.length + unknownCodes.length}과목 · {selected.reduce((sum, course) => sum + course.credits, 0)}학점 · 나만 보기</p></div>
-          <button type="button" onClick={save} disabled={!canSave || !dirty || saveState === "saving"}>{saveState === "saving" ? "저장 중…" : "시간표 저장"}</button>
+          <button type="button" onClick={save} disabled={!canSave || !dirty || busy}>{saveState === "saving" ? "저장 중…" : "시간표 저장"}</button>
         </div>
         {accountState === "guest" && <p className={styles.notice}>과목을 담아 미리 볼 수 있습니다. <Link href="/login?next=%2Ftimetable">로그인하면 내 시간표를 저장할 수 있어요.</Link></p>}
         {accountState === "unavailable" && !canSave && <p role="alert" className={styles.notice}>저장된 시간표를 불러오지 못했습니다. <button type="button" onClick={requestReload} disabled={reloadState === "loading"}>다시 불러오기</button></p>}
@@ -146,8 +147,8 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
         <WeeklyView courses={selected} />
         <ul className={styles.selected} aria-label="담은 과목">
           {selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div>
-            <button type="button" disabled={saveState === "saving"} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setSaveState("ready"); }}>빼기</button></li>)}
-          {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 목록에서 정보를 찾을 수 없는 저장 과목입니다.</span></div><button type="button" disabled={saveState === "saving"} onClick={() => setUnknownCodes(current => current.filter(item => item !== code))}>빼기</button></li>)}
+            <button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setSaveState("ready"); }}>빼기</button></li>)}
+          {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 목록에서 정보를 찾을 수 없는 저장 과목입니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setSaveState("ready"); }}>빼기</button></li>)}
         </ul>
       </section>
       <section className={styles.catalog} aria-labelledby="course-search-title">
@@ -163,7 +164,7 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
           {results.courses.map(course => {
             const added = codes.includes(course.code), conflict = selected.some(item => overlaps(course, item));
             return <li key={course.code}><div><h3>{course.name}</h3><p>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</p><p>{course.department} · {course.category}</p><p>{course.rawTime || "시간 미정"}</p>{course.location && <p>{course.location}</p>}{!added && conflict && <p className={styles.warning}>담은 수업과 시간이 겹칩니다.</p>}</div>
-              <button type="button" disabled={added || codes.length >= 40 || saveState === "saving" || searchState !== "ready"} aria-label={`${course.name} ${course.code} ${added ? "담김" : "담기"}`} onClick={() => selectCourse(course)}>{added ? "담김" : "담기"}</button></li>;
+              <button type="button" disabled={added || codes.length >= 40 || busy || searchState !== "ready"} aria-label={`${course.name} ${course.code} ${added ? "담김" : "담기"}`} onClick={() => selectCourse(course)}>{added ? "담김" : "담기"}</button></li>;
           })}
         </ul>
         {codes.length >= 40 && <p role="status">한 학기에 최대 40개 강좌를 담을 수 있습니다.</p>}

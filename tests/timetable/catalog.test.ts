@@ -18,6 +18,7 @@ test("school JSON distinguishes DTO success defaults from response status and va
   assert.equal(value.courses.length, 1);
   assert.deepEqual(value.courses[0].meetings, [{ day: 0, start: 540, end: 630 }, { day: 2, start: 810, end: 900 }]);
   assert.throws(() => importKnuResponse({ success: false, data: [row()] }, semester));
+  assert.throws(() => importKnuResponse({ success: "true", data: [row()] }, semester));
   assert.throws(() => importKnuResponse({ success: true, data: [{ ...row(), estblSmstrSctcd: "CMBS001400001" }] }, semester));
   assert.throws(() => importKnuResponse({ success: true, data: [{ ...row(), paging: true }] }, semester));
   assert.throws(() => importKnuResponse({ success: true, data: [row(), row("TEST0001-001", "다른 이름")] }, semester));
@@ -38,6 +39,7 @@ test("rendered school HTML imports public cells without script execution or surr
   assert.equal(result.courses[0].location, "캠퍼스 101");
   assert.throws(() => importKnuHtml(html, { year: 2027, term: "1" }));
   assert.throws(() => importKnuHtml("<p>로그인 화면</p>", semester));
+  assert.throws(() => importKnuHtml(html.replace("</tbody>", "<tr><td>2</td><td>2026</td><td>2학기</td><td>2</td></tr></tbody>"), semester), /Incomplete KNU course row/);
 });
 
 test("catalog merges sections without deleting prior terms and parses only complete actual-time strings", () => {

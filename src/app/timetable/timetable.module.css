@@ -15,12 +15,13 @@
 .workspace { display: grid; gap: 2.5rem; }
 .planner, .catalog { min-width: 0; }
 .sectionHeading button { flex-shrink: 0; background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 700; }
-.sectionHeading button:hover:enabled { color: var(--on-action); background: var(--accent-hover); }
+.sectionHeading button:hover:enabled { color: var(--on-action); background: var(--action-hover); }
 .notice { margin: 1rem 0; padding: .8rem 0; border-block: 1px solid var(--line); }
 .notice button { margin-left: .5rem; }
 .saveStatus { min-height: 1.5rem; margin: .75rem 0; font-size: .875rem; }
 .empty { padding: 1rem 0; }
 .weekScroll { overflow-x: auto; border: 1px solid var(--line); }
+.weekScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .week { display: grid; min-width: 42rem; font-variant-numeric: tabular-nums; }
 .dayLabel { height: 2.5rem; display: grid; place-content: center; margin: 0 !important; border-bottom: 1px solid var(--line); font-size: .875rem !important; }
 .day { position: relative; border-left: 1px solid var(--line); }
