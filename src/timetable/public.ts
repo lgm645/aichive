@@ -16,12 +16,25 @@ export interface Course {
   location: string;
   rawTime: string;
   meetings: Meeting[];
+  grade?: string;
+  university?: string;
+  departmentCode?: string;
+  lectureHours?: number | null;
+  practiceHours?: number | null;
+  capacity?: number | null;
+  enrolled?: number | null;
+  notes?: string;
+  sourceOrder?: number;
+  scopeIds?: string[];
 }
+export interface ScopeNode { id: string; label: string; children?: ScopeNode[]; }
 export interface SemesterCourses extends Semester {
   sourceUrl: string;
   importedAt: string;
   coverage: "partial" | "complete";
   courses: Course[];
+  scopes?: ScopeNode[];
+  filtersImportedAt?: string;
 }
 export interface CourseCatalog { version: 1; semesters: SemesterCourses[]; }
 export interface SavedTimetable { codes: string[]; version: number; }

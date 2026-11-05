@@ -28,7 +28,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   }
   return <main id="main-content" className={styles.shell}><TimetableEditor
     key={`${semester.year}:${semester.term}`} semester={semester} semesters={semesters}
-    initialResults={searchCourses(semester, "", "", 1)} initialSaved={saved}
+    initialResults={searchCourses(semester)} initialSaved={saved}
     initialSelected={courses.filter(course => saved.codes.includes(course.code))} accountState={accountState}
   /></main>;
 }

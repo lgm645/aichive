@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { clock, courseCodes, overlaps, semesterKey, semesterLabel, weekdays, type Course, type SavedTimetable, type Semester } from "../../timetable/public";
+import { clock, courseCodes, overlaps, semesterKey, semesterLabel, weekdays, type Course, type SavedTimetable } from "../../timetable/public";
 import { dayMeetings } from "../../timetable/layout";
+import { CourseSearch, type SearchSemester } from "./course-search";
 import styles from "./timetable.module.css";
 
-interface SemesterOption extends Semester { count: number; coverage: string; importedAt: string; departments: string[]; sourceUrl: string; }
+type SemesterOption = SearchSemester;
 interface Results { courses: Course[]; total: number; page: number; hasMore: boolean; }
 interface Props {
   semester: SemesterOption;
@@ -48,12 +49,6 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
   const [selected, setSelected] = useState(initialSelected);
   const [unknownCodes, setUnknownCodes] = useState(initialSaved.codes.filter(code => !initialSelected.some(course => course.code === code)));
   const [saved, setSaved] = useState(initialSaved);
-  const [query, setQuery] = useState("");
-  const [department, setDepartment] = useState("");
-  const [page, setPage] = useState(1);
-  const [results, setResults] = useState(initialResults);
-  const [searchState, setSearchState] = useState<"ready" | "loading" | "error">("ready");
-  const [searchAttempt, setSearchAttempt] = useState(0);
   const [saveState, setSaveState] = useState<"ready" | "saving" | "saved" | "error" | "conflict">("ready");
   const [canSave, setCanSave] = useState(accountState === "ready");
   const [reloadState, setReloadState] = useState<"ready" | "loading" | "error">("ready");
@@ -63,21 +58,6 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
   const codes = courseCodes([...selected.map(course => course.code), ...unknownCodes]);
   const dirty = JSON.stringify(codes) !== JSON.stringify(saved.codes);
   const conflicting = selected.filter(course => selected.some(other => other !== course && overlaps(course, other)));
-
-  useEffect(() => {
-    const abort = new AbortController();
-    setSearchState("loading");
-    const timer = setTimeout(async () => {
-      try {
-        const params = new URLSearchParams({ year: String(semester.year), term: semester.term, q: query, department, page: String(page) });
-        const response = await fetch(`/timetable/courses?${params}`, { signal: abort.signal });
-        if (!response.ok) throw new Error();
-        const data: Results = await response.json();
-        if (!abort.signal.aborted) { setResults(data); setSearchState("ready"); }
-      } catch { if (!abort.signal.aborted) setSearchState("error"); }
-    }, 200);
-    return () => { abort.abort(); clearTimeout(timer); };
-  }, [semester.year, semester.term, query, department, page, searchAttempt]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -151,25 +131,8 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
           {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 목록에서 정보를 찾을 수 없는 저장 과목입니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setSaveState("ready"); }}>빼기</button></li>)}
         </ul>
       </section>
-      <section className={styles.catalog} aria-labelledby="course-search-title">
-        <h2 id="course-search-title">강좌 검색</h2>
-        <div className={styles.searchFields}><label>과목명·강좌번호·담당교수<input type="search" value={query} maxLength={100} placeholder="예. 자료구조, COME0331" onChange={event => { setQuery(event.target.value); setPage(1); }} /></label>
-          <label>개설학과<select value={department} onChange={event => { setDepartment(event.target.value); setPage(1); }}><option value="">전체 학과</option>{semester.departments.map(item => <option key={item}>{item}</option>)}</select></label>
-        </div>
-        <p className={styles.catalogMeta}>{semesterLabel(semester)} · 저장된 {semester.count.toLocaleString("ko")}개 강좌{semester.coverage === "partial" && " · 일부 과목만 등록됨"} · {semester.importedAt.slice(0, 10)} 기준 <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
-        <p role="status">{searchState === "loading" ? "강좌를 찾고 있습니다…" : searchState === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
-        {searchState === "error" && <button type="button" onClick={() => setSearchAttempt(value => value + 1)}>검색 다시 시도</button>}
-        {searchState === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 과목명의 일부나 다른 강좌번호로 찾아보세요.</p>}
-        <ul className={styles.courseList} aria-label="강좌 검색 결과" aria-busy={searchState === "loading"}>
-          {results.courses.map(course => {
-            const added = codes.includes(course.code), conflict = selected.some(item => overlaps(course, item));
-            return <li key={course.code}><div><h3>{course.name}</h3><p>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</p><p>{course.department} · {course.category}</p><p>{course.rawTime || "시간 미정"}</p>{course.location && <p>{course.location}</p>}{!added && conflict && <p className={styles.warning}>담은 수업과 시간이 겹칩니다.</p>}</div>
-              <button type="button" disabled={added || codes.length >= 40 || busy || searchState !== "ready"} aria-label={`${course.name} ${course.code} ${added ? "담김" : "담기"}`} onClick={() => selectCourse(course)}>{added ? "담김" : "담기"}</button></li>;
-          })}
-        </ul>
-        {codes.length >= 40 && <p role="status">한 학기에 최대 40개 강좌를 담을 수 있습니다.</p>}
-        <nav className={styles.pagination} aria-label="강좌 검색 페이지"><button type="button" disabled={page <= 1 || searchState === "loading"} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button type="button" disabled={!results.hasMore || searchState === "loading"} onClick={() => setPage(page + 1)}>다음</button></nav>
-      </section>
+      <CourseSearch semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} add={selectCourse} />
     </div>
   </>;
 }
+
