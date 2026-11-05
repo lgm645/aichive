@@ -33,7 +33,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const [attempt, setAttempt] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const dragging = useRef<boolean | null>(null);
+  const dragging = useRef<{ pointerId: number; chosen: boolean } | null>(null);
   const categories = semester.categories;
   const multiOptions = open === "grades" ? gradeOptions : open === "credits" ? creditOptions : categories;
 
@@ -52,10 +52,12 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   useEffect(() => {
     const stop = () => { dragging.current = null; };
     window.addEventListener("pointerup", stop);
-    return () => window.removeEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+    return () => { window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); window.removeEventListener("blur", stop); };
   }, []);
 
-  function close() { setOpen(null); trigger.current?.focus(); }
+  function close() { dragging.current = null; setOpen(null); trigger.current?.focus(); }
   function apply(update: Partial<CourseFilters>) { setFilters(current => ({ ...current, ...update })); setPage(1); close(); }
   function show(name: FilterName, button: HTMLButtonElement) {
     if (open === name) { close(); return; }
@@ -118,7 +120,16 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
         <div className={styles.timeGridScroll}><table className={styles.timeGrid}><caption>요일별 검색 가능 시간</caption><thead><tr><th scope="col">시간</th>{weekdays.map((day, index) => <th scope="col" key={day}><button type="button" onClick={() => toggleTimeGroup(Array.from({ length: 16 }, (_, hour) => index * 24 + hour + 8))}>{day}</button></th>)}</tr></thead><tbody>
           {Array.from({ length: 16 }, (_, index) => index + 8).map(hour => <tr key={hour}><th scope="row"><button type="button" onClick={() => toggleTimeGroup(weekdays.map((_, day) => day * 24 + hour))}>{hour}시</button></th>{weekdays.map((day, index) => {
             const slot = index * 24 + hour, checked = timeDraft.includes(slot);
-            return <td key={day}><button type="button" aria-pressed={checked} aria-label={`${day}요일 ${hour}시부터 ${hour + 1}시`} onPointerDown={event => { if (event.button === 0) { dragging.current = !checked; toggleTime(slot, !checked); } }} onPointerEnter={event => { if (event.buttons === 1 && dragging.current !== null) toggleTime(slot, dragging.current); }} onClick={event => { if (event.detail === 0) toggleTime(slot); }}>{checked ? "선택" : ""}</button></td>;
+            return <td key={day}><button type="button" data-time-slot={slot} aria-pressed={checked} aria-label={`${day}요일 ${hour}시부터 ${hour + 1}시`}
+              onPointerDown={event => { if (event.button === 0) { dragging.current = { pointerId: event.pointerId, chosen: !checked }; event.currentTarget.setPointerCapture(event.pointerId); toggleTime(slot, !checked); } }}
+              onPointerMove={event => {
+                const drag = dragging.current;
+                if (!drag || drag.pointerId !== event.pointerId) return;
+                const cell = event.currentTarget.ownerDocument.elementFromPoint(event.clientX, event.clientY)?.closest<HTMLButtonElement>("button[data-time-slot]");
+                if (cell && event.currentTarget.closest("table")?.contains(cell)) toggleTime(Number(cell.dataset.timeSlot), drag.chosen);
+              }}
+              onLostPointerCapture={() => { dragging.current = null; }}
+              onClick={event => { if (event.detail === 0) toggleTime(slot); }}>{checked ? "선택" : ""}</button></td>;
           })}</tr>)}
         </tbody></table></div><div className={styles.multiActions}><button type="button" disabled={!timeDraft.length} onClick={() => apply({ times: [...timeDraft].sort((a, b) => a - b) })}>적용</button><button type="button" onClick={() => apply({ times: [] })}>시간 조건 해제</button></div>
       </>}
@@ -127,15 +138,15 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     <p role="status">{state === "loading" ? "강좌를 찾고 있습니다…" : state === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
     {state === "error" && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
     {state === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 검색어를 바꾸거나 조건을 초기화해보세요.</p>}
-    <div className={styles.courseTableScroll} role="region" aria-label="강좌 검색 결과. 좌우로 스크롤할 수 있습니다." tabIndex={0} aria-busy={state === "loading"}>
+    {state !== "error" && <div className={styles.courseTableScroll} role="region" aria-label="강좌 검색 결과. 좌우로 스크롤할 수 있습니다." tabIndex={0} aria-busy={state === "loading"}>
       <table className={styles.courseTable}><caption>강좌 검색 결과</caption><thead><tr>{["학년", "구분", "교과목번호", "교과목명", "담당교수", "강의시간", "강의실", "학점", "강의", "실습", "수강신청", "정원", "비고", "시간표"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{results.courses.map(course => {
           const added = selectedCodes.includes(course.code), conflict = selected.some(item => overlaps(course, item));
           return <tr key={course.code}><td>{course.grade && course.grade !== "*" ? course.grade : "기타"}</td><td>{course.category}</td><td>{course.code}</td><td className={styles.courseName}><strong>{course.name}</strong><span>{course.department}</span>{!added && conflict && <span className={styles.warning}>담은 수업과 시간 겹침</span>}</td><td>{course.instructor || "미정"}</td><td>{course.rawTime || "시간 미정"}</td><td>{course.location || "미정"}</td><td>{course.credits}</td><td>{course.lectureHours ?? "—"}</td><td>{course.practiceHours ?? "—"}</td><td>{course.enrolled ?? "—"}</td><td>{course.capacity ?? "—"}</td><td>{course.notes}</td><td><button type="button" disabled={added || selectedCodes.length >= 40 || busy || state !== "ready"} aria-label={`${course.name} ${course.code} ${added ? "담김" : "담기"}`} onClick={() => add(course)}>{added ? "담김" : "담기"}</button></td></tr>;
         })}</tbody>
       </table>
-    </div>
+    </div>}
     {selectedCodes.length >= 40 && <p role="status">한 학기에 최대 40개 강좌를 담을 수 있습니다.</p>}
-    <nav className={styles.pagination} aria-label="강좌 검색 페이지"><button type="button" disabled={page <= 1 || state === "loading"} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button type="button" disabled={!results.hasMore || state === "loading"} onClick={() => setPage(page + 1)}>다음</button></nav>
+    <nav className={styles.pagination} aria-label="강좌 검색 페이지"><button type="button" disabled={page <= 1 || state !== "ready"} onClick={() => setPage(page - 1)}>이전</button><span>{page}페이지</span><button type="button" disabled={!results.hasMore || state !== "ready"} onClick={() => setPage(page + 1)}>다음</button></nav>
   </section>;
 }

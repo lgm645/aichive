@@ -135,4 +135,3 @@ export function TimetableEditor({ semester, semesters, initialResults, initialSa
     </div>
   </>;
 }
-

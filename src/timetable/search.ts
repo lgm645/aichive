@@ -36,7 +36,7 @@ export function parseCourseSearch(params: URLSearchParams): { filters: CourseFil
   if (filters.query.length > 100 || filters.scope.length > 200 || filters.categories.length > 40
     || filters.grades.some(value => !gradeOptions.includes(value)) || filters.credits.some(value => !creditOptions.includes(value))
     || filters.categories.some(value => !value || value.length > 60) || times.length > 112
-    || times.some(value => !/^\d{1,3}$/.test(value) || Number(value) > 167 || Number(value) % 24 < 8)) throw new TypeError("Invalid filters");
+    || times.some(value => !/^(0|[1-9]\d{0,2})$/.test(value) || Number(value) > 167 || Number(value) % 24 < 8)) throw new TypeError("Invalid filters");
   for (const values of [filters.grades, filters.categories, filters.credits, times]) if (new Set(values).size !== values.length) throw new TypeError("Duplicate filter value");
   filters.times = times.map(Number);
   const page = Number(params.get("page") ?? 1);

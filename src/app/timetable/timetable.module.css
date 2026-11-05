@@ -76,6 +76,7 @@
 .courseTable tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, var(--bg)); }
 .courseTable td:nth-child(3) { white-space: nowrap; }
 .courseTable td:nth-child(6), .courseTable td:nth-child(7), .courseTable td:nth-child(13) { min-width: 9rem; max-width: 14rem; }
+.courseTable td:nth-child(13) { white-space: pre-line; }
 .courseTable .courseName { min-width: 11rem; max-width: 16rem; }
 .courseName span { display: block; margin-top: .35rem; }
 .courseTable td:last-child, .courseTable th:last-child { position: sticky; right: 0; background: var(--bg); }

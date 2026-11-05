@@ -49,7 +49,7 @@ test("search query roundtrip supports all finite controls and denies invalid/dup
   const value: CourseFilters = { ...emptyFilters(), query: "합성 & 과목", keywordType: "location", scope: "scope:02/synthetic", sort: "competition-high", grades: ["1", "other"], categories: ["전공", "교양"], credits: ["0.5", "4+"], times: [8, 167] };
   assert.deepEqual(parseCourseSearch(searchParameters(value, 2026, "2", 2)), { filters: value, page: 2 });
   for (let day = 0; day < 7; day++) for (let hour = 8; hour < 24; hour++) assert.equal(parseCourseSearch(new URLSearchParams({ time: String(day * 24 + hour) })).filters.times[0], day * 24 + hour);
-  for (const query of ["time=7", "time=168", "time=9&time=9", "grade=5", "credit=4", "sort=rating-high", "type=unknown", "page=0", "q=a&q=b", "owner=forged"]) assert.throws(() => parseCourseSearch(new URLSearchParams(query)), query);
+  for (const query of ["time=7", "time=168", "time=9&time=9", "time=009", "time=9&time=009", "grade=5", "credit=4", "sort=rating-high", "type=unknown", "page=0", "q=a&q=b", "owner=forged"]) assert.throws(() => parseCourseSearch(new URLSearchParams(query)), query);
 });
 
 test("complete official hierarchy references valid scopes and keeps cross-listed department query membership", async () => {

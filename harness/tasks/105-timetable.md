@@ -27,12 +27,12 @@
 
 - State: implementing
 - Branch: feat/105-timetable
-- Last remote checkpoint SHA: f132b297bfcf84b2ac4e06161571648198ae40a4
+- Last remote checkpoint SHA: 1f8366d7715746d6905d514795ae73a4b1d3020d
 - Last verified commit SHA: f132b297bfcf84b2ac4e06161571648198ae40a4 — safe full verification 338 tests/build; actual local synthetic HTTP/browser checks; four independent code findings resolved.
-- Last completed milestone: Collected all 20 official roots, 552 hierarchy nodes and 502 exact query memberships. Connected Everytime-style seven filter panels and course table. All 14 focused timetable checks and typecheck passed on the scoped uncommitted changes.
-- Next exact action: Build and inspect the expanded filter panels on desktop/mobile, run the full verification and review the AC-7 changes.
+- Last completed milestone: Expanded filter UI passed actual desktop/390px/320px checks, code-prefix/full-section searches, draft cancel/apply/reset/page transitions and private save/reopen. Independent review findings are resolved. The 346-test full verification passed before the final readable-remarks change; 9 focused checks and typecheck pass with it. Collector cache replay preserves all 552 nodes and 5,588 memberships.
+- Next exact action: Verify the next checkpoint with the complete safe suite, rebuild and inspect readable school remarks, record evidence and confirm final-head CI.
 - Blockers: none
-- Checks still required: Import, isolated DB authorization/save behavior, full verification, browser review, remote checkpoint.
+- Checks still required: Final-code full verification/build, final rendered remarks check, remote checkpoint and final-head CI. Hosted Supabase and physical touch gesture verification remain release limitations.
 
 ## Implementation discoveries
 

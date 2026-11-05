@@ -1,6 +1,13 @@
 import { load } from "cheerio";
 import { type Course, type CourseCatalog, type Meeting, type Semester, type SemesterCourses, termLabels, termOrder, weekdays } from "./public";
 
+export function normalizeCourseNotes(value: string): string {
+  const $ = load(value, null, false);
+  $("br").replaceWith("\n");
+  $("script,style").remove();
+  return $.root().text().replace(/[\t ]+/g, " ").replace(/\n\s*\n/g, "\n").trim();
+}
+
 export function parseActualTime(raw: string): Meeting[] {
   if (!raw.trim()) return [];
   const meetings: Meeting[] = [];
@@ -67,7 +74,7 @@ export function importKnuResponse(payload: unknown, semester: Semester, imported
       location: [row.lctrmInfo, row.rmnmCd].filter(Boolean).join(" "), rawTime, meetings: parseActualTime(rawTime),
       grade: String(row.estblGrade ?? "*"), university: String(row.estblUnivNm ?? ""), departmentCode: String(row.estblDprtnCd ?? ""),
       lectureHours: numericValue(row.thryTime), practiceHours: numericValue(row.prctsTime),
-      capacity: numericValue(row.attlcPrscpCnt), enrolled: numericValue(row.appcrCnt), notes: String(row.rmrk ?? ""), sourceOrder,
+      capacity: numericValue(row.attlcPrscpCnt), enrolled: numericValue(row.appcrCnt), notes: normalizeCourseNotes(String(row.rmrk ?? "")), sourceOrder,
     };
     const prior = courses.get(code);
     if (prior && JSON.stringify({ ...prior, sourceOrder: 0 }) !== JSON.stringify({ ...course, sourceOrder: 0 })) throw new TypeError("Conflicting KNU section code");

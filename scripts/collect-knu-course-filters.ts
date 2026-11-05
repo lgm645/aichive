@@ -2,9 +2,10 @@ import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { importKnuResponse, knuTermCodes } from "../src/timetable/import";
+import { importKnuResponse, knuTermCodes, normalizeCourseNotes } from "../src/timetable/import";
 import { updateCatalog } from "../src/timetable/import-store";
 import { validSemester, type Course, type ScopeNode } from "../src/timetable/public";
+import { validateFilterRows, validateFilterSnapshot, type SchoolChoice as Choice, type SchoolArea as Area } from "../src/timetable/filter-import";
 
 // Explicit operator job. School permission for hackathon collection was confirmed in Issue 105.
 const args = process.argv.slice(2);
@@ -15,8 +16,6 @@ if (!termCode) throw new TypeError("Unverified KNU semester code");
 const output = resolve(args.includes("--output") ? argument("--output") : "src/timetable/course-catalog.json");
 const base = { estblYear: String(semester.year), estblSmstrSctcd: termCode, isApi: "Y" };
 const prefix = "/public/web/stddm/lsspr/syllabus/lectPlnInqr/";
-interface Choice { code: string; name: string; gubun: string; }
-interface Area { codeId: string; codeNm: string; upperCodeId: string; sbjetRelmStrtYear?: string; sbjetRelmEndYear?: string; }
 interface Job { id: string; ancestors: string[]; search: Record<string, unknown>; }
 let nextStart = 0, completed = 0;
 const jobs: Job[] = [];
@@ -24,10 +23,12 @@ const cacheDirectory = resolve(`.recon/knu-filter-cache-${semester.year}-${semes
 let cache: Record<string, unknown> = {};
 
 async function request(path: string, search: Record<string, unknown>): Promise<any> {
+  const kind = path.endsWith("selectListLectPlnInqr") ? "courses" : path.endsWith("selectListCode") ? "areas" : "choices";
+  const allowEmpty = kind === "choices" && search.gubun === "03"; // Some listed colleges have no departments this semester.
   const key = JSON.stringify([path, search]);
-  if (Object.hasOwn(cache, key)) return cache[key];
+  if (Object.hasOwn(cache, key)) { validateFilterRows(kind, cache[key], allowEmpty); return cache[key]; }
   const cachePath = resolve(cacheDirectory, createHash("sha256").update(key).digest("hex") + ".json");
-  try { const value = JSON.parse(await readFile(cachePath, "utf8")); cache[key] = value; return value; }
+  try { const value = JSON.parse(await readFile(cachePath, "utf8")); validateFilterRows(kind, value, allowEmpty); cache[key] = value; return value; }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
   const start = Math.max(Date.now(), nextStart);
   nextStart = start + 500;
@@ -50,6 +51,7 @@ async function request(path: string, search: Record<string, unknown>): Promise<a
     if (!Array.isArray(payload.data)) throw new TypeError("Invalid department response");
     value = payload.data.map((row: Choice) => ({ code: row.code, name: row.name, gubun: row.gubun }));
   }
+  validateFilterRows(kind, value, allowEmpty);
   cache[key] = value;
   await writeFile(cachePath, JSON.stringify(value), "utf8");
   return value;
@@ -76,15 +78,19 @@ const special: Record<string, Record<string, unknown>> = {
 async function main() {
   await mkdir(cacheDirectory, { recursive: true });
   const roots = await choices({ gubun: "01" });
+  if ([...Object.keys(special), "02", "03", "04"].some(code => !roots.some(root => root.code === code))) throw new TypeError("Incomplete school root categories");
   const firstAreas = await areas("STCU0010", [{ key: "sbjetRelmCdTmtbl", value: "Y" }]);
   const secondAreas = await areas("STCU0011"), thirdAreas = await areas("STCU0012");
+  if (!firstAreas.length) throw new TypeError("No active school course areas");
   const tree: ScopeNode[] = [];
   for (const root of roots) {
     const node: ScopeNode = { id: `scope:${root.code}`, label: root.name };
     tree.push(node);
     if (["02", "03", "04"].includes(root.code)) {
+      if (!root.gubun) throw new TypeError("Missing school root query type");
       node.children = [];
       for (const college of await choices({ gubun: root.gubun, code: root.code })) {
+        if (!college.gubun) throw new TypeError("Missing school college query type");
         const collegeNode: ScopeNode = { id: `${node.id}/${college.code}`, label: college.name, children: [] };
         node.children.push(collegeNode);
         for (const department of await choices({ gubun: college.gubun, code: college.code })) {
@@ -133,8 +139,10 @@ async function main() {
     if (!target) throw new TypeError("Import the semester course snapshot first");
     const courses = new Map(target.courses.map(course => [course.code, course]));
     for (const [code, course] of observed) if (!courses.has(code)) courses.set(code, course);
+    if (completed !== jobs.length) throw new TypeError("Incomplete school classification collection");
+    validateFilterSnapshot(tree, [...courses.values()], membership, target.scopes);
     const replacement = { ...target, scopes: tree, filtersImportedAt: new Date().toISOString(),
-      courses: [...courses.values()].map(course => ({ ...course, scopeIds: [...(membership.get(course.code) ?? [])].sort() })) };
+      courses: [...courses.values()].map(course => ({ ...course, notes: normalizeCourseNotes(course.notes ?? ""), scopeIds: [...(membership.get(course.code) ?? [])].sort() })) };
     return { ...catalog, semesters: catalog.semesters.map(item => item === target ? replacement : item) };
   });
   console.log(`Stored ${tree.length} school root categories and ${jobs.length} verified memberships.`);
