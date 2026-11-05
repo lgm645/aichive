@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode, type Semester } from "../../timetable/public";
-import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters, type CourseResults } from "../../timetable/search";
+import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode, type Semester } from "../public";
+import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters, type CourseResults } from "../search";
 import styles from "./timetable.module.css";
 
 export interface SearchSemester extends Semester { count: number; coverage: string; importedAt: string; sourceUrl: string; scopes: ScopeNode[]; categories: string[]; }

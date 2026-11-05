@@ -13,6 +13,16 @@
 .titleRow p, .sectionHeading p { margin: 0; }
 .semester { width: 13rem; flex-shrink: 0; display: grid; gap: .35rem; }
 .workspace { display: grid; gap: 2.5rem; }
+.library { display: grid; gap: .75rem; margin-bottom: 1.5rem; }
+.library > label { display: grid; gap: .4rem; max-width: 28rem; }
+.libraryActions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.timetableName { display: grid; gap: .4rem; max-width: 28rem; margin-bottom: 1.25rem; }
+.embedded { padding: 1rem; }
+.attachmentList { display: grid; gap: 1rem; margin-block: 1rem; min-width: 0; }
+.attachment { border-block: 1px solid var(--line); padding-block: 1rem; min-width: 0; }
+.attachment h3 { margin: 0 0 .35rem; }
+.attachment p { margin: 0; font-size: .875rem; }
+.attachment summary { min-height: 44px; padding-block: .65rem; cursor: pointer; }
 .planner, .catalog { min-width: 0; }
 .sectionHeading button { flex-shrink: 0; background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 700; }
 .sectionHeading button:hover:enabled { color: var(--on-action); background: var(--action-hover); }

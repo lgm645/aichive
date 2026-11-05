@@ -35,7 +35,7 @@ export async function qnaForm(request: Request) {
     } else throw new QnaError("invalid_input");
   } catch { throw new QnaError("invalid_input"); }
   const operation = form.get("operation"), question = ["title", "body", "category"], answer = ["question_id", "body", "answer_type", "source_description", "experience_period", "evidence"];
-  const fields = operation === "question" ? ["operation", ...question] : operation === "answer" ? ["operation", ...answer]
+  const fields = operation === "question" ? ["operation", ...question, "timetable_ids"] : operation === "answer" ? ["operation", ...answer]
     : operation === "edit_question" ? ["operation", "question_id", "expected_revision_id", "preserve_topic", ...question]
     : operation === "edit_answer" ? ["operation", "answer_id", "expected_revision_id", ...answer]
     : operation === "delete_question" ? ["operation", "question_id", "expected_revision_id"]

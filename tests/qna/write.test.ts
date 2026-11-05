@@ -61,3 +61,30 @@ test("Bounded strict form decoder denies duplicate/unknown fields, bad UTF-8 and
   assert.equal(normalizedText("한글", 2), "한글");
   for (const value of ["bad\u0000", "bad\u202E", "\ud800", " "]) assert.throws(() => normalizedText(value, 100));
 });
+
+test("question attachment bridge accepts only bounded prepared IDs and retains the legacy creation path", async () => {
+  const f = providerFixture(); let invoked = "", expired = false;
+  const client = { ...f.client, rpc: async (name: string, args?: Record<string, unknown>) => {
+    if (name === "my_qna_access") return { data: "eligible", error: null };
+    if (name === "qna_limits") return { data: { title_max: 160, body_max: 12000 }, error: null };
+    if (name.startsWith("create_qna_question")) {
+      invoked = name;
+      if (name.endsWith("with_timetables")) assert.deepEqual(args?.p_attachment_ids, [userA, userB]);
+      return expired ? { data: null, error: { code: "P0002" } } : { data: userA, error: null };
+    }
+    return f.client.rpc(name);
+  } } as unknown as CommunityClient;
+  const input = { title: "시간표 질문", body: "본문", category: "courses" };
+  assert.equal(await createQuestion(client, input), userA);
+  assert.equal(invoked, "create_qna_question");
+  const ids = JSON.stringify([userA, userB]);
+  const req = new Request("http://localhost/qna/actions", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ operation: "question", ...input, timetable_ids: ids }) });
+  assert.equal((await qnaForm(req)).get("timetable_ids"), ids);
+  assert.equal(await createQuestion(client, { ...input, timetable_ids: ids }), userA);
+  assert.equal(invoked, "create_qna_question_with_timetables");
+  for (const timetable_ids of ["{}", JSON.stringify([userA, userA]), JSON.stringify([userA, userB, userA, userB]), JSON.stringify(["forged"])]) {
+    await assert.rejects(createQuestion(client, { ...input, timetable_ids }), /invalid_input/);
+  }
+  expired = true;
+  await assert.rejects(createQuestion(client, { ...input, timetable_ids: ids }), /timetable_unavailable/);
+});

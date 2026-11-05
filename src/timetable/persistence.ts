@@ -9,6 +9,7 @@ function checkError(error: { code?: string } | null) {
   if (error.code === "P0002") throw new TimetableError("not_found");
   if (error.code === "23505") throw new TimetableError("duplicate_name");
   if (error.code === "P4701") throw new TimetableError("limit");
+  if (error.code === "22023" || error.code === "22P02") throw new TypeError("Invalid timetable input");
   throw new Error("Timetable unavailable");
 }
 export function namedValue(value: unknown): NamedTimetable {

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clock, weekdays, type Course } from "../../timetable/public";
-import { dayMeetings } from "../../timetable/layout";
-import { appearanceStorageKey, blockFields, courseColors, defaultAppearance, nextColorSeed, normalizeAppearance, type BlockField } from "../../timetable/appearance";
+import { clock, weekdays, type Course } from "../public";
+import { dayMeetings } from "../layout";
+import { appearanceStorageKey, blockFields, courseColors, defaultAppearance, nextColorSeed, normalizeAppearance, type BlockField, type TimetableAppearance } from "../appearance";
 import styles from "./timetable.module.css";
 
 export function WeeklyView({ courses }: { courses: Course[] }) {
@@ -21,12 +21,6 @@ export function WeeklyView({ courses }: { courses: Course[] }) {
     if (loaded) { try { localStorage.setItem(appearanceStorageKey, JSON.stringify(appearance)); } catch { /* Appearance still works without storage. */ } }
   }, [appearance, loaded]);
 
-  const meetings = courses.flatMap(course => course.meetings);
-  const start = Math.min(9 * 60, ...meetings.map(meeting => Math.floor(meeting.start / 60) * 60));
-  const end = Math.max(18 * 60, ...meetings.map(meeting => Math.ceil(meeting.end / 60) * 60));
-  const height = (end - start) * .9;
-  const days = meetings.some(meeting => meeting.day >= 5) ? weekdays : weekdays.slice(0, 5);
-  const colors = courseColors(courses.map(course => course.code), appearance.colorSeed);
   function toggleField(field: BlockField) {
     setAppearance(current => {
       const fields = current.fields.includes(field) ? current.fields.filter(item => item !== field) : [...current.fields, field];
@@ -45,7 +39,18 @@ export function WeeklyView({ courses }: { courses: Course[] }) {
       </label>
       <div className={styles.appearanceActions}><button type="button" onClick={() => setAppearance(current => ({ ...current, colorSeed: nextColorSeed(current.colorSeed) }))}>과목 색상 다시 섞기</button><button type="button" onClick={() => setAppearance(current => ({ ...defaultAppearance(), colorSeed: current.colorSeed }))}>표시 항목·글자 크기 초기화</button></div>
     </details>
-    <div className={styles.weekScroll} role="region" aria-label="주간 시간표. 좁은 화면에서 좌우로 스크롤할 수 있습니다." tabIndex={0}>
+    <WeeklyGrid courses={courses} appearance={appearance} />
+  </>;
+}
+
+export function WeeklyGrid({ courses, appearance }: { courses: Course[]; appearance: TimetableAppearance }) {
+  const meetings = courses.flatMap(course => course.meetings);
+  const start = Math.min(9 * 60, ...meetings.map(meeting => Math.floor(meeting.start / 60) * 60));
+  const end = Math.max(18 * 60, ...meetings.map(meeting => Math.ceil(meeting.end / 60) * 60));
+  const height = (end - start) * .9;
+  const days = meetings.some(meeting => meeting.day >= 5) ? weekdays : weekdays.slice(0, 5);
+  const colors = courseColors(courses.map(course => course.code), appearance.colorSeed);
+  return <div className={styles.weekScroll} role="region" aria-label="주간 시간표. 좁은 화면에서 좌우로 스크롤할 수 있습니다." tabIndex={0}>
       <div className={styles.week} style={{ gridTemplateColumns: `3rem repeat(${days.length}, minmax(7.5rem, 1fr))` }}>
         <div aria-hidden="true"><div className={styles.dayLabel}>시간</div><div className={styles.hourRail} style={{ height }}>
           {Array.from({ length: (end - start) / 60 }, (_, index) => <span key={index} style={{ top: index * 54 }}>{clock(start + index * 60)}</span>)}
@@ -65,6 +70,5 @@ export function WeeklyView({ courses }: { courses: Course[] }) {
           </div>
         </section>)}
       </div>
-    </div>
-  </>;
+    </div>;
 }

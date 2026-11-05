@@ -5,9 +5,9 @@
 - Issue: https://github.com/lgm645/aichive/issues/107
 - Product requirement/decision: User approved multiple saved timetables and attaching saved or newly created timetables from the question composer. User confirmed frozen copies at attachment time, maximum three per question. This opens the structured timetable slice of D-16; unrelated image/evidence behavior stays unchanged.
 - Outcome: Manage named private schedules per semester; use the same editor inside question creation; attach up to three immutable schedule snapshots without losing the question draft.
-- Base commit: 29633315777a2f85497e19c3fb341e0fac6a36d7 (depends on Issue #105 / PR #106, not yet merged).
-- Dependencies: Existing account identity, Q&A writer eligibility/archive/visibility contracts, stored school catalog and shared timetable UI.
-- Allowed modification areas: src/timetable/** and src/app/timetable/**; scoped question-composer/detail/actions files in src/app/qna/**; src/qna/request.ts, write.ts and a timetable-attachment bridge using timetable public interfaces; focused tests/timetable/** and tests/qna/**; two additive supabase/migrations files and appended tests/auth/migration-hashes.json entries; task/evidence/plan and scoped product/architecture records.
+- Base commit: 29633315777a2f85497e19c3fb341e0fac6a36d7
+- Dependencies: Issue #105 / PR #106 is not yet merged. Existing account identity, Q&A writer eligibility/archive/visibility contracts, stored school catalog and shared timetable UI.
+- Allowed modification areas: src/timetable/** and src/app/timetable/**; scoped question-composer/detail/actions and recovery-message files in src/app/qna/**; src/qna/request.ts, write.ts, the scoped public attachment error and a timetable-attachment bridge using timetable public interfaces; focused tests/timetable/** and tests/qna/**; two additive supabase/migrations files and appended tests/auth/migration-hashes.json entries; task/evidence/plan and scoped product/architecture records.
 - Forbidden modification areas: Existing migrations/hashes; notice/feed/collector behavior; existing Q&A evidence image/Storage/permit mechanics; auth eligibility/policy changes; production services/credentials/databases, merge and deployment.
 - Non-goals: Automatic school/Everytime personal import, public timetable profile sharing, question attachment editing after publication, new raster upload/export pipeline.
 - Acceptance criteria:
@@ -26,17 +26,18 @@
 
 - State: implementing
 - Branch: feat/107-timetable-attachments
-- Last remote checkpoint SHA: none on this branch; dependency 29633315777a2f85497e19c3fb341e0fac6a36d7 is remotely recoverable.
-- Last verified commit SHA: dependency baseline, with its exact scope in Issue #105 evidence.
-- Last completed milestone: Additive named-record migration preserves the legacy saved schedule and RPCs. New owner-derived list/read/save/delete RPCs, twenty-per-semester/name/version guards and service DTOs are implemented. Both named and legacy synthetic DB tests pass; typecheck passed after a test generic correction.
-- Next exact action: Extract the shared editor UI and implement named management, then attachment-time private snapshot preparation and atomic Q&A publication.
-- Blockers: none
-- Checks still required: Implementation, focused DB/request checks, typecheck/build/browser, review and remote checkpoint.
+- Last remote checkpoint SHA: c0b663fd7b091bf6026b281848d6f947c6a8b4bd
+- Last verified commit SHA: 29633315777a2f85497e19c3fb341e0fac6a36d7
+- Last completed milestone: Named management and the shared timetable editor are wired into the question composer. A second additive migration prepares owner-private frozen copies and publishes up to three atomically with questions through public feature interfaces. Focused storage/appearance/Q&A tests, typecheck and harness passed for the working implementation.
+- Next exact action: Checkpoint the shared editor and attachment implementation, verify the real composer flow with the isolated synthetic provider, then run the final safe checks and fresh-context review.
+- Blockers: Browser auto-review denied entering synthetic credentials at localhost twice; explicit user approval is pending. Other implementation and checks can continue.
+- Checks still required: New request-bridge regression, final safe verification/build, browser acceptance, review and final remote checkpoint.
 
 ## Implementation discoveries
 
 - Existing timetable storage is keyed by account/year/term and stores only codes/version. It has owner-derived RPCs and a withdrawal trigger that can remain compatible with a named-record extension.
 - New questions are currently native forms with strict field allowlists and a single creation RPC. Embed the timetable editor outside that form so its search forms cannot become nested forms.
 - Q&A has a centralized question_visible SQL predicate. Structured copies use this predicate and do not enter the evidence image/Storage pipeline.
+- Existing Q&A author deletion before the first answer removes the parent question physically. Snapshot immutability permits only that existing parent cascade, preserving the deletion/archive contract.
 
 See [workflow](../../docs/development/WORKFLOW.md).

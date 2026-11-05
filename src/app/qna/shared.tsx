@@ -21,6 +21,7 @@ export const messages: Record<string, string> = {
   profile_required: "닉네임을 먼저 설정해주세요.", rate_limited: "짧은 시간에 여러 번 등록했습니다. 잠시 후 다시 시도해주세요.",
   forbidden: "현재 계정 상태로는 이 내용을 등록할 수 없습니다. 회원 인증과 활동 제한 상태를 확인해주세요.",
   unavailable: "Q&A를 불러올 수 없습니다. 잠시 후 다시 시도해주세요.", not_found: "질문을 찾을 수 없습니다.",
+  timetable_unavailable: "첨부 시간표가 만료됐거나 불러올 수 없습니다. 첨부를 취소하고 다시 불러와주세요. 작성한 질문은 그대로 남아 있습니다.",
   hidden: "관리자 조치로 이 콘텐츠를 공개하지 않습니다.",
 };
 export function Tombstone() {

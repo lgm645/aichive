@@ -52,7 +52,7 @@ export interface AnswerRevision extends RevisionSnapshot, HelpfulnessCounts {
 export interface HistoryPage<T> { question_id: string; created_at: string; current_revision_id: string; revisions: T[]; page: number; page_size: number; has_more: boolean; }
 export type QuestionHistory = HistoryPage<QuestionRevision>;
 export interface AnswerHistory extends HistoryPage<AnswerRevision> { answer_id: string; }
-export type QnaErrorCode = "unavailable" | "invalid_input" | "invalid_evidence" | "not_found" | "hidden" | "unauthenticated" | "verification_required" | "restricted" | "withdrawn" | "profile_required" | "rate_limited" | "forbidden" | "conflict" | "topic_confirmation_required" | "has_answers" | "question_locked";
+export type QnaErrorCode = "unavailable" | "invalid_input" | "invalid_evidence" | "not_found" | "hidden" | "unauthenticated" | "verification_required" | "restricted" | "withdrawn" | "profile_required" | "rate_limited" | "forbidden" | "conflict" | "topic_confirmation_required" | "has_answers" | "question_locked" | "timetable_unavailable";
 export class QnaError extends Error { constructor(public readonly code: QnaErrorCode) { super(code); } }
 export function attributionLabel(author: PublicIdentity) {
   return `${author.cohort === null ? "미인증" : `${author.cohort}학번`} · ${author.nickname}${author.withdrawn ? " · 탈퇴됨" : ""}`;
