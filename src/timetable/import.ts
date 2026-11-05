@@ -1,0 +1,72 @@
+import { load } from "cheerio";
+import { type Course, type CourseCatalog, type Meeting, type Semester, type SemesterCourses, termLabels, weekdays } from "./public";
+
+export function parseActualTime(raw: string): Meeting[] {
+  if (!raw.trim()) return [];
+  const meetings: Meeting[] = [];
+  for (const segment of raw.split(",")) {
+    const match = segment.trim().match(/^([월화수목금토일])\s*(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})$/);
+    if (!match) return [];
+    const [, day, sh, sm, eh, em] = match;
+    const start = Number(sh) * 60 + Number(sm), end = Number(eh) * 60 + Number(em);
+    if (Number(sm) > 59 || Number(em) > 59 || start < 0 || end > 1440 || start >= end) return [];
+    meetings.push({ day: weekdays.indexOf(day), start, end });
+  }
+  return meetings;
+}
+
+export function importKnuHtml(html: string, semester: Semester, importedAt = new Date().toISOString()): SemesterCourses {
+  const $ = load(html), courses = new Map<string, Course>();
+  for (const row of $("#grid01_body_table tbody tr").toArray()) {
+    const fields = $(row).children("td").toArray().map(cell => $(cell).text().replace(/\s+/g, " ").trim());
+    if (fields.length < 17 || !fields[7]) continue;
+    if (Number(fields[1]) !== semester.year || fields[2] !== termLabels[semester.term]) throw new TypeError("HTML semester does not match the requested semester");
+    if (!/^[A-Z0-9]{2,24}-[A-Z0-9]{1,8}$/.test(fields[7]) || !fields[8]
+      || !Number.isFinite(Number(fields[9])) || Number(fields[9]) < 0 || Number(fields[9]) > 30) throw new TypeError("Invalid course row");
+    const course: Course = {
+      code: fields[7], name: fields[8], credits: Number(fields[9]), instructor: fields[12],
+      department: fields[6], category: fields[4], rawTime: fields[14],
+      location: [fields[15], fields[16]].filter(Boolean).join(" "), meetings: parseActualTime(fields[14]),
+    };
+    const prior = courses.get(course.code);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(course)) throw new TypeError("Conflicting duplicate section");
+    courses.set(course.code, course);
+  }
+  if (!courses.size) throw new TypeError("No KNU course rows found. Supply a rendered course table.");
+  return { ...semester, importedAt, sourceUrl: "https://knuin.knu.ac.kr/public/stddm/lectPlnInqr.knu", coverage: "partial", courses: [...courses.values()].sort((a, b) => a.code.localeCompare(b.code)) };
+}
+
+export function mergeCatalog(catalog: CourseCatalog, incoming: SemesterCourses): CourseCatalog {
+  const prior = catalog.semesters.find(item => item.year === incoming.year && item.term === incoming.term);
+  const courses = new Map(prior?.courses.map(course => [course.code, course]));
+  for (const course of incoming.courses) courses.set(course.code, course);
+  const merged = { ...incoming, courses: [...courses.values()].sort((a, b) => a.code.localeCompare(b.code)) };
+  return { version: 1, semesters: [...catalog.semesters.filter(item => item !== prior), merged].sort((a, b) => b.year - a.year || Object.keys(termLabels).indexOf(b.term) - Object.keys(termLabels).indexOf(a.term)) };
+}
+
+export const knuTermCodes: Record<string, string> = {
+  "1": "CMBS001400001", summer: "CMBS001400004", "2": "CMBS001400002", winter: "CMBS001400003",
+};
+
+export function importKnuResponse(payload: unknown, semester: Semester, importedAt = new Date().toISOString()): SemesterCourses {
+  const response = payload as { success?: boolean; data?: Record<string, unknown>[] };
+  if (!response?.success || !Array.isArray(response.data) || !response.data.length) throw new TypeError("Invalid or empty KNU course response");
+  const courses = new Map<string, Course>();
+  for (const row of response.data) {
+    const code = String(row.crseNo ?? "");
+    if (Number(row.estblYear) !== semester.year || row.estblSmstrSctcd !== knuTermCodes[semester.term]
+      || !/^[A-Z0-9]{2,24}-[A-Z0-9]{1,8}$/.test(code) || typeof row.sbjetNm !== "string" || !row.sbjetNm.trim()
+      || !Number.isFinite(Number(row.crdit)) || Number(row.crdit) < 0 || Number(row.crdit) > 30
+      || row.paging === true) throw new TypeError("Invalid KNU course row or paginated response");
+    const rawTime = String(row.lssnsRealTimeInfo ?? "");
+    const course: Course = {
+      code, name: row.sbjetNm.trim(), credits: Number(row.crdit), instructor: String(row.totalPrfssNm ?? ""),
+      department: String(row.estblDprtnNm ?? ""), category: String(row.sbjetSctnm ?? ""),
+      location: [row.lctrmInfo, row.rmnmCd].filter(Boolean).join(" "), rawTime, meetings: parseActualTime(rawTime),
+    };
+    const prior = courses.get(code);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(course)) throw new TypeError("Conflicting KNU section code");
+    courses.set(code, course);
+  }
+  return { ...semester, importedAt, sourceUrl: "https://knuin.knu.ac.kr/public/stddm/lectPlnInqr.knu", coverage: "complete", courses: [...courses.values()].sort((a, b) => a.code.localeCompare(b.code)) };
+}

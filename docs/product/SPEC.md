@@ -1,5 +1,11 @@
 # AICHIVE product specification
 
+## 2026-11-05 approved timetable slice — Issue #105
+
+The user approved storing the 2026 second-semester course catalog and adding a 시간표 tab alongside notices and Q&A, including section search, selection, a weekly view and private save/reopen. Year/term keys support future regular and seasonal semesters. The user explicitly confirmed school permission for hackathon course collection. This opens D-14 and D-15 only for this slice. Public sharing and D-16 Q&A attachment remain deferred.
+
+Stored course fields are public course code/name, instructor, department/category, credits, actual meeting times and room. Course snapshots record semester, source, import date and coverage. Active signed-in accounts may save one private timetable per semester. Saves derive the owner from the verified identity, detect conflicting versions and preserve edits on failure. Guests may search and preview. Withdrawal removes the private timetable. See [Task #105](../../harness/tasks/105-timetable.md) for acceptance and release verification.
+
 ## CURRENT HUMAN APPROVAL — HTTP in-flight policy B (2026-10-12)
 
 Issue #25's top human approval was reread on resume at local/actual remote56558b5f43a95880026d21a322146fc3ddd7e7d3, base7a4d4604b58d29c3fe44b7fdf166d51af0c5d64c. An image transfer actually started before hide may finish after complete/hidden; waiting for all bytes to reach the client is no longer required. DB admission alone is not actual transfer start. An admitted/prepared request must revalidate before handoff or keep hide closing/waiting until safely resolved. No stale permit may begin a new response after completed hide. New requests during closing/hidden deny. This is the highest-priority concurrency policy and supersedes older strict transport-completion requirements/STOPs below, without changing their historical observations.

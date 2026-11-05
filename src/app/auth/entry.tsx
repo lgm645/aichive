@@ -9,6 +9,7 @@ export function AccountEntry() {
     <RouteNav label="AICHIVE 메뉴" variant="primary" items={[
       { href: "/notices/all", label: "공지", activeOn: ["/notices"] },
       { href: "/qna", label: "Q&A" },
+      { href: "/timetable", label: "시간표" },
       { href: "/account/notifications", label: "알림함" },
       { href: "/account/profile", label: "내 계정", activeOn: ["/account", "/admin"], inactiveOn: ["/account/notifications"] },
     ]} />

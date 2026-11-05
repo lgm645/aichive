@@ -1,0 +1,55 @@
+.shell { width: min(100%, var(--content-width)); margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.shell h1 { margin: 0 0 .5rem; font-size: var(--text-title); }
+.shell h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.shell h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.shell p { line-height: 1.65; }
+.shell button, .shell input, .shell select { min-height: 44px; font: inherit; }
+.shell input, .shell select { width: 100%; min-width: 0; padding: .6rem .7rem; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); border-radius: var(--control-radius); }
+.shell button { padding: .55rem .9rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--bg); color: var(--text); cursor: pointer; }
+.shell button:hover:enabled { border-color: var(--accent); color: var(--accent); }
+.shell button:disabled { opacity: .55; cursor: default; }
+.titleRow, .sectionHeading { display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; }
+.titleRow { margin-bottom: 2rem; }
+.titleRow p, .sectionHeading p { margin: 0; }
+.semester { width: 13rem; flex-shrink: 0; display: grid; gap: .35rem; }
+.workspace { display: grid; gap: 2.5rem; }
+.planner, .catalog { min-width: 0; }
+.sectionHeading button { flex-shrink: 0; background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 700; }
+.sectionHeading button:hover:enabled { color: var(--on-action); background: var(--accent-hover); }
+.notice { margin: 1rem 0; padding: .8rem 0; border-block: 1px solid var(--line); }
+.notice button { margin-left: .5rem; }
+.saveStatus { min-height: 1.5rem; margin: .75rem 0; font-size: .875rem; }
+.empty { padding: 1rem 0; }
+.weekScroll { overflow-x: auto; border: 1px solid var(--line); }
+.week { display: grid; min-width: 42rem; font-variant-numeric: tabular-nums; }
+.dayLabel { height: 2.5rem; display: grid; place-content: center; margin: 0 !important; border-bottom: 1px solid var(--line); font-size: .875rem !important; }
+.day { position: relative; border-left: 1px solid var(--line); }
+.hourRail { position: relative; }
+.hourRail span { position: absolute; right: .2rem; font-size: .75rem; line-height: 1; }
+.hourLine { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--line) 18%, transparent); }
+.meeting { position: absolute; overflow: hidden; border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--bg)); color: var(--text); padding: .3rem; font-size: .75rem; line-height: 1.45; }
+.meeting strong, .meeting span { display: block; }
+.meeting strong { font-size: .8125rem; }
+.selected, .courseList { list-style: none; margin: 0; padding: 0; }
+.selected li, .courseList li { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.selected li > div, .courseList li > div { min-width: 0; }
+.selected span { display: block; margin-top: .3rem; font-size: .875rem; line-height: 1.6; }
+.selected button, .courseList button { flex-shrink: 0; }
+.catalog { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.searchFields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+.searchFields label { display: grid; gap: .5rem; min-width: 0; }
+.catalogMeta { font-size: .875rem; }
+.catalogMeta a { margin-left: .5rem; }
+.courseList h3 { font-size: 1.0625rem; }
+.courseList p { margin: .25rem 0 0; font-size: .875rem; }
+.warning { color: var(--danger); font-weight: 700; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+@media (max-width: 600px) {
+  .shell { padding: 1.5rem 1rem 3rem; }
+  .titleRow { display: grid; gap: 1rem; }
+  .semester { width: 100%; }
+  .sectionHeading { gap: .75rem; }
+  .sectionHeading button { padding-inline: .65rem; }
+  .searchFields { grid-template-columns: 1fr; }
+  .selected li, .courseList li { gap: .5rem; }
+}
