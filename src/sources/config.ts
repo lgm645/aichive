@@ -75,7 +75,10 @@ export const SOURCES: SourceConfig[] = [
     platform: "home-knu-cms",
     listUrl: "https://home.knu.ac.kr/HOME/seeai/sub.htm?nav_code=see1667180581",
     enabled: true,
-    options: { delayMs: HOME_KNU_DELAY },
+    options: {
+      delayMs: HOME_KNU_DELAY,
+      cmsListBoard: { table: "ex_bbs_data_seeai", code: "VejNLDRkrHog", siteCode: null },
+    },
   },
   {
     id: "volunteer",

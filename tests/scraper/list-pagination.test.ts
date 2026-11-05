@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { SOURCES } from "../../src/sources/config";
-import { numberedListUrl } from "../../src/sources/list-pagination";
+import { cmsListPage, numberedListUrl } from "../../src/sources/list-pagination";
 import { ADAPTERS } from "../../src/sources/registry";
 import { requestFetcher } from "../../src/sources/request-fetch";
 import { runScrape } from "../../src/sources/run";
@@ -53,6 +53,38 @@ test("CMS pagination follows the same board's next numeric link and keeps the fi
     delay: async () => {},
   });
   assert.deepEqual(visited, [library.listUrl, next]);
+  assert.deepEqual(items.map(item => item.externalId), ["1", "2"]);
+});
+
+test("AI major pagination accepts only the registered encoded list identity", async () => {
+  const source = SOURCES.find(item => item.id === "seeai")!;
+  const urlFor = (fields: Record<string, string> = {}) => {
+    const params = new URLSearchParams({
+      startPage: "10", code: "VejNLDRkrHog", nav_code: "see1667180581", table: "ex_bbs_data_seeai",
+      search_item: "", search_order: "", order_list: "", list_scale: "", view_level: "",
+      view_cate: "", view_cate2: "", view_cate3: "", view_cate4: "", view_cate5: "", ...fields,
+    });
+    const url = new URL(source.listUrl);
+    url.search = new URLSearchParams({ mv_data: Buffer.from(params.toString()).toString("base64") }).toString();
+    return url.href;
+  };
+  const next = urlFor();
+  for (const [key, value] of Object.entries({
+    code: "anotherBoard", table: "cs_bbs_data", nav_code: "other", site_code: "seeai", idx: "123",
+  })) {
+    assert.equal(cmsListPage(source, urlFor({ [key]: value })), null);
+  }
+  assert.equal(cmsListPage(source, next.replace("home.knu.ac.kr", "example.invalid")), null);
+  const visited: string[] = [];
+  const row = (id: number) => `<table><tr><td><a href="?mode=view&amp;mv_data=${Buffer.from("idx="+id).toString("base64")}">Notice ${id}</a></td></tr></table>`;
+  const items = await ADAPTERS[source.platform].fetchList({ ...source, options: { ...source.options, pages: 2 } }, {
+    fetchHtml: async url => {
+      visited.push(url);
+      return url === source.listUrl ? row(1) + `<a href="${next}">2</a>` : row(2);
+    },
+    delay: async () => {},
+  });
+  assert.deepEqual(visited, [source.listUrl, next]);
   assert.deepEqual(items.map(item => item.externalId), ["1", "2"]);
 });
 

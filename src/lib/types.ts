@@ -28,6 +28,7 @@ export interface SourceConfig {
   options?: {
     pages?: number; // 한 번에 긁을 목록 페이지 수
     delayMs?: number; // 요청 사이 지연 (정중한 크롤링)
+    cmsListBoard?: { table: string; code: string; siteCode: string | null };
     [k: string]: unknown; // 플랫폼별 추가 옵션
   };
 }
