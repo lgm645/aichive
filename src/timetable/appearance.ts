@@ -3,7 +3,6 @@ export const blockFields = { name: "과목명", time: "시간", location: "강�
 export type BlockField = keyof typeof blockFields;
 export interface TimetableAppearance { fields: BlockField[]; fontSize: number; colorSeed: number; }
 export function defaultAppearance(): TimetableAppearance { return { fields: ["name", "time", "location", "instructor"], fontSize: 12, colorSeed: 0 }; }
-
 export function normalizeAppearance(value: unknown): TimetableAppearance {
   const defaults = defaultAppearance();
   if (!value || typeof value !== "object") return defaults;

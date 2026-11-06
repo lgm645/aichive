@@ -10,6 +10,8 @@ import { AnswerForm } from "../answer-form";
 import { AnswerComposer } from "../answer-composer";
 import { AnswerCard } from "../answer-card";
 import { CommentThread, type Comment } from "../comment-thread";
+import { questionTimetables } from "../../../qna/timetables";
+import { TimetableAttachments } from "../../../timetable/client";
 import styles from "../qna.module.css";
 
 export default async function QuestionDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ answers?: string; message?: string; sort?: string }> }) {
@@ -24,9 +26,10 @@ export default async function QuestionDetail({ params, searchParams }: { params:
     const previewsRequest: Promise<Record<string, Comment[]>> = ids.length
       ? (qnaRPC(client, "preview_qna_comments", { p_answers: ids }) as Promise<Record<string, Comment[]>>).catch(() => ({}))
       : Promise.resolve({});
-    const [mine, previews] = await Promise.all([mineRequest, previewsRequest]);
+    const [mine, previews, timetables] = await Promise.all([mineRequest, previewsRequest, questionTimetables(client, id)]);
     return <><Message code={query.message} /><article className={styles.panel} data-mark-open={question.is_mine ? undefined : true}
       data-fresh-kind="question" data-fresh-id={question.question_id} data-fresh-at={question.created_at}><h1>{question.title}</h1><div className={styles.meta}><span>{categories[question.category]}</span></div><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
+      {timetables.length > 0 && <section><h2>첨부 시간표</h2><TimetableAttachments attachments={timetables} /></section>}
       {access === "eligible" && question.is_mine && !question.has_replies && <div className={styles.actions} aria-label="내 질문 관리"><Link href={`/qna/${question.question_id}/edit`}>질문 수정</Link>
         <Link href={`/qna/${question.question_id}/delete`}>질문 삭제</Link></div>}{question.has_replies && question.is_mine && <p className={styles.muted}>첫 답변이 등록되어 질문을 수정하거나 삭제할 수 없습니다.</p>}
       <details className={styles.utilities}><summary>수정 이력·신고</summary><div className={styles.actions}><Link href={`/qna/${question.question_id}/history`}>질문 수정 이력</Link>

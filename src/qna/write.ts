@@ -4,6 +4,7 @@ import { qnaRPC, type QnaClient } from "./read";
 import { categoryValue, normalizedText, publicId } from "./validation";
 import { validEvidenceBytes, type EvidenceImage, type EvidenceStorage } from "./evidence";
 import { validDecodedEvidence } from "../platform/qna/evidence-decoder";
+import { attachedTimetableIds } from "./timetables";
 
 export interface QnaLimits { title_max: number; body_max: number; }
 export async function qnaLimits(client: QnaClient): Promise<QnaLimits> {
@@ -26,10 +27,11 @@ export function payload(input: unknown, fields: string[]): Record<string, unknow
 }
 export async function createQuestion(client: CommunityClient, input: unknown): Promise<string> {
   await requireWriter(client);
-  const value = payload(input, ["title", "body", "category"]), limits = await qnaLimits(client);
-  const id = await qnaRPC(client, "create_qna_question", { p_title: normalizedText(value.title, limits.title_max, true),
-    p_body: normalizedText(value.body, limits.body_max), p_category: categoryValue(value.category) });
-  return publicId(id);
+  const value = payload(input, ["title", "body", "category", "timetable_ids"]), limits = await qnaLimits(client);
+  const ids = attachedTimetableIds(value.timetable_ids);
+  const args = { p_title: normalizedText(value.title, limits.title_max, true), p_body: normalizedText(value.body, limits.body_max), p_category: categoryValue(value.category) };
+  try { return publicId(await qnaRPC(client, ids.length ? "create_qna_question_with_timetables" : "create_qna_question", ids.length ? { ...args, p_attachment_ids: ids } : args)); }
+  catch (error) { if (ids.length && error instanceof QnaError && error.code === "not_found") throw new QnaError("timetable_unavailable"); throw error; }
 }
 
 export async function createAnswer(client: CommunityClient, input: unknown, image?: EvidenceImage, storage?: EvidenceStorage): Promise<string> {

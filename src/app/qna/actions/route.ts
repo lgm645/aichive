@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     const form = await qnaForm(request);
     if (form.get("operation") === "question") {
       destination = "/qna/new";
-      const id = await createQuestion(client, { title: form.get("title"), body: form.get("body"), category: form.get("category") });
+      const id = await createQuestion(client, { title: form.get("title"), body: form.get("body"), category: form.get("category"), timetable_ids: form.get("timetable_ids") });
       destination = `/qna/${id}?message=question_created`;
     } else if (form.get("operation") === "set_currentness") {
       const question_id = publicId(form.get("question_id")); destination = `/qna/${question_id}`;

@@ -38,6 +38,17 @@ export interface SemesterCourses extends Semester {
 }
 export interface CourseCatalog { version: 1; semesters: SemesterCourses[]; }
 export interface SavedTimetable { codes: string[]; version: number; }
+export interface NamedTimetable extends SavedTimetable, Semester { id: string; name: string; updated_at: string; }
+export function timetableName(value: unknown): string {
+  if (typeof value !== "string" || value.length > 200 || /[\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/u.test(value)) throw new TypeError("Invalid timetable name");
+  const name = value.normalize("NFC").trim().replace(/\s+/gu, " ");
+  if (!name || Array.from(name).length > 40) throw new TypeError("Invalid timetable name");
+  return name;
+}
+export function timetableId(value: unknown): string {
+  if (typeof value !== "string" || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)) throw new TypeError("Invalid timetable identifier");
+  return value.toLowerCase();
+}
 export const weekdays = ["월", "화", "수", "목", "금", "토", "일"];
 export function semesterKey(value: Semester): string { return `${value.year}:${value.term}`; }
 export function semesterLabel(value: Semester): string { return `${value.year}년 ${termLabels[value.term]}`; }
