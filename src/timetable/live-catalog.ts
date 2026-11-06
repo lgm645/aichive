@@ -6,6 +6,7 @@ import { createCatalogRefresh, type CatalogStore } from "./catalog-refresh";
 import type { CatalogFreshness, LiveCourseResults } from "./contracts";
 import { importKnuResponse } from "./import";
 import type { Course, Semester } from "./public";
+import { schoolDepartmentQuery } from "./school-query";
 import { emptyFilters, filterCourses, findScope, type CourseFilters } from "./search";
 
 function key(semester: Semester, scope: string) {
@@ -32,7 +33,10 @@ async function catalogFor(semester: Semester, scope: string) {
   const snapshot = findSemester(semester);
   if (!snapshot || (scope && !findScope(snapshot.scopes ?? [], scope))) throw new TypeError("Unknown catalog query");
   const cache = await lookup(semester, scope, Boolean(process.env.TIMETABLE_PUBLISHER_SECRET),
-    scope ? [] : snapshot.courses.map(course => course.code)).catch(() => null);
+    scope ? undefined : {
+      bootstrapCourses: snapshot.courses,
+      departmentQuery: code => schoolDepartmentQuery(semester, snapshot.scopes ?? [], code),
+    }).catch(() => null);
   const freshness: CatalogFreshness = {
     status: cache?.status === "refreshing" ? "refreshing" : cache?.courses ? cache.status : "snapshot",
     checkedAt: cache?.checked_at ?? snapshot.importedAt,

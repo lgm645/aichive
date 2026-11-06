@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { visibleWeekdays } from "../../src/timetable/layout";
-import { schoolQueries } from "../../src/timetable/school-query";
+import { schoolDepartmentQuery, schoolQueries } from "../../src/timetable/school-query";
 import data from "../../src/timetable/course-catalog.json";
 
 test("weekly columns exclude Sunday and add Saturday only for a Saturday selection", () => {
@@ -20,4 +20,7 @@ test("configured school scope recipes preserve college, department, area and spe
   visit(tree); assert.equal(checked, count(tree));
   assert.equal(schoolQueries({ year: 2026, term: "2" }, tree, "").length, 1);
   assert.throws(() => schoolQueries({ year: 2026, term: "2" }, tree, "https://untrusted.invalid"));
+  const department = semester.courses.find(course => course.code === "COME0331-003")!.departmentCode;
+  assert.equal(schoolDepartmentQuery({ year: 2026, term: "2" }, tree, department)?.estblDprtnCd, department);
+  assert.equal(schoolDepartmentQuery({ year: 2026, term: "2" }, tree, "unconfigured"), null);
 });

@@ -30,3 +30,16 @@ export function schoolQueries(semester: Semester, tree: ScopeNode[], scope: stri
   if (!choices.length || choices.length > 64) throw new TypeError("Unbounded school query");
   return choices.map(choice => ({ ...base, ...choice }));
 }
+
+export function schoolDepartmentQuery(semester: Semester, tree: ScopeNode[], code: string) {
+  function matchingScope(nodes: ScopeNode[]): string | undefined {
+    for (const node of nodes) {
+      if (node.id === "scope:300H" && code === "300H") return node.id;
+      if (/^scope:0[234]\//.test(node.id) && node.id.split("/").at(-1) === code) return node.id;
+      const child = matchingScope(node.children ?? []);
+      if (child) return child;
+    }
+  }
+  const scope = matchingScope(tree);
+  return scope ? schoolQueries(semester, tree, scope)[0] : null;
+}

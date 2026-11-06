@@ -25,10 +25,10 @@
 
 - State: implementing
 - Branch: feat/111-live-timetable-catalog
-- Last remote checkpoint SHA: 49521658ca1f9a0a2f2549cef353eb145d3651d1
-- Last verified commit SHA: 49521658ca1f9a0a2f2549cef353eb145d3651d1
-- Last completed milestone: Safe verification and local HTTP/SSR integration passed. Addressed source review findings in search synchronization, paging, peer refresh status, publication validation and Sunday-only attachment details.
-- Next exact action: Verify the corrections against the synthetic provider and confirm required CI on the final PR head.
+- Last remote checkpoint SHA: 9b6d2a41a1803ed847cfaaddf4f9f46198be018d
+- Last verified commit SHA: 9b6d2a41a1803ed847cfaaddf4f9f46198be018d
+- Last completed milestone: Safe verification and local HTTP/SSR integration passed. Search synchronization, paging, peer wait and Sunday attachment fixes passed source review. Added separate official department confirmations for suspected section removals.
+- Next exact action: Confirm final CI and source review. Resolve the production authorization boundary before applying the single pending catalog migration and publisher capability.
 - Blockers: Work settings disable local browser use. The HTTP/SSR and independent source checks cover the available verification paths.
 - Checks still required: Implementation, tests/browser/review and concrete operating publisher provisioning/release review.
 

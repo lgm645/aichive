@@ -9,6 +9,10 @@ export interface CatalogCache {
   retry_at?: string | null;
 }
 type Failure = "upstream" | "invalid" | "timeout" | "unavailable";
+interface FullCatalogConfirmation {
+  bootstrapCourses: Course[];
+  departmentQuery: (code: string) => Record<string, string> | null;
+}
 export interface CatalogStore {
   read: (semester: Semester, scope: string) => Promise<CatalogCache>;
   claim: (semester: Semester, scope: string) => Promise<{ claimed: true; token: string; queries: Record<string, string>[] }
@@ -23,7 +27,7 @@ export function createCatalogRefresh(
   fetchCourses: (semester: Semester, query: Record<string, string>, signal: AbortSignal) => Promise<Course[]>,
 ) {
   const inFlight = new Map<string, Promise<CatalogCache>>();
-  async function refresh(semester: Semester, scope: string, initial: CatalogCache, bootstrapCodes: string[]): Promise<CatalogCache> {
+  async function refresh(semester: Semester, scope: string, initial: CatalogCache, confirmation?: FullCatalogConfirmation): Promise<CatalogCache> {
     const read = () => store.read(semester, scope);
     const stale = { ...initial, status: "stale" } as const;
     try {
@@ -59,13 +63,20 @@ export function createCatalogRefresh(
         }
         if (!scope && !courses.size) throw new SchoolCatalogError("invalid");
         let publication = [...courses.values()];
-        const previousCodes = initial.courses?.map(course => course.code) ?? bootstrapCodes;
-        if (!scope && previousCodes.some(code => !courses.has(code))) {
-          // Require a second matching section list before an all-term query can withdraw courses.
-          if (queries.length !== 1) throw new SchoolCatalogError("invalid");
+        const missing = (initial.courses ?? confirmation?.bootstrapCourses ?? []).filter(course => !courses.has(course.code));
+        if (!scope && missing.length) {
+          // Corroborate removals with a second complete list and the affected department queries.
+          if (queries.length !== 1 || !confirmation) throw new SchoolCatalogError("invalid");
+          const departments = [...new Set(missing.map(course => course.departmentCode))];
+          if (departments.length > 8) throw new SchoolCatalogError("invalid");
           const confirmed = await readSchool(queries[0]);
           if (confirmed.length !== courses.size || confirmed.some(course => !courses.has(course.code))) {
             throw new SchoolCatalogError("invalid");
+          }
+          const removedCodes = new Set(missing.map(course => course.code));
+          for (const department of departments) {
+            const query = department ? confirmation.departmentQuery(department) : null;
+            if (!query || (await readSchool(query)).some(course => removedCodes.has(course.code))) throw new SchoolCatalogError("invalid");
           }
           publication = confirmed.map((course, sourceOrder) => ({ ...course, sourceOrder }));
         }
@@ -79,7 +90,7 @@ export function createCatalogRefresh(
     } catch { return stale; }
   }
 
-  return async function lookup(semester: Semester, scope: string, enabled: boolean, bootstrapCodes: string[] = []): Promise<CatalogCache> {
+  return async function lookup(semester: Semester, scope: string, enabled: boolean, confirmation?: FullCatalogConfirmation): Promise<CatalogCache> {
     const key = `${semesterKey(semester)}:${scope}`;
     const pending = inFlight.get(key);
     if (pending) return pending;
@@ -87,7 +98,7 @@ export function createCatalogRefresh(
     if (!enabled || cache.status === "fresh" || (cache.retry_at && Date.parse(cache.retry_at) > Date.now())) return cache;
     const shared = inFlight.get(key);
     if (shared) return shared;
-    const result = refresh(semester, scope, cache, bootstrapCodes).finally(() => inFlight.delete(key));
+    const result = refresh(semester, scope, cache, confirmation).finally(() => inFlight.delete(key));
     inFlight.set(key, result);
     return result;
   };

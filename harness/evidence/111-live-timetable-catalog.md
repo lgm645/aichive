@@ -24,3 +24,10 @@
 - command: Local production build plus isolated memory Postgres and deterministic school adapter over loopback
 - observed: HTTP/SSR integration covered default weekday and selected Saturday layouts, no Sunday column, one-minute reuse, a changed school room in search, selected courses and saved reopening, two differently dated Q&A copies, and previous data with unchanged success timestamp after a failed refresh. A separate memory publish accepted all 5,588 previously captured public sections in a 2.93 MB normalized payload. No school requests or hosted databases were used for these runs.
 - limitations: Local browser automation was blocked by Work settings. Source review found search resynchronization, paging return, long peer status, incomplete full response handling and Sunday attachment details to fix. The documenter reviewed this as an ordinary extension with no required design-system edits.
+
+## First review corrections
+
+- subject_commit: 9b6d2a41a1803ed847cfaaddf4f9f46198be018d
+- result: PASS
+- observed: Six focused tests, typecheck, harness and build passed. Local HTTP/SSR covered the same integration flow and verified that a frozen Sunday meeting appears in the details without adding a Sunday grid column. The source reviewer resolved pagination, saved selection refresh, peer wait status and Sunday details.
+- limitations: The review retained a finding on identical partial responses. The next code revision confirms removals with separate department queries. Live browser interaction remains unobserved.

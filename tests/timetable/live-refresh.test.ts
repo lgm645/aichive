@@ -67,7 +67,7 @@ test("school adapter requests only the approved endpoint and rejects invalid and
 });
 
 test("an inconsistent full-school response cannot silently remove existing sections", async () => {
-  const omitted = { ...course, code: "TEST0002-001" };
+  const omitted = { ...course, code: "TEST0002-001", departmentCode: "D100" };
   let cache: CatalogCache = { ...stale, courses: [course, omitted] };
   let requests = 0, publications = 0;
   const lookup = createCatalogRefresh({
@@ -79,10 +79,17 @@ test("an inconsistent full-school response cannot silently remove existing secti
       cache = { ...cache, courses, status: "fresh" };
     },
     fail: async (_, reason) => { assert.equal(reason, "invalid"); },
-  }, async () => ++requests === 2 ? [course, omitted] : [course]);
-  assert.deepEqual((await lookup(semester, "", true)).courses, [course, omitted]);
+  }, async (_, query) => {
+    requests++;
+    if (requests === 2 || (query.estblDprtnCd && requests === 5)) return [course, omitted];
+    return [course];
+  });
+  const confirmation = { bootstrapCourses: [], departmentQuery: (code: string) => ({ estblDprtnCd: code }) };
+  assert.deepEqual((await lookup(semester, "", true, confirmation)).courses, [course, omitted]);
   assert.equal(publications, 0);
-  assert.deepEqual((await lookup(semester, "", true)).courses?.map(item => item.code), [course.code]);
-  assert.equal(requests, 4);
-  assert.equal(publications, 1, "matching bounded responses can withdraw a real cancellation");
+  assert.deepEqual((await lookup(semester, "", true, confirmation)).courses, [course, omitted], "a department that still lists the section vetoes two matching full lists");
+  assert.equal(publications, 0);
+  assert.deepEqual((await lookup(semester, "", true, confirmation)).courses?.map(item => item.code), [course.code]);
+  assert.equal(requests, 8);
+  assert.equal(publications, 1, "matching full and department responses can withdraw a real cancellation");
 });
