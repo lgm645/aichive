@@ -52,7 +52,7 @@ Code and isolated checks do not establish hosted operation. Before activation, c
 
 ## 5. Deferred work and release gates
 
-- Timetable input/privacy/sharing/Q&A snapshots (D-14–D-16) need separate product decisions and a sustainable permitted data source; they are outside the first MVP.
+- The approved timetable slice is released: stored official catalog, named private schedules and explicit frozen Q&A copies. See [release #109](../../harness/tasks/109-timetable-release.md). Automatic personal imports, public timetable profiles and post-publication attachment editing remain deferred. Future semesters/catalog corrections require application data and the additive official-fingerprint registry to be published together.
 - AI tags, similar questions, recommendations, notifications/PWA and rewards follow verified core journeys.
 - Administrator security, capability governance, real-proof handling, hosted Evidence Vault/CDN behavior and backup/recovery retain their approval/evidence gates.
 - A release names exact web SHA, migration state, accepted limitations and rollback. Review, merge, deployment and Issue closure remain separate states and permissions.
