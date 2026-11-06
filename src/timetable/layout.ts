@@ -1,4 +1,4 @@
-import type { Course, Meeting } from "./public";
+import { weekdays, type Course, type Meeting } from "./public";
 
 export interface PositionedMeeting extends Meeting { course: Course; lane: number; lanes: number; }
 export function dayMeetings(courses: Course[], day: number): PositionedMeeting[] {
@@ -28,4 +28,7 @@ export function dayMeetings(courses: Course[], day: number): PositionedMeeting[]
   }
   finishGroup();
   return meetings;
+}
+export function visibleWeekdays(courses: { meetings: { day: number }[] }[]) {
+  return weekdays.slice(0, courses.some(course => course.meetings.some(meeting => meeting.day === 5)) ? 6 : 5);
 }

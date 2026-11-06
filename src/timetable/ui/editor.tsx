@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { courseCodes, overlaps, semesterKey, semesterLabel, timetableName, type Course, type NamedTimetable } from "../public";
-import type { TimetableEditorData } from "../contracts";
+import type { LiveCourseResults, TimetableEditorData } from "../contracts";
 import { CourseSearch } from "./course-search";
 import { WeeklyView } from "./weekly-view";
 import { defaultAppearance, type TimetableAppearance } from "../appearance";
@@ -54,6 +54,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [touched, setTouched] = useState(false), [canSave, setCanSave] = useState(accountState === "ready");
   const [operation, setOperation] = useState<"idle" | "save" | "load" | "delete" | "attach">("idle");
   const [message, setMessage] = useState(""), [error, setError] = useState("");
+  const [searchRevision, setSearchRevision] = useState(0);
   const [pending, setPending] = useState<Pending | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   const lock = useRef(false);
   const appearance = useRef(defaultAppearance());
@@ -84,7 +85,25 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     setSaved(value); setName(value.name); setSelected(value.courses);
     setUnknownCodes(value.codes.filter(code => !value.courses.some(course => course.code === code)));
     setTouched(false); setCanSave(true); setMessage(""); setConfirmDelete(false);
+    setSearchRevision(revision => revision + 1);
     updateUrl(value);
+  }
+  function updateSelection(result: LiveCourseResults, requested: string[]) {
+    if (lock.current || externalBusy) return;
+    const returned = new Map(result.selectedCourses.map(course => [course.code, course]));
+    const removeMissing = result.authoritativeSelection && result.freshness.status === "fresh";
+    const next = selected.flatMap(course => {
+      const updated = returned.get(course.code);
+      if (updated) return [updated];
+      return removeMissing && requested.includes(course.code) ? [] : [course];
+    });
+    const missing = selected.filter(course => removeMissing && requested.includes(course.code) && !returned.has(course.code));
+    for (const code of unknownCodes) {
+      const resolved = returned.get(code);
+      if (resolved) next.push(resolved);
+    }
+    setSelected(next);
+    setUnknownCodes([...unknownCodes.filter(code => !returned.has(code)), ...missing.map(course => course.code)]);
   }
   function newDraft(copy = false) {
     setName(uniqueName(copy ? `${name} 복사본` : "새 시간표")); setSaved(null); setTouched(copy);
@@ -106,7 +125,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
         setItems(fresh.initialTimetables); setCanSave(true);
         if (saved && fresh.initialTimetables.some(item => item.id === saved.id)) install(await request<NamedTimetable & { courses: Course[] }>(`/timetable/api?id=${saved.id}`));
         else if (fresh.initialSaved) install({ ...fresh.initialSaved, courses: fresh.initialSelected });
-        else newDraft();
+        else { newDraft(); setSearchRevision(revision => revision + 1); }
       }
     } catch (reason) { report(reason); }
     finally { lock.current = false; setOperation("idle"); }
@@ -171,6 +190,6 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
         {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 과목 목록에서 정보를 찾을 수 없습니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setTouched(true); }}>빼기</button></li>)}
       </ul>
     </section>
-    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(""); }} />
+    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(""); }} />
   </>;
 }

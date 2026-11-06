@@ -6,6 +6,9 @@ import { deleteNamedTimetable, readNamedTimetable, readTimetable, saveNamedTimet
 import { validSemester } from "../../../timetable/public";
 import { findSemester } from "../../../timetable/catalog";
 import { prepareTimetableAttachment, timetableEditorData } from "../../../timetable/server";
+import { lookupSavedCourses } from "../../../timetable/live-catalog";
+
+export const maxDuration = 120;
 
 async function handle(request: NextRequest, write: boolean) {
   const response = new NextResponse();
@@ -16,12 +19,14 @@ async function handle(request: NextRequest, write: boolean) {
     if (!write) {
       if (request.nextUrl.searchParams.get("id")) {
         const saved = await readNamedTimetable(client, request.nextUrl.searchParams.get("id"));
-        return reply({ ...saved, courses: findSemester(saved)?.courses.filter(course => saved.codes.includes(course.code)) ?? [] });
+        const { courses } = await lookupSavedCourses(saved, saved.codes);
+        return reply({ ...saved, courses });
       }
       const semester = validSemester(Number(request.nextUrl.searchParams.get("year")), request.nextUrl.searchParams.get("term"));
       if (request.nextUrl.searchParams.get("workspace") === "1") return reply(await timetableEditorData(client, semester));
       const saved = await readTimetable(client, semester);
-      return reply({ ...saved, courses: findSemester(semester)?.courses.filter(course => saved.codes.includes(course.code)) ?? [] });
+      const { courses } = await lookupSavedCourses(semester, saved.codes);
+      return reply({ ...saved, courses });
     }
     sameOriginMutation(request.headers.get("origin"), config.origin);
     if (request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") throw new TypeError();

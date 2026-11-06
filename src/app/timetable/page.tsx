@@ -4,6 +4,7 @@ import { validSemester } from "../../timetable/public";
 import { TimetableWorkspace } from "../../timetable/client";
 import styles from "../../timetable/ui/timetable.module.css";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 export const metadata = { title: "시간표 · AICHIVE" };
 export default async function TimetablePage({ searchParams }: { searchParams: Promise<{ year?: string; term?: string; id?: string }> }) {
   try {

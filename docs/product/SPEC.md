@@ -4,6 +4,10 @@
 
 Users may save up to twenty named private timetables per semester, preserving the initial schedule as a default. The same editor is available within new-question composition, without navigating away from the question draft. Users explicitly approved up to three timetable attachments per question and a frozen copy at attachment time, retaining course data and display preferences independently of later original edits/deletion. This opens only structured timetable attachments within D-16, with the existing writer/archive/moderation contracts unchanged. Prepared copies are owner-private and expire after 24 hours; explicit question publication copies them atomically into Q&A-owned snapshots. Before the first answer, existing authorized question deletion also removes its attachments; later archive/hide/restore behavior is preserved.
 
+## 2026-11-06 approved live timetable update — Issue #111
+
+The weekly grid shows Monday through Friday by default and adds Saturday if the timetable includes a Saturday course. Sunday stays in the source course details. Course search and reopening a saved timetable check the latest official result for the configured semester and scope. Successful results are reused for one minute. Failed refreshes preserve the last successful data and label its date. Published question attachments preserve the original copy.
+
 ## 2026-11-05 approved timetable slice — Issue #105
 
 The user approved storing the 2026 second-semester course catalog and adding a 시간표 tab alongside notices and Q&A, including section search, selection, a weekly view and private save/reopen. Year/term keys support future regular and seasonal semesters. The user explicitly confirmed school permission for hackathon course collection. This opens D-14 and D-15 only for this slice. Public sharing and D-16 Q&A attachment remain deferred.

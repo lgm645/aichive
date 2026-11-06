@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { clock, weekdays, type Course } from "../public";
-import { dayMeetings } from "../layout";
+import { clock, type Course } from "../public";
+import { dayMeetings, visibleWeekdays } from "../layout";
 import { appearanceStorageKey, blockFields, courseColors, defaultAppearance, nextColorSeed, normalizeAppearance, type BlockField, type TimetableAppearance } from "../appearance";
 import styles from "./timetable.module.css";
 
@@ -45,11 +45,11 @@ export function WeeklyView({ courses, onAppearanceChange }: { courses: Course[];
 }
 
 export function WeeklyGrid({ courses, appearance }: { courses: Course[]; appearance: TimetableAppearance }) {
-  const meetings = courses.flatMap(course => course.meetings);
+  const days = visibleWeekdays(courses);
+  const meetings = courses.flatMap(course => course.meetings).filter(meeting => meeting.day < days.length);
   const start = Math.min(9 * 60, ...meetings.map(meeting => Math.floor(meeting.start / 60) * 60));
   const end = Math.max(18 * 60, ...meetings.map(meeting => Math.ceil(meeting.end / 60) * 60));
   const height = (end - start) * .9;
-  const days = meetings.some(meeting => meeting.day >= 5) ? weekdays : weekdays.slice(0, 5);
   const colors = courseColors(courses.map(course => course.code), appearance.colorSeed);
   return <div className={styles.weekScroll} role="region" aria-label="주간 시간표. 좁은 화면에서 좌우로 스크롤할 수 있습니다." tabIndex={0}>
       <div className={styles.week} style={{ gridTemplateColumns: `3rem repeat(${days.length}, minmax(7.5rem, 1fr))` }}>

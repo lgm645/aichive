@@ -1,11 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode, type Semester } from "../public";
-import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters, type CourseResults } from "../search";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode } from "../public";
+import type { LiveCourseResults, TimetableSemester } from "../contracts";
+import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters } from "../search";
 import styles from "./timetable.module.css";
 
-export interface SearchSemester extends Semester { count: number; coverage: string; importedAt: string; sourceUrl: string; scopes: ScopeNode[]; categories: string[]; }
+const koreaTime = new Intl.DateTimeFormat("ko-KR", {
+  timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
+});
+const catalogStatus = {
+  fresh: "학교 확인",
+  stale: "학교 최신 정보 확인 지연 · 마지막 확인",
+  refreshing: "학교 확인 중 · 표시 자료 기준",
+  snapshot: "학교 최신 정보를 확인하지 못함 · 저장 자료 기준",
+};
 type FilterName = "scope" | "keyword" | "sort" | "times" | "grades" | "categories" | "credits";
 const filterLabels: Record<FilterName, string> = { scope: "전공/영역", keyword: "검색어", sort: "정렬", times: "시간", grades: "학년", categories: "구분", credits: "학점" };
 const names = Object.keys(filterLabels) as FilterName[];
@@ -17,8 +26,10 @@ function ScopeTree({ nodes, selected, choose }: { nodes: ScopeNode[]; selected: 
     : <button type="button" aria-pressed={selected === node.id} onClick={() => choose(node.id)}>{node.label}</button>}</li>)}</ul>;
 }
 
-export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, add }: {
-  semester: SearchSemester; initialResults: CourseResults; selected: Course[]; selectedCodes: string[]; busy: boolean; add: (course: Course) => void;
+export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, searchRevision, add, updateSelection }: {
+  semester: TimetableSemester; initialResults: LiveCourseResults; selected: Course[]; selectedCodes: string[]; busy: boolean;
+  searchRevision: number;
+  add: (course: Course) => void; updateSelection: (data: LiveCourseResults, requested: string[]) => void;
 }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [open, setOpen] = useState<FilterName | null>(null);
@@ -31,21 +42,46 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const [results, setResults] = useState(initialResults);
   const [state, setState] = useState<"ready" | "loading" | "error">("ready");
   const [attempt, setAttempt] = useState(0);
+  const [checkingDelayed, setCheckingDelayed] = useState(false);
+  const initialFilters = useRef(filters);
+  const started = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dragging = useRef<{ pointerId: number; chosen: boolean } | null>(null);
   const categories = semester.categories;
   const multiOptions = open === "grades" ? gradeOptions : open === "credits" ? creditOptions : categories;
+  const currentCodes = useEffectEvent(() => selectedCodes);
+  const receiveSelection = useEffectEvent((data: LiveCourseResults, requested: string[]) => updateSelection(data, requested));
 
   useEffect(() => {
+    if (!started.current && filters === initialFilters.current && page === 1 && !attempt && !searchRevision && initialResults.freshness.status !== "refreshing") return;
+    started.current = true;
     const abort = new AbortController();
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    async function search(remaining: number) {
+      const requested = currentCodes();
+      const params = searchParameters(filters, semester.year, semester.term, page);
+      for (const code of requested) params.append("selected", code);
+      try {
+        const response = await fetch(`/timetable/courses?${params}`, { signal: abort.signal, cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data: LiveCourseResults = await response.json();
+        if (abort.signal.aborted) return;
+        setResults(data);
+        receiveSelection(data, requested);
+        setState("ready");
+        if (data.freshness.status === "refreshing" && remaining > 0) {
+          retry = setTimeout(() => void search(remaining - 1), 2000);
+        } else {
+          setCheckingDelayed(data.freshness.status === "refreshing");
+        }
+      } catch { if (!abort.signal.aborted) setState("error"); }
+    }
     setState("loading");
-    fetch(`/timetable/courses?${searchParameters(filters, semester.year, semester.term, page)}`, { signal: abort.signal })
-      .then(response => { if (!response.ok) throw new Error(); return response.json(); })
-      .then((data: CourseResults) => { if (!abort.signal.aborted) { setResults(data); setState("ready"); } })
-      .catch(() => { if (!abort.signal.aborted) setState("error"); });
-    return () => abort.abort();
-  }, [filters, semester.year, semester.term, page, attempt]);
+    setCheckingDelayed(false);
+    void search(4);
+    return () => { abort.abort(); clearTimeout(retry); };
+  }, [filters, semester.year, semester.term, page, attempt, searchRevision, initialResults.freshness.status]);
   useEffect(() => {
     if (open) panel.current?.querySelector<HTMLElement>(open === "keyword" ? 'input[type="search"]' : "input,button,summary")?.focus();
   }, [open]);
@@ -133,9 +169,9 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
         </tbody></table></div><div className={styles.multiActions}><button type="button" disabled={!timeDraft.length} onClick={() => apply({ times: [...timeDraft].sort((a, b) => a - b) })}>적용</button><button type="button" onClick={() => apply({ times: [] })}>시간 조건 해제</button></div>
       </>}
     </div>}
-    <p className={styles.catalogMeta}>{semesterLabel(semester)} · 저장된 {semester.count.toLocaleString("ko")}개 강좌{semester.coverage === "partial" && " · 일부 과목만 등록됨"} · {semester.importedAt.slice(0, 10)} 기준 <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
+    <p className={styles.catalogMeta}>{semesterLabel(semester)} · {checkingDelayed ? "학교 확인 지연 · 표시 자료 기준" : catalogStatus[results.freshness.status]} {koreaTime.format(new Date(results.freshness.checkedAt))} <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
     <p role="status">{state === "loading" ? "강좌를 찾고 있습니다…" : state === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
-    {state === "error" && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
+    {state !== "loading" && (state === "error" || results.freshness.status !== "fresh") && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
     {state === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 검색어를 바꾸거나 조건을 초기화해보세요.</p>}
     {state !== "error" && <div className={styles.courseTableScroll} role="region" aria-label="강좌 검색 결과. 좌우로 스크롤할 수 있습니다." tabIndex={0} aria-busy={state === "loading"}>
       <table className={styles.courseTable}><caption>강좌 검색 결과</caption><thead><tr>{["학년", "구분", "교과목번호", "교과목명", "담당교수", "강의시간", "강의실", "학점", "강의", "실습", "수강신청", "정원", "비고", "시간표"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
