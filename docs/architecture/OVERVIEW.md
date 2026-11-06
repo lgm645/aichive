@@ -10,6 +10,10 @@ Collection still uses repository config/adapters as network authority; a private
 
 This document owns code boundaries and architecture, not product priorities, database policy, or branch progress. Current code basis: `932828fdc44bd4e07e557c70433adb308004496c`.
 
+## Live school catalog — Issue #111
+
+The timetable module checks a shared per-semester, per-scope cache before searching or reopening a saved timetable. The platform adapter sends bounded requests to the fixed KNU public endpoint. Configured classification recipes preserve the school's scope membership. A dedicated publisher capability atomically stores normalized public sections and their attachment fingerprints using a fenced lease. Owner-scoped preparation projects current sections in the database while published question copies retain their original course and display data. See the [catalog operations guide](../development/timetable-catalog-operations.md).
+
 ## Approved timetable/question composition — Issue #107
 
 The timetable module exposes server workspace/preparation services, pure snapshot DTOs and a shared client editor/grid. Both Next timetable and Q&A routes compose those public interfaces; feature code does not import another route's internals. Q&A publication reads owner-private prepared copies through the timetable public SQL function, then copies them into Q&A-owned rows in the same question transaction. Public copies use Q&A's question visibility predicate and never query private schedule tables or enter the existing image evidence/Storage pipeline. Attachment copies are immutable except the existing authorized pre-first-answer parent deletion cascade.

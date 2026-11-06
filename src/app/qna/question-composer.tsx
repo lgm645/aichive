@@ -5,14 +5,14 @@ import { categories } from "../../qna/public";
 import { TimetableAttachments, TimetableWorkspace, type TimetableEditorData } from "../../timetable/client";
 import type { TimetableAppearance } from "../../timetable/appearance";
 import { preparedAttachmentValue, type PreparedTimetableAttachment } from "../../timetable/attachments-public";
-import type { NamedTimetable } from "../../timetable/public";
+import type { NamedTimetable, Semester } from "../../timetable/public";
 import { Message } from "./shared";
 import styles from "./qna.module.css";
 
-export function QuestionComposer({ titleMax, bodyMax, initialTimetables }: { titleMax: number; bodyMax: number; initialTimetables: TimetableEditorData }) {
+export function QuestionComposer({ titleMax, bodyMax, initialSemester }: { titleMax: number; bodyMax: number; initialSemester: Semester }) {
   const [title, setTitle] = useState(""), [body, setBody] = useState(""), [category, setCategory] = useState("");
   const [attachments, setAttachments] = useState<PreparedTimetableAttachment[]>([]);
-  const [open, setOpen] = useState(false), [editorData, setEditorData] = useState(initialTimetables);
+  const [open, setOpen] = useState(false), [editorData, setEditorData] = useState<TimetableEditorData | null>(null);
   const [editorDirty, setEditorDirty] = useState(false), [editorBusy, setEditorBusy] = useState(false), [discard, setDiscard] = useState(false);
   const [publishing, setPublishing] = useState(false), [preparing, setPreparing] = useState(false), [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
@@ -22,7 +22,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialTimetables }: { tit
     if (preparing || attachments.length >= 3) return;
     setPreparing(true); setMessage("");
     try {
-      const { year, term } = editorData.semester;
+      const { year, term } = editorData?.semester ?? initialSemester;
       const response = await fetch(`/timetable/api?workspace=1&year=${year}&term=${term}`, { cache: "no-store" });
       if (!response.ok) throw new Error();
       const data = await response.json() as TimetableEditorData;
@@ -70,7 +70,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialTimetables }: { tit
       <p className={styles.muted}>질문과 수정 전 내용은 공개 기록으로 보존됩니다. 첫 답변이 등록되면 질문을 수정하거나 직접 삭제할 수 없습니다. 개인정보를 적지 않도록 확인해주세요.</p>
       <button type="submit" disabled={publishing || preparing}>{publishing ? "등록 중…" : "질문 등록"}</button>
     </form>
-    {open && <dialog ref={dialog} className={styles.timetableDialog} aria-label="질문에 첨부할 시간표" onCancel={event => { event.preventDefault(); close(); }}>
+    {open && editorData && <dialog ref={dialog} className={styles.timetableDialog} aria-label="질문에 첨부할 시간표" onCancel={event => { event.preventDefault(); close(); }}>
       <div className={styles.timetableDialogHeader}><strong>질문에 첨부할 시간표</strong><button type="button" disabled={editorBusy || preparing} onClick={close}>닫기</button></div>
       {discard && <div role="alert" className={styles.message}>저장하지 않은 시간표 편집을 취소할까요? 질문 내용은 유지됩니다. <button type="button" onClick={() => setOpen(false)}>편집 취소하고 닫기</button><button type="button" onClick={() => setDiscard(false)}>계속 편집</button></div>}
       <TimetableWorkspace initialData={editorData} embedded onAttach={attach} onDirtyChange={setEditorDirty} onBusyChange={setEditorBusy} />

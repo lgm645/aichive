@@ -25,10 +25,10 @@
 
 - State: implementing
 - Branch: feat/111-live-timetable-catalog
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: 7a6edf0f55d954b3b10c87bc628ab7b96845cfc7
 - Last verified commit SHA: 490b9b335860ecc141413a66c3cf24ba29b73787
-- Last completed milestone: Verified the real school searchParamInput through its linked i18n screen source. Added bounded exact-scope query recipes and conditional Saturday/hidden Sunday; both focused tests passed, covering the entire configured hierarchy and source preservation.
-- Next exact action: Implement the shared query-cache/lease/publisher SQL and atomic course/fingerprint publication, then integrate fixed-host refresh with the editor/search paths.
+- Last completed milestone: Implemented fenced publisher, shared freshness, fixed-host school fetch and integration through timetable search, saved selection and question attachment. Focused SQL/service/weekday tests and typecheck passed locally during implementation.
+- Next exact action: Run the full safe verification on the implementation checkpoint and exercise the user flow against a local synthetic school and Supabase fixture.
 - Blockers: none
 - Checks still required: Implementation, tests/browser/review and concrete operating publisher provisioning/release review.
 
