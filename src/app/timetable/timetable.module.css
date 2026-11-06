@@ -1,0 +1,102 @@
+.shell { width: min(100%, var(--content-width)); margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+.shell h1 { margin: 0 0 .5rem; font-size: var(--text-title); }
+.shell h2 { margin: 0 0 .5rem; font-size: 1.25rem; }
+.shell h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.shell p { line-height: 1.65; }
+.shell button, .shell input, .shell select { min-height: 44px; font: inherit; }
+.shell input, .shell select { width: 100%; min-width: 0; padding: .6rem .7rem; color: var(--text); background: var(--bg); border: 1px solid var(--control-border); border-radius: var(--control-radius); }
+.shell button { padding: .55rem .9rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--bg); color: var(--text); cursor: pointer; }
+.shell button:hover:enabled { border-color: var(--accent); color: var(--accent); }
+.shell button:disabled { opacity: .55; cursor: default; }
+.titleRow, .sectionHeading { display: flex; justify-content: space-between; align-items: start; gap: 1.5rem; }
+.titleRow { margin-bottom: 2rem; }
+.titleRow p, .sectionHeading p { margin: 0; }
+.semester { width: 13rem; flex-shrink: 0; display: grid; gap: .35rem; }
+.workspace { display: grid; gap: 2.5rem; }
+.planner, .catalog { min-width: 0; }
+.sectionHeading button { flex-shrink: 0; background: var(--action); border-color: var(--action); color: var(--on-action); font-weight: 700; }
+.sectionHeading button:hover:enabled { color: var(--on-action); background: var(--action-hover); }
+.notice { margin: 1rem 0; padding: .8rem 0; border-block: 1px solid var(--line); }
+.notice button { margin-left: .5rem; }
+.saveStatus { min-height: 1.5rem; margin: .75rem 0; font-size: .875rem; }
+.empty { padding: 1rem 0; }
+.appearance { margin: 1rem 0; border-block: 1px solid var(--line); padding-block: .5rem; }
+.appearance summary { min-height: 44px; padding-block: .65rem; font-weight: 600; cursor: pointer; }
+.appearance p { margin: .5rem 0 1rem; font-size: .875rem; }
+.fontControl { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem 1rem; max-width: 24rem; }
+.fontControl output { font-variant-numeric: tabular-nums; }
+.fontControl input[type="range"] { grid-column: 1 / -1; padding-inline: 0; border: 0; accent-color: var(--action); }
+.appearanceActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.weekScroll { overflow-x: auto; border: 1px solid var(--line); }
+.weekScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.week { display: grid; min-width: 42rem; font-variant-numeric: tabular-nums; }
+.dayLabel { height: 2.5rem; display: grid; place-content: center; margin: 0 !important; border-bottom: 1px solid var(--line); font-size: .875rem !important; }
+.day { position: relative; border-left: 1px solid var(--line); }
+.hourRail { position: relative; }
+.hourRail span { position: absolute; right: .2rem; font-size: .75rem; line-height: 1; }
+.hourLine { position: absolute; left: 0; right: 0; border-top: 1px solid color-mix(in srgb, var(--line) 18%, transparent); }
+.meeting { position: absolute; overflow: auto; border: 1px solid; padding: .3rem; line-height: 1.35; overflow-wrap: anywhere; scrollbar-width: thin; }
+.meeting:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 2; }
+.meeting strong, .meeting span { display: block; }
+.meeting strong { font-size: inherit; }
+.selected { list-style: none; margin: 0; padding: 0; }
+.selected li { display: flex; align-items: start; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.selected li > div { min-width: 0; }
+.selected span { display: block; margin-top: .3rem; font-size: .875rem; line-height: 1.6; }
+.selected button { flex-shrink: 0; }
+.catalog { border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.catalogMeta { font-size: .875rem; }
+.catalogMeta a { margin-left: .5rem; }
+.filterBar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.filterChip { display: flex; align-items: stretch; max-width: 100%; min-width: 0; border: 1px solid var(--control-border); border-radius: var(--control-radius); }
+.filterChip button { min-width: 0; border: 0; background: transparent; }
+.filterChip button:first-child { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; text-align: left; }
+.filterChip strong { max-width: 16rem; overflow-wrap: anywhere; color: var(--accent); font-weight: 600; }
+.filterChip .resetFilter { padding-inline: .5rem; font-size: .8125rem; }
+.filterPanel { margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); max-height: 34rem; overflow: auto; }
+.panelTitle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.panelTitle h3 { margin: 0; font-size: 1.125rem; }
+.scopeTree { list-style: none; padding: 0 0 0 1rem; margin: .25rem 0; }
+.scopeTree summary { cursor: pointer; min-height: 44px; padding: .65rem .5rem; }
+.scopeTree button { display: block; text-align: left; border: 0; min-height: 44px; }
+.scopeTree button[aria-pressed="true"] { color: var(--accent); text-decoration: underline; text-underline-offset: .25em; font-weight: 700; }
+.choiceGrid { border: 0; padding: 0; margin: .5rem 0 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .4rem 1rem; }
+.choiceGrid legend { font-weight: 600; margin-bottom: .5rem; }
+.choiceGrid label { display: flex; align-items: center; gap: .6rem; min-height: 44px; line-height: 1.5; cursor: pointer; }
+.choiceGrid input { width: 1.1rem; min-height: 1.1rem; margin: 0; accent-color: var(--action); flex-shrink: 0; }
+.choiceGrid label:has(input:disabled) { opacity: .55; cursor: default; }
+.keywordInput { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.multiActions { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+.timeGridScroll { overflow: auto; }
+.timeGrid { width: 100%; min-width: 33rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.timeGrid caption { text-align: left; padding-bottom: .5rem; }
+.timeGrid th, .timeGrid td { padding: 0; border: 1px solid var(--line); }
+.timeGrid button { width: 100%; min-height: 44px; border: 0; border-radius: 0; padding-inline: .25rem; }
+.timeGrid td button { touch-action: none; user-select: none; }
+.timeGrid button[aria-pressed="true"] { color: var(--on-action); background: var(--action); }
+.timeGrid button[aria-pressed="true"]:hover { color: var(--on-action); }
+.courseTableScroll { overflow: auto; max-height: 36rem; border: 1px solid var(--line); }
+.courseTableScroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.courseTable { width: 100%; min-width: 88rem; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.courseTable caption { text-align: left; padding: .6rem; }
+.courseTable th { position: sticky; top: 0; z-index: 1; background: var(--bg); white-space: nowrap; }
+.courseTable td, .courseTable th { padding: .65rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.6; }
+.courseTable tbody tr:hover { background: color-mix(in srgb, var(--accent) 4%, var(--bg)); }
+.courseTable td:nth-child(3) { white-space: nowrap; }
+.courseTable td:nth-child(6), .courseTable td:nth-child(7), .courseTable td:nth-child(13) { min-width: 9rem; max-width: 14rem; }
+.courseTable td:nth-child(13) { white-space: pre-line; }
+.courseTable .courseName { min-width: 11rem; max-width: 16rem; }
+.courseName span { display: block; margin-top: .35rem; }
+.courseTable td:last-child, .courseTable th:last-child { position: sticky; right: 0; background: var(--bg); }
+.courseTable th:last-child { z-index: 2; }
+.warning { color: var(--danger); font-weight: 700; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.5rem; }
+@media (max-width: 600px) {
+  .shell { padding: 1.5rem 1rem 3rem; }
+  .titleRow { display: grid; gap: 1rem; }
+  .semester { width: 100%; }
+  .sectionHeading { gap: .75rem; }
+  .sectionHeading button { padding-inline: .65rem; }
+  .selected li { gap: .5rem; }
+  .filterPanel { padding: .75rem; }
+}
