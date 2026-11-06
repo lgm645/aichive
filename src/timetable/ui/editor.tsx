@@ -34,7 +34,7 @@ export function TimetableWorkspace({ initialData, embedded, onAttach, onDirtyCha
     } catch { setError(true); }
     finally { changing.current = false; setLoading(false); }
   }
-  return <div className={`${styles.shell} ${embedded ? styles.embedded : ""}`}>
+  return <div data-timetable-editor className={`${styles.shell} ${embedded ? styles.embedded : ""}`}>
     {error && <p role="alert">학기를 불러오지 못했습니다. 현재 편집 내용은 유지됩니다. 다시 학기를 선택해주세요.</p>}
     <TimetableEditor key={`${semesterKey(data.semester)}:${generation}`} data={data} embedded={embedded} externalBusy={loading} changeSemester={changeSemester} onAttach={onAttach} onDirtyChange={onDirtyChange} onBusyChange={onBusyChange} />
   </div>;

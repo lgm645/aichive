@@ -44,3 +44,24 @@
 - exit_code: 0
 - observed: Next production build completed and included the timetable API, question composer, question detail and existing routes. Servers using this worktree's .next output were stopped before building. The independent synthetic provider then restarted with all additive migrations; the production preview runs on loopback only.
 - limitations: This proves local compilation/build, not hosted Supabase or deployment. Authenticated browser verification remains gated by the pending explicit synthetic-login approval.
+
+## Correction verdict and CI
+
+- subject_commit: 50504accd83312f4fe15dd95aa34196e5760fc2c
+- check: Fresh-context source correction verdict; safe Linux CI
+- result: PASS
+- observed: The reviewer scored both catalog-forgery and current-appearance findings resolved, with no further correction requested for those findings. The documenter confirmed this is an ordinary extension and preserved PRODUCT.md, DESIGN.md, sidecar and global tokens. GitHub quality workflow completed checkout/install, harness, typecheck, full tests and build successfully.
+- evidence: https://github.com/lgm645/aichive/actions/runs/42085568476
+- limitations: Source review is not independent visual approval. This CI precedes the final scoped embedded-button CSS correction; that final head requires its own CI receipt on PR #108.
+
+## Authenticated browser acceptance and final CSS correction
+
+- subject_commit: 50504accd83312f4fe15dd95aa34196e5760fc2c plus the scoped data-timetable-editor/Q&A button selector working diff
+- environment: Production Next preview on loopback; isolated in-memory PGlite and synthetic provider/accounts only; user explicitly authorized the synthetic login
+- check: Representative real browser storage/composer/public-copy flow; desktop and 390x844 mobile; final typecheck/build
+- result: PASS
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6]
+- observed: Preserved default loaded, copy saved as a separate record and new question opened. Title/body/category remained after selecting an existing timetable and searching an exact full section code inside the shared editor, then saving/attaching a new timetable. An injected one-request save failure retained timetable edits and question text; dirty close offered continue/cancel. Three attachments disabled the add control. Actual question submission redirected to a detail page showing all three copies. Renaming the original did not change the published name. The third copy retained its 19px font and omitted professor field. No nested forms were present; Escape closed the clean dialog and returned focus to its opener.
+- observed_css: First desktop capture exposed Q&A's white-important button color overriding embedded white secondary controls. The correction excludes the shared editor from Q&A base/hover/disabled button selectors. Final computed colors are ink rgb(32,33,36) on white for secondary controls, white on red rgb(200,16,46) for primary controls. Final mobile dialog bounds were x19..356 within width390, with document width375 and no horizontal document overflow. Desktop/mobile inline captures were visually inspected; viewport override was reset. Final typecheck/build exited 0. The source reviewer scored this visibility correction resolved and retained the two earlier resolved scores.
+- evidence: Local-only representative question /qna/de8e4ccc-96a2-43b5-b712-fc4bdb1f95b7; final completion and exact-head CI receipt are recorded on PR #108.
+- limitations: Inline captures were available to the root only; the browser API provided no screenshot file-save path for independent visual review. This synthetic provider exercises the real app and SQL but is not hosted Supabase integration. Source deletion/withdrawal/hidden/atomic rollback and negative owner cases are automated PGlite evidence above; they were not all repeated in the browser. No real scraping, external account login, production migration, merge or deployment occurred.

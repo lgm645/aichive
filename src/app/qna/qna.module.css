@@ -93,13 +93,13 @@
 .form textarea { resize: vertical; min-height: 9rem; }
 .form .confirmation { display: flex; flex-direction: row; align-items: flex-start; gap: .6rem; }
 .form .confirmation input { width: 1.1rem; height: 1.1rem; margin-top: .25rem; flex-shrink: 0; }
-.button, .shell button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; border: 1px solid var(--action); border-radius: var(--control-radius); padding: .7rem 1.1rem; background: var(--action); color: var(--on-action) !important; text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; }
+.button, .shell button:not(:where([data-timetable-editor] *)) { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; border: 1px solid var(--action); border-radius: var(--control-radius); padding: .7rem 1.1rem; background: var(--action); color: var(--on-action) !important; text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; }
 .button:hover { background: var(--action-hover); }
 .shell .secondaryAction { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); text-decoration: none; font-size: .875rem; font-weight: 600; }
 .shell .secondaryAction:hover { border-color: var(--accent); text-decoration: underline; }
-.shell button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--action-hover); }
+.shell button:hover:not(:disabled):not([data-variant="secondary"]):not(:where([data-timetable-editor] *)) { background: var(--action-hover); }
 .actions a, .pagination a { display: inline-flex; align-items: center; min-height: 44px; }
-.shell button:disabled { opacity: .6; cursor: wait; }
+.shell button:disabled:not(:where([data-timetable-editor] *)) { opacity: .6; cursor: wait; }
 .pagination { justify-content: center; margin: 2rem 0; }
 .message { border-block: 1px solid var(--line); color: var(--danger); padding: .8rem 0; margin: 1rem 0; }
 .message[data-tone="success"] { color: var(--success); }

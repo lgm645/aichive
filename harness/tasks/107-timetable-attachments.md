@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: feat/107-timetable-attachments
-- Last remote checkpoint SHA: 61977003c6d45cf4b76aa2948515a5f233005b53
-- Last verified commit SHA: 61977003c6d45cf4b76aa2948515a5f233005b53
-- Last completed milestone: Full suite passed 354 tests on the implementation. Fresh-context review identified direct-RPC catalog validation and current appearance handoff gaps; a third additive migration and editor callback fix address them. The correction passed catalog-wide fingerprint/forgery tests, typecheck, harness and production build. Design detector reported no findings.
-- Next exact action: Push the review corrections, obtain the two-finding verdict and final-head CI, and verify authenticated composer behavior when the requested synthetic-login approval arrives.
-- Blockers: Browser auto-review denied entering synthetic credentials at localhost twice; explicit user approval is pending. Other implementation and checks can continue.
-- Checks still required: Authenticated browser acceptance, correction review verdict, final-head CI and final remote checkpoint. Source review is not independent visual approval.
+- Last remote checkpoint SHA: 50504accd83312f4fe15dd95aa34196e5760fc2c
+- Last verified commit SHA: 50504accd83312f4fe15dd95aa34196e5760fc2c
+- Last completed milestone: Local automated checks and authenticated browser acceptance passed. The 50504acc CI passed the complete harness/types/tests/build sequence. Source review resolved both catalog/appearance findings; actual desktop/mobile browser inspection exposed one embedded button CSS collision, now corrected and type/build/browser checked. The narrow source verdict resolved that visibility finding too; global design files are preserved.
+- Next exact action: Push this final UI/evidence checkpoint, run the safe CI workflow on its exact head and record its completion receipt on PR #108; mark ready after success, then await maintainer review. The current remote head/PR receipt is authoritative for the post-commit CI status, which this self-referential record cannot contain.
+- Blockers: none. The user explicitly approved the synthetic localhost account login after automatic-review denials; authenticated browser verification then completed.
+- Checks still required: Exact final-head CI and remote/PR completion receipt. All local acceptance and scoped review work is complete; no merge, live provider verification or deployment is authorized.
 
 ## Implementation discoveries
 
