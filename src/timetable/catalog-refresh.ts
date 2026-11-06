@@ -23,7 +23,7 @@ export function createCatalogRefresh(
   fetchCourses: (semester: Semester, query: Record<string, string>, signal: AbortSignal) => Promise<Course[]>,
 ) {
   const inFlight = new Map<string, Promise<CatalogCache>>();
-  async function refresh(semester: Semester, scope: string, initial: CatalogCache): Promise<CatalogCache> {
+  async function refresh(semester: Semester, scope: string, initial: CatalogCache, bootstrapCodes: string[]): Promise<CatalogCache> {
     const read = () => store.read(semester, scope);
     const stale = { ...initial, status: "stale" } as const;
     try {
@@ -35,18 +35,21 @@ export function createCatalogRefresh(
           && !current.retry_at ? { ...current, status: "refreshing" } : current;
       }
       const { token, queries } = claim;
-      const signal = AbortSignal.timeout(75_000);
+      const signal = AbortSignal.timeout(65_000);
       try {
         if (!Array.isArray(queries) || queries.length < 1 || queries.length > 64) throw new SchoolCatalogError("invalid");
         const courses = new Map<string, Course>();
-        for (const query of queries) {
+        async function readSchool(query: Record<string, string>) {
           while (true) {
             signal.throwIfAborted();
             const gate = await store.admit(token);
             if (gate.admitted) break;
             await delay(gate.wait_ms, undefined, { signal });
           }
-          for (const course of await fetchCourses(semester, query, signal)) {
+          return fetchCourses(semester, query, signal);
+        }
+        for (const query of queries) {
+          for (const course of await readSchool(query)) {
             const previous = courses.get(course.code);
             const current = { ...course, sourceOrder: previous?.sourceOrder ?? courses.size };
             if (previous && JSON.stringify(previous) !== JSON.stringify(current)) throw new SchoolCatalogError("invalid");
@@ -55,8 +58,19 @@ export function createCatalogRefresh(
           }
         }
         if (!scope && !courses.size) throw new SchoolCatalogError("invalid");
+        let publication = [...courses.values()];
+        const previousCodes = initial.courses?.map(course => course.code) ?? bootstrapCodes;
+        if (!scope && previousCodes.some(code => !courses.has(code))) {
+          // Require a second matching section list before an all-term query can withdraw courses.
+          if (queries.length !== 1) throw new SchoolCatalogError("invalid");
+          const confirmed = await readSchool(queries[0]);
+          if (confirmed.length !== courses.size || confirmed.some(course => !courses.has(course.code))) {
+            throw new SchoolCatalogError("invalid");
+          }
+          publication = confirmed.map((course, sourceOrder) => ({ ...course, sourceOrder }));
+        }
         signal.throwIfAborted();
-        await store.publish(token, [...courses.values()]);
+        await store.publish(token, publication);
       } catch (error) {
         const failure = signal.aborted ? "timeout" : error instanceof SchoolCatalogError ? error.code : "unavailable";
         await store.fail(token, failure).catch(() => undefined);
@@ -65,7 +79,7 @@ export function createCatalogRefresh(
     } catch { return stale; }
   }
 
-  return async function lookup(semester: Semester, scope: string, enabled: boolean): Promise<CatalogCache> {
+  return async function lookup(semester: Semester, scope: string, enabled: boolean, bootstrapCodes: string[] = []): Promise<CatalogCache> {
     const key = `${semesterKey(semester)}:${scope}`;
     const pending = inFlight.get(key);
     if (pending) return pending;
@@ -73,7 +87,7 @@ export function createCatalogRefresh(
     if (!enabled || cache.status === "fresh" || (cache.retry_at && Date.parse(cache.retry_at) > Date.now())) return cache;
     const shared = inFlight.get(key);
     if (shared) return shared;
-    const result = refresh(semester, scope, cache).finally(() => inFlight.delete(key));
+    const result = refresh(semester, scope, cache, bootstrapCodes).finally(() => inFlight.delete(key));
     inFlight.set(key, result);
     return result;
   };

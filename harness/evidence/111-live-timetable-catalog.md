@@ -14,3 +14,13 @@
 - command: node --import tsx --test tests/timetable/visible-days.test.ts
 - observed_tests: 2/2 pass: default/Sunday-only/Saturday day columns with unchanged source meetings, and bounded valid school recipes across every configured classification node.
 - limitations: Shared storage, publisher authorization, freshness/failure concurrency and browser integration remain NOT_RUN. No production changes occurred.
+
+## Implementation checkpoint
+
+- subject_commit: 49521658ca1f9a0a2f2549cef353eb145d3651d1
+- result: PASS
+- command: `npm run verify` with Node 24.11.1, npm 11.6.2, `DB_DRIVER=pglite`, `PGLITE_DATA=memory://` and no database URL
+- observed: Harness, typecheck, 359/359 tests and production build passed locally. GitHub's Harness, types, tests, build check and Vercel preview succeeded at this head.
+- command: Local production build plus isolated memory Postgres and deterministic school adapter over loopback
+- observed: HTTP/SSR integration covered default weekday and selected Saturday layouts, no Sunday column, one-minute reuse, a changed school room in search, selected courses and saved reopening, two differently dated Q&A copies, and previous data with unchanged success timestamp after a failed refresh. A separate memory publish accepted all 5,588 previously captured public sections in a 2.93 MB normalized payload. No school requests or hosted databases were used for these runs.
+- limitations: Local browser automation was blocked by Work settings. Source review found search resynchronization, paging return, long peer status, incomplete full response handling and Sunday attachment details to fix. The documenter reviewed this as an ordinary extension with no required design-system edits.

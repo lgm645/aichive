@@ -26,8 +26,9 @@ function ScopeTree({ nodes, selected, choose }: { nodes: ScopeNode[]; selected: 
     : <button type="button" aria-pressed={selected === node.id} onClick={() => choose(node.id)}>{node.label}</button>}</li>)}</ul>;
 }
 
-export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, add, updateSelection }: {
+export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, searchRevision, add, updateSelection }: {
   semester: TimetableSemester; initialResults: LiveCourseResults; selected: Course[]; selectedCodes: string[]; busy: boolean;
+  searchRevision: number;
   add: (course: Course) => void; updateSelection: (data: LiveCourseResults, requested: string[]) => void;
 }) {
   const [filters, setFilters] = useState(emptyFilters);
@@ -41,7 +42,9 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const [results, setResults] = useState(initialResults);
   const [state, setState] = useState<"ready" | "loading" | "error">("ready");
   const [attempt, setAttempt] = useState(0);
+  const [checkingDelayed, setCheckingDelayed] = useState(false);
   const initialFilters = useRef(filters);
+  const started = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const dragging = useRef<{ pointerId: number; chosen: boolean } | null>(null);
@@ -51,7 +54,8 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const receiveSelection = useEffectEvent((data: LiveCourseResults, requested: string[]) => updateSelection(data, requested));
 
   useEffect(() => {
-    if (filters === initialFilters.current && page === 1 && !attempt && initialResults.freshness.status !== "refreshing") return;
+    if (!started.current && filters === initialFilters.current && page === 1 && !attempt && !searchRevision && initialResults.freshness.status !== "refreshing") return;
+    started.current = true;
     const abort = new AbortController();
     let retry: ReturnType<typeof setTimeout> | undefined;
     async function search(remaining: number) {
@@ -68,13 +72,16 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
         setState("ready");
         if (data.freshness.status === "refreshing" && remaining > 0) {
           retry = setTimeout(() => void search(remaining - 1), 2000);
+        } else {
+          setCheckingDelayed(data.freshness.status === "refreshing");
         }
       } catch { if (!abort.signal.aborted) setState("error"); }
     }
     setState("loading");
+    setCheckingDelayed(false);
     void search(4);
     return () => { abort.abort(); clearTimeout(retry); };
-  }, [filters, semester.year, semester.term, page, attempt, initialResults.freshness.status]);
+  }, [filters, semester.year, semester.term, page, attempt, searchRevision, initialResults.freshness.status]);
   useEffect(() => {
     if (open) panel.current?.querySelector<HTMLElement>(open === "keyword" ? 'input[type="search"]' : "input,button,summary")?.focus();
   }, [open]);
@@ -162,7 +169,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
         </tbody></table></div><div className={styles.multiActions}><button type="button" disabled={!timeDraft.length} onClick={() => apply({ times: [...timeDraft].sort((a, b) => a - b) })}>적용</button><button type="button" onClick={() => apply({ times: [] })}>시간 조건 해제</button></div>
       </>}
     </div>}
-    <p className={styles.catalogMeta}>{semesterLabel(semester)} · {catalogStatus[results.freshness.status]} {koreaTime.format(new Date(results.freshness.checkedAt))} <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
+    <p className={styles.catalogMeta}>{semesterLabel(semester)} · {checkingDelayed ? "학교 확인 지연 · 표시 자료 기준" : catalogStatus[results.freshness.status]} {koreaTime.format(new Date(results.freshness.checkedAt))} <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
     <p role="status">{state === "loading" ? "강좌를 찾고 있습니다…" : state === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
     {state !== "loading" && (state === "error" || results.freshness.status !== "fresh") && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
     {state === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 검색어를 바꾸거나 조건을 초기화해보세요.</p>}

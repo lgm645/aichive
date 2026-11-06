@@ -16,7 +16,7 @@ const store: CatalogStore = {
   read: (semester, scope) => catalogRpc("get_course_catalog_cache", key(semester, scope)),
   claim: (semester, scope) => catalogRpc("claim_course_catalog_refresh", { ...key(semester, scope), p_secret: process.env.TIMETABLE_PUBLISHER_SECRET }),
   admit: token => catalogRpc("admit_course_catalog_request", { p_token: token, p_secret: process.env.TIMETABLE_PUBLISHER_SECRET }),
-  publish: (token, courses) => catalogRpc("publish_course_catalog", { p_token: token, p_secret: process.env.TIMETABLE_PUBLISHER_SECRET, p_courses: courses }),
+  publish: (token, courses) => catalogRpc("publish_course_catalog", { p_token: token, p_secret: process.env.TIMETABLE_PUBLISHER_SECRET, p_courses: courses }, 15_000),
   fail: (token, error) => catalogRpc("fail_course_catalog_refresh", { p_token: token, p_secret: process.env.TIMETABLE_PUBLISHER_SECRET, p_error: error }),
 };
 const lookup = createCatalogRefresh(store, async (semester, query, signal) => {
@@ -31,7 +31,8 @@ const lookup = createCatalogRefresh(store, async (semester, query, signal) => {
 async function catalogFor(semester: Semester, scope: string) {
   const snapshot = findSemester(semester);
   if (!snapshot || (scope && !findScope(snapshot.scopes ?? [], scope))) throw new TypeError("Unknown catalog query");
-  const cache = await lookup(semester, scope, Boolean(process.env.TIMETABLE_PUBLISHER_SECRET)).catch(() => null);
+  const cache = await lookup(semester, scope, Boolean(process.env.TIMETABLE_PUBLISHER_SECRET),
+    scope ? [] : snapshot.courses.map(course => course.code)).catch(() => null);
   const freshness: CatalogFreshness = {
     status: cache?.status === "refreshing" ? "refreshing" : cache?.courses ? cache.status : "snapshot",
     checkedAt: cache?.checked_at ?? snapshot.importedAt,

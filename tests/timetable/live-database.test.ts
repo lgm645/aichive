@@ -44,6 +44,8 @@ test("catalog fences refreshes, preserves good data and validates snapshots agai
     assert.equal((await admit(peer.token)).admitted, false);
     await assert.rejects(publish(initial.token, [course], "x".repeat(40)), /publisher required/i);
     await assert.rejects(publish(initial.token, []), /Invalid catalog bounds/);
+    await assert.rejects(publish(initial.token, [course]), /Unexpected catalog count/);
+    await db.exec("update timetable_private.catalog_sources set baseline_count=1 where year=2026 and term='2'");
     await publish(initial.token, [course]);
     await publish(peer.token, []);
     assert.deepEqual((await get("scope:05")).courses, []);

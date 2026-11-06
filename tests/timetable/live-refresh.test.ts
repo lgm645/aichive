@@ -65,3 +65,24 @@ test("school adapter requests only the approved endpoint and rejects invalid and
   await assert.rejects(fetchSchoolRows(query, signal, async () => new Response(new Uint8Array(20_000_001))), { code: "invalid" });
   await assert.rejects(fetchSchoolRows(query, signal, async () => new Response(null, { status: 503 })), { code: "upstream" });
 });
+
+test("an inconsistent full-school response cannot silently remove existing sections", async () => {
+  const omitted = { ...course, code: "TEST0002-001" };
+  let cache: CatalogCache = { ...stale, courses: [course, omitted] };
+  let requests = 0, publications = 0;
+  const lookup = createCatalogRefresh({
+    read: async () => cache,
+    claim: async () => ({ claimed: true, token: "lease", queries: [{}] }),
+    admit: async () => ({ admitted: true, wait_ms: 0 }),
+    publish: async (_, courses) => {
+      publications++;
+      cache = { ...cache, courses, status: "fresh" };
+    },
+    fail: async (_, reason) => { assert.equal(reason, "invalid"); },
+  }, async () => ++requests === 2 ? [course, omitted] : [course]);
+  assert.deepEqual((await lookup(semester, "", true)).courses, [course, omitted]);
+  assert.equal(publications, 0);
+  assert.deepEqual((await lookup(semester, "", true)).courses?.map(item => item.code), [course.code]);
+  assert.equal(requests, 4);
+  assert.equal(publications, 1, "matching bounded responses can withdraw a real cancellation");
+});
