@@ -25,12 +25,12 @@
 
 - State: ready-for-review
 - Branch: feat/111-live-timetable-catalog
-- Last remote checkpoint SHA: 54a1f76a7178c34440f67194299d8f11dbf9a9c0
-- Last verified commit SHA: 77d422596a34fd42e249d980ac78d3d672575f2d
-- Last completed milestone: Independent source and document review completed. Focused checks covered paging-related source and data behavior, Sunday rendering and separate official department confirmation for omitted sections. Local safe verification and HTTP/SSR integration passed on the recorded implementation revisions.
-- Next exact action: Confirm required CI on the PR head, then provision the narrow operating publisher capability only after authorization. Apply the additive migration and roll out the reviewed app.
-- Blockers: Awaiting permission for the new production publisher key. Work settings disable local browser use.
-- Checks still required: Implementation, tests/browser/review and concrete operating publisher provisioning/release review.
+- Last remote checkpoint SHA: 732b1bea721e3e052b83daf1fe1c85e87bf8ffc8
+- Last verified commit SHA: 732b1bea721e3e052b83daf1fe1c85e87bf8ffc8
+- Last completed milestone: Required CI and review passed. After the user approved release, the reviewed SQL was installed with publication disabled and the dedicated Vercel production variable was created. The unpublished filename matches the installer receipt without changing SQL bytes.
+- Next exact action: Confirm required CI on the installation receipt commit, enable the dedicated publisher, then merge and verify the Vercel production deployment.
+- Blockers: Work settings disable local browser use.
+- Checks still required: Receipt head CI, operating publisher activation, production deployment and a public lookup check.
 
 ## Implementation discoveries
 

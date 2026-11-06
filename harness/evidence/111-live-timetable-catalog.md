@@ -39,3 +39,12 @@
 - command: `node --import tsx --test tests/timetable/live-refresh.test.ts tests/timetable/visible-days.test.ts`
 - observed: Five focused tests passed. Two identical incomplete full lists could not remove a section still listed by the official department query. The source reviewer confirmed closure of the remaining finding. Earlier HTTP/SSR verification covers the unchanged successful and failed lookup flows.
 - limitations: No independent total is available from the school. An omission common to the full lists and the relevant department result remains undetectable. Live client interaction was BLOCKED by Work settings and production rollout has not occurred.
+
+## Authorized installation receipt
+
+- subject_commit: 732b1bea721e3e052b83daf1fe1c85e87bf8ffc8
+- result: PASS
+- evidence: [GitHub CI](https://github.com/lgm645/aichive/actions/runs/42176401614)
+- observed: Required checks passed. The user approved the production rollout. The existing AICHIVE production domain and intended database were confirmed. Supabase installed the single additive migration and issued version `20261106074824`. The receipt shows 58 migrations, 5,588 baseline sections, 553 configured queries and publication still disabled. The Vercel production publisher value was stored as a sensitive variable.
+- observed: The candidate migration filename and manifest key were aligned to the installer receipt. The SHA-256 remains `5be0b445e72b4e9e009869325e3b0433f76e0b25b7dd0656dba26c0970682073`. Existing migration files and remote history entries were preserved.
+- limitations: The production application has not switched to the new version at this checkpoint.
