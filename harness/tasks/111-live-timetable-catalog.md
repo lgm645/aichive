@@ -23,13 +23,13 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: review complete, awaiting operating authorization
 - Branch: feat/111-live-timetable-catalog
-- Last remote checkpoint SHA: 9b6d2a41a1803ed847cfaaddf4f9f46198be018d
-- Last verified commit SHA: 9b6d2a41a1803ed847cfaaddf4f9f46198be018d
-- Last completed milestone: Safe verification and local HTTP/SSR integration passed. Search synchronization, paging, peer wait and Sunday attachment fixes passed source review. Added separate official department confirmations for suspected section removals.
-- Next exact action: Confirm final CI and source review. Resolve the production authorization boundary before applying the single pending catalog migration and publisher capability.
-- Blockers: Work settings disable local browser use. The HTTP/SSR and independent source checks cover the available verification paths.
+- Last remote checkpoint SHA: 77d422596a34fd42e249d980ac78d3d672575f2d
+- Last verified commit SHA: 77d422596a34fd42e249d980ac78d3d672575f2d for the focused department check, 9b6d2a41a1803ed847cfaaddf4f9f46198be018d for the local HTTP/SSR integration.
+- Last completed milestone: Independent source and document review completed. Focused checks covered paging-related source and data behavior, Sunday rendering and separate official department confirmation for omitted sections. Local safe verification and HTTP/SSR integration passed on the recorded implementation revisions.
+- Next exact action: Confirm required CI on the PR head, then provision the narrow operating publisher capability only after authorization. Apply the additive migration and roll out the reviewed app.
+- Blockers: Awaiting permission for the new production publisher key. Work settings disable local browser use.
 - Checks still required: Implementation, tests/browser/review and concrete operating publisher provisioning/release review.
 
 ## Implementation discoveries

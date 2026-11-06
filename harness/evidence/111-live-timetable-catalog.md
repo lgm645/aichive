@@ -31,3 +31,11 @@
 - result: PASS
 - observed: Six focused tests, typecheck, harness and build passed. Local HTTP/SSR covered the same integration flow and verified that a frozen Sunday meeting appears in the details without adding a Sunday grid column. The source reviewer resolved pagination, saved selection refresh, peer wait status and Sunday details.
 - limitations: The review retained a finding on identical partial responses. The next code revision confirms removals with separate department queries. Live browser interaction remains unobserved.
+
+## Department confirmation review
+
+- subject_commit: 77d422596a34fd42e249d980ac78d3d672575f2d
+- result: PASS
+- command: `node --import tsx --test tests/timetable/live-refresh.test.ts tests/timetable/visible-days.test.ts`
+- observed: Five focused tests passed. Two identical incomplete full lists could not remove a section still listed by the official department query. The source reviewer confirmed closure of the remaining finding. Earlier HTTP/SSR verification covers the unchanged successful and failed lookup flows.
+- limitations: No independent total is available from the school. An omission common to the full lists and the relevant department result remains undetectable. Live client interaction was BLOCKED by Work settings and production rollout has not occurred.
