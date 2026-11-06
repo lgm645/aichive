@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: chore/109-timetable-release
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: e787fd97203e04dfa9b4e4a60ad1a363f42a4d73
 - Last verified commit SHA: f9dedfd9a2289d6d191c469bfd222a43f6ca8d93
-- Last completed milestone: Clean feature worktree and both reviewed PR heads verified. Operating alias points to the prior main; its public configuration matches the existing AICHIVE database. All four timetable migrations are absent. The unrelated database is excluded.
-- Next exact action: Push this release contract, apply the four reviewed migrations and verify their hosted schema/grants before merging the PRs.
+- Last completed milestone: All four canonical migrations/history/grants verified; both PRs merged. READY Production deployment dpl_GF9u3KdE4HCM7Br9kCaw7LTWy9Lz matches feature-main82773cf, with all existing aliases assigned. Public timetable/catalog exact-code search, guest private-API denial and question eligibility smoke passed. Released-state/deferred-scope documentation is updated.
+- Next exact action: Push the release records and open the documentation-only PR; observe final main/PR quality checks, then merge the release receipt and verify any resulting documentation-only production head. Record post-commit receipts on the PR rather than inventing a self-referential SHA in this checkpoint.
 - Blockers: none
-- Checks still required: Migration/merge/deployment/public smoke and final release record.
+- Checks still required: Final main/record-PR CI and remotely recoverable release receipt. Runtime/database rollout and bounded public smoke are complete.
 
 ## Implementation discoveries
 
