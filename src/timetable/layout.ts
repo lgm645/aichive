@@ -29,3 +29,9 @@ export function dayMeetings(courses: Course[], day: number): PositionedMeeting[]
   finishGroup();
   return meetings;
 }
+import { weekdays } from "./public";
+
+export function visibleWeekdays(courses: { meetings: { day: number }[] }[]) {
+  return weekdays.slice(0, courses.some(course => course.meetings.some(meeting => meeting.day === 5)) ? 6 : 5);
+}
+
