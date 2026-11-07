@@ -161,3 +161,6 @@
 .activityEvent { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
 
 .resetSearch { display: inline-flex; align-items: center; min-height: 44px; margin-block: .5rem; color: var(--accent); }
+.revisionComparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }
+.revisionComparison section { min-width: 0; }
+@media (max-width: 600px) { .revisionComparison { grid-template-columns: minmax(0, 1fr); } }

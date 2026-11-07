@@ -20,6 +20,7 @@ function moduleFrom(file: string, dependencies: Record<string, unknown> = {}) {
   runInNewContext(code, {
     exports: exported, URLSearchParams,
     require(name: string) {
+      if (Object.hasOwn(dependencies, name)) return dependencies[name];
       const ui = uiFixtureDependency(name); if (ui !== undefined) return ui;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "next/link") return { default: Link };
@@ -115,6 +116,7 @@ test("missing health rollout preserves the successful feed and its saved-data re
     "../../notices/validation": { text: (value: string) => value },
     "../../notices/read": { publicFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; }, listSources: async () => ({ sources: [source] }) },
     "../../notices/feed": { myFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; } },
+    "../../notices/subscriptions": { myCatalog: async () => ({ sources: [source], has_more: false }) },
     "../../notices/collection-health": healthModule,
     "../../platform/notices/collector-config": { manualRefreshAvailable: () => false },
     "./manual-refresh": { ManualRefresh: () => jsxRuntime.jsx("button", { children: "새로고침" }) },

@@ -46,9 +46,13 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
     buttons.forEach(element => { element.disabled = true; });
     try {
       const encoded = target.enctype === "multipart/form-data" ? body : new URLSearchParams(Array.from(body).flatMap(([key, value]) => typeof value === "string" ? [[key, value]] : []));
-      const response = await fetch(action, { method: "POST", body: encoded, credentials: "same-origin", redirect: "follow", signal: AbortSignal.timeout(30000) });
-      const result = actionResult(response.url, location.origin);
-      if (!response.ok || !response.redirected || !result.ok) { setError(formErrors[result.code] ?? formErrors.unavailable); return; }
+      const response = await fetch(action, { method: "POST", body: encoded, headers: { "X-Aichive-UI": "resilient-form" }, credentials: "same-origin", redirect: "follow", signal: AbortSignal.timeout(30000) });
+      const json = response.headers.get("Content-Type")?.includes("application/json");
+      const payload = json ? await response.json() : null;
+      const destination = json && typeof payload?.destination === "string" ? payload.destination : !json && response.redirected ? response.url : "";
+      if (!destination) { setError(formErrors.unavailable); return; }
+      const result = actionResult(destination, location.origin);
+      if (!response.ok || !result.ok) { setError(operation === "login" && result.code === "unauthenticated" ? "이메일과 비밀번호를 확인해 주세요. 입력한 내용은 유지됩니다." : formErrors[result.code] ?? formErrors.unavailable); return; }
       if (operation === "logout" || operation === "withdraw") clearDrafts();
       if (refreshOnSuccess) { setNotice(successMessage ?? "변경 사항을 저장했습니다."); router.refresh(); return; }
       // A full navigation clears stale authority snapshots and preserves native redirect behavior.

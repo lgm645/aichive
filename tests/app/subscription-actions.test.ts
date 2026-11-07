@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../src/app/form-response";
 import ts from "typescript";
 import { requireAccount } from "../../src/auth/account";
 import { sameOriginMutation } from "../../src/auth/validation";
@@ -26,6 +27,7 @@ function route(failure?: string) {
   };
   const dependencies: Record<string, unknown> = {
     "next/server": { NextRequest, NextResponse },
+    "../../form-response": { formResponse },
     "../../auth/context": { routeAuth: (_request: NextRequest, response: NextResponse) => {
       response.cookies.set("synthetic-refresh", "renewed", { httpOnly: true });
       return { config: { origin }, client };

@@ -30,7 +30,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <p>{verificationLabels[account.member_verification]}{identity?.cohort != null && ` · ${identity.cohort}학번`}</p>
           </div>
         </div>
-        <Link href="/account/verification" data-primary={account.member_verification === "unverified" || undefined}>
+        <Link href={"/account/verification" + (next ? "?next=" + encodeURIComponent(returnPath(next)) : "")} data-primary={account.member_verification === "unverified" || undefined}>
           {account.member_verification === "unverified" ? "회원 인증" : "인증 상태"}
         </Link>
       </section>
@@ -54,7 +54,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
         <h2 id="my-settings">계정 설정</h2>
         <details className={styles.guide} open={!profile || message === "invalid_input" || message === "nickname_taken"}>
           <summary>닉네임 {profile ? "변경" : "설정"}</summary>
-          <ResilientForm className={styles.nicknameForm} action="/auth/actions" method="post">
+          <ResilientForm className={styles.nicknameForm} action={"/auth/actions" + (next ? "?next=" + encodeURIComponent(returnPath(next)) : "")} method="post">
             <input type="hidden" name="operation" value="profile" />
             <label>닉네임<input id="nickname" name="nickname" defaultValue={profile?.nickname ?? ""} required maxLength={256} autoComplete="nickname" />
               <small>공백을 다듬고 정규화한 뒤 2~20자. 문자·숫자·밑줄·하이픈을 사용할 수 있습니다.</small></label>

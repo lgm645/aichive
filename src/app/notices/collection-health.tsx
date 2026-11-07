@@ -20,7 +20,7 @@ export function CollectionStatus({ sources, health, scopeLabel = "전체 등록 
   const failed = active.filter(s => health?.get(s.source_id)?.status === "failed").length;
   const unknown = active.filter(s => !health?.get(s.source_id)?.last_success_at).length;
   return <section className={styles.healthPanel} aria-label="공지 갱신 상태" data-attention={health === null || delayed || failed || unknown ? "true" : undefined}>
-    <details><summary><strong>공지 갱신 상태</strong><span role="status">{health === null ? "상태 확인 불가" : delayed || failed || unknown ? `갱신 지연 ${delayed}개 · 최근 실패 ${failed}개 · 성공 기록 없음 ${unknown}개` : "최근 수집 기록 확인됨"}</span></summary>
+    <details><summary><strong>공지 갱신 상태</strong><span role="status">{health === null ? "상태 확인 불가" : !active.length ? "확인할 활성 출처 없음" : delayed || failed || unknown ? `갱신 지연 ${delayed}개 · 최근 실패 ${failed}개 · 성공 기록 없음 ${unknown}개` : "최근 수집 기록 확인됨"}</span></summary>
     <div className={styles.healthDetail}><p>{scopeLabel}. 자동 수집은 약 1시간 간격입니다. 3시간 이상 성공 기록이 갱신되지 않으면 지연으로 표시합니다.</p>
     {health === null ? <p role="status">갱신 상태를 확인할 수 없습니다. 저장된 공지는 계속 제공됩니다.</p>
       : <><h3>출처별 마지막 수집 성공 ({sources.length}개)</h3>

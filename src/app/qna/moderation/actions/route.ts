@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../../form-response";
 import { routeAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { adminFields } from "../../../../auth/admin-freshness";
@@ -24,5 +25,5 @@ export async function POST(request: NextRequest) {
       code = result.completion === "waiting" ? "moderation_waiting" : "moderation_updated";
     }
   } catch (error) { code = failureCode(error); }
-  response.headers.set("Location", new URL(`${destination}?message=${code}`, origin).href); return response;
+  response.headers.set("Location", new URL(`${destination}?message=${code}`, origin).href); return formResponse(request, response);
 }

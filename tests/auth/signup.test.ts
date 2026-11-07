@@ -11,6 +11,7 @@ import { authForm } from "../../src/auth/request";
 import { returnPath, sameOriginMutation } from "../../src/auth/validation";
 import { errorMessageCode, messages } from "../../src/app/auth/messages";
 import { providerFixture } from "./provider-fixture";
+import { formResponse } from "../../src/app/form-response";
 
 const origin = "https://aichive.example";
 const diagnostic = "private-provider-diagnostic:not-a-public-message";
@@ -32,6 +33,7 @@ function actions(client: AccountClient) {
   const unused = () => assert.fail("Unrelated account operation must not run");
   const dependencies: Record<string, unknown> = {
     "next/server": { NextRequest, NextResponse },
+    "../../form-response": { formResponse },
     "../context": { routeAuth: () => ({ client, config: { origin } }) },
     "../messages": { errorMessageCode },
     "../../../auth/public": { AuthError },
@@ -125,7 +127,7 @@ test("failed login retains its safe task destination and rejects foreign destina
     const response = await actions(fixture.client)(new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: { origin, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ operation: "login", email: "student@knu.ac.kr", password: "synthetic-password", next }) }));
     const destination = new URL(response.headers.get("location")!);
     assert.equal(destination.origin, origin); assert.equal(destination.pathname, "/login");
-    assert.equal(destination.searchParams.get("message"), "invalid_credentials");
+    assert.equal(destination.searchParams.get("message"), "unauthenticated");
     assert.equal(destination.searchParams.get("next"), expected);
     assert(!JSON.stringify([...response.headers]).includes("private-provider-detail"));
     assert.equal(fixture.calls.filter(call => call.method === "signInWithPassword").length, 1);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../form-response";
 import { routeAuth } from "../context";
 import { errorMessageCode } from "../messages";
 import { AuthError } from "../../../auth/public";
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
         }
         await logout(client); destination = "/login"; break;
       }
-      case "profile": await setNickname(client, form.get("nickname")); destination = "/account/profile?message=profile_saved"; break;
+      case "profile": await setNickname(client, form.get("nickname")); destination = "/account/profile?message=profile_saved" + (request.nextUrl.searchParams.has("next") ? "&next=" + encodeURIComponent(next) : ""); break;
       case "withdraw": {
         response.cookies.set("aichive-return", "", { path: "/", maxAge: 0 });
         if (form.get("confirm") !== "withdraw") throw new AuthError("invalid_input");
@@ -57,9 +58,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const target = new URL(destination, origin);
     target.searchParams.set("message", errorMessageCode(error));
-    if (["login", "signup", "resend_signup", "recovery"].includes(operation)) target.searchParams.set("next", next);
+    if (["login", "signup", "resend_signup", "recovery"].includes(operation) || operation === "profile" && request.nextUrl.searchParams.has("next")) target.searchParams.set("next", next);
     destination = target.pathname + target.search;
   }
   response.headers.set("Location", new URL(destination, origin).href);
-  return response;
+  return formResponse(request, response);
 }

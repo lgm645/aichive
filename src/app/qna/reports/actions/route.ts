@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../../form-response";
 import { routeAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { sameOriginMutation } from "../../../../auth/validation";
@@ -21,5 +22,5 @@ export async function POST(request: NextRequest) {
     await submitReport(client, { target_kind: target, context_kind: context, context_id: contextId, reason_code: form.get("reason_code"), explanation: form.get("explanation") });
     destination = "/qna/reports?message=report_received";
   } catch (error) { destination += `${destination.includes("?") ? "&" : "?"}message=${failureCode(error)}`; }
-  response.headers.set("Location", new URL(destination, origin).href); return response;
+  response.headers.set("Location", new URL(destination, origin).href); return formResponse(request, response);
 }

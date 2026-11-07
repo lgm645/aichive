@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../../form-response";
 import { routeAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { sameOriginMutation } from "../../../../auth/validation";
@@ -11,5 +12,5 @@ export async function POST(request: NextRequest) {
   try { const { config, client } = routeAuth(request, response); origin = config.origin; sameOriginMutation(request.headers.get("origin"), origin); await requireAccount(client);
     const form = await sanctionForm(request, "owner"); await appealSanction(client, form.get("action_id"), form.get("explanation"));
   } catch (error) { code = sanctionFailure(error); }
-  response.headers.set("Location", new URL(`/account/sanctions?message=${code}`, origin).href); return response;
+  response.headers.set("Location", new URL(`/account/sanctions?message=${code}`, origin).href); return formResponse(request, response);
 }

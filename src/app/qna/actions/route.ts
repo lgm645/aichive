@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../form-response";
 import { routeAuth } from "../../auth/context";
 import { sameOriginMutation } from "../../../auth/validation";
 import { AuthError } from "../../../auth/public";
@@ -80,5 +81,5 @@ export async function POST(request: NextRequest) {
     const code = error instanceof QnaError ? error.code : error instanceof AuthError && ["unauthenticated", "withdrawn", "forbidden", "invalid_input"].includes(error.code) ? error.code : "unavailable";
     destination = `${destination.split("?")[0]}?message=${code}${selectedSort ? `&sort=${selectedSort}` : ""}`;
   }
-  response.headers.set("Location", new URL(destination, origin).href); return response;
+  response.headers.set("Location", new URL(destination, origin).href); return formResponse(request, response);
 }

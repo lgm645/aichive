@@ -26,15 +26,17 @@
 
 - State: implementing
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: c6b8204767f150bbb4907b44738320497037db92
+- Last remote checkpoint SHA: 41e9c664d6655e8532f4af0b6ac099c49e9cdb92
 - Last verified commit SHA: none
 - Last completed milestone: Shared POST resilience, draft isolation, auth return paths and mobile course layout implemented; screen-family copy, recovery and synthetic interaction fixtures added.
-- Next exact action: Complete isolated browser checks, reconcile finding dispositions, run safe full verification and review the complete PR diff.
+- Next exact action: Run final safe verify on the next checkpoint, complete final synthetic browser observations, and review the complete PR range.
 - Blockers: none
-- Checks still required: Final-head verify, browser acceptance at 320/390/1280, detector triage and complete-diff review.
+- Checks still required: Final-head verify, final browser render after last refinements, complete-diff review; hosted authenticated paths and independent reviewer remain NOT_RUN.
 
 ## Implementation discoveries
 
 - 2026-11-08: This task reuses the clean audit checkout; the original fix/48-collector-preflight changes remain untouched.
 - 2026-11-08: Existing handlers return 303 and safe message codes. Progressive form enhancement can retain input on failure without changing service authorization or putting form contents in URLs.
 
+
+- 2026-11-08: Enhanced action transport returns only the already-validated native destination, preserving page/fragment and response cookies. Native requests retain their 303 behavior. No authority or form whitelist changed.

@@ -18,10 +18,11 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
   const [open, setOpen] = useState(false), [editorData, setEditorData] = useState<TimetableEditorData | null>(null);
   const [editorDirty, setEditorDirty] = useState(false), [editorBusy, setEditorBusy] = useState(false), [discard, setDiscard] = useState(false);
   const [publishing, setPublishing] = useState(false), [preparing, setPreparing] = useState(false), [message, setMessage] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), feedbackBox = useRef<HTMLDivElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
   const [recoverable, setRecoverable] = useState<QuestionDraft | null>(null), [draftReady, setDraftReady] = useState(false);
   const dirty = !!(title || body || attachments.length);
   const navigationPrompt = useUnsavedChanges((dirty || editorDirty) && !publishing);
+  useEffect(() => { if (message) feedbackBox.current?.focus(); }, [message]);
   useEffect(() => {
     const draft = draftScope ? readDraft("question", draftScope, isQuestionDraft) : null;
     setRecoverable(draft); setDraftReady(!draft);
@@ -45,7 +46,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     setPreparing(true); setMessage("");
     try {
       const { year, term } = editorData?.semester ?? initialSemester;
-      const response = await fetch(`/timetable/api?workspace=1&year=${year}&term=${term}`, { cache: "no-store" });
+      const response = await fetch(`/timetable/api?workspace=1&year=${year}&term=${term}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error();
       const data = await response.json() as TimetableEditorData;
       if (data.accountState !== "ready") throw new Error();
@@ -57,7 +58,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     if (attachments.length >= 3) throw new Error();
     setPreparing(true);
     try {
-      const response = await fetch("/timetable/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation: "attach", id: saved.id, version: saved.version, appearance }) });
+      const response = await fetch("/timetable/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation: "attach", id: saved.id, version: saved.version, appearance }), signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error();
       const value = preparedAttachmentValue(await response.json());
       setAttachments(current => current.some(item => item.id === value.id) ? current : [...current, value].slice(0, 3));
@@ -84,8 +85,8 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
   return <>
     {navigationPrompt}
     {recoverable && <section className="formFeedback" aria-label="질문 초안 복원"><h2>작성하던 질문이 있습니다</h2><p>이 탭에서 1시간 동안 보관한 초안입니다. 복원할 내용을 먼저 확인해 주세요. 만료된 시간표 첨부는 다시 선택해야 합니다.</p><button type="button" onClick={() => recover(true)}>초안 이어 쓰기</button><button type="button" data-variant="secondary" onClick={() => recover(false)}>초안 버리고 새로 쓰기</button></section>}
-    <Message code={message} />
-    <form method="post" action="/qna/actions" onSubmit={submit} className={`${styles.form} ${styles.panel}`}>
+    <div ref={feedbackBox} tabIndex={-1}><Message code={message} /></div>
+    <form method="post" action="/qna/actions" onSubmit={submit} aria-busy={publishing} className={`${styles.form} ${styles.panel}`}>
       <input type="hidden" name="operation" value="question" /><input type="hidden" name="timetable_ids" value={JSON.stringify(attachments.map(item => item.id))} />
       <label>카테고리<select name="category" required value={category} disabled={publishing} onChange={event => setCategory(event.target.value)}><option value="" disabled>선택해주세요</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label>제목<input name="title" required maxLength={titleMax} value={title} disabled={publishing} onChange={event => setTitle(event.target.value)} placeholder="무엇이 궁금한가요?" /><small className={styles.muted}>최대 {titleMax}자</small></label>
@@ -97,6 +98,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
       <p className={styles.muted}>질문과 수정 전 내용은 공개 기록으로 보존됩니다. 첫 답변이 등록되면 질문을 수정하거나 직접 삭제할 수 없습니다. 개인정보를 적지 않도록 확인해주세요.</p>
       <button type="submit" disabled={publishing || preparing}>{publishing ? "등록 중…" : "질문 등록"}</button>
     </form>
+    <p className="formStatus" role="status" aria-atomic="true">{publishing ? "질문을 등록하고 있습니다. 응답을 기다려 주세요." : ""}</p>
     {open && editorData && <dialog ref={dialog} className={styles.timetableDialog} aria-label="질문에 첨부할 시간표" onCancel={event => { event.preventDefault(); close(); }}>
       <div className={styles.timetableDialogHeader}><strong>질문에 첨부할 시간표</strong><button type="button" disabled={editorBusy || preparing} onClick={close}>닫기</button></div>
       {discard && <div role="alert" className={styles.message}>저장하지 않은 시간표 편집을 취소할까요? 질문 내용은 유지됩니다. <button type="button" onClick={() => setOpen(false)}>편집 취소하고 닫기</button><button type="button" onClick={() => setDiscard(false)}>계속 편집</button></div>}

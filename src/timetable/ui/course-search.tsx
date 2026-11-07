@@ -16,9 +16,9 @@ const catalogStatus = {
   refreshing: "학교 확인 중 · 표시 자료 기준",
   snapshot: "학교 최신 정보를 확인하지 못함 · 저장 자료 기준",
 };
-type FilterName = "scope" | "keyword" | "sort" | "times" | "grades" | "categories" | "credits";
-const filterLabels: Record<FilterName, string> = { scope: "전공/영역", keyword: "검색어", sort: "정렬", times: "시간", grades: "학년", categories: "구분", credits: "학점" };
-const names = (Object.keys(filterLabels) as FilterName[]).filter(name => name !== "keyword");
+type FilterName = "scope" | "sort" | "times" | "grades" | "categories" | "credits";
+const filterLabels: Record<FilterName, string> = { scope: "전공/영역", sort: "정렬", times: "시간", grades: "학년", categories: "구분", credits: "학점" };
+const names = Object.keys(filterLabels) as FilterName[];
 const multiNames = ["grades", "categories", "credits"];
 
 function ScopeTree({ nodes, selected, choose }: { nodes: ScopeNode[]; selected: string; choose: (id: string) => void }) {
@@ -104,7 +104,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     return () => { abort.abort(); clearTimeout(retry); };
   }, [restored, filters, semester.year, semester.term, page, attempt, searchRevision, initialResults.freshness.status]);
   useEffect(() => {
-    if (open) panel.current?.querySelector<HTMLElement>(open === "keyword" ? 'input[type="search"]' : "input,button,summary")?.focus();
+    if (open) panel.current?.querySelector<HTMLElement>("input,button,summary")?.focus();
   }, [open]);
   useEffect(() => {
     const stop = () => { dragging.current = null; };
@@ -119,7 +119,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   function show(name: FilterName, button: HTMLButtonElement) {
     if (open === name) { close(); return; }
     trigger.current = button;
-    setQueryDraft(filters.query); setTypeDraft(filters.keywordType); setSortDraft(filters.sort); setTimeDraft(filters.times);
+    setSortDraft(filters.sort); setTimeDraft(filters.times);
     if (name === "grades" || name === "categories" || name === "credits") {
       const options = name === "grades" ? gradeOptions : name === "credits" ? creditOptions : categories;
       setMultiDraft(filters[name].length ? filters[name] : options);
@@ -128,12 +128,10 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   }
   function reset(name: FilterName) {
     const defaults = emptyFilters();
-    if (name === "keyword") apply({ query: "", keywordType: "name" });
-    else apply({ [name]: defaults[name] });
+    apply({ [name]: defaults[name] });
   }
   function caption(name: FilterName) {
     if (name === "scope") return filters.scope ? findScope(semester.scopes, filters.scope)?.label ?? "전체" : "전체";
-    if (name === "keyword") return filters.query ? `${keywordTypes[filters.keywordType]} ${filters.query}` : "없음";
     if (name === "sort") return sortOptions[filters.sort];
     return filters[name].length ? `${filters[name].length}개 선택` : "전체";
   }
@@ -150,7 +148,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const creditLabel = (value: string) => value === "4+" ? "4학점 이상" : `${value}학점`;
 
   return <section className={styles.catalog} aria-labelledby="course-search-title">
-    <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" onClick={() => { setFilters(emptyFilters()); setPage(1); close(); }}>조건 초기화</button></div>
+    <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" onClick={() => { setFilters(emptyFilters()); setQueryDraft(""); setTypeDraft("name"); setPage(1); close(); }}>조건 초기화</button></div>
     <form className={styles.directSearch} role="search" aria-label="강좌 검색" onSubmit={event => { event.preventDefault(); apply({ query: queryDraft.trim(), keywordType: typeDraft }); }}>
       <label>검색 대상<select value={typeDraft} onChange={event => setTypeDraft(event.target.value as CourseFilters["keywordType"])}>{Object.entries(keywordTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label>검색어<input type="search" value={queryDraft} maxLength={100} placeholder="과목명, 교수명, 과목코드 등" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
@@ -163,10 +161,6 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     {open && <div id="course-filter-panel" ref={panel} className={styles.filterPanel} role="group" aria-label={`${filterLabels[open]} 선택`} onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <div className={styles.panelTitle}><h3>{filterLabels[open]}</h3><button type="button" onClick={close}>닫기</button></div>
       {open === "scope" && <><button type="button" onClick={() => apply({ scope: "" })}>전체 과목</button>{semester.scopes.length ? <ScopeTree nodes={semester.scopes} selected={filters.scope} choose={id => apply({ scope: id })} /> : <p>이 학기의 전공·영역 분류가 아직 없습니다. 검색어로 과목을 찾아보세요.</p>}</>}
-      {open === "keyword" && <form onSubmit={event => { event.preventDefault(); apply({ query: queryDraft.trim(), keywordType: typeDraft }); }}>
-        <fieldset className={styles.choiceGrid}><legend>검색 대상</legend>{Object.entries(keywordTypes).map(([value, label]) => <label key={value}><input type="radio" name="keyword-type" checked={typeDraft === value} onChange={() => setTypeDraft(value as CourseFilters["keywordType"])} />{label}</label>)}</fieldset>
-        <label className={styles.keywordInput}>검색어<input type="search" autoFocus value={queryDraft} maxLength={100} placeholder="검색할 내용을 입력하세요" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
-      </form>}
       {open === "sort" && <form onSubmit={event => { event.preventDefault(); apply({ sort: sortDraft }); }}>
         <fieldset className={styles.choiceGrid}><legend>목록 정렬</legend>{(["default", "code", "name"] as const).map(value => <label key={value}><input type="radio" name="course-sort" checked={sortDraft === value} onChange={() => setSortDraft(value)} />{sortOptions[value]}</label>)}
           {(["competition-high", "competition-low"] as const).map(value => <label key={value}><input type="radio" name="course-sort" checked={sortDraft === value} onChange={() => setSortDraft(value)} />{sortOptions[value]}</label>)}
@@ -202,7 +196,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     {state !== "error" && <ul className={styles.mobileCourses} aria-label="강좌 검색 결과" aria-busy={state === "loading"}>
       {results.courses.map(course => {
         const added = selectedCodes.includes(course.code), conflict = !added && selected.some(item => overlaps(course, item));
-        return <li key={course.code}><article><div className={styles.courseMain}><h3>{course.name}</h3><p>{course.instructor || "담당교수 미정"} · {course.credits}학점</p><p>{course.rawTime || "시간 미정"}</p>{conflict && <p className={styles.warning}>담은 수업과 시간 겹침</p>}</div>
+        return <li key={course.code}><article><div className={styles.courseMain}><h3>{course.name}</h3><p>{course.code}</p><p>{course.instructor || "담당교수 미정"} · {course.credits}학점</p><p>{course.rawTime || "시간 미정"}</p>{conflict && <p className={styles.warning}>담은 수업과 시간 겹침</p>}</div>
           <button type="button" disabled={added || selectedCodes.length >= 40 || busy || state !== "ready"} aria-label={course.name + " " + course.code + (added ? " 담김" : " 담기")} onClick={() => add(course)}>{added ? "담김" : "담기"}</button>
           <details><summary>분반·강의실·수강 정보</summary><dl><dt>교과목번호</dt><dd>{course.code}</dd><dt>학과·구분</dt><dd>{course.department} · {course.category}</dd><dt>강의실</dt><dd>{course.location || "미정"}</dd><dt>수강신청 / 정원</dt><dd>{course.enrolled ?? "미제공"} / {course.capacity ?? "미제공"}</dd>{course.notes && <><dt>비고</dt><dd>{course.notes}</dd></>}</dl></details>
         </article></li>;

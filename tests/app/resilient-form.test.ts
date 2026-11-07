@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
+import test from "node:test";
+import * as jsxRuntime from "react/jsx-runtime";
+import ts from "typescript";
+import * as feedback from "../../src/ui/action-result";
+
+function mountedForm() {
+  const slots: any[] = [], listeners = new Map<string, (event: any) => void>();
+  let cursor = 0, calls = 0, resolve!: (value: any) => void, reject!: (error: Error) => void;
+  const response = new Promise((yes, no) => { resolve = yes; reject = no; });
+  const navigations: string[] = [], sent: URLSearchParams[] = [], origin = "https://aichive.example";
+  const exported: Record<string, any> = {}, buttons = [{ disabled: false }, { disabled: true }];
+  const values = new Map([["operation", "recovery"], ["email", "synthetic@example.edu"]]);
+  const dom = { action: origin + "/auth/actions", enctype: "application/x-www-form-urlencoded", querySelectorAll: () => buttons, values };
+  const code = ts.transpileModule(readFileSync("src/ui/resilient-form.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
+  runInNewContext(code, { exports: exported, URL, URLSearchParams, AbortSignal,
+    FormData: class { data: Map<string,string>; constructor(form: typeof dom) { this.data = new Map(form.values); } get(key: string) { return this.data.get(key); } [Symbol.iterator]() { return this.data[Symbol.iterator](); } },
+    fetch: (_url: URL, options: { body: URLSearchParams }) => { calls++; sent.push(options.body); return response; },
+    location: { origin, assign: (path: string) => navigations.push(path) },
+    window: { addEventListener: (name: string, fn: (event: any) => void) => listeners.set(name, fn), removeEventListener: (name: string) => listeners.delete(name) },
+    require(name: string) {
+      if (name === "react/jsx-runtime") return jsxRuntime;
+      if (name === "./action-result") return feedback;
+      if (name === "./draft-store") return { clearDrafts() {} };
+      if (name === "next/navigation") return { useRouter: () => ({ refresh() {} }) };
+      assert.equal(name, "react");
+      return {
+        useRef(initial: any) { const i=cursor++; return slots[i] ??= { current: initial }; },
+        useState(initial: any) { const i=cursor++; if (!(i in slots)) slots[i]=initial; return [slots[i], (value: any) => { slots[i]=value; }]; },
+        useId: () => "test-feedback",
+        useEffect(effect: () => void, dependencies: any[]) { const i=cursor++; const prior=slots[i]; if (!prior || dependencies.some((v,j) => v!==prior[j])) { effect(); slots[i]=dependencies; } },
+      };
+    },
+  });
+  const render = () => { cursor=0; return exported.ResilientForm({ action: "/auth/actions", method: "post", children: jsxRuntime.jsx("button", { type: "submit", children: "이메일 받기" }) }).props.children; };
+  return { render, buttons, values, sent, navigations, calls: () => calls,
+    submit: (form: any) => form.props.onSubmit({ preventDefault() {}, currentTarget: dom, nativeEvent: { submitter: null } }),
+    restore: (persisted: boolean) => listeners.get("pageshow")?.({ persisted }),
+    resolve: (code: string) => resolve({ ok: true, redirected: true, headers: new Headers(), url: origin + "/forgot-password?message=" + code }),
+    resolveJson: (destination: unknown) => resolve({ ok: true, headers: new Headers({ "Content-Type": "application/json" }), json: async () => ({ destination }) }), reject,
+  };
+}
+
+test("one synchronous submit, external live status and coded failure preserve input and button states", async () => {
+  const ui=mountedForm(), [form,status]=ui.render();
+  assert.equal(form.props.method,"post"); assert.equal(status.props.role,"status"); assert.equal(status.props["aria-atomic"],"true");
+  const pending=ui.submit(form); await ui.submit(form); assert.equal(ui.calls(),1);
+  assert.equal(ui.buttons[0].disabled,true); assert.equal(ui.render()[0].props["aria-busy"],true);
+  ui.restore(false); await ui.submit(form); assert.equal(ui.calls(),1,"initial pageshow cannot unlock the request");
+  assert.equal(ui.sent[0].get("email"),"synthetic@example.edu");
+  ui.resolve("invalid_input"); await pending;
+  assert.equal(ui.values.get("email"),"synthetic@example.edu"); assert.deepEqual(ui.buttons.map(b=>b.disabled),[false,true]);
+  assert.equal(ui.navigations.length,0); const [failed]=ui.render();
+  assert.equal(failed.props.children[0].props.role,"alert"); assert.equal(failed.props["aria-busy"],false);
+});
+
+test("a network failure never retries a mutation or clears input", async () => {
+  const ui=mountedForm(), [form]=ui.render(), pending=ui.submit(form);
+  ui.reject(new Error("synthetic network failure")); await pending;
+  assert.equal(ui.calls(),1); assert.equal(ui.values.get("email"),"synthetic@example.edu"); assert.equal(ui.navigations.length,0);
+  assert.equal(ui.buttons[0].disabled,false);
+});
+
+test("a recognized mail success follows its safe destination", async () => {
+  const ui=mountedForm(), [form]=ui.render(), pending=ui.submit(form);
+  ui.resolve("recovery_sent"); await pending;
+  assert.deepEqual(ui.navigations,["/forgot-password?message=recovery_sent"]);
+});
+
+test("the enhanced response retains page and fragment and rejects unsafe or malformed destinations", async () => {
+  for (const destination of ["https://aichive.example/qna/a?answers=2&message=answer_created#answer-b", "https://elsewhere.example/?message=answer_created", null]) {
+    const ui=mountedForm(), [form]=ui.render(), pending=ui.submit(form); ui.resolveJson(destination); await pending;
+    assert.deepEqual(ui.navigations, typeof destination==="string"&&destination.startsWith("https://aichive.example/") ? ["/qna/a?answers=2&message=answer_created#answer-b"] : []);
+    assert.equal(ui.calls(),1); assert.equal(ui.values.get("email"),"synthetic@example.edu");
+  }
+});

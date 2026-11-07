@@ -58,6 +58,8 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [touched, setTouched] = useState(false), [canSave, setCanSave] = useState(accountState === "ready");
   const [operation, setOperation] = useState<"idle" | "save" | "load" | "delete" | "attach">("idle");
   const [message, setMessage] = useState(""), [error, setError] = useState("");
+  const [removedCourse, setRemovedCourse] = useState<Course | null>(null);
+  const errorBox = useRef<HTMLParagraphElement>(null);
   const [searchRevision, setSearchRevision] = useState(0);
   const [pending, setPending] = useState<Pending | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   const lock = useRef(false);
@@ -71,6 +73,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [draftReady, setDraftReady] = useState(false);
   const draftKind = "timetable:" + semesterKey(semester), draftScope = data.draftScope;
   const navigationPrompt = useUnsavedChanges(dirty && !embedded && operation === "idle");
+  useEffect(() => { if (error) errorBox.current?.focus(); }, [error]);
   useEffect(() => {
     const own = draftScope ? readDraft(draftKind, draftScope, isTimetableDraft) : null;
     const guest = !own && draftScope && draftScope !== "guest" ? readDraft(draftKind, "guest", isTimetableDraft) : null;
@@ -85,6 +88,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   function recover(restore: boolean) {
     if (!recoverable) return;
     if (restore) {
+      setRemovedCourse(null);
       setSaved(null); setName(uniqueName(recoverable.value.name + (items.some(item => item.name === recoverable.value.name) ? " 복원본" : "")));
       setSelected(recoverable.value.selected.map(snapshotCourse)); setUnknownCodes(recoverable.value.unknownCodes); setTouched(true);
       setMessage("초안을 새 시간표로 복원했습니다. 저장된 시간표는 변경하지 않았습니다.");
@@ -109,6 +113,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     return candidate;
   }
   function install(value: NamedTimetable & { courses: Course[] }) {
+    setRemovedCourse(null);
     setSaved(value); setName(value.name); setSelected(value.courses);
     setUnknownCodes(value.codes.filter(code => !value.courses.some(course => course.code === code)));
     setTouched(false); setCanSave(true); setMessage(""); setConfirmDelete(false);
@@ -133,6 +138,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     setUnknownCodes([...unknownCodes.filter(code => !returned.has(code)), ...missing.map(course => course.code)]);
   }
   function newDraft(copy = false) {
+    setRemovedCourse(null);
     setName(uniqueName(copy ? `${name} 복사본` : "새 시간표")); setSaved(null); setTouched(copy);
     if (!copy) { setSelected([]); setUnknownCodes([]); }
     setError(""); setMessage(""); setConfirmDelete(false);
@@ -196,6 +202,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     </div>
     <nav className={styles.workspaceNav} aria-label="시간표 작업"><a href="#course-search-title">과목 찾기</a><a href="#my-timetable-title">내 시간표 {codes.length}과목 · {selected.reduce((sum, course) => sum + course.credits, 0)}학점</a></nav>
     <p role="status" aria-atomic="true">{message}</p>
+    {removedCourse&&!codes.includes(removedCourse.code)&&codes.length<40&&<button type="button" disabled={busy} onClick={() => { setSelected(current=>[...current,removedCourse]);setTouched(true);setMessage(removedCourse.name+" 과목을 다시 담았습니다.");setRemovedCourse(null); }}>방금 뺀 {removedCourse.name} 다시 담기</button>}
     {navigationPrompt}
     <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} persistSearch={!embedded} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(course.name + " 과목을 담았습니다."); }} />
     <div className={styles.library}>
@@ -213,12 +220,12 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
       </div>
       {accountState === "guest" && <p className={styles.notice}>과목을 담아 미리 볼 수 있습니다. <Link href="/login?next=%2Ftimetable">로그인하면 내 시간표를 저장할 수 있어요.</Link></p>}
       {!canSave && accountState !== "guest" && <p role="alert">저장된 시간표를 불러오지 못했습니다. 목록 새로고침을 눌러 다시 시도해주세요.</p>}
-      <p role="status" className={styles.saveStatus}>{busy ? "처리 중…" : message || (dirty ? "저장하지 않은 변경사항이 있습니다." : saved ? "저장된 시간표입니다." : "새 시간표를 만들고 있습니다.")}</p>
-      {error && <p role="alert">{error}</p>}
+      <p role="status" className={styles.saveStatus}>{busy ? "처리 중…" : dirty ? "저장하지 않은 변경사항이 있습니다." : saved ? "저장된 시간표입니다." : "새 시간표를 만들고 있습니다."}</p>
+      {error && <p ref={errorBox} role="alert" tabIndex={-1}>{error}</p>}
       {conflicting.length > 0 && <p role="alert" className={styles.notice}>수업시간이 겹칩니다. {conflicting.map(course => course.name).join(", ")}</p>}
-      {!codes.length && <p className={styles.empty}>아래 강좌 목록에서 수업을 담으면 여기에 시간표가 만들어집니다.</p>}
+      {!codes.length && <p className={styles.empty}>위 강좌 목록에서 수업을 담으면 여기에 시간표가 만들어집니다.</p>}
       <details className={styles.weekDisclosure}><summary>주간 시간표 보기 · {codes.length}과목</summary><WeeklyView courses={selected} onAppearanceChange={value => { appearance.current = value; }} /></details>
-      <ul className={styles.selected} aria-label="담은 과목">{selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div><button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setTouched(true); setMessage(course.name + " 과목을 뺐습니다."); }}>빼기</button></li>)}
+      <ul className={styles.selected} aria-label="담은 과목">{selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div><button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setRemovedCourse(course); setSelected(current => current.filter(item => item.code !== course.code)); setTouched(true); setMessage(course.name + " 과목을 뺐습니다."); }}>빼기</button></li>)}
         {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 과목 목록에서 정보를 찾을 수 없습니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setTouched(true); }}>빼기</button></li>)}
       </ul>
     </section>

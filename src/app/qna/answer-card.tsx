@@ -29,7 +29,7 @@ export function AnswerCard({ answer, accepted, canAccept, canEdit, token, hasAcc
     {answer.revision_number > 1 && <p className={styles.muted}>수정된 답변 · 버전 {answer.revision_number}의 평가입니다. <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/history${sortQuery}`}>이전 버전 평가 확인</Link></p>}
     <div className={styles.actions} aria-label="답변 작성자·질문자 동작">
       {canEdit && answer.is_mine && <Link href={`/qna/${answer.question_id}/answers/${answer.answer_id}/edit`}>답변 수정</Link>}
-      {canAccept && <ResilientForm action="/qna/actions" method="post"><input type="hidden" name="operation" value={accepted ? "cancel_acceptance" : "accept_answer"} />
+      {canAccept && <ResilientForm refreshOnSuccess action="/qna/actions" method="post"><input type="hidden" name="operation" value={accepted ? "cancel_acceptance" : "accept_answer"} />
         <input type="hidden" name="question_id" value={answer.question_id} /><input type="hidden" name="expected_event_id" value={token ?? ""} />
         <input type="hidden" name="sort" value={sort} />
         {!accepted && <input type="hidden" name="answer_id" value={answer.answer_id} />}
