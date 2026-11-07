@@ -2,7 +2,7 @@ import { getAdapter } from "./registry";
 import { SOURCES } from "./config";
 import { activeCollectorIds, checkCollectionReadiness, repairFuturePublishedDates, touchLastRefresh, upsertNotices } from "../lib/db";
 import { CollectionError, type CollectionErrorCode } from "../lib/collection-errors";
-import { fetchHtml } from "../lib/http";
+import { fetchHtml, type FetchRetryPolicy } from "../lib/http";
 import type { FetchContext, NoticeItem, SourceConfig } from "../lib/types";
 import { IncompleteListError, maxListPages } from "./list-pagination";
 
@@ -19,6 +19,12 @@ export interface RunResult {
   error?: CollectionErrorCode;
   reason?: "SOURCE_DISABLED" | "SOURCE_NOT_COLLECTIBLE" | "COLLECTION_BUSY_OR_COOLDOWN";
   samples?: NoticeItem[];
+}
+
+export interface SourceFailureDiagnostic {
+  source: string;
+  phase: "fetch" | "parse" | "write";
+  code: "SOURCE_FETCH_FAILED" | "SOURCE_EMPTY" | "SOURCE_PARSE_FAILED" | "NOTICE_WRITE_FAILED";
 }
 
 export interface CollectionReport {
@@ -72,11 +78,19 @@ async function scrapeOne(
   dry: boolean,
   fetcher?: typeof fetch,
   fence?: { source: string; token: string },
+  retryPolicy?: FetchRetryPolicy,
+  onFailure?: (record: SourceFailureDiagnostic) => void,
 ): Promise<RunResult> {
+  let fetchFailed = false;
+  const diagnose = (phase: SourceFailureDiagnostic["phase"], code: SourceFailureDiagnostic["code"]) => {
+    try { onFailure?.({source:s.id,phase,code}); } catch { /* Logs are best effort. */ }
+  };
   const delayMs = delayOverride ?? Number(s.options?.delayMs ?? 1500);
   const ctx: FetchContext = {
     fetchHtml: async (url) => {
-      const html = await fetchHtml(url, {fetcher});
+      let html: string;
+      try { html = await fetchHtml(url, {fetcher, retryPolicy}); }
+      catch (error) { fetchFailed = true; throw error; }
       if (delayMs) await sleep(delayMs); // 정중한 크롤링: 요청 사이 지연
       return html;
     },
@@ -92,14 +106,18 @@ async function scrapeOne(
     });
     const { items, rejected } = rejectFuturePublishedDates(parsed);
     if (items.length === 0) {
+      diagnose("parse", "SOURCE_EMPTY");
       return { source: s.id, status: "failed", error: "SOURCE_EMPTY" };
     }
     if (dry) return { source: s.id, status: "success", total: items.length, rejectedFutureDates: rejected, samples: items.slice(0, 5) };
     phase = "NOTICE_WRITE_FAILED";
     const r = await upsertNotices(items, fence);
+    if (incomplete) diagnose("fetch", "SOURCE_FETCH_FAILED");
     return { source: s.id, ...(incomplete ? { status: "failed", error: "SOURCE_FETCH_FAILED" } as const : { status: "success" } as const),
       rejectedFutureDates: rejected, ...r };
   } catch {
+    diagnose(phase === "NOTICE_WRITE_FAILED" ? "write" : fetchFailed ? "fetch" : "parse",
+      phase === "NOTICE_WRITE_FAILED" ? "NOTICE_WRITE_FAILED" : fetchFailed ? "SOURCE_FETCH_FAILED" : "SOURCE_PARSE_FAILED");
     // 소스별 에러 격리: 한 사이트가 깨져도 나머지는 계속.
     return { source: s.id, status: "failed", error: phase };
   }
@@ -112,6 +130,8 @@ export interface RunOpts {
   expandedSources?: readonly string[];
   fetcher?: typeof fetch;
   sourceFetcher?: (source: string, token: string) => typeof fetch;
+  retryPolicy?: (source: string, token: string) => FetchRetryPolicy;
+  onSourceFailure?: (record: SourceFailureDiagnostic) => void;
   fenceWrites?: boolean;
   concurrent?: boolean; // true = 소스 동시 수집(수동 새로고침: 빠르게, 서버리스 시간제한 내)
   delayMs?: number; // 요청 사이 지연 강제(동시 수집 시 0 권장)
@@ -153,7 +173,8 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
       const config = opts.expandedSources?.includes(s.id) ? { ...s, options: { ...s.options, pages: maxListPages } } : s;
       result = await scrapeOne(config, opts.delayMs, !!opts.dry,
         token && opts.sourceFetcher ? opts.sourceFetcher(s.id, token) : opts.fetcher,
-        opts.fenceWrites && token ? { source: s.id, token } : undefined);
+        opts.fenceWrites && token ? { source: s.id, token } : undefined,
+        token ? opts.retryPolicy?.(s.id, token) : undefined, opts.onSourceFailure);
     } catch {
       // A fetch-context setup failure must release the same finite ownership too.
       result = { source: s.id, status: "failed", error: "SOURCE_FETCH_FAILED" };

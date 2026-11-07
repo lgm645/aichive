@@ -6,6 +6,7 @@ import { activeCollectorIds, beginCollectionAttempt, checkCollectionHealth, endD
 import { SOURCES } from "../src/sources/config";
 import { runScrape, type RunResult } from "../src/sources/run";
 import { requestFetcher } from "../src/sources/request-fetch";
+import { withCollectorTransport } from "./collector-transport";
 
 export function validateHourly(env: Record<string,string|undefined>): string {
   const diagnostic = env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.COLLECTOR_DIAGNOSTIC_ONLY === "true";
@@ -26,20 +27,27 @@ const defaults = {
     if (!active || !active.size || [...active].some(id => !SOURCES.some(s => s.id === id))) throw new Error("HOURLY_SCOPE_INVALID");
   },
   health: checkCollectionHealth, close: endDb,
-  collect: (expandedSources: readonly string[], send: typeof fetch) => executeScrape(["--all"], {
+  collect: (expandedSources: readonly string[]) => withCollectorTransport(async transportSend => {
+    const send=expandedSources.length?transportSend:boundedBatchFetch(transportSend,batchListUrls());
+    const network=requestFetcher({timeoutMs:600000,sourceTimeoutMs:180000,requestTimeoutMs:30000,expandedSources,io:{send},
+      onDiagnostic:record=>console.log("[collector-http] "+JSON.stringify(record))});
+    return executeScrape(["--all"], {
     run: (opts, onResult) => runScrape({ ...opts, expandedSources, fenceWrites:true,
-      sourceFetcher:requestFetcher({timeoutMs:600000,expandedSources,io:{send}}).forSource,lifecycle: {
+      onSourceFailure:record=>console.log("[collector-source] "+JSON.stringify(record)),
+      sourceFetcher:network.forSource,
+      retryPolicy:(source,token)=>({delaysMs:[10000,30000],signal:network.signalForSource(source,token),
+        timeoutManagedByFetcher:true}),lifecycle: {
       start: beginCollectionAttempt,
       finish: (source: string, token: string, r: RunResult) =>
         finishCollectionAttempt(source, token, r.status === "success" ? null : r.error ?? "COLLECTION_HEALTH_FAILED"),
     } }, onResult),
-  }),
+  }); }),
 };
 export async function collectHourly(env: Record<string,string|undefined> = process.env, io = defaults): Promise<number> {
   let stage = "VALIDATION";
   let code = 1;
   try {
-    const url = validateHourly(env), urls = batchListUrls();
+    const url = validateHourly(env); batchListUrls();
     const expandedSources = env.AICHIVE_COLLECTION_PAGINATED_SOURCES?.trim()
       ? env.AICHIVE_COLLECTION_PAGINATED_SOURCES.split(",").map(id=>id.trim()) : [];
     if (new Set(expandedSources).size !== expandedSources.length ||
@@ -52,8 +60,7 @@ export async function collectHourly(env: Record<string,string|undefined> = proce
       console.log("HOURLY_READONLY_DIAGNOSTIC_READY"); code = 0;
     } else {
       stage = "COLLECTION";
-      const send = expandedSources.length ? fetch : boundedBatchFetch(fetch, urls);
-      code = await io.collect(expandedSources, send);
+      code = await io.collect(expandedSources);
     }
   } catch {
     console.error(`HOURLY_${stage}_FAILED`); code = 1;
