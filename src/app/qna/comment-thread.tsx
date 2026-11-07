@@ -24,7 +24,6 @@ export function CommentThread({ questionId, answerId, canWrite, comments = [], m
     </article>)}
     {(!full && more) && <Link href={path}>댓글 보기</Link>}
     {!comments.length && <p className={styles.muted}>아직 댓글이 없습니다.</p>}
-    {full && !canWrite && <p className={styles.muted}>댓글 작성에는 로그인과 회원 인증이 필요합니다. <Link href={"/login?next=" + encodeURIComponent("/qna/" + questionId)}>로그인하고 원래 질문으로 돌아가기</Link></p>}
     {canWrite && <details className={styles.utilities} open={full}><summary>댓글 달기</summary>
       <ResilientForm className={styles.form} method="post" action="/qna/comments/actions">
         <input type="hidden" name="operation" value="create" /><input type="hidden" name="question" value={questionId} />

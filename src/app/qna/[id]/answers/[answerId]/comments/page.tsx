@@ -5,7 +5,7 @@ import { QnaError } from "../../../../../../qna/public";
 import { pageNumber, publicId } from "../../../../../../qna/validation";
 import { qnaPageContext } from "../../../../context";
 import { CommentThread, type Comment } from "../../../../comment-thread";
-import { AuthorTime, Message, Pagination, Tombstone } from "../../../../shared";
+import { AuthorTime, Eligibility, Message, Pagination, Tombstone } from "../../../../shared";
 import styles from "../../../../qna.module.css";
 
 export default async function AnswerComments({ params, searchParams }: {
@@ -28,6 +28,7 @@ export default async function AnswerComments({ params, searchParams }: {
       {query.message === "comment_created" ? <p role="status">댓글을 등록했습니다.</p> :
         query.message === "comment_deleted" ? <p role="status">댓글을 삭제했습니다.</p> : <Message code={query.message} />}
       <CommentThread full questionId={questionId} answerId={answerId} canWrite={access === "eligible"} comments={comments} />
+      {access !== "eligible" && <Eligibility access={access} next={`/qna/${questionId}`} />}
       {(page > 1 || data.has_more) && <Pagination path={path} page={page} has_more={data.has_more} />}
     </>;
   } catch (error) {
