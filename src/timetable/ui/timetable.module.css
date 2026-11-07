@@ -135,4 +135,7 @@
 .directSearch { display: grid; grid-template-columns: minmax(7rem, .35fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; margin-block: 1rem; }
 .directSearch label { display: grid; gap: .5rem; min-width: 0; font-weight: 600; }
 .directSearch input, .directSearch select { width: 100%; min-width: 0; }
+.shell .directSearch > button { color: var(--on-action); background: var(--action); border-color: var(--action); font-weight: 700; }
+.shell .directSearch > button:hover:enabled { color: var(--on-action); background: var(--action-hover); }
+.catalog .sectionHeading > button[data-variant="secondary"]:hover:enabled { background: var(--card); border-color: var(--accent); }
 @media (max-width: 480px) { .directSearch { grid-template-columns: minmax(0, 1fr) auto; } .directSearch label:first-child { grid-column: 1 / -1; } }

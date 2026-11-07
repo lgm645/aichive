@@ -148,7 +148,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const creditLabel = (value: string) => value === "4+" ? "4학점 이상" : `${value}학점`;
 
   return <section className={styles.catalog} aria-labelledby="course-search-title">
-    <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" onClick={() => { setFilters(emptyFilters()); setQueryDraft(""); setTypeDraft("name"); setPage(1); close(); }}>조건 초기화</button></div>
+    <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" data-variant="secondary" onClick={() => { setFilters(emptyFilters()); setQueryDraft(""); setTypeDraft("name"); setPage(1); close(); }}>조건 초기화</button></div>
     <form className={styles.directSearch} role="search" aria-label="강좌 검색" onSubmit={event => { event.preventDefault(); apply({ query: queryDraft.trim(), keywordType: typeDraft }); }}>
       <label>검색 대상<select value={typeDraft} onChange={event => setTypeDraft(event.target.value as CourseFilters["keywordType"])}>{Object.entries(keywordTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       <label>검색어<input type="search" value={queryDraft} maxLength={100} placeholder="과목명, 교수명, 과목코드 등" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
