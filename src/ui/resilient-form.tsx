@@ -41,9 +41,9 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
     const body = new FormData(target, button);
     const operation = String(body.get("operation") ?? "");
     locked.current = true; setPending(true); setError(""); setNotice("");
-    const buttons = Array.from(target.querySelectorAll<HTMLButtonElement>("button[type=submit],button:not([type])"));
-    const states = buttons.map(element => element.disabled);
-    buttons.forEach(element => { element.disabled = true; });
+    const controls = Array.from(target.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement>("input,select,textarea,button[type=submit],button:not([type])"));
+    const states = controls.map(element => element.disabled);
+    controls.forEach(element => { element.disabled = true; });
     try {
       const encoded = target.enctype === "multipart/form-data" ? body : new URLSearchParams(Array.from(body).flatMap(([key, value]) => typeof value === "string" ? [[key, value]] : []));
       const response = await fetch(action, { method: "POST", body: encoded, headers: { "X-Aichive-UI": "resilient-form" }, credentials: "same-origin", redirect: "follow", signal: AbortSignal.timeout(30000) });
@@ -58,7 +58,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       // A full navigation clears stale authority snapshots and preserves native redirect behavior.
       location.assign(result.path);
     } catch { setError(formErrors.unavailable); }
-    finally { locked.current = false; setPending(false); buttons.forEach((element, index) => { element.disabled = states[index]; }); }
+    finally { locked.current = false; setPending(false); controls.forEach((element, index) => { element.disabled = states[index]; }); }
   }
   return <><form {...props} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event => {
     const field = event.target as HTMLInputElement;

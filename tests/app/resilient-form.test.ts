@@ -12,8 +12,9 @@ function mountedForm() {
   const response = new Promise((yes, no) => { resolve = yes; reject = no; });
   const navigations: string[] = [], sent: URLSearchParams[] = [], origin = "https://aichive.example";
   const exported: Record<string, any> = {}, buttons = [{ disabled: false }, { disabled: true }];
+  const fields = [{ disabled: false }, { disabled: true }];
   const values = new Map([["operation", "recovery"], ["email", "synthetic@example.edu"]]);
-  const dom = { action: origin + "/auth/actions", enctype: "application/x-www-form-urlencoded", querySelectorAll: () => buttons, values };
+  const dom = { action: origin + "/auth/actions", enctype: "application/x-www-form-urlencoded", querySelectorAll: () => [...fields,...buttons], values };
   const code = ts.transpileModule(readFileSync("src/ui/resilient-form.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   runInNewContext(code, { exports: exported, URL, URLSearchParams, AbortSignal,
     FormData: class { data: Map<string,string>; constructor(form: typeof dom) { this.data = new Map(form.values); } get(key: string) { return this.data.get(key); } [Symbol.iterator]() { return this.data[Symbol.iterator](); } },
@@ -35,7 +36,7 @@ function mountedForm() {
     },
   });
   const render = () => { cursor=0; return exported.ResilientForm({ action: "/auth/actions", method: "post", children: jsxRuntime.jsx("button", { type: "submit", children: "이메일 받기" }) }).props.children; };
-  return { render, buttons, values, sent, navigations, calls: () => calls,
+  return { render, buttons, fields, values, sent, navigations, calls: () => calls,
     submit: (form: any) => form.props.onSubmit({ preventDefault() {}, currentTarget: dom, nativeEvent: { submitter: null } }),
     restore: (persisted: boolean) => listeners.get("pageshow")?.({ persisted }),
     resolve: (code: string) => resolve({ ok: true, redirected: true, headers: new Headers(), url: origin + "/forgot-password?message=" + code }),
@@ -48,10 +49,12 @@ test("one synchronous submit, external live status and coded failure preserve in
   assert.equal(form.props.method,"post"); assert.equal(status.props.role,"status"); assert.equal(status.props["aria-atomic"],"true");
   const pending=ui.submit(form); await ui.submit(form); assert.equal(ui.calls(),1);
   assert.equal(ui.buttons[0].disabled,true); assert.equal(ui.render()[0].props["aria-busy"],true);
+  assert.deepEqual(ui.fields.map(field=>field.disabled),[true,true],"editing cannot diverge from the submitted snapshot while pending");
   ui.restore(false); await ui.submit(form); assert.equal(ui.calls(),1,"initial pageshow cannot unlock the request");
   assert.equal(ui.sent[0].get("email"),"synthetic@example.edu");
   ui.resolve("invalid_input"); await pending;
   assert.equal(ui.values.get("email"),"synthetic@example.edu"); assert.deepEqual(ui.buttons.map(b=>b.disabled),[false,true]);
+  assert.deepEqual(ui.fields.map(field=>field.disabled),[false,true],"failed submission restores prior disabled states exactly");
   assert.equal(ui.navigations.length,0); const [failed]=ui.render();
   assert.equal(failed.props.children[0].props.role,"alert"); assert.equal(failed.props["aria-busy"],false);
 });
