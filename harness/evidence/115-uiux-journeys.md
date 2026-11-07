@@ -66,3 +66,11 @@ limitations: Deterministic automation plus scoped synthetic browser observations
 - PASS — Impeccable source detector on changed UI files returned zero primary findings and nine advisories. This was a source scan.
 - BLOCKED — `node scripts/ui-journey-preview.cjs` with host local socket access was not executed because automatic approval review reported a usage limit. Keyboard focus, responsive layout, and preservation of a typed value through interactive filter changes remain to be observed in the browser. The synthetic fixture uses local demo data.
 - PASS — Scoped source review confirmed existing service gates and POST field names, and found no changes in SQL, feature service implementations, dependencies, or notification DTOs.
+
+## Follow-up verification on 2e0cc2a04a581eafa2d10bb1dac32205eac92b59
+
+- PASS — Safe `npm run verify` with Node 24.11.1, npm 11.6.2, DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL absent and NEXT_TELEMETRY_DISABLED=1. Local socket and Windows junction access were approved on retry. Harness, typecheck, 393/393 tests and production build exited 0.
+- PASS — Hydrated synthetic browser at 127.0.0.1:4178. Empty required fields focused the linked summary and its nickname link focused the control. Simulated nickname duplication preserved both values and the original help id alongside the error id in aria-describedby. A simulated invalid-evidence response linked to the file control. File bytes were not selected or uploaded in this check.
+- PASS — Synthetic moderation queue showed one of two loaded rows after filtering. Reset restored the previously typed reason for the hidden row. Detail and back links restored query 가람, status pending, and page 2. The browser confirmed separate recovery choices for forbidden and conflict outcomes. Actual authenticated operator data and mutations were not used.
+- PASS — 320, 390, and 1280 viewport samples on the synthetic queue. Client and scroll widths matched at 305, 375, and 1265 CSS px excluding the scrollbar. This records layout samples and accessibility tree observations. Screen-reader speech and physical touch remain NOT_RUN.
+- PASS — Remote branch and Draft PR #116 head matched 2e0cc2a. Earlier automatic review usage and sandbox issues were resolved for the final verification above. GitHub Harness quality was in progress at the time of observation.

@@ -28,14 +28,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 132d654db40e2bc5dfb220702d1c18e6dde03a6e
-- Last verified commit SHA: 578f18b13f3eba8e4088a57bd77168ebf902bb62 (GitHub Harness quality success; local full code verification at4b134c8)
-- Last completed milestone: F02/F07/M02/M04 follow-up implemented. Harness, typecheck and 96 focused tests passed on the follow-up diff.
-- Next exact action: Confirm the follow-up checkpoint remotely, run the isolated browser fixture and safe verify with local socket and junction access, then review the full PR range.
-- Blockers: Automatic review usage limit blocked launching the host-side synthetic browser fixture. Sandbox loopback and Windows junction access prevented complete local verify.
-- Checks still required: Follow-up regressions, safe full verify, scoped synthetic browser checks and independent review. Hosted/provider paths remain NOT_RUN. No merge or deployment authorized.
+- Last remote checkpoint SHA: 2e0cc2a04a581eafa2d10bb1dac32205eac92b59
+- Last verified commit SHA: 2e0cc2a04a581eafa2d10bb1dac32205eac92b59 (safe local full verify and scoped browser observations)
+- Last completed milestone: F02/F07/M02/M04 follow-up implemented and pushed. Full safe verify passed 393 tests and build. Synthetic browser checks confirmed field and list recovery.
+- Next exact action: Review Draft PR #116 against the contract and evidence. R01 notification exposure requires a separate product decision.
+- Blockers: none
+- Checks still required: Final GitHub Harness quality and independent review. Hosted authenticated mutations and physical-device verification remain NOT_RUN.
 
 ## Implementation discoveries
 
