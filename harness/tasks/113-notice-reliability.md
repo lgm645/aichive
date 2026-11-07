@@ -14,6 +14,7 @@
   - AC-1: Per-request diagnostics distinguish connect/request timeout, DNS/reset/TLS, HTTP rate/server errors, guard/deadline and unknown errors. Only registered source, numbered page/attempt, fixed phase/code, elapsed milliseconds and numeric status are emitted; synthetic foreign secrets never leak.
   - AC-2: Hourly-only dispatcher uses explicit 20-second connection timeout, TLS validation and redirect rejection; it closes on success/failure and never changes the global/manual dispatcher.
   - AC-3: Scheduled transient retries spread over bounded waits with at most three attempts per exact URL; shared pacing, Retry-After, existing batch/source deadlines and write fencing remain authoritative. Terminal guard failures do not issue repeated requests; final source outcomes remain truthful.
+    Sources on one registered host remain serial; independent hosts progress without being blocked behind that host, within the same global request budget.
   - AC-4: A read-only schedule diagnostic distinguishes absent/queued/running/failed/successful/diagnostic runs and reports generation gaps using a bounded GitHub Actions read. It cannot dispatch workflows or access a database/source.
   - AC-5: Focused offline recovery, transport cleanup, safe-output and lease/budget regressions; safe harness/typecheck/full tests/build and exact-head CI pass. Review full main...head diff and immutable migrations.
 - Required verification: Node 24.11.1/npm 11.6.2, npm ci; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL empty and telemetry disabled; focused scraper tests then npm run verify. No live collection in verification.
@@ -23,18 +24,19 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/113-notice-reliability
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Implemented scheduled diagnostics/private transport/bounded backoff and read-only schedule inspection; first 25 focused checks plus harness/types passed before final fixture additions.
-- Next exact action: Push the implementation checkpoint and open a Draft PR, then run full safe verification and review.
+- Last remote checkpoint SHA: 6723ee97741c611825675b9a7da0390e629f757c (confirmed; initial PR114 checkpoint; current PR head is authoritative)
+- Last verified commit SHA: 6723ee97741c611825675b9a7da0390e629f757c (CI42381960590 passed); subsequent working-diff checks are recorded in evidence.
+- Last completed milestone: PR114; full safe374 tests/build PASS plus final29 focused recovery/host/lease checks and typecheck PASS; author full-range review and immutable migration scope inspection completed.
+- Next exact action: Confirm the final PR-head CI, obtain human review/merge approval, then deliberately activate the reviewed collector pin using the runbook and observe a normal scheduled run.
 - Blockers: none
-- Checks still required: Focused/full safe checks, final-head CI, review and concrete operational activation.
+- Checks still required: Final-head CI (authoritative PR checks), human/fresh review and merge approval, reviewed pin activation and normal scheduled source evidence. Historical schedule gaps are reported, not fixed by this transport change.
 
 ## Implementation discoveries
 
 - 2026-11-07: Historical 48 hourly runs include five diagnostic-only runs. Fourteen of 43 actual collections were partial failures; 59 of 60 failed source attempts show about eleven seconds per retry interval after subtracting retry sleep. Connect timeout is a hypothesis, not an observed error code.
 - 2026-11-07: The existing operational pin ca0360f differs from current main ce8670e. Code merge alone cannot update the live collector.
 - 2026-11-07: Expanding requests to a delayed second source pass would require re-acquiring leases and budgeting all previous URL attempts; prefer bounded backoff inside the existing source lifetime for the first implementation, preserving the maximum of three requests.
+- 2026-11-07: Longer retries in a fully serial batch could starve healthy later hosts before the ten-minute deadline. Scheduled-only grouping serializes each registered host and lets independent hosts progress, matching the private dispatcher's one-connection-per-host limit; shared DB pacing and all request budgets remain.
 

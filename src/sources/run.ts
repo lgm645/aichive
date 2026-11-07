@@ -134,6 +134,7 @@ export interface RunOpts {
   onSourceFailure?: (record: SourceFailureDiagnostic) => void;
   fenceWrites?: boolean;
   concurrent?: boolean; // true = 소스 동시 수집(수동 새로고침: 빠르게, 서버리스 시간제한 내)
+  concurrentHosts?: boolean; // Scheduled: one source at a time per registered host.
   delayMs?: number; // 요청 사이 지연 강제(동시 수집 시 0 권장)
   dry?: boolean;
   lifecycle?: {
@@ -194,6 +195,24 @@ export async function runScrape(opts: RunOpts = {}, onResult?: (r: RunResult) =>
         }),
       ),
     );
+  } else if (opts.concurrentHosts) {
+    const hosts = new Map<string, SourceConfig[]>();
+    for (const source of targets) {
+      const host = new URL(source.listUrl).hostname;
+      const group = hosts.get(host) ?? [];
+      group.push(source); hosts.set(host, group);
+    }
+    const batches = await Promise.all([...hosts.values()].map(async sources => {
+      const batch: RunResult[] = [];
+      for (const source of sources) {
+        const result = await collect(source);
+        onResult?.(result); batch.push(result);
+        await sleep(800);
+      }
+      return batch;
+    }));
+    const bySource = new Map(batches.flat().map(result => [result.source, result]));
+    results = targets.map(source => bySource.get(source.id)!);
   } else {
     results = [];
     for (const s of targets) {

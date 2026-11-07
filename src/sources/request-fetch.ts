@@ -60,6 +60,7 @@ export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;ex
       const started=io.now();
       let phase:CollectorRequestDiagnostic["phase"]="guard",attempt=0,page:number|null=null,offset:number|null=null;
       let requestStarted:number|undefined;
+      let receivedStatus:number|null=null;
       const emit=(code:CollectorRequestDiagnostic["code"],status:number|null=null)=>{
         // No URL, token, message, response text or exception object is emitted.
         const elapsed=io.now()-started;
@@ -92,7 +93,9 @@ export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;ex
       await io.pause(Math.max(0,at-io.now()),signal);
       while (true) {
         signal.throwIfAborted();
+        phase="reservation";
         const blockedUntil = await io.ready(source, token);
+        phase="pacing";
         if (!Number.isFinite(blockedUntil) || blockedUntil-io.now()>180000) throw new Error("COLLECTOR_HOST_BUSY");
         if (blockedUntil<=io.now()) break;
         await io.pause(blockedUntil-io.now(),signal);
@@ -101,11 +104,16 @@ export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;ex
       requestStarted=io.now();
       const networkSignal=options.requestTimeoutMs===undefined?signal:AbortSignal.any([signal,AbortSignal.timeout(options.requestTimeoutMs)]);
       const response=await io.send(input,{...init,redirect:"error",signal:init?.signal?AbortSignal.any([networkSignal,init.signal]):networkSignal});
+      receivedStatus=response.status;
       if(response.status===429||response.status===503){
         const header=response.headers.get("retry-after");
         if(header){
           const numeric=Number(header),seconds=Number.isFinite(numeric)?Math.max(0,numeric):Math.max(0,(Date.parse(header)-io.now())/1000);
-          if(Number.isFinite(seconds))await io.postpone(source,token,seconds);
+          if(Number.isFinite(seconds)){
+            phase="reservation";
+            await io.postpone(source,token,seconds);
+            phase="response";
+          }
         }
       }
       if(!response.ok){await response.body?.cancel();emit(classifyHttpFailure(null,response.status).code,response.status);
@@ -128,7 +136,7 @@ export function requestFetcher(options:{timeoutMs?:number;signal?:AbortSignal;ex
         const failure=signal.aborted?{code:"COLLECTOR_DEADLINE" as const,retryable:false}
           :phase==="reservation"&&classified.code!=="HOST_BUSY"?{code:"COLLECTION_STATE_FAILED" as const,retryable:false}
           :classified;
-        emit(failure.code);
+        emit(failure.code,receivedStatus);
         throw new CollectorHttpError(failure);
       }
     };

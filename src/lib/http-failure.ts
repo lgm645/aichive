@@ -23,6 +23,7 @@ const fixed: Record<string, HttpFailure> = {
   ERR_TLS_CERT_ALTNAME_INVALID: { code: "TLS_FAILURE", retryable: false },
   UNABLE_TO_VERIFY_LEAF_SIGNATURE: { code: "TLS_FAILURE", retryable: false },
   SELF_SIGNED_CERT_IN_CHAIN: { code: "TLS_FAILURE", retryable: false },
+  "unexpected redirect": { code: "HTTP_REDIRECT", retryable: false },
   COLLECTOR_HTTP_SCOPE_INVALID: { code: "SCOPE_REJECTED", retryable: false },
   COLLECTOR_BATCH_HTTP_SCOPE_INVALID: { code: "SCOPE_REJECTED", retryable: false },
   COLLECTOR_HTTP_LIMIT: { code: "REQUEST_BUDGET_EXHAUSTED", retryable: false },
@@ -32,9 +33,18 @@ const fixed: Record<string, HttpFailure> = {
   COLLECTOR_BODY_LIMIT: { code: "BODY_LIMIT", retryable: false },
   COLLECTION_HEALTH_FAILED: { code: "COLLECTION_STATE_FAILED", retryable: false },
 };
+const safeCodes = new Set<HttpFailureCode>([
+  ...Object.values(fixed).map(value=>value.code), "REQUEST_ABORTED", "HTTP_RATE_LIMIT",
+  "HTTP_SERVER_ERROR", "HTTP_CLIENT_ERROR", "HTTP_REDIRECT", "UNKNOWN",
+]);
 
 export class CollectorHttpError extends Error {
-  constructor(readonly failure: HttpFailure) { super(failure.code); }
+  readonly failure: HttpFailure;
+  constructor(failure: HttpFailure) {
+    const code=safeCodes.has(failure.code)?failure.code:"UNKNOWN";
+    super(code);
+    this.failure=Object.freeze({code,retryable:code==="UNKNOWN"||failure.retryable===true});
+  }
 }
 
 export function classifyHttpFailure(error: unknown, status?: number): HttpFailure {

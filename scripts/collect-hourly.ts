@@ -32,7 +32,7 @@ const defaults = {
     const network=requestFetcher({timeoutMs:600000,sourceTimeoutMs:180000,requestTimeoutMs:30000,expandedSources,io:{send},
       onDiagnostic:record=>console.log("[collector-http] "+JSON.stringify(record))});
     return executeScrape(["--all"], {
-    run: (opts, onResult) => runScrape({ ...opts, expandedSources, fenceWrites:true,
+    run: (opts, onResult) => runScrape({ ...opts, expandedSources, fenceWrites:true,concurrentHosts:true,
       onSourceFailure:record=>console.log("[collector-source] "+JSON.stringify(record)),
       sourceFetcher:network.forSource,
       retryPolicy:(source,token)=>({delaysMs:[10000,30000],signal:network.signalForSource(source,token),

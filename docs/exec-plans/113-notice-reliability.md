@@ -15,6 +15,12 @@ Current main is ce8670e. The original checkout is dirty on an older unrelated br
 5. Add a bounded read-only Actions diagnostic script and operational instructions. It reports event type, conclusions and gaps; it cannot cause collection or hide missing evidence.
 6. Verify deterministic failures/recovery, unchanged manual defaults, safety budgets and lifecycle cleanup; full safe suite/build and final-head CI. Review the complete PR and prepare an exact pin/rollback receipt.
 
+Budget review: a fully serial batch with longer connection attempts could delay
+unrelated healthy hosts beyond the existing deadline. The scheduled path groups
+sources by registered hostname, keeps each group serial and runs independent
+groups concurrently, with one transport connection per host. It preserves shared
+pacing, source ownership, exact URL budgets and deterministic report row order.
+
 ## Milestones and verification
 
 - Contract and implementation checkpoint: git diff --check, focused tests, remote SHA confirmed, early Draft PR.

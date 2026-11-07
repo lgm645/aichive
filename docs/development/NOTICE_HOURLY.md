@@ -22,6 +22,12 @@ leaving time before the four-minute write lease expires. The dispatcher is
 destroyed in a finally block; it never changes the global dispatcher or the
 manual/web collector.
 
+Sources sharing a registered hostname run serially. Independent host groups may
+progress concurrently, each using one dispatcher connection and the existing
+shared host reservations. A slow university host therefore cannot consume the
+whole batch before an unrelated healthy host gets a turn. Final report rows
+retain configured source order; request counts and host pacing are unchanged.
+
 An exact list URL still gets at most three attempts. Transient scheduled failures
 wait ten seconds and then thirty seconds before retrying. A valid Retry-After
 takes precedence; a delay above sixty seconds ends that attempt as before.

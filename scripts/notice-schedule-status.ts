@@ -13,7 +13,7 @@ type JsonObject=Record<string,unknown>;
 export interface ScheduleReadIO { read(path:string):Promise<unknown>; now():number }
 const defaults:ScheduleReadIO={
   read:async path=>{
-    const {stdout}=await execute("gh",["api","--method","GET",path],{timeout:20000,maxBuffer:2*1024*1024,windowsHide:true});
+    const {stdout}=await execute("gh",["api","--hostname","github.com","--method","GET",path],{timeout:20000,maxBuffer:2*1024*1024,windowsHide:true});
     return JSON.parse(stdout);
   },now:Date.now,
 };

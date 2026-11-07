@@ -4,11 +4,12 @@ import net from "node:net";
 import { once } from "node:events";
 import { getGlobalDispatcher } from "undici";
 import { fetchHtml, waitForRetry, type FetchRetryPolicy } from "../../src/lib/http";
-import { classifyHttpFailure } from "../../src/lib/http-failure";
+import { classifyHttpFailure, CollectorHttpError } from "../../src/lib/http-failure";
 import { requestFetcher, sourceListUrl, type CollectorRequestDiagnostic } from "../../src/sources/request-fetch";
 import { runScrape } from "../../src/sources/run";
 import { getNotices, endDb } from "../../src/lib/db";
 import { SOURCES } from "../../src/sources/config";
+import { ADAPTERS } from "../../src/sources/registry";
 import { createCollectorTransport, withCollectorTransport } from "../../scripts/collector-transport";
 import { fixtureHtml, memoryDatabase } from "./fixtures";
 
@@ -29,6 +30,7 @@ test("allowlisted nested and aggregate causes distinguish failures without copyi
   assert.equal(classifyHttpFailure(cycle).code,"UNKNOWN");
   assert.equal(classifyHttpFailure({get code(){throw new Error(secret);}}).code,"UNKNOWN");
   assert.equal(JSON.stringify(classifyHttpFailure(cycle)).includes("synthetic"),false);
+  assert.equal(JSON.stringify(classifyHttpFailure(new CollectorHttpError({code:secret as any,retryable:true}))).includes("synthetic"),false);
 });
 
 test("scheduled transient failures recover on the third request after spread waits; default callers retain retries",async()=>{
@@ -114,11 +116,42 @@ test("source abort, HTTP status and pacing time remain distinct in diagnostics",
   assert.equal(sends,1);assert.equal(records.at(-1)?.code,"COLLECTOR_DEADLINE");
 });
 
+test("state failures during pacing or Retry-After registration stop without another send",async()=>{
+  for(const at of ["ready","postpone"]){
+    let calls=0;const records:CollectorRequestDiagnostic[]=[];
+    const network=requestFetcher({onDiagnostic:r=>records.push(r),io:{...quietIO,
+      ready:async()=>{if(at==="ready")throw new Error(secret);return 0;},
+      postpone:async()=>{throw new Error(secret);},
+      send:async()=>{calls++;return new Response(null,{status:503,headers:{"retry-after":"5"}});}}});
+    await assert.rejects(fetchHtml(sourceListUrl("cse"),{fetcher:network.forSource("cse","test"),
+      retryPolicy:policy([],network.signalForSource("cse","test"))}));
+    assert.equal(calls,at==="ready"?0:1);
+    assert.equal(records.at(-1)?.code,"COLLECTION_STATE_FAILED");
+    assert.equal(records.at(-1)?.status,at==="ready"?null:503);
+  }
+});
+
+test("scheduled network clock starts after host pacing; source deadline still prevents a send",async()=>{
+  let sends=0;const records:CollectorRequestDiagnostic[]=[];
+  const network=requestFetcher({sourceTimeoutMs:1000,requestTimeoutMs:10,onDiagnostic:r=>records.push(r),io:{...quietIO,
+    pause:async()=>{await new Promise(resolve=>setTimeout(resolve,30));},
+    send:async(_input,init)=>{init?.signal?.throwIfAborted();sends++;return new Response("ok");}}});
+  assert.equal(await fetchHtml(sourceListUrl("see"),{timeoutMs:5,fetcher:network.forSource("see","test"),
+    retryPolicy:{...policy([],network.signalForSource("see","test")),timeoutManagedByFetcher:true}}),"ok");
+  assert.equal(sends,1);assert.ok(records[0].elapsed_ms>=25);
+  const expired=requestFetcher({sourceTimeoutMs:1,onDiagnostic:r=>records.push(r),io:{...quietIO,
+    pause:async(_ms,signal)=>{await new Promise(resolve=>setTimeout(resolve,10));signal.throwIfAborted();},
+    send:async()=>{sends++;return new Response("unexpected");}}});
+  await assert.rejects(fetchHtml(sourceListUrl("see"),{fetcher:expired.forSource("see","test"),
+    retryPolicy:policy([],expired.signalForSource("see","test"))}));
+  assert.equal(sends,1);assert.equal(records.at(-1)?.code,"COLLECTOR_DEADLINE");
+});
+
 test("real collector recovers without re-fetching successful sources and preserves IDs and first seen",async()=>{
   await memoryDatabase(["cse","see"]);
   const seen:string[]=[];const waits:number[]=[];let fail=true;
   try{
-    const collect=()=>runScrape({sourceIds:["cse","see"],concurrent:true,delayMs:0,
+    const collect=()=>runScrape({sourceIds:["cse","see"],concurrentHosts:true,delayMs:0,
       sourceFetcher:(id)=>async()=>{seen.push(id);if(id==="cse"&&fail&&seen.filter(s=>s==="cse").length<3)throw connectError();
         return new Response(fixtureHtml(SOURCES.find(s=>s.id===id)!));},
       retryPolicy:()=>policy(waits),lifecycle:{start:async()=> "fixture",finish:async()=>{}},
@@ -143,6 +176,46 @@ test("collector dispatcher is private and cleaned up even when collection fails"
   }
   const real=createCollectorTransport();await real.close();
   assert.equal(closed,2);assert.equal(getGlobalDispatcher(),before);
+});
+
+test("one stalled host cannot block other hosts; sources on the same host remain serial",async()=>{
+  await memoryDatabase(["knu-main","knu-haksa","see"]);
+  const events:string[]=[];
+  let release!:()=>void,otherFinished!:()=>void;
+  const stalled=new Promise<void>(resolve=>{release=resolve;});
+  const other=new Promise<void>(resolve=>{otherFinished=resolve;});
+  try {
+    const running=runScrape({sourceIds:["knu-main","knu-haksa","see"],concurrentHosts:true,delayMs:0,
+      sourceFetcher:id=>async()=>{
+        events.push("fetch:"+id);
+        if(id==="knu-main")await stalled;
+        return new Response(fixtureHtml(SOURCES.find(s=>s.id===id)!));
+      },lifecycle:{start:async id=>id,finish:async id=>{events.push("finish:"+id);if(id==="see")otherFinished();}},
+    });
+    await other;
+    assert.ok(!events.includes("fetch:knu-haksa"));
+    assert.ok(!events.includes("finish:knu-main"));
+    release();
+    const result=await running;
+    assert.equal(result.status,"success");
+    assert.ok(events.indexOf("fetch:knu-haksa")>events.indexOf("finish:knu-main"));
+    assert.deepEqual(result.results.map(r=>r.source),["knu-main","knu-haksa","see"]);
+  }finally{release();await endDb();}
+});
+
+test("source diagnostics distinguish successful HTTP with empty/broken parsing from download failures",async()=>{
+  await memoryDatabase(["cse"]);
+  const original=ADAPTERS.gnuboard.fetchList,records:unknown[]=[];
+  try {
+    const options={sourceId:"cse",delayMs:0,onSourceFailure:(record:unknown)=>records.push(record)};
+    ADAPTERS.gnuboard.fetchList=async()=>{throw new Error(secret);};
+    assert.equal((await runScrape(options)).status,"failed");
+    assert.deepEqual(records.pop(),{source:"cse",phase:"parse",code:"SOURCE_PARSE_FAILED"});
+    ADAPTERS.gnuboard.fetchList=async(_source,ctx)=>{await ctx.fetchHtml(sourceListUrl("cse"));return [];};
+    assert.equal((await runScrape({...options,fetcher:async()=>new Response("<table></table>")})).status,"failed");
+    assert.deepEqual(records.pop(),{source:"cse",phase:"parse",code:"SOURCE_EMPTY"});
+    assert.equal(JSON.stringify(records).includes("synthetic"),false);
+  } finally { ADAPTERS.gnuboard.fetchList=original;await endDb(); }
 });
 
 test("collector connection can outlive the builtin ten-second limit while honoring cancellation",async()=>{
