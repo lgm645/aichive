@@ -1,3 +1,4 @@
+import { FieldError } from "../../ui/form-feedback";
 import { ResilientForm } from "../../ui/resilient-form";
 import { randomUUID } from "node:crypto";
 import { ContextLink as Link } from "../../ui/navigation-context";
@@ -28,7 +29,7 @@ export function CommentThread({ questionId, answerId, canWrite, comments = [], m
       <ResilientForm className={styles.form} method="post" action="/qna/comments/actions">
         <input type="hidden" name="operation" value="create" /><input type="hidden" name="question" value={questionId} />
         <input type="hidden" name="answer" value={answerId} /><input type="hidden" name="request" value={randomUUID()} />
-        <label>댓글 내용<textarea name="body" required maxLength={2000} /></label>
+        <label>댓글 내용<textarea name="body" required maxLength={2000} /><FieldError name="body"/></label>
         <button type="submit">댓글 등록</button>
       </ResilientForm>
     </details>}

@@ -14,7 +14,7 @@ export function listContext(value: unknown, fallback = "/qna"): string {
   if (typeof value !== "string" || value.length > 3000 || !value.startsWith("/") || value.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(value)) return fallback;
   try {
     const url = new URL(value, base), fields = listFields[url.pathname];
-    if (url.origin !== base || !fields || url.hash || url.pathname!==value.split(/[?#]/)[0]) return fallback;
+    if (url.origin !== base || !Object.hasOwn(listFields, url.pathname) || url.hash || url.pathname !== value.split(/[?#]/)[0]) return fallback;
     const clean = new URLSearchParams();
     for (const key of url.searchParams.keys()) {
       if (!fields.includes(key) || url.searchParams.getAll(key).length !== 1) return fallback;
@@ -38,7 +38,7 @@ export function withListContext(destination: string, context?: unknown) {
   const safe = listContext(context, "");
   if (!safe) return destination;
   const url = new URL(destination, base);
-  if (url.origin !== base || !destination.startsWith("/") || destination.startsWith("//")) return destination;
+  if (url.origin !== base || !destination.startsWith("/") || destination.startsWith("//") || /[\\\u0000-\u0020\u007f]/.test(destination)) return destination;
   url.searchParams.set("returnTo", safe);
   return url.pathname + url.search + url.hash;
 }

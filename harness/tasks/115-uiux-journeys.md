@@ -30,11 +30,11 @@
 
 - State: implementing
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 578f18b13f3eba8e4088a57bd77168ebf902bb62
+- Last remote checkpoint SHA: 132d654db40e2bc5dfb220702d1c18e6dde03a6e
 - Last verified commit SHA: 578f18b13f3eba8e4088a57bd77168ebf902bb62 (GitHub Harness quality success; local full code verification at4b134c8)
-- Last completed milestone: Baseline CI success confirmed; added loaded queue filters, bounded list context and operator recovery composition; intermediate typecheck and90 focused tests passed.
-- Next exact action: Implement field-linked feedback and pending-page restoration regression, then validate the follow-up in synthetic browser and full safe suite.
-- Blockers: none
+- Last completed milestone: F02/F07/M02/M04 follow-up implemented. Harness, typecheck and 96 focused tests passed on the follow-up diff.
+- Next exact action: Confirm the follow-up checkpoint remotely, run the isolated browser fixture and safe verify with local socket and junction access, then review the full PR range.
+- Blockers: Automatic review usage limit blocked launching the host-side synthetic browser fixture. Sandbox loopback and Windows junction access prevented complete local verify.
 - Checks still required: Follow-up regressions, safe full verify, scoped synthetic browser checks and independent review. Hosted/provider paths remain NOT_RUN. No merge or deployment authorized.
 
 ## Implementation discoveries

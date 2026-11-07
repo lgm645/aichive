@@ -1,3 +1,4 @@
+import { FieldError } from "../../../ui/form-feedback";
 import { ResilientForm } from "../../../ui/resilient-form";
 import { AuthError } from "../../../auth/public";
 import { returnPath } from "../../../auth/validation";
@@ -56,7 +57,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           <summary>닉네임 {profile ? "변경" : "설정"}</summary>
           <ResilientForm className={styles.nicknameForm} action={"/auth/actions" + (next ? "?next=" + encodeURIComponent(returnPath(next)) : "")} method="post">
             <input type="hidden" name="operation" value="profile" />
-            <label>닉네임<input id="nickname" name="nickname" defaultValue={profile?.nickname ?? ""} required maxLength={256} autoComplete="nickname" />
+            <label>닉네임<input id="nickname" name="nickname" defaultValue={profile?.nickname ?? ""} required maxLength={256} autoComplete="nickname" /><FieldError name="nickname"/>
               <small>공백을 다듬고 정규화한 뒤 2~20자. 문자·숫자·밑줄·하이픈을 사용할 수 있습니다.</small></label>
             <button type="submit">닉네임 저장</button>
           </ResilientForm>

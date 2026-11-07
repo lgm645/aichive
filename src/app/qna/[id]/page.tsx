@@ -55,7 +55,7 @@ async function QuestionDetail({ params, searchParams }: { params: Promise<{ id: 
         })}
         {!question.answer_count && <p className={styles.empty}>아직 답변이 없습니다.</p>}<Pagination path={`/qna/${question.question_id}`} page={data.page} has_more={data.has_more} field="answers" filters={{ sort: data.sort }} />
       </section></>;
-  } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />;
+  } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <><Tombstone /><BackToList fallback="/qna" label="보던 목록으로 돌아가기"/></>;
     if (error instanceof QnaError && (error.code === "not_found" || error.code === "invalid_input")) notFound();
     return <Message code="unavailable" />;
   }

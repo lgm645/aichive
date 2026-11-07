@@ -5,10 +5,21 @@ import { listContext } from "../ui/list-context";
 // A JSON envelope retains fragments that a followed fetch redirect would discard.
 export function formResponse(request: Request, response: NextResponse) {
   let destination = response.headers.get("Location");
-  if(destination){
-    const target=new URL(destination), context=listContext(new URL(request.url).searchParams.get("returnTo"),"");
-    if(context&&/^\/(qna|notices|admin|account\/verification|account\/sanctions)(\/|$)/.test(target.pathname)){
-      target.searchParams.set("returnTo",context);destination=target.href;response.headers.set("Location",destination);
+  const requestUrl = new URL(request.url);
+  const context = listContext(requestUrl.searchParams.get("returnTo"), "");
+  if (destination && context) {
+    const target = new URL(destination);
+    if (target.origin === requestUrl.origin && /^\/(qna|notices|admin|account\/verification|account\/sanctions)(\/|$)/.test(target.pathname)) {
+      const list = new URL(context, target.origin);
+      if (list.pathname === target.pathname) {
+        for (const [key, value] of list.searchParams) {
+          if (!target.searchParams.has(key)) target.searchParams.set(key, value);
+        }
+      } else {
+        target.searchParams.set("returnTo", context);
+      }
+      destination = target.href;
+      response.headers.set("Location", destination);
     }
   }
   if (request.headers.get("X-Aichive-UI") !== "resilient-form" || !destination) return response;

@@ -1,3 +1,4 @@
+import { FieldError } from "../../../../ui/form-feedback";
 import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
 import { ContextLink as Link } from "../../../../ui/navigation-context";
@@ -27,8 +28,8 @@ async function NewReportPage({ searchParams }: { searchParams: Promise<Record<st
       <details className={styles.utilities}><summary>신고와 보충 접수 안내</summary><p>자기 질문과 자기 답변도 신고할 수 있습니다. 같은 대상의 검토가 진행 중이면 이번 내용을 보충해 전달합니다. 같은 내용을 반복 전송해도 추가 접수로 계산하지 않습니다.</p></details>
       <ResilientForm action="/qna/reports/actions" method="post" className={styles.form}>
         <input type="hidden" name="operation" value="report" /><input type="hidden" name="target_kind" value={target as ReportTarget} /><input type="hidden" name="context_kind" value={context as ContextKind} /><input type="hidden" name="context_id" value={contextId} />
-        <label>신고 사유<select name="reason_code" required defaultValue="other">{Object.entries(reportReasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label>어떤 문제가 있었나요?<textarea name="explanation" required maxLength={2000} rows={6} aria-describedby="report-limit" /></label>
+        <label>신고 사유<select name="reason_code" required defaultValue="other">{Object.entries(reportReasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><FieldError name="reason_code"/></label>
+        <label>어떤 문제가 있었나요?<textarea name="explanation" required maxLength={2000} rows={6} aria-describedby="report-limit" /><FieldError name="explanation"/></label>
         <p id="report-limit" className={styles.muted}>2,000자 이내로 구체적인 맥락을 설명해 주세요. 신고와 보충 제출을 합산하여 10분 5건, 24시간 20건까지 제출할 수 있습니다.</p>
         <button type="submit">신고 내용 보내기</button>
       </ResilientForm><p><Link href="/qna/reports">내 신고 접수 내역</Link></p></>;

@@ -25,7 +25,10 @@ webpack({ mode: 'development', target: 'web', devtool: false,
       posts++;
       await new Promise(resolve => setTimeout(resolve, 750));
       if (url.pathname === '/timetable/api') { res.writeHead(409, { 'Content-Type': 'application/json' }).end('{"error":"conflict"}'); return; }
-      res.writeHead(303, { Location: (url.pathname === '/qna/actions' ? '/question' : '/form') + '?message=invalid_input' }).end(); return;
+      const code=['nickname_taken','invalid_evidence','conflict'].includes(url.searchParams.get('code'))?url.searchParams.get('code'):'invalid_input';
+      const destination=(url.pathname === '/qna/actions' ? '/question' : '/form') + '?message='+code;
+      if(req.headers['x-aichive-ui']==='resilient-form'){res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({destination}));return;}
+      res.writeHead(303, { Location: destination }).end(); return;
     }
     if (req.method !== 'GET') { res.writeHead(405).end(); return; }
     if (url.pathname === '/fixture-count') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ posts })); return; }

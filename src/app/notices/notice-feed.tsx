@@ -1,4 +1,4 @@
-import { ListContextProvider, ContextLink as Link } from "../../ui/navigation-context";
+import { ListContextProvider, ContextLink as Link, ListContextField } from "../../ui/navigation-context";
 import { defaultNoticePageSize, noticePageSizes, type Notice, type NoticeSource } from "../../notices/public";
 import { sourcePath } from "../../notices/navigation";
 import { ExternalLinkIcon, SearchIcon } from "../icons";
@@ -35,6 +35,7 @@ export function ReadableNoticeList({ notices, returnTo }: { notices: Notice[]; r
 
 export function NoticePageSizeForm({ path, filters, limit }: { path: string; filters: Record<string, string>; limit: number }) {
   return <form className={styles.pageSizeForm} method="get" action={path} aria-label="공지 표시 개수">
+    <ListContextField/>
     {Object.entries(filters).filter(([, value]) => value).map(([name, value]) =>
       <input key={name} type="hidden" name={name} value={value} />)}
     <label>한 페이지에 <select key={limit} name="limit" defaultValue={limit}>

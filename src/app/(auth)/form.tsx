@@ -1,3 +1,4 @@
+import { FieldError } from "../../ui/form-feedback";
 import Link from "next/link";
 import { authConfigured } from "../auth/context";
 import { messages } from "../auth/messages";
@@ -18,5 +19,5 @@ export function AuthFrame({ title, message, children, beforeTitle, signedIn = fa
     <nav aria-label="계정 메뉴">{!signedIn && <><Link href={authLink("/login")}>로그인</Link><Link href={authLink("/signup")}>회원가입</Link><Link href={authLink("/forgot-password")}>비밀번호 재설정</Link></>}<Link href="/account/profile">내 프로필</Link><Link href="/">공지 목록</Link></nav>
   </main>;
 }
-export function EmailField() { return <label>이메일<input type="email" name="email" autoComplete="email" required maxLength={254} /></label>; }
+export function EmailField() { return <label>이메일<input type="email" name="email" autoComplete="email" required maxLength={254} /><FieldError name="email"/></label>; }
 export function PasswordField({ creating = false }: { creating?: boolean }) { return <PasswordInput creating={creating} />; }

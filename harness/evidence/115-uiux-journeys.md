@@ -57,3 +57,12 @@ limitations: Deterministic automation plus scoped synthetic browser observations
 - PASS — Intermediate typecheck after shared loaded-list filters, bounded list-return composition and operator recovery UI.
 - PASS — Focused app/auth regressions90/90 after correcting the new test's expectation to canonical percent-encoded Korean query text. Earlier89/90 failure was an assertion encoding mismatch, not unsafe navigation.
 - NOT_RUN — Full follow-up verify/browser and field feedback integration; current checkpoint is WIP. No provider/DB/DTO policy change.
+
+## Follow-up validation on 132d654 plus the field and recovery diff
+
+- PASS — Node 24.11.1 and npm 11.6.2. `npm run check:harness` and `npm run typecheck` passed. Focused `node --import tsx --test tests/app/*.test.ts tests/auth/signup.test.ts tests/auth/recovery-form.test.ts` passed 96/96. The tests cover field-code mapping, form recovery after an interrupted page restore, search and paging link rendering, safe native/JSON destinations, and operator recovery links.
+- FAIL — Sandboxed `npm run verify` on the intermediate follow-up diff passed the harness, typecheck, and 390 of 391 tests. The collector cancellation test hit EACCES on local loopback, as in the previous sandbox attempt. The command stopped before build.
+- FAIL — A separate sandboxed `npm run build` reached the Windows junction creation step and was denied by the sandbox with OS error 5. The webpack alternative also failed without a useful diagnostic. Production build verification remains outstanding for this diff.
+- PASS — Impeccable source detector on changed UI files returned zero primary findings and nine advisories. This was a source scan.
+- BLOCKED — `node scripts/ui-journey-preview.cjs` with host local socket access was not executed because automatic approval review reported a usage limit. Keyboard focus, responsive layout, and preservation of a typed value through interactive filter changes remain to be observed in the browser. The synthetic fixture uses local demo data.
+- PASS — Scoped source review confirmed existing service gates and POST field names, and found no changes in SQL, feature service implementations, dependencies, or notification DTOs.

@@ -1,4 +1,6 @@
 "use client";
+import { useListContext } from "../../ui/navigation-context";
+import { withListContext } from "../../ui/list-context";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,7 @@ export function SubscriptionForm({ sourceId, sourceName, initiallySubscribed, ca
   sourceId: string; sourceName: string; initiallySubscribed: boolean; canSubscribe: boolean;
 }) {
   const router = useRouter();
+  const returnTo=useListContext();
   const [serverSubscribed, setServerSubscribed] = useState(initiallySubscribed);
   const [subscribed, setSubscribed] = useState(initiallySubscribed);
   const [pending, setPending] = useState(false);
@@ -67,7 +70,7 @@ export function SubscriptionForm({ sourceId, sourceName, initiallySubscribed, ca
   }
 
   return <>
-    {subscribed || canSubscribe ? <form method="post" action="/notices/actions" aria-label={`${sourceName} 구독 변경`} data-source={sourceId} aria-busy={pending} onSubmit={submit}>
+    {subscribed || canSubscribe ? <form method="post" action={withListContext("/notices/actions",returnTo)} aria-label={`${sourceName} 구독 변경`} data-source={sourceId} aria-busy={pending} onSubmit={submit}>
       <input type="hidden" name="operation" value={subscribed ? "unsubscribe" : "subscribe"} />
       <input type="hidden" name="source_id" value={sourceId} />
       <button type="submit" disabled={pending} data-variant={subscribed ? "secondary" : undefined}>{pending ? "저장 중…" : subscribed ? "구독 해제" : "구독하기"}</button>

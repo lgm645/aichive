@@ -30,3 +30,16 @@ test("successful native and enhanced actions retain only a safe list context; au
   formResponse(new Request("https://aichive.example/auth/actions?returnTo=%2Fqna"),response);
   assert.equal(response.headers.get("Location"),"https://aichive.example/login");
 });
+
+test("a queue action returning to the same queue reapplies filter and page beside the outcome", async () => {
+  const location = "https://aichive.example/qna/moderation?message=reconsideration_updated#item";
+  const request = new Request("https://aichive.example/qna/moderation/actions?returnTo=" + encodeURIComponent("/qna/moderation?q=가람&status=pending&page=2"), { headers: { "X-Aichive-UI": "resilient-form" } });
+  const response = new NextResponse(null, { status: 303, headers: { Location: location } });
+  const { destination } = await formResponse(request, response).json();
+  const url = new URL(destination);
+  assert.equal(url.searchParams.get("q"), "가람");
+  assert.equal(url.searchParams.get("status"), "pending");
+  assert.equal(url.searchParams.get("page"), "2");
+  assert.equal(url.searchParams.get("message"), "reconsideration_updated");
+  assert.equal(url.hash, "#item");
+});

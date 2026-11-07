@@ -4,6 +4,7 @@ import * as authValidation from "../../src/auth/validation";
 import { PasswordInput } from "../../src/ui/password-field";
 import * as jsx from "react/jsx-runtime";
 export function uiFixtureDependency(name: string): unknown {
+  if(name.endsWith("/ui/form-feedback"))return require("../../src/ui/form-feedback");
   if(name.endsWith("/ui/navigation-context"))return require("../../src/ui/navigation-context");
   if(name.endsWith("/ui/list-context"))return require("../../src/ui/list-context");
   if(name.endsWith("/ui/queue-list"))return require("../../src/ui/queue-list");

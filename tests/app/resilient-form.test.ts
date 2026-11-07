@@ -16,7 +16,7 @@ function mountedForm() {
   const values = new Map([["operation", "recovery"], ["email", "synthetic@example.edu"]]);
   const dom = { action: origin + "/auth/actions", enctype: "application/x-www-form-urlencoded", querySelectorAll: () => [...fields,...buttons], values };
   const code = ts.transpileModule(readFileSync("src/ui/resilient-form.tsx", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  runInNewContext(code, { exports: exported, URL, URLSearchParams, AbortSignal,
+  runInNewContext(code, { exports: exported, URL, URLSearchParams, AbortSignal,AbortController,setTimeout,clearTimeout,
     FormData: class { data: Map<string,string>; constructor(form: typeof dom) { this.data = new Map(form.values); } get(key: string) { return this.data.get(key); } [Symbol.iterator]() { return this.data[Symbol.iterator](); } },
     fetch: (_url: URL, options: { body: URLSearchParams }) => { calls++; sent.push(options.body); return response; },
     location: { origin, assign: (path: string) => navigations.push(path) },
@@ -24,6 +24,7 @@ function mountedForm() {
     require(name: string) {
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "./action-result") return feedback;
+      if (name === "./form-feedback") return {FormFeedbackProvider:jsxRuntime.Fragment,FieldErrorSummary:()=>null,useFormFeedback:()=>({context:{},summaryId:"test-summary",validate:()=>true,server(){},invalid(){},input(){}})};
       if (name === "./navigation-context") return {useListContext:()=>undefined};
       if (name === "./list-context") return {withListContext:(path:string)=>path};
       if (name === "./draft-store") return { clearDrafts() {} };
@@ -80,4 +81,14 @@ test("the enhanced response retains page and fragment and rejects unsafe or malf
     assert.deepEqual(ui.navigations, typeof destination==="string"&&destination.startsWith("https://aichive.example/") ? ["/qna/a?answers=2&message=answer_created#answer-b"] : []);
     assert.equal(ui.calls(),1); assert.equal(ui.values.get("email"),"synthetic@example.edu");
   }
+});
+
+test("interrupted BFCache restore unlocks controls, retains values and ignores a late success without retrying",async()=>{
+  const ui=mountedForm(),[form]=ui.render(),pending=ui.submit(form);
+  assert.equal(ui.calls(),1);assert.equal(ui.fields[0].disabled,true);
+  ui.restore(true);const [restored]=ui.render();
+  assert.equal(restored.props["aria-busy"],false);assert.deepEqual(ui.fields.map(field=>field.disabled),[false,true]);
+  assert.equal(ui.values.get("email"),"synthetic@example.edu");assert.equal(ui.calls(),1);
+  ui.resolve("recovery_sent");await pending;
+  assert.deepEqual(ui.navigations,[]);assert.equal(ui.calls(),1,"never replay an uncertain write");
 });

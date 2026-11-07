@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldError } from "../../ui/form-feedback";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categories } from "../../qna/public";
 import { TimetableAttachments, TimetableWorkspace, type TimetableEditorData } from "../../timetable/client";
@@ -11,8 +13,12 @@ import styles from "./qna.module.css";
 import { readDraft, writeDraft, removeDraft } from "../../ui/draft-store";
 import { useUnsavedChanges } from "../../ui/use-unsaved";
 import { isQuestionDraft, type QuestionDraft } from "./question-draft";
+import { FormFeedbackProvider, FieldErrorSummary, useFormFeedback } from "../../ui/form-feedback";
+import { useListContext } from "../../ui/navigation-context";
+import { withListContext } from "../../ui/list-context";
 
 export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScope }: { titleMax: number; bodyMax: number; initialSemester: Semester; draftScope?: string }) {
+  const formReference=useRef<HTMLFormElement>(null),fields=useFormFeedback(formReference),listReturn=useListContext();
   const [title, setTitle] = useState(""), [body, setBody] = useState(""), [category, setCategory] = useState("");
   const [attachments, setAttachments] = useState<PreparedTimetableAttachment[]>([]);
   const [open, setOpen] = useState(false), [editorData, setEditorData] = useState<TimetableEditorData | null>(null);
@@ -68,11 +74,12 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (publishingLock.current || preparing || open) return;
+    if(!fields.validate()){setMessage("invalid_input");return;}
     const values = new URLSearchParams();
     for (const [key, value] of new FormData(event.currentTarget)) if (typeof value === "string") values.append(key, value);
     publishingLock.current = true; setPublishing(true); setMessage("");
     try {
-      const response = await fetch("/qna/actions", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: values, signal: AbortSignal.timeout(30000) });
+      const response = await fetch(withListContext("/qna/actions",listReturn), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: values, signal: AbortSignal.timeout(30000) });
       const destination = new URL(response.url);
       if (response.ok && destination.origin === location.origin && /^\/qna\/[0-9a-f-]{36}$/i.test(destination.pathname) && destination.searchParams.get("message") === "question_created") {
         if (draftScope) removeDraft("question", draftScope);
@@ -82,15 +89,15 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     } catch { setMessage("unavailable"); }
     publishingLock.current = false; setPublishing(false);
   }
-  return <>
+  return <FormFeedbackProvider value={fields.context}>
     {navigationPrompt}
     {recoverable && <section className="formFeedback" aria-label="질문 초안 복원"><h2>작성하던 질문이 있습니다</h2><p>이 탭에서 1시간 동안 보관한 초안입니다. 복원할 내용을 먼저 확인해 주세요. 만료된 시간표 첨부는 다시 선택해야 합니다.</p><button type="button" onClick={() => recover(true)}>초안 이어 쓰기</button><button type="button" data-variant="secondary" onClick={() => recover(false)}>초안 버리고 새로 쓰기</button></section>}
-    <div ref={feedbackBox} tabIndex={-1}><Message code={message} /></div>
-    <form method="post" action="/qna/actions" onSubmit={submit} aria-busy={publishing} className={`${styles.form} ${styles.panel}`}>
+    <div id={fields.summaryId} ref={feedbackBox} tabIndex={-1}><Message code={message} /><FieldErrorSummary/></div>
+    <form ref={formReference} method="post" action={withListContext("/qna/actions",listReturn)} onSubmit={submit} onInvalidCapture={event=>{fields.invalid(event);setMessage("invalid_input");}} onInputCapture={fields.input} aria-busy={publishing} className={`${styles.form} ${styles.panel}`}>
       <input type="hidden" name="operation" value="question" /><input type="hidden" name="timetable_ids" value={JSON.stringify(attachments.map(item => item.id))} />
-      <label>카테고리<select name="category" required value={category} disabled={publishing} onChange={event => setCategory(event.target.value)}><option value="" disabled>선택해주세요</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>제목<input name="title" required maxLength={titleMax} value={title} disabled={publishing} onChange={event => setTitle(event.target.value)} placeholder="무엇이 궁금한가요?" /><small className={styles.muted}>최대 {titleMax}자</small></label>
-      <label>본문<textarea name="body" required maxLength={bodyMax} rows={12} value={body} disabled={publishing} onChange={event => setBody(event.target.value)} /><small className={styles.muted}>최대 {bodyMax}자. 입력한 글은 일반 텍스트로 표시됩니다.</small></label>
+      <label>카테고리<select name="category" required value={category} disabled={publishing} onChange={event => setCategory(event.target.value)}><option value="" disabled>선택해주세요</option>{Object.entries(categories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><FieldError name="category"/></label>
+      <label>제목<input name="title" required maxLength={titleMax} value={title} disabled={publishing} onChange={event => setTitle(event.target.value)} placeholder="무엇이 궁금한가요?" /><FieldError name="title"/><small className={styles.muted}>최대 {titleMax}자</small></label>
+      <label>본문<textarea name="body" required maxLength={bodyMax} rows={12} value={body} disabled={publishing} onChange={event => setBody(event.target.value)} /><FieldError name="body"/><small className={styles.muted}>최대 {bodyMax}자. 입력한 글은 일반 텍스트로 표시됩니다.</small></label>
       <section aria-label="시간표 첨부"><div className={styles.actions}><strong>시간표 {attachments.length}/3개</strong><button ref={opener} type="button" disabled={publishing || preparing || attachments.length >= 3} onClick={show}>{preparing ? "불러오는 중…" : "시간표 만들기·불러와 첨부"}</button></div>
         <p className={styles.muted}>저장된 시간표를 고르거나 새로 만들어 첨부할 수 있습니다. 첨부한 사본은 질문과 함께 공개되며, 원본을 바꿔도 그대로 유지됩니다.</p>
         <TimetableAttachments attachments={attachments} disabled={publishing} onRemove={id => setAttachments(current => current.filter(item => item.id !== id))} />
@@ -104,5 +111,5 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
       {discard && <div role="alert" className={styles.message}>저장하지 않은 시간표 편집을 취소할까요? 질문 내용은 유지됩니다. <button type="button" onClick={() => setOpen(false)}>편집 취소하고 닫기</button><button type="button" onClick={() => setDiscard(false)}>계속 편집</button></div>}
       <TimetableWorkspace initialData={editorData} embedded onAttach={attach} onDirtyChange={setEditorDirty} onBusyChange={setEditorBusy} />
     </dialog>}
-  </>;
+  </FormFeedbackProvider>;
 }

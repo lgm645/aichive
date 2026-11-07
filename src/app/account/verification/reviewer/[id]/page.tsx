@@ -1,3 +1,4 @@
+import { FieldError } from "../../../../../ui/form-feedback";
 import { ReadFailure } from "../../../../../ui/read-failure";
 import { listContext, withListContext } from "../../../../../ui/list-context";
 import { withListPage } from "../../../../list-page";
@@ -43,7 +44,7 @@ async function Detail({params,searchParams}:{params:Promise<{id:string}>;searchP
             <select name='cohort' defaultValue='' required>
               <option value='' disabled>학번 선택</option>
               {reviewCohorts.map(cohort => <option key={cohort} value={cohort}>{cohort}학번</option>)}
-            </select>
+            </select><FieldError name="cohort"/>
           </label>
           <button type='submit'>자격 확인 후 승인</button>
         </ResilientForm>
@@ -53,7 +54,7 @@ async function Detail({params,searchParams}:{params:Promise<{id:string}>;searchP
             <AdminFields context={a.management}/>
             <input type='hidden' name='operation' value='reject'/>
             <input type='hidden' name='application_id' value={id}/>
-            <label>거절 사유<select name='reason'><option value='insufficient_evidence'>증빙 보완 필요</option><option value='ineligible'>인증 대상 기준 미충족</option></select></label>
+            <label>거절 사유<select name='reason'><option value='insufficient_evidence'>증빙 보완 필요</option><option value='ineligible'>인증 대상 기준 미충족</option></select><FieldError name="reason"/></label>
             <button type='submit' data-variant='secondary'>거절 결과 통보</button>
           </ResilientForm>
         </details>
@@ -66,7 +67,11 @@ async function Detail({params,searchParams}:{params:Promise<{id:string}>;searchP
       </RevokeConfirmation>}
       <p><BackToList fallback="/account/verification/reviewer" label="심사 대기열"/></p>
     </AuthFrame>;
-  }catch(error){return <AuthFrame title='인증 신청 심사'><ReadFailure error={error} listHref={listContext(query.returnTo,'/account/verification/reviewer')}/></AuthFrame>;}
+  }catch(error){
+    const {id}=await params;
+    const retry=withListContext(`/account/verification/reviewer/${encodeURIComponent(id)}`,query.returnTo);
+    return <AuthFrame title='인증 신청 심사'><ReadFailure error={error} listHref={listContext(query.returnTo,'/account/verification/reviewer')} retryHref={retry}/></AuthFrame>;
+  }
 }
 
 export const metadata = { title: "회원 인증 심사 · AICHIVE" };

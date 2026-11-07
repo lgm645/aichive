@@ -12,6 +12,8 @@ function mount(fetcher: (url: string, init: RequestInit) => Promise<Response>, o
   const props = { sourceId: "한글,e\u0301:%/😀", sourceName: "합성 출처", initiallySubscribed: false, canSubscribe: true, ...overrides };
   const exported = {} as { SubscriptionForm: (input: typeof props) => Element };
   const dependencies: Record<string, unknown> = {
+    "../../ui/navigation-context": {useListContext:()=>undefined},
+    "../../ui/list-context": {withListContext:(path:string)=>path},
     "react/jsx-runtime": jsx,
     "react": {
       useState(initial: unknown) { const slot = cursor++; if (!(slot in slots)) slots[slot] = initial; return [slots[slot], (value: unknown) => { slots[slot] = value; }]; },
