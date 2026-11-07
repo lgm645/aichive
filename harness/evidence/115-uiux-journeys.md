@@ -4,8 +4,8 @@ Base: 0a4b056317ce20d1c45619352779f2081dfd2fa8. Implementation evidence will rec
 
 - Preflight: PASS — original unrelated dirty checkout identified; clean latest-main review checkout reused; branch fix/115-uiux-journeys.
 - npm ci: PASS — installed97 pinned packages; initial sandbox attempt failed with npm exit-handler error; retry with network access succeeded. No dependency/lockfile changes.
-- Automated acceptance: NOT_RUN — implementation underway.
-- Browser acceptance: NOT_RUN — implementation underway; production mutation is outside scope.
+- Initial automated acceptance: NOT_RUN at initial checkpoint; final commit-specific PASS is recorded below.
+- Initial browser acceptance: NOT_RUN at initial checkpoint; scoped synthetic observations are recorded below. Production mutation is outside scope.
 
 
 - Typecheck during implementation: PASS — latest observed tsc exit0 before subsequent small form/auth edits; not a final-head result.
@@ -25,3 +25,26 @@ Base: 0a4b056317ce20d1c45619352779f2081dfd2fa8. Implementation evidence will rec
 - PASS — Static detector on changed UI files:0 primary findings,12 advisories; every advisory line exists verbatim in base main. They concern existing legacy typography/radii/backdrop values. No new source waiver or design-system rewrite. Source scan is not a rendered accessibility conformance result.
 - PASS — Route inventory:41 page.tsx files;41 now carry page-specific metadata. Baseline full route/action coverage is retained in docs/exec-plans/115-uiux-audit.md.
 - NOT_RUN — Independent fresh-context review and hosted role/provider/permission workflows. Draft PR remains the review boundary.
+
+## Final implementation verification
+
+```yaml
+recorded_at: 2026-11-08T05:30:20+09:00
+subject_commit: 4b134c8758096aa2e0bdf795eefcfce164be5043
+environment: Windows; Node24.11.1; npm11.6.2; pglite memory only
+check: safe full verify
+command: DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL absent NEXT_TELEMETRY_DISABLED=1 npm run verify
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5, AC-6]
+observed: Harness including52 deterministic boundary fixtures, typecheck,383/383 tests and production build passed.
+limitations: Deterministic automation plus scoped synthetic browser observations; not a hosted-role or production verification.
+```
+
+- PASS — Prior complete verify at42c11b5 also passed383 tests/build. Follow-up e752c4e passed86 focused UI/auth tests and build. Final4b134c8 adds pending-control snapshot protection, and the final full verify above includes that regression. One intermediate sandbox-only build failed Windows junction creation with os error5; retry with local build access passed. No dependency or lockfile changes.
+- PASS — Hydrated browser snapshots at42c11b5 and the final presentation at e752c4e:320/390 mobile course rows show code/instructor/time/credits;1280 desktop table retained;768 and1280 document/client widths matched (753/1265 CSS px excluding scrollbar);320 matched305. Add/remove/undo restored1 course/3 credits, and simulated409 retained the working course. The guest-to-member simulation required explicit restore before adding the guest course. Question menu round trip restored title/body/category and a simulated failure retained them.
+- PASS — Final common-form simulation before4b134c8: final confirmation was focused with POST counter0; double activation sent exactly1 POST; coded failure focused the alert and retained textarea/masked synthetic input, with the submit control re-enabled. The final pending-input freeze was verified by the added deterministic control-state assertions, not another browser run. No real credential or file was used.
+- PASS — Final source review covered the full118-file PR range against0a4b056. Most route-only edits add metadata. Checked native body allowlists/303 fallback, exact page+fragment and cookie transport, unchanged service authority/version gates, account/guest isolation, no hidden-field/file/password draft serialization, optional scope failure without guest downgrade, and read-only notice contracts. Corrected comment eligibility copy and pending-edit divergence. This is the implementer's source review, not independent fresh-context approval.
+- PASS — Forbidden-path comparison: no changes in auth/qna/notices/admin/platform feature services, SQL/migrations, package manifest or lockfile. The original fix/48 checkout still has its original unrelated dirty paths and was not edited by this task.
+- NOT_RUN — Hosted login/mail delivery/recovery, actual verification proof upload/reviewer actions, real sanctions/content moderation/subscriptions, push permission/delivery, physical-device touch, screen reader and in-flight BFCache restore. Independent review remains outstanding.
+- NOT_RUN — Final PR-head CI at evidence-writing time; it is tracked on Draft PR #116 separately from local verification. No merge or deployment.

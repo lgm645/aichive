@@ -31,3 +31,7 @@ A failed/timed-out mutation may have committed: do not automatically retry write
 
 Keep checkpoints at meaningful milestones/about20minutes. Revert only scoped commits for rollback. No migration, production action, merge or release is part of this plan.
 
+
+## Implemented checkpoint
+
+Implementation code through 4b134c8758096aa2e0bdf795eefcfce164be5043 passed safe full verify (383 tests plus harness/typecheck/build). The finding map owns the43 implemented/4 partial/1 separately scoped dispositions. Source review checked the complete PR range against0a4b056; independent review remains outstanding. Exact browser/automation observations and limitations are in the evidence record.

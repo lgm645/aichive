@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: implemented and locally verified; independent review pending
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 41e9c664d6655e8532f4af0b6ac099c49e9cdb92
-- Last verified commit SHA: none
-- Last completed milestone: Shared POST resilience, draft isolation, auth return paths and mobile course layout implemented; screen-family copy, recovery and synthetic interaction fixtures added.
-- Next exact action: Run final safe verify on the next checkpoint, complete final synthetic browser observations, and review the complete PR range.
+- Last remote checkpoint SHA: 4b134c8758096aa2e0bdf795eefcfce164be5043
+- Last verified commit SHA: 4b134c8758096aa2e0bdf795eefcfce164be5043
+- Last completed milestone: Seven P1 implementations and screen-family changes; 48 dispositions/41-route coverage; safe full verify PASS with383 tests and build; scoped synthetic browser checks and source review.
+- Next exact action: Independent review of Draft PR #116 against the contract/evidence; plan F02/F07/M02/M04 follow-ups and decide R01 data exposure separately.
 - Blockers: none
-- Checks still required: Final-head verify, final browser render after last refinements, complete-diff review; hosted authenticated paths and independent reviewer remain NOT_RUN.
+- Checks still required: Final PR-head CI and independent review; hosted authenticated/provider/physical-device paths remain NOT_RUN. No merge or deployment authorized.
 
 ## Implementation discoveries
 
