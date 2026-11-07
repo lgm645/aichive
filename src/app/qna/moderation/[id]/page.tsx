@@ -1,12 +1,14 @@
+import { ReadFailure } from "../../../../ui/read-failure";
+import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
-import Link from "next/link";
+import { BackToList, ContextLink as Link } from "../../../../ui/navigation-context";
 import { AdminFields } from "../../../admin-fields";
 import { pageAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { QnaError } from "../../../../qna/public";
 import { moderationCase, reportingAccess, reportReasons, type ModerationSnapshot, type ModeratorContent } from "../../../../qna/moderation";
 import styles from "../../qna.module.css";
-import { Feedback, Failure, Status, Time, targetLabels } from "../../reports/ui";
+import { Feedback, Status, Time, targetLabels } from "../../reports/ui";
 import { CaseForm } from "../forms";
 
 function Snapshot({ item }: { item: ModerationSnapshot }) {
@@ -18,12 +20,12 @@ function Content({ item }: { item: ModeratorContent }) {
     {item.history.length > 0 && <details><summary>이전 버전 {item.history.length}개 확인</summary>{item.history.map(revision => <section className={styles.panel} key={revision.revision_id}><h4>이전 버전</h4><Snapshot item={revision} /></section>)}</details>}
   </article>;
 }
-export default async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
+async function CasePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     const client = await pageAuth(); await requireAccount(client); if (!(await reportingAccess(client)).is_moderator) throw new QnaError("forbidden");
     const item = await moderationCase(client, id);
-    return <><h1>{targetLabels[item.target_kind]} 신고 사건</h1><Feedback code={query.message} /><p><Link href="/qna/moderation">검토 목록으로</Link></p><div className={styles.meta}><Status value={item.status} /><Time value={item.submitted_at} /><span>신고자 계정: {item.reporter_lifecycle === "active" ? "활성" : "탈퇴"}</span><span>대상 계정: {item.target_lifecycle === "active" ? "활성" : "탈퇴"}</span></div>
+    return <><h1>{targetLabels[item.target_kind]} 신고 사건</h1><Feedback code={query.message} /><p><BackToList fallback="/qna/moderation" label="검토 목록으로"/></p><div className={styles.meta}><Status value={item.status} /><Time value={item.submitted_at} /><span>신고자 계정: {item.reporter_lifecycle === "active" ? "활성" : "탈퇴"}</span><span>대상 계정: {item.target_lifecycle === "active" ? "활성" : "탈퇴"}</span></div>
       {item.target_kind === "user" && item.status === "escalated" && <p><Link href={`/admin/account-sanctions/${item.case_id}`}>회원 경고·제한 사안으로 이동</Link> · 전용 제재 관리 권한이 필요합니다.</p>}
       <h2>신고 및 보충 맥락</h2>{item.submissions.map(submission => <article className={styles.panel} key={submission.submission_id}><h3>{reportReasons[submission.reason_code]}</h3><Time value={submission.submitted_at} /><p className={styles.body}>{submission.explanation}</p><details><summary>접수 당시 공개 맥락</summary><Snapshot item={submission.context_snapshot} /></details></article>)}
       <h2>현재 내용과 이력</h2>{!item.context.available && <p>보존된 콘텐츠를 확인할 수 없습니다. 접수 당시 맥락과 기록을 검토해 주세요.</p>}{item.context.questions.map(content => <Content item={content} key={content.revision_id} />)}{item.context.answers.map(content => <Content item={content} key={content.revision_id} />)}
@@ -37,7 +39,9 @@ export default async function CasePage({ params, searchParams }: { params: Promi
         {item.target_kind === "user" && <p>사용자 신고는 별도 검토로 이관합니다. 신고 수에 따른 계정 자동 제재는 실행하지 않습니다.</p>}
       </>}</section>
       <h2>관리자 처리 이력</h2>{item.audit.map(event => <article className={styles.panel} key={event.event_id}><p>{event.operation} · <Time value={event.occurred_at} /></p><Status value={event.status} />{event.safe_reason && <p className={styles.body}>공개 사유: {event.safe_reason}</p>}{event.internal_reason && <p className={styles.body}>관리자 내부 사유: {event.internal_reason}</p>}</article>)}</>;
-  } catch (error) { return <><h1>Q&A 신고 사건</h1><Failure error={error} /></>; }
+  } catch (error) { return <><h1>Q&A 신고 사건</h1><ReadFailure error={error} listHref="/qna/moderation" retryHref={`/qna/moderation/${encodeURIComponent(id)}`} loginNext="/qna"/><BackToList fallback="/qna/moderation" label="검토하던 목록으로"/></>; }
 }
 
 export const metadata = { title: "Q&A 신고 사건 상세 · AICHIVE" };
+
+export default withListPage(CasePage);

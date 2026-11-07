@@ -1,12 +1,14 @@
+import { ReadFailure } from "../../../../ui/read-failure";
+import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
-import Link from "next/link";
+import { BackToList, ContextLink as Link } from "../../../../ui/navigation-context";
 import { pageAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { SanctionError, sanctionLabels } from "../../../../auth/sanctions";
 import { sanctionAccess, sanctionDetail, type managerAction } from "../../../../admin/sanctions";
-import { ActionSummary, Hidden, Pagination, SafeReasons, SanctionFrame, sanctionFailure } from "../../../account/sanctions/ui";
+import { ActionSummary, Hidden, Pagination, SafeReasons, SanctionFrame } from "../../../account/sanctions/ui";
 export const dynamic = "force-dynamic";
-export default async function SanctionDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kind?: string; page?: string; message?: string }> }) {
+async function SanctionDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kind?: string; page?: string; message?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     if (query.kind && query.kind !== "action") throw new SanctionError("invalid_input"); const kind = query.kind === "action" ? "action" : "case";
@@ -20,7 +22,7 @@ export default async function SanctionDetailPage({ params, searchParams }: { par
       {detail.eligible && a.operation === "warn" && !a.reversed && form("retract", a.action_id)}
       {detail.eligible && detail.restricted && detail.active_action_id === a.action_id && form("release", a.action_id)}</article>; }
     const extra = [detail.current_action, detail.selected_action].filter((a, i, all): a is ReturnType<typeof managerAction> => !!a && !detail.actions.some(x => x.action_id === a.action_id) && all.findIndex(x => x?.action_id === a.action_id) === i);
-    return <SanctionFrame title="회원 경고·제한 사안" message={query.message}><Link href="/admin/account-sanctions">관리 목록</Link>
+    return <SanctionFrame title="회원 경고·제한 사안" message={query.message}><BackToList fallback="/admin/account-sanctions" label="관리 목록"/>
       <p>현재 상태: {detail.restricted ? "커뮤니티 활동 제한 중" : "활동 제한 없음"}</p>
       {detail.context ? <p>공개 작성자: {detail.context.nickname} · <Link href={`/qna/${detail.context.question_id}${detail.context.kind === "answer" ? `#answer-${detail.context.id}` : ""}`}>공개 Q&A 확인</Link></p> : <p>현재 조회할 수 있는 공개 맥락이 없습니다.</p>}
       {!detail.eligible && <p>이 대상은 현재 조치할 수 없습니다. 본인·탈퇴·관리 권한 보유 계정에는 제재를 적용하지 않습니다.</p>}
@@ -29,7 +31,9 @@ export default async function SanctionDetailPage({ params, searchParams }: { par
       <h2>조치 이력</h2>{extra.map(record)}{detail.actions.map(record)}{!detail.actions.length && <p>기록된 조치가 없습니다.</p>}
       <Pagination path={`/admin/account-sanctions/${id}${kind === "action" ? "?kind=action" : ""}`} page={detail.page} more={detail.has_more} />
     </SanctionFrame>;
-  } catch (error) { return <SanctionFrame title="회원 경고·제한 사안" message={sanctionFailure(error)}><Link href="/admin/account-sanctions">관리 목록</Link></SanctionFrame>; }
+  } catch (error) { return <SanctionFrame title="회원 경고·제한 사안" ><ReadFailure error={error} listHref="/admin/account-sanctions" retryHref={`/admin/account-sanctions/${encodeURIComponent(id)}`}/><BackToList fallback="/admin/account-sanctions" label="검토하던 관리 목록으로"/></SanctionFrame>; }
 }
 
 export const metadata = { title: "회원 조치 상세 · AICHIVE" };
+
+export default withListPage(SanctionDetailPage);

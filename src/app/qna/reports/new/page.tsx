@@ -1,5 +1,6 @@
+import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
-import Link from "next/link";
+import { ContextLink as Link } from "../../../../ui/navigation-context";
 import { pageAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { QnaError } from "../../../../qna/public";
@@ -9,7 +10,7 @@ import { publicId } from "../../../../qna/validation";
 import styles from "../../qna.module.css";
 import { Failure, Feedback, targetLabels } from "../ui";
 
-export default async function NewReportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function NewReportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const query = await searchParams;
   try {
     const client = await pageAuth(); await requireAccount(client); const access = await reportingAccess(client);
@@ -35,3 +36,5 @@ export default async function NewReportPage({ searchParams }: { searchParams: Pr
 }
 
 export const metadata = { title: "신고 내용 작성 · AICHIVE" };
+
+export default withListPage(NewReportPage);

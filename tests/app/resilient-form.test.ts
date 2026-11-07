@@ -24,6 +24,8 @@ function mountedForm() {
     require(name: string) {
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "./action-result") return feedback;
+      if (name === "./navigation-context") return {useListContext:()=>undefined};
+      if (name === "./list-context") return {withListContext:(path:string)=>path};
       if (name === "./draft-store") return { clearDrafts() {} };
       if (name === "next/navigation") return { useRouter: () => ({ refresh() {} }) };
       assert.equal(name, "react");

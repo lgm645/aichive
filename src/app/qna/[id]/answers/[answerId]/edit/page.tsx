@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../../../list-page";
+import { ContextLink as Link } from "../../../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { answerDetail } from "../../../../../../qna/read";
 import { qnaLimits } from "../../../../../../qna/write";
@@ -8,7 +9,7 @@ import { AuthorTime, Eligibility, Message, Tombstone } from "../../../../shared"
 import { AnswerForm } from "../../../../answer-form";
 import styles from "../../../../qna.module.css";
 
-export default async function EditAnswer({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ message?: string }> }) {
+async function EditAnswer({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ message?: string }> }) {
   const { id, answerId } = await params, query = await searchParams;
   try {
     const { client, access } = await qnaPageContext(), answer = await answerDetail(client, answerId, id);
@@ -20,3 +21,5 @@ export default async function EditAnswer({ params, searchParams }: { params: Pro
 }
 
 export const metadata = { title: "답변 수정 · AICHIVE" };
+
+export default withListPage(EditAnswer);

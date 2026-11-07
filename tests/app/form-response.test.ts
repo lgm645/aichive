@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { NextResponse } from "next/server";
 import { formResponse } from "../../src/app/form-response";
+import { listContext } from "../../src/ui/list-context";
 
 test("enhancement preserves exact server destination, privacy headers and cookies; native 303 stays unchanged", async () => {
   const destination="https://aichive.example/qna/a?answers=2&message=answer_created#answer-b";
@@ -15,4 +16,17 @@ test("enhancement preserves exact server destination, privacy headers and cookie
   assert.equal(enhanced.headers.get("Cache-Control"),"private, no-store"); assert.equal(enhanced.headers.get("Set-Cookie"),response.headers.get("Set-Cookie"));
   assert.deepEqual(enhanced.headers.getSetCookie(),response.headers.getSetCookie());
   assert.equal(enhanced.headers.get("Location"),null); assert.match(enhanced.headers.get("Vary")!,/Accept.*X-Aichive-UI/);
+});
+
+test("successful native and enhanced actions retain only a safe list context; auth next behavior stays separate",async()=>{
+  for(const context of ["/qna/moderation?q=내용&status=reviewing&page=2","https://elsewhere.example","/qna?q=a&q=b"]){
+    const request=new Request("https://aichive.example/qna/moderation/actions?returnTo="+encodeURIComponent(context));
+    const response=new NextResponse(null,{status:303,headers:{Location:"https://aichive.example/qna/moderation/id?message=moderation_updated#result"}});
+    const returned=formResponse(request,response), url=new URL(returned.headers.get("Location")!);
+    assert.equal(returned.status,303);assert.equal(url.hash,"#result");
+    assert.equal(url.searchParams.get("returnTo"),context.startsWith("/qna/moderation?")?listContext(context):null);
+  }
+  const response=new NextResponse(null,{status:303,headers:{Location:"https://aichive.example/login"}});
+  formResponse(new Request("https://aichive.example/auth/actions?returnTo=%2Fqna"),response);
+  assert.equal(response.headers.get("Location"),"https://aichive.example/login");
 });

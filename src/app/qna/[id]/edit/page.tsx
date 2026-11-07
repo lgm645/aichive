@@ -1,5 +1,6 @@
+import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
-import Link from "next/link";
+import { ContextLink as Link } from "../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { questionDetail } from "../../../../qna/read";
 import { qnaLimits } from "../../../../qna/write";
@@ -8,7 +9,7 @@ import { qnaPageContext } from "../../context";
 import { AuthorTime, Eligibility, Message, Tombstone } from "../../shared";
 import styles from "../../qna.module.css";
 
-export default async function EditQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
+async function EditQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     const { client, access } = await qnaPageContext(), { question } = await questionDetail(client, id);
@@ -28,3 +29,5 @@ export default async function EditQuestion({ params, searchParams }: { params: P
 }
 
 export const metadata = { title: "질문 수정 · AICHIVE" };
+
+export default withListPage(EditQuestion);

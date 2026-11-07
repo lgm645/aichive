@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ListContextProvider, ContextLink as Link } from "../../ui/navigation-context";
 import { categories, type Category, type QuestionSummary } from "../../qna/public";
 import { AuthorTime, urlWith } from "./shared";
 import { DiscussionIcon } from "../icons";
@@ -14,8 +14,8 @@ export function QuestionSearch({ q, category }: { q: string; category: Category 
   </nav></>;
 }
 
-export function QuestionFeed({ questions }: { questions: QuestionSummary[] }) {
-  return <div className={styles.questionList} aria-label="질문 목록">{questions.map(question => <article className={styles.question} key={question.question_id} data-fresh-kind={question.is_mine ? undefined : "question"} data-fresh-id={question.question_id} data-fresh-at={question.created_at}>
+export function QuestionFeed({ questions, returnTo }: { questions: QuestionSummary[]; returnTo?:string }) {
+  return <ListContextProvider value={returnTo}><div className={styles.questionList} aria-label="질문 목록">{questions.map(question => <article className={styles.question} key={question.question_id} data-fresh-kind={question.is_mine ? undefined : "question"} data-fresh-id={question.question_id} data-fresh-at={question.created_at}>
     <div className={styles.questionContent}><h2><Link href={`/qna/${question.question_id}`}>{question.title}</Link>{!question.is_mine && <span data-fresh-badge className="newPostBadge" role="img" aria-label="새 글" hidden>n</span>}</h2>
       <p className={styles.excerpt}>{question.excerpt}</p>
       <div className={styles.questionFacts}>
@@ -26,5 +26,5 @@ export function QuestionFeed({ questions }: { questions: QuestionSummary[] }) {
         <DiscussionIcon />{question.answer_count === 0 ? "답변 대기" : `답변 ${question.answer_count}개`}
       </Link>
     </div>
-  </article>)}</div>;
+  </article>)}</div></ListContextProvider>;
 }

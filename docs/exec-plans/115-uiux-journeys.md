@@ -35,3 +35,9 @@ Keep checkpoints at meaningful milestones/about20minutes. Revert only scoped com
 ## Implemented checkpoint
 
 Implementation code through 4b134c8758096aa2e0bdf795eefcfce164be5043 passed safe full verify (383 tests plus harness/typecheck/build). The finding map owns the43 implemented/4 partial/1 separately scoped dispositions. Source review checked the complete PR range against0a4b056; independent review remains outstanding. Exact browser/automation observations and limitations are in the evidence record.
+
+## Authorized follow-up: remaining four findings
+
+Use the same Issue/PR for F02/F07/M02/M04. First add a pure bounded list-context contract and a shared loaded-record filter; retain mounted form contents when hiding nonmatching records. Compose links at the Next boundary without changing feature services or form body allowlists. Next distinguish operator read failures by existing safe error codes and add field-linked errors only where the field is actually known. Preserve help ids and do not map generic authority/transport failures to arbitrary inputs. Verify malicious return paths, filter scope/retention, native and server field associations, and the complete safe suite. R01 remains outside scope.
+
+Accessible validation follows the WAI [error notification guidance](https://www.w3.org/WAI/tutorials/forms/notifications/) and existing product language: explain recovery, link the summary to the control and connect the control to its error text.

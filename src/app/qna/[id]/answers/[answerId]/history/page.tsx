@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../../../list-page";
+import { ContextLink as Link } from "../../../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { answerDetail, answerHistory } from "../../../../../../qna/read";
 import { answerTypes, attributionLabel, QnaError } from "../../../../../../qna/public";
@@ -10,7 +11,7 @@ import { answerSort } from "../../../../../../qna/validation";
 import styles from "../../../../qna.module.css";
 import { RevisionChanges } from "../../../../revision-changes";
 
-export default async function AnswerHistory({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ page?: string; sort?: string }> }) {
+async function AnswerHistory({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ page?: string; sort?: string }> }) {
   const { id, answerId } = await params, query = await searchParams;
   try {
     const sort = answerSort(query.sort), { client } = await qnaPageContext(), history = await answerHistory(client, answerId, id, query.page), answer = await answerDetail(client, answerId, id, sort);
@@ -23,3 +24,5 @@ export default async function AnswerHistory({ params, searchParams }: { params: 
 }
 
 export const metadata = { title: "답변 수정 이력 · AICHIVE" };
+
+export default withListPage(AnswerHistory);

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../list-page";
+import { BackToList, ContextLink as Link } from "../../../../ui/navigation-context";
 import { AdminFields } from "../../../admin-fields";
 import { publicFeed, sourceDetail } from "../../../../notices/read";
 import { mySource } from "../../../../notices/subscriptions";
@@ -14,7 +15,7 @@ import { SourceHealth } from "../../collection-health";
 import { ManualRefresh } from "../../manual-refresh";
 import { manualRefreshAvailable } from "../../../../platform/notices/collector-config";
 
-export default async function Source({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
+async function Source({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Search }) {
   const raw = await params, sp = await searchParams;
   try {
     const id = routeIdentifier(raw.id, 128);
@@ -41,7 +42,9 @@ export default async function Source({ params, searchParams }: { params: Promise
           <label>출처 이름<input name="display_name" required maxLength={120} defaultValue={source.display_name} /></label><label>홈페이지<input name="public_url" type="url" maxLength={2048} defaultValue={source.public_url ?? ""} /></label><label>분류<input name="category" required maxLength={80} defaultValue={source.category} /></label>
           <label>설명<textarea name="description" maxLength={300} defaultValue={source.description} /></label><label>상태<select name="state" defaultValue={source.state}>{Object.entries(sourceStates).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><label>변경 사유<textarea name="reason" required maxLength={500} /></label><button type="submit">출처 변경 저장</button></PendingForm><Link href="/notices/manage">출처 관리 목록</Link></section>}
     </>;
-  } catch (error) { return <><h1>출처 상세</h1><Message code={messageCode(error)} /><Link href="/notices/sources">출처 목록</Link></>; }
+  } catch (error) { return <><BackToList fallback="/notices/sources"/><h1>출처 상세</h1><Message code={messageCode(error)} /><Link href="/notices/sources">출처 목록</Link></>; }
 }
 
 export const metadata = { title: "공지 출처 상세 · AICHIVE" };
+
+export default withListPage(Source);

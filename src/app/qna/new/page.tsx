@@ -1,3 +1,4 @@
+import { withListPage } from "../../list-page";
 import { qnaPageContext } from "../context";
 import { accountDraftScope } from "../../draft-scope";
 import { qnaLimits } from "../../../qna/write";
@@ -6,7 +7,7 @@ import { defaultTimetableSemester } from "../../../timetable/live-catalog";
 import { QuestionComposer } from "../question-composer";
 import styles from "../qna.module.css";
 
-export default async function NewQuestion({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
+async function NewQuestion({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   const params = await searchParams;
   try {
     const { client, access } = await qnaPageContext();
@@ -18,3 +19,5 @@ export default async function NewQuestion({ searchParams }: { searchParams: Prom
 }
 
 export const metadata = { title: "질문 작성 · AICHIVE" };
+
+export default withListPage(NewQuestion);

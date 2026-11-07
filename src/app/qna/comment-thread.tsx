@@ -1,6 +1,6 @@
 import { ResilientForm } from "../../ui/resilient-form";
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { ContextLink as Link } from "../../ui/navigation-context";
 import styles from "./qna.module.css";
 import { attributionLabel } from "../../qna/public";
 import type { PublicIdentity } from "../../auth/public";

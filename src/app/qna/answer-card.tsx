@@ -1,5 +1,5 @@
 import { ResilientForm } from "../../ui/resilient-form";
-import Link from "next/link";
+import { ContextLink as Link } from "../../ui/navigation-context";
 import { answerTypes, type Answer, type AcceptedAnswer, type AnswerSort } from "../../qna/public";
 import { AuthorTime } from "./shared";
 import { HelpfulnessControls } from "./helpfulness-view";

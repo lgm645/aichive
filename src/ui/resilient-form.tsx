@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState, type FormEvent, type FormHTMLAttrib
 import { actionResult, formErrors } from "./action-result";
 import { clearDrafts } from "./draft-store";
 import { useRouter } from "next/navigation";
+import { useListContext } from "./navigation-context";
+import { withListContext } from "./list-context";
 
 interface Props extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "children"> {
   children: ReactNode;
@@ -13,6 +15,7 @@ interface Props extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "
 }
 export function ResilientForm({ children, confirmation, successMessage, refreshOnSuccess = false, method = "post", ...props }: Props) {
   const router = useRouter();
+  const listReturn=useListContext();
   const form = useRef<HTMLFormElement>(null), errorBox = useRef<HTMLDivElement>(null), confirmationBox = useRef<HTMLElement>(null), locked = useRef(false);
   const [pending, setPending] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -60,7 +63,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
     } catch { setError(formErrors.unavailable); }
     finally { locked.current = false; setPending(false); controls.forEach((element, index) => { element.disabled = states[index]; }); }
   }
-  return <><form {...props} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event => {
+  return <><form {...props} action={typeof props.action==="string"?withListContext(props.action,listReturn):props.action} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event => {
     const field = event.target as HTMLInputElement;
     field.setAttribute("aria-invalid", "true");
   }} onInputCapture={event => {

@@ -17,6 +17,10 @@
   - AC-4: Pending/error/retry/focus/important-action confirmation preserve server authority and version/freshness checks.
   - AC-5: All 48 findings have an explicit disposition and all 41 page routes remain accounted for; presentation improvements preserve the selected design and behavior contracts.
   - AC-6: Safe automated verification and meaningful isolated browser observations are recorded per commit, with untested authenticated/live paths stated.
+  - AC-7: Field errors that can be determined from native/local constraints or explicit safe server codes identify their control in text, aria-invalid and aria-describedby, with a focusable linked summary. Do not invent field blame for authority/conflict/unavailable failures. Existing help associations and values survive retries.
+  - AC-8: Moderator, verification, sanction and notice-management queues offer keyword/status filtering over only the currently loaded authorized records; scope/counts/empty reset are explicit. Filtering never discards unsent form contents or broadens server DTOs.
+  - AC-9: Validated local returnTo context carries list filters/page through primary Q&A, notice-source and operator list/detail/nested/form-success journeys. External, ambiguous and oversized destinations fall back safely; authentication next rules remain unchanged.
+  - AC-10: Operator detail/list read failures distinguish login, withdrawn/forbidden, missing/changed state and temporary unavailability, with usable safe recovery links and no raw diagnostics.
 - Required verification: npm ci; DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL absent NEXT_TELEMETRY_DISABLED=1 npm run verify; focused behavior regressions; synthetic 320/390/1280px browser checks and detector. No real scraping.
 - Approval boundaries: User authorized this scoped implementation. New architecture/security/product-data exposure, real hosted changes, merge and deployment require separate approval.
 - ExecPlan: ../../docs/exec-plans/115-uiux-journeys.md
@@ -24,14 +28,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: eeba2a109cc085e24ce4cb22e04c584e7890e815
-- Last verified commit SHA: 4b134c8758096aa2e0bdf795eefcfce164be5043
-- Last completed milestone: Seven P1 implementations and screen-family changes; 48 dispositions/41-route coverage; safe full verify PASS with383 tests and build; scoped synthetic browser checks and source review.
-- Next exact action: Independent review of Draft PR #116 against the contract/evidence; plan F02/F07/M02/M04 follow-ups and decide R01 data exposure separately.
+- Last remote checkpoint SHA: 578f18b13f3eba8e4088a57bd77168ebf902bb62
+- Last verified commit SHA: 578f18b13f3eba8e4088a57bd77168ebf902bb62 (GitHub Harness quality success; local full code verification at4b134c8)
+- Last completed milestone: Baseline CI success confirmed; added loaded queue filters, bounded list context and operator recovery composition; intermediate typecheck and90 focused tests passed.
+- Next exact action: Implement field-linked feedback and pending-page restoration regression, then validate the follow-up in synthetic browser and full safe suite.
 - Blockers: none
-- Checks still required: Final PR-head CI and independent review; hosted authenticated/provider/physical-device paths remain NOT_RUN. No merge or deployment authorized.
+- Checks still required: Follow-up regressions, safe full verify, scoped synthetic browser checks and independent review. Hosted/provider paths remain NOT_RUN. No merge or deployment authorized.
 
 ## Implementation discoveries
 
@@ -40,3 +44,5 @@
 
 
 - 2026-11-08: Enhanced action transport returns only the already-validated native destination, preserving page/fragment and response cookies. Native requests retain their 303 behavior. No authority or form whitelist changed.
+
+- 2026-11-08 continuation: User authorized proceeding with remaining follow-ups; PR #116 is still open/draft and its578f18b CI passed. Same clean checkout/branch is reused. R01 notification DTO exposure remains excluded.

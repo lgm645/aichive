@@ -50,3 +50,10 @@ limitations: Deterministic automation plus scoped synthetic browser observations
 - NOT_RUN — Final PR-head CI at evidence-writing time; it is tracked on Draft PR #116 separately from local verification. No merge or deployment.
 - FAIL — Evidence-only checkpoint eeba2a1 used a descriptive task State outside the harness enum. Corrected to ready-for-review; application code remains identical to fully verified4b134c8. This is a documentation-schema repair.
 - PASS — check:harness after the State correction: required structure,52 contracts, local links, tracked filenames and52 deterministic dependency fixtures passed. Full application verification remains the4b134c8 result above.
+
+## Authorized follow-up checkpoint (578f18b plus scoped diff)
+
+- PASS — Preflight: clean local branch matches open Draft PR #116 at578f18b; its GitHub Harness quality run42411563604 completed successfully. Issue #115 remains open.
+- PASS — Intermediate typecheck after shared loaded-list filters, bounded list-return composition and operator recovery UI.
+- PASS — Focused app/auth regressions90/90 after correcting the new test's expectation to canonical percent-encoded Korean query text. Earlier89/90 failure was an assertion encoding mismatch, not unsafe navigation.
+- NOT_RUN — Full follow-up verify/browser and field feedback integration; current checkpoint is WIP. No provider/DB/DTO policy change.

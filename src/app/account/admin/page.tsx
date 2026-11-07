@@ -1,3 +1,4 @@
+import { ReadFailure } from "../../../ui/read-failure";
 import Link from "next/link";
 import { AuthFrame } from "../../(auth)/form";
 import { pageAuth } from "../../auth/context";
@@ -27,7 +28,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         {data.events.length === 50 && data.page < 10000 && <Link href={`/account/admin?page=${data.page + 1}`}>다음 기록</Link>}</nav>
       <Link href="/account/profile">내 프로필</Link>
     </AuthFrame>;
-  } catch { return <AuthFrame title="관리자 메뉴"><p>지정된 관리자 계정으로 로그인해 주세요.</p><Link href="/account/profile">내 프로필</Link></AuthFrame>; }
+  } catch (error) { return <AuthFrame title="관리자 메뉴"><ReadFailure error={error} listHref="/account/profile" retryHref="/account/admin"/></AuthFrame>; }
 }
 
 export const metadata = { title: "관리 기능 · AICHIVE" };

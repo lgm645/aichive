@@ -22,7 +22,7 @@ export function RevokeConfirmation({ backHref, inline, children }: { backHref: s
 
   if (inline) return <section className={styles.confirmation} aria-labelledby="revoke-confirmation-title">{content}</section>;
   return <>
-    <a className={styles.revokeTrigger} href={`${backHref}?confirm=revoke`} aria-haspopup="dialog" onClick={event => {
+    <a className={styles.revokeTrigger} href={`${backHref}${backHref.includes("?")?"&":"?"}confirm=revoke`} aria-haspopup="dialog" onClick={event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog.current?.showModal) return;
       event.preventDefault();
       dialog.current.showModal();

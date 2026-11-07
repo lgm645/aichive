@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ContextLink as Link } from "../../ui/navigation-context";
 import type { CommunityAccess } from "../../auth/community";
 import type { PublicIdentity } from "../../auth/public";
 import { attributionLabel } from "../../qna/public";

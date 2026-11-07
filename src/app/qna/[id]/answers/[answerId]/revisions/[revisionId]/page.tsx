@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../../../../list-page";
+import { ContextLink as Link } from "../../../../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { answerDetail, answerRevision } from "../../../../../../../qna/read";
 import { answerTypes, attributionLabel, QnaError } from "../../../../../../../qna/public";
@@ -10,7 +11,7 @@ import { answerSort } from "../../../../../../../qna/validation";
 import styles from "../../../../../qna.module.css";
 import { BodyComparison } from "../../../../../revision-changes";
 
-export default async function Revision({ params, searchParams }: { params: Promise<{ id: string; answerId: string; revisionId: string }>; searchParams: Promise<{ sort?: string }> }) {
+async function Revision({ params, searchParams }: { params: Promise<{ id: string; answerId: string; revisionId: string }>; searchParams: Promise<{ sort?: string }> }) {
   const { id, answerId, revisionId } = await params, query = await searchParams;
   try {
     const sort = answerSort(query.sort), { client } = await qnaPageContext(), r = await answerRevision(client, answerId, id, revisionId), answer = await answerDetail(client, answerId, id, sort);
@@ -24,3 +25,5 @@ export default async function Revision({ params, searchParams }: { params: Promi
 }
 
 export const metadata = { title: "답변 과거 버전 · AICHIVE" };
+
+export default withListPage(Revision);

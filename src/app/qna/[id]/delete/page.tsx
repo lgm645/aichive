@@ -1,5 +1,6 @@
+import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
-import Link from "next/link";
+import { ContextLink as Link } from "../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { questionDetail } from "../../../../qna/read";
 import { QnaError } from "../../../../qna/public";
@@ -7,7 +8,7 @@ import { qnaPageContext } from "../../context";
 import { Eligibility, Message, Tombstone } from "../../shared";
 import styles from "../../qna.module.css";
 
-export default async function DeleteQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
+async function DeleteQuestion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ message?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     const { client, access } = await qnaPageContext(), { question } = await questionDetail(client, id);
@@ -21,3 +22,5 @@ export default async function DeleteQuestion({ params, searchParams }: { params:
 }
 
 export const metadata = { title: "질문 삭제 확인 · AICHIVE" };
+
+export default withListPage(DeleteQuestion);

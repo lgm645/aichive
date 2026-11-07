@@ -1,5 +1,6 @@
+import { withListPage } from "../../list-page";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import { BackToList, ListContextField, ContextLink as Link } from "../../../ui/navigation-context";
 import { qnaRPC, questionDetail } from "../../../qna/read";
 import { myCurrentness } from "../../../qna/currentness";
 import { qnaLimits } from "../../../qna/write";
@@ -14,7 +15,7 @@ import { questionTimetables } from "../../../qna/timetables";
 import { TimetableAttachments } from "../../../timetable/client";
 import styles from "../qna.module.css";
 
-export default async function QuestionDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ answers?: string; message?: string; sort?: string }> }) {
+async function QuestionDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ answers?: string; message?: string; sort?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     const { client, access } = await qnaPageContext(), data = await questionDetail(client, id, query.answers, query.sort), question = data.question;
@@ -27,7 +28,7 @@ export default async function QuestionDetail({ params, searchParams }: { params:
       ? (qnaRPC(client, "preview_qna_comments", { p_answers: ids }) as Promise<Record<string, Comment[]>>).catch(() => ({}))
       : Promise.resolve({});
     const [mine, previews, timetables] = await Promise.all([mineRequest, previewsRequest, questionTimetables(client, id)]);
-    return <><nav className={styles.actions} aria-label="현재 위치"><Link href="/qna">질문 목록</Link><span>질문 상세</span></nav><Message code={query.message} /><article className={styles.panel} data-mark-open={question.is_mine ? undefined : true}
+    return <><nav className={styles.actions} aria-label="현재 위치"><BackToList fallback="/qna" label="질문 목록"/><span>질문 상세</span></nav><Message code={query.message} /><article className={styles.panel} data-mark-open={question.is_mine ? undefined : true}
       data-fresh-kind="question" data-fresh-id={question.question_id} data-fresh-at={question.created_at}><h1>{question.title}</h1><div className={styles.meta}><span>{categories[question.category]}</span></div><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
       {timetables.length > 0 && <section><h2>첨부 시간표</h2><TimetableAttachments attachments={timetables} /></section>}
       {access === "eligible" && question.is_mine && !question.has_replies && <div className={styles.actions} aria-label="내 질문 관리"><Link href={`/qna/${question.question_id}/edit`}>질문 수정</Link>
@@ -38,7 +39,7 @@ export default async function QuestionDetail({ params, searchParams }: { params:
       <section aria-label="답변 목록">
         <header className={styles.answerHeading}>
           <h2 id="answers-title" tabIndex={-1}>답변 {question.answer_count}개</h2>
-          {question.answer_count > 0 && <form className={styles.sort} action={`/qna/${question.question_id}`} method="get" aria-label="답변 정렬"><select aria-label="답변 정렬 순서" name="sort" defaultValue={data.sort}>{Object.entries(answerSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><button type="submit" data-variant="secondary">적용</button></form>}
+          {question.answer_count > 0 && <form className={styles.sort} action={`/qna/${question.question_id}`} method="get" aria-label="답변 정렬"><ListContextField/><select aria-label="답변 정렬 순서" name="sort" defaultValue={data.sort}>{Object.entries(answerSorts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><button type="submit" data-variant="secondary">적용</button></form>}
         </header>
         {limits ? <AnswerComposer openOnError={query.message === "invalid_input" || query.message === "invalid_evidence"}>
           <AnswerForm questionId={question.question_id} bodyMax={limits.body_max} />
@@ -61,3 +62,5 @@ export default async function QuestionDetail({ params, searchParams }: { params:
 }
 
 export const metadata = { title: "질문과 답변 · AICHIVE" };
+
+export default withListPage(QuestionDetail);

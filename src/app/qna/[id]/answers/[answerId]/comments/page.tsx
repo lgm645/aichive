@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../../../list-page";
+import { ContextLink as Link } from "../../../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { answerDetail, qnaRPC } from "../../../../../../qna/read";
 import { QnaError } from "../../../../../../qna/public";
@@ -8,7 +9,7 @@ import { CommentThread, type Comment } from "../../../../comment-thread";
 import { AuthorTime, Eligibility, Message, Pagination, Tombstone } from "../../../../shared";
 import styles from "../../../../qna.module.css";
 
-export default async function AnswerComments({ params, searchParams }: {
+async function AnswerComments({ params, searchParams }: {
   params: Promise<{ id: string; answerId: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
@@ -39,3 +40,5 @@ export default async function AnswerComments({ params, searchParams }: {
 }
 
 export const metadata = { title: "답변 댓글 · AICHIVE" };
+
+export default withListPage(AnswerComments);

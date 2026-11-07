@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../list-page";
+import { ContextLink as Link } from "../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { questionHistory } from "../../../../qna/read";
 import { categories, attributionLabel, QnaError } from "../../../../qna/public";
@@ -7,7 +8,7 @@ import { Message, Pagination, RevisionHeading, Tombstone } from "../../shared";
 import styles from "../../qna.module.css";
 import { RevisionChanges } from "../../revision-changes";
 
-export default async function QuestionHistory({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
+async function QuestionHistory({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
   const { id } = await params, query = await searchParams;
   try {
     const { client } = await qnaPageContext(), history = await questionHistory(client, id, query.page);
@@ -18,3 +19,5 @@ export default async function QuestionHistory({ params, searchParams }: { params
 }
 
 export const metadata = { title: "질문 수정 이력 · AICHIVE" };
+
+export default withListPage(QuestionHistory);
