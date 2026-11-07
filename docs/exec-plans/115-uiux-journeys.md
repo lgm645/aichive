@@ -1,0 +1,33 @@
+# UI/UX journey implementation
+
+## Purpose and baseline
+
+[Task contract](../../harness/tasks/115-uiux-journeys.md) owns acceptance and checkpoint. [Finding dispositions](115-uiux-findings.md) map the audit. Base main 0a4b056317ce20d1c45619352779f2081dfd2fa8 has the existing campus feed, timetable and role-specific UI. User authorized implementation on 2026-11-08.
+
+## Approach
+
+Retain the incumbent visual system and server interfaces. Enhance native POST forms progressively: preserve the live form on safe coded failure, synchronous duplicate lock, appropriate status/error focus, and explicit confirmation for consequential actions. Keep native fallback. Do not serialize hidden authority/version fields as drafts.
+
+Question and timetable drafts use tab session storage with an explicit restore/discard choice, a one-hour expiration and account/guest scope. Only allowlisted text/course data is retained, never file bytes, passwords, proof, tokens or admin form fields. Guests explicitly choose whether to recover their timetable after login. Clear drafts on logout/withdrawal. A full-page escape retains the session draft; internal navigation does not silently erase work.
+
+Place course search above a large empty grid on mobile; provide a compact course result view and an explicit alternative to the horizontally scrolling week. Preserve desktop tabular detail, overlap calculation and course identity.
+
+Use existing DTO fields to improve account, notices, Q&A, notification and operator copy/layout. Do not expand notification payloads or hide server validation under optimistic UI.
+
+## Milestones
+
+1. Work preservation/auth return paths/shared feedback, with failure/duplicate/redirect regressions.
+2. Mobile timetable search/results/draft restore/selection feedback, with isolated interaction checks.
+3. Screen-family presentation, safe confirmation and route/error recovery; reconcile every finding.
+4. Safe full verification, browser sample at 320/390/1280, detector triage, fresh-context review, remotely confirmed checkpoint and Draft PR.
+
+## Verification
+
+Use Node from .node-version and npm ci. Run npm run check:harness, npm run typecheck, npm test, npm run build with the explicit memory DB environment from WORKFLOW. Synthetic UI and local fixture responses must never reach hosted services or mutate real data. Evidence records actual observations and exact tested commits; native fallback, dynamic hydration and real provider journeys are distinct.
+
+## Risks and recovery
+
+A failed/timed-out mutation may have committed: do not automatically retry writes; explain uncertainty and offer result checking. Account-scoped drafts must not leak across sign-ins. Restored drafts are untrusted UI input and undergo bounded shape validation and the existing server validation on submit. Ignore inaccessible storage without blocking editing. Version conflict never resubmits with fresh authority tokens automatically.
+
+Keep checkpoints at meaningful milestones/about20minutes. Revert only scoped commits for rollback. No migration, production action, merge or release is part of this plan.
+

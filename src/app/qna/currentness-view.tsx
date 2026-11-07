@@ -1,3 +1,4 @@
+import { ResilientForm } from "../../ui/resilient-form";
 import { currentnessOptions, type Answer, type AnswerSort, type CurrentnessSummary } from "../../qna/public";
 import type { MyCurrentness } from "../../qna/currentness";
 import styles from "./qna.module.css";
@@ -27,12 +28,12 @@ export function CurrentnessControls({ answer, mine, canVote, sort }: { answer: A
   const total = answer.currentness.valid_count + answer.currentness.changed_count + answer.currentness.inaccurate_count;
   return <details className={styles.currentness} aria-label="정보 현재성·정확성 평가"><summary><strong>정보 현재성·정확성</strong><span>평가 {total}명{mine?.value ? ` · 내 평가: ${currentnessOptions[mine.value]}` : interactive ? " · 결과 확인·평가하기" : " · 결과 확인"}</span></summary>
     <p className={styles.muted}>정보가 현재도 적용되는지와 사실 오류를 평가합니다. 도움 평가와 별개이며 공식 검증을 뜻하지 않습니다.</p><h4>현재 평가 현황</h4>
-    {interactive ? <form action="/qna/actions" method="post" aria-label="정보 현재성·정확성 평가 선택">
+    {interactive ? <ResilientForm action="/qna/actions" method="post" aria-label="정보 현재성·정확성 평가 선택">
       <input type="hidden" name="operation" value="set_currentness" /><input type="hidden" name="question_id" value={answer.question_id} />
       <input type="hidden" name="answer_id" value={answer.answer_id} /><input type="hidden" name="expected_revision_id" value={answer.revision_id} />
       <input type="hidden" name="expected_token" value={mine.token ?? ""} /><input type="hidden" name="sort" value={sort} />
       <Choices summary={answer.currentness} mine={mine} interactive />{mine.value && <button type="submit" name="value" value="">정보 평가 취소</button>}
-    </form> : <Choices summary={answer.currentness} />}
+    </ResilientForm> : <Choices summary={answer.currentness} />}
     {mine?.revision_id === answer.revision_id && mine.value && <p className={styles.muted}>내 정보 평가: {currentnessOptions[mine.value]}</p>}
     {canVote && answer.is_mine && <p className={styles.muted}>내 답변의 정보는 평가할 수 없습니다.</p>}
     {canVote && !answer.is_mine && !interactive && <p className={styles.muted}>답변과 평가 상태를 새로고침한 뒤 평가해주세요.</p>}

@@ -8,11 +8,15 @@ import { CourseSearch } from "./course-search";
 import { WeeklyView } from "./weekly-view";
 import { defaultAppearance, type TimetableAppearance } from "../appearance";
 import styles from "./timetable.module.css";
+import { readDraft, writeDraft, removeDraft } from "../../ui/draft-store";
+import { useUnsavedChanges } from "../../ui/use-unsaved";
+import { isTimetableDraft, type TimetableDraft } from "../drafts";
+import { snapshotCourse } from "../attachments-public";
 
 const errors: Record<string, string> = { conflict: "다른 창에서 시간표가 바뀌었습니다. 편집한 내용을 확인하고 다시 불러와주세요.", duplicate_name: "같은 이름의 시간표가 있습니다. 다른 이름을 입력해주세요.", limit: "한 학기에 시간표를 최대 20개 저장할 수 있습니다.", not_found: "시간표가 삭제됐거나 찾을 수 없습니다. 목록을 다시 불러와주세요.", unauthenticated: "다시 로그인한 뒤 저장해주세요.", unavailable: "처리하지 못했습니다. 편집한 내용은 그대로 남아 있습니다. 다시 시도해주세요." };
 class RequestError extends Error { constructor(public code: string) { super(code); } }
 async function request<T>(url: string, body?: unknown): Promise<T> {
-  const response = await fetch(url, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const response = await fetch(url, body === undefined ? { cache: "no-store", signal: AbortSignal.timeout(30000) } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
   const value = await response.json();
   if (!response.ok) throw new RequestError(typeof value?.error === "string" ? value.error : "unavailable");
   return value as T;
@@ -63,15 +67,34 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const dirty = saved ? JSON.stringify(codes) !== JSON.stringify(saved.codes) || name !== saved.name : touched;
   let validName = true; try { timetableName(name); } catch { validName = false; }
   const conflicting = selected.filter(course => selected.some(other => other !== course && overlaps(course, other)));
+  const [recoverable, setRecoverable] = useState<{ value: TimetableDraft; scope: string } | null>(null);
+  const [draftReady, setDraftReady] = useState(false);
+  const draftKind = "timetable:" + semesterKey(semester), draftScope = data.draftScope;
+  useUnsavedChanges(dirty && operation === "idle");
+  useEffect(() => {
+    const own = draftScope ? readDraft(draftKind, draftScope, isTimetableDraft) : null;
+    const guest = !own && draftScope && draftScope !== "guest" ? readDraft(draftKind, "guest", isTimetableDraft) : null;
+    setRecoverable(own ? { value: own, scope: draftScope! } : guest ? { value: guest, scope: "guest" } : null);
+    setDraftReady(!own && !guest);
+  }, [draftKind, draftScope]);
+  useEffect(() => {
+    if (!draftScope || !draftReady) return;
+    if (dirty) writeDraft(draftKind, draftScope, { name, selected: selected.map(snapshotCourse), unknownCodes });
+    else removeDraft(draftKind, draftScope);
+  }, [draftKind, draftScope, draftReady, dirty, name, selected, unknownCodes]);
+  function recover(restore: boolean) {
+    if (!recoverable) return;
+    if (restore) {
+      setSaved(null); setName(uniqueName(recoverable.value.name + (items.some(item => item.name === recoverable.value.name) ? " 복원본" : "")));
+      setSelected(recoverable.value.selected.map(snapshotCourse)); setUnknownCodes(recoverable.value.unknownCodes); setTouched(true);
+      setMessage("초안을 새 시간표로 복원했습니다. 저장된 시간표는 변경하지 않았습니다.");
+    }
+    removeDraft(draftKind, recoverable.scope); setRecoverable(null); setDraftReady(true);
+  }
   const Heading = embedded ? "h2" : "h1";
 
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); };
-    window.addEventListener("beforeunload", warn); return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
   function report(reason: unknown) { setError(reason instanceof RequestError ? errors[reason.code] ?? errors.unavailable : errors.unavailable); }
   function updateUrl(value: NamedTimetable | null) {
     if (!embedded && location.pathname === "/timetable") history.replaceState(history.state, "", `/timetable?year=${semester.year}&term=${semester.term}${value ? `&id=${value.id}` : ""}`);
@@ -163,9 +186,13 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   }
 
   return <>
+    {recoverable && <section className={styles.notice} aria-label="시간표 초안 복원"><h2>작성하던 시간표가 있습니다</h2><p>{recoverable.scope === "guest" && draftScope !== "guest" ? "로그인 전에 담은 과목을 이어서 편집할 수 있습니다. " : ""}이 탭에서 1시간 동안 보관합니다. 복원하면 새 시간표로 열리며 저장된 시간표는 그대로 유지됩니다.</p><button type="button" onClick={() => recover(true)}>초안 이어서 편집</button><button type="button" onClick={() => recover(false)}>초안 버리기</button></section>}
     <div className={styles.titleRow}><div><Heading>{embedded ? "시간표 만들기·불러오기" : "시간표"}</Heading><p>내 분반을 찾아 담고, 이름별로 시간표를 저장하세요.</p></div>
       <label className={styles.semester}>학기<select value={semesterKey(semester)} disabled={busy} onChange={event => ask({ kind: "semester", key: event.target.value })}>{semesters.map(item => <option key={semesterKey(item)} value={semesterKey(item)}>{semesterLabel(item)}</option>)}</select></label>
     </div>
+    <nav className={styles.workspaceNav} aria-label="시간표 작업"><a href="#course-search-title">과목 찾기</a><a href="#my-timetable-title">내 시간표 {codes.length}과목 · {selected.reduce((sum, course) => sum + course.credits, 0)}학점</a></nav>
+    <p role="status" aria-atomic="true">{message}</p>
+    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(course.name + " 과목을 담았습니다."); }} />
     <div className={styles.library}>
       <label>저장된 시간표<select value={saved?.id ?? ""} disabled={busy} onChange={event => ask(event.target.value ? { kind: "select", id: event.target.value } : { kind: "new" })}><option value="">새 시간표</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <div className={styles.libraryActions}><button type="button" disabled={busy || !canSave || items.length >= 20} onClick={() => ask({ kind: "new" })}>새 시간표</button><button type="button" disabled={busy || !canSave || items.length >= 20} onClick={() => ask({ kind: "copy" })}>복사</button><button type="button" disabled={busy || accountState === "guest"} onClick={() => ask({ kind: "refresh" })}>목록 새로고침</button>{saved && <button type="button" disabled={busy || !canSave} onClick={() => setConfirmDelete(true)}>삭제</button>}</div>
@@ -185,11 +212,11 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
       {error && <p role="alert">{error}</p>}
       {conflicting.length > 0 && <p role="alert" className={styles.notice}>수업시간이 겹칩니다. {conflicting.map(course => course.name).join(", ")}</p>}
       {!codes.length && <p className={styles.empty}>아래 강좌 목록에서 수업을 담으면 여기에 시간표가 만들어집니다.</p>}
-      <WeeklyView courses={selected} onAppearanceChange={value => { appearance.current = value; }} />
-      <ul className={styles.selected} aria-label="담은 과목">{selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div><button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setTouched(true); setMessage(""); }}>빼기</button></li>)}
+      <details className={styles.weekDisclosure}><summary>주간 시간표 보기 · {codes.length}과목</summary><WeeklyView courses={selected} onAppearanceChange={value => { appearance.current = value; }} /></details>
+      <ul className={styles.selected} aria-label="담은 과목">{selected.map(course => <li key={course.code}><div><strong>{course.name}</strong><span>{course.code} · {course.instructor || "담당교수 미정"} · {course.credits}학점</span><span>{course.rawTime || "시간 미정"}{course.location && ` · ${course.location}`}</span></div><button type="button" disabled={busy} aria-label={`${course.name} ${course.code} 빼기`} onClick={() => { setSelected(current => current.filter(item => item.code !== course.code)); setTouched(true); setMessage(course.name + " 과목을 뺐습니다."); }}>빼기</button></li>)}
         {unknownCodes.map(code => <li key={code}><div><strong>{code}</strong><span>현재 과목 목록에서 정보를 찾을 수 없습니다.</span></div><button type="button" disabled={busy} onClick={() => { setUnknownCodes(current => current.filter(item => item !== code)); setTouched(true); }}>빼기</button></li>)}
       </ul>
     </section>
-    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(""); }} />
+
   </>;
 }

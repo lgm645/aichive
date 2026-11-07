@@ -1,3 +1,4 @@
+import { ResilientForm } from "../../../ui/resilient-form";
 import Link from "next/link";
 import { pageAuth } from "../../auth/context";
 import { requireAccount } from "../../../auth/account";
@@ -16,9 +17,9 @@ export default async function SanctionQueuePage({ searchParams }: { searchParams
         <h3>{appealLabels[a.status]}</h3><Link href={`/admin/account-sanctions/${a.action_id}?kind=action`}>제한 조치와 이력 확인</Link><p>{a.explanation}</p>
         {a.same_reviewer && <p>본인이 내린 제한 조치입니다. 가능하면 다른 담당자가 재검토해 주세요.</p>}
         {a.safe_reason && <p>최근 안내: {a.safe_reason}</p>}
-        <form action="/admin/account-sanctions/actions" method="post"><Hidden name="operation" value={a.status === "pending" ? "review" : "close"} /><Hidden name="appeal_id" value={a.appeal_id} />
+        <ResilientForm confirmation="선택한 대상과 공개 사유를 확인해 주세요. 이 조치는 대상 회원의 이용 상태 또는 콘텐츠 공개 상태에 반영됩니다." action="/admin/account-sanctions/actions" method="post"><Hidden name="operation" value={a.status === "pending" ? "review" : "close"} /><Hidden name="appeal_id" value={a.appeal_id} />
           <Hidden name="expected_version" value={a.version} /><Hidden name="expected_grant_version" value={access.grant_version!} /><Hidden name="expected_actor_version" value={access.restriction_version!} /><SafeReasons />
-          <small>검토 완료는 활동 제한을 해제하지 않습니다. 해제가 필요하면 해당 조치에서 별도로 처리하세요.</small><button type="submit">{a.status === "pending" ? "재검토 시작" : "재검토 완료"}</button></form>
+          <small>검토 완료는 활동 제한을 해제하지 않습니다. 해제가 필요하면 해당 조치에서 별도로 처리하세요.</small><button type="submit">{a.status === "pending" ? "재검토 시작" : "재검토 완료"}</button></ResilientForm>
       </article>)}<Pagination path="/admin/account-sanctions" page={queue.page} more={queue.referrals.length === 20 || queue.appeals.length === 20} />
     </SanctionFrame>;
   } catch (error) { return <SanctionFrame title="회원 경고·제한 관리" message={sanctionFailure(error)}><p>전용 제재 관리 권한이 필요합니다.</p></SanctionFrame>; }

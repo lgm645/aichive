@@ -1,3 +1,4 @@
+import { ResilientForm } from "../../../../ui/resilient-form";
 import Link from "next/link";
 import { pageAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
@@ -10,11 +11,11 @@ export default async function SanctionDetailPage({ params, searchParams }: { par
   try {
     if (query.kind && query.kind !== "action") throw new SanctionError("invalid_input"); const kind = query.kind === "action" ? "action" : "case";
     const client = await pageAuth(); await requireAccount(client); const access = await sanctionAccess(client), detail = await sanctionDetail(client, id, kind, query.page);
-    function form(operation: "warn" | "restrict" | "retract" | "release", reference: string) { return <form action="/admin/account-sanctions/actions" method="post">
+    function form(operation: "warn" | "restrict" | "retract" | "release", reference: string) { return <ResilientForm confirmation="선택한 대상과 공개 사유를 확인해 주세요. 이 조치는 대상 회원의 이용 상태 또는 콘텐츠 공개 상태에 반영됩니다." action="/admin/account-sanctions/actions" method="post">
       <Hidden name="operation" value={operation} /><Hidden name="reference_id" value={reference} /><Hidden name="expected_version" value={detail.version} />
       <Hidden name="expected_grant_version" value={access.grant_version!} /><Hidden name="expected_actor_version" value={access.restriction_version!} />
       {(operation === "warn" || operation === "restrict") && <Hidden name="expected_referral_version" value={detail.referral_version!} />}<SafeReasons />
-      <button type="submit">{sanctionLabels[operation]} 기록</button></form>; }
+      <button type="submit">{sanctionLabels[operation]} 기록</button></ResilientForm>; }
     function record(a: ReturnType<typeof managerAction>) { return <article key={a.action_id}><ActionSummary action={a} /><p>내부 근거: {a.internal_reason ?? "기록 없음"}</p>
       {detail.eligible && a.operation === "warn" && !a.reversed && form("retract", a.action_id)}
       {detail.eligible && detail.restricted && detail.active_action_id === a.action_id && form("release", a.action_id)}</article>; }

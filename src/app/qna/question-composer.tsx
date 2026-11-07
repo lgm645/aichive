@@ -8,14 +8,36 @@ import { preparedAttachmentValue, type PreparedTimetableAttachment } from "../..
 import type { NamedTimetable, Semester } from "../../timetable/public";
 import { Message } from "./shared";
 import styles from "./qna.module.css";
+import { readDraft, writeDraft, removeDraft } from "../../ui/draft-store";
+import { useUnsavedChanges } from "../../ui/use-unsaved";
+import { isQuestionDraft, type QuestionDraft } from "./question-draft";
 
-export function QuestionComposer({ titleMax, bodyMax, initialSemester }: { titleMax: number; bodyMax: number; initialSemester: Semester }) {
+export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScope }: { titleMax: number; bodyMax: number; initialSemester: Semester; draftScope?: string }) {
   const [title, setTitle] = useState(""), [body, setBody] = useState(""), [category, setCategory] = useState("");
   const [attachments, setAttachments] = useState<PreparedTimetableAttachment[]>([]);
   const [open, setOpen] = useState(false), [editorData, setEditorData] = useState<TimetableEditorData | null>(null);
   const [editorDirty, setEditorDirty] = useState(false), [editorBusy, setEditorBusy] = useState(false), [discard, setDiscard] = useState(false);
   const [publishing, setPublishing] = useState(false), [preparing, setPreparing] = useState(false), [message, setMessage] = useState("");
   const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
+  const [recoverable, setRecoverable] = useState<QuestionDraft | null>(null), [draftReady, setDraftReady] = useState(false);
+  const dirty = !!(title || body || attachments.length);
+  useUnsavedChanges(dirty && !publishing);
+  useEffect(() => {
+    const draft = draftScope ? readDraft("question", draftScope, isQuestionDraft) : null;
+    setRecoverable(draft); setDraftReady(!draft);
+  }, [draftScope]);
+  useEffect(() => {
+    if (!draftScope || !draftReady || publishing) return;
+    if (dirty) writeDraft("question", draftScope, { title, body, category, attachments });
+    else removeDraft("question", draftScope);
+  }, [draftScope, draftReady, publishing, dirty, title, body, category, attachments]);
+  function recover(restore: boolean) {
+    if (restore && recoverable) {
+      setTitle(recoverable.title.slice(0, titleMax)); setBody(recoverable.body.slice(0, bodyMax)); setCategory(recoverable.category);
+      setAttachments(recoverable.attachments.map(preparedAttachmentValue).filter(item => Date.parse(item.expires_at) > Date.now()));
+    } else if (draftScope) removeDraft("question", draftScope);
+    setRecoverable(null); setDraftReady(true);
+  }
   useEffect(() => { if (open) { dialog.current?.showModal(); openedBefore.current = true; } else if (openedBefore.current) opener.current?.focus(); }, [open]);
   function close() { if (editorBusy || preparing) return; if (editorDirty) setDiscard(true); else setOpen(false); }
   async function show() {
@@ -49,14 +71,18 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester }: { title
     for (const [key, value] of new FormData(event.currentTarget)) if (typeof value === "string") values.append(key, value);
     publishingLock.current = true; setPublishing(true); setMessage("");
     try {
-      const response = await fetch("/qna/actions", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: values });
+      const response = await fetch("/qna/actions", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: values, signal: AbortSignal.timeout(30000) });
       const destination = new URL(response.url);
-      if (destination.origin === location.origin && /^\/qna\/[0-9a-f-]{36}$/i.test(destination.pathname)) { location.assign(destination.href); return; }
+      if (response.ok && destination.origin === location.origin && /^\/qna\/[0-9a-f-]{36}$/i.test(destination.pathname) && destination.searchParams.get("message") === "question_created") {
+        if (draftScope) removeDraft("question", draftScope);
+        location.assign(destination.href); return;
+      }
       setMessage(destination.searchParams.get("message") || "unavailable");
     } catch { setMessage("unavailable"); }
     publishingLock.current = false; setPublishing(false);
   }
   return <>
+    {recoverable && <section className="formFeedback" aria-label="질문 초안 복원"><h2>작성하던 질문이 있습니다</h2><p>이 탭에서 1시간 동안 보관한 초안입니다. 복원할 내용을 먼저 확인해 주세요. 만료된 시간표 첨부는 다시 선택해야 합니다.</p><button type="button" onClick={() => recover(true)}>초안 이어 쓰기</button><button type="button" data-variant="secondary" onClick={() => recover(false)}>초안 버리고 새로 쓰기</button></section>}
     <Message code={message} />
     <form method="post" action="/qna/actions" onSubmit={submit} className={`${styles.form} ${styles.panel}`}>
       <input type="hidden" name="operation" value="question" /><input type="hidden" name="timetable_ids" value={JSON.stringify(attachments.map(item => item.id))} />

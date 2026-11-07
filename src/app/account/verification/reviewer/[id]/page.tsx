@@ -1,3 +1,4 @@
+import { ResilientForm } from "../../../../../ui/resilient-form";
 import Link from 'next/link';
 import {AdminFields} from '../../../../admin-fields';
 import {pageAuth} from '../../../../auth/context';
@@ -30,7 +31,7 @@ export default async function Detail({params,searchParams}:{params:Promise<{id:s
           <p>증빙 열람이 만료되면 새 탭에서 다시 여세요. 증빙을 저장하거나 공유하지 마세요.</p>
           {proofType!=='application/pdf'&&<iframe src={`/account/verification/proof/${a.application_id}`} title='임시 인증 증빙' sandbox='' referrerPolicy='no-referrer'/>}
         </section>
-        <form action='/account/verification/actions' method='post'>
+        <ResilientForm action='/account/verification/actions' method='post'>
           <AdminFields context={a.management}/>
           <input type='hidden' name='operation' value='approve'/>
           <input type='hidden' name='application_id' value={id}/>
@@ -41,16 +42,16 @@ export default async function Detail({params,searchParams}:{params:Promise<{id:s
             </select>
           </label>
           <button type='submit'>자격 확인 후 승인</button>
-        </form>
+        </ResilientForm>
         <details className={styles.reject}>
           <summary>거절 사유</summary>
-          <form action='/account/verification/actions' method='post'>
+          <ResilientForm action='/account/verification/actions' method='post'>
             <AdminFields context={a.management}/>
             <input type='hidden' name='operation' value='reject'/>
             <input type='hidden' name='application_id' value={id}/>
             <label>거절 사유<select name='reason'><option value='insufficient_evidence'>증빙 보완 필요</option><option value='ineligible'>인증 대상 기준 미충족</option></select></label>
             <button type='submit' data-variant='secondary'>거절 결과 통보</button>
-          </form>
+          </ResilientForm>
         </details>
       </>}
       {a.state==='approved'&&a.member_verification==='verified'&&<RevokeConfirmation backHref={`/account/verification/reviewer/${a.application_id}`} inline={query.confirm==='revoke'}>

@@ -1,4 +1,5 @@
 import { qnaPageContext } from "../context";
+import { accountDraftScope } from "../../draft-scope";
 import { qnaLimits } from "../../../qna/write";
 import { Eligibility, Message } from "../shared";
 import { defaultTimetableSemester } from "../../../timetable/live-catalog";
@@ -12,6 +13,6 @@ export default async function NewQuestion({ searchParams }: { searchParams: Prom
     if (access !== "eligible") return <><h1>질문 작성</h1><Message code={params.message} /><Eligibility access={access} next="/qna/new" /></>;
     const limits = await qnaLimits(client);
     return <><h1>질문 작성</h1><p className={styles.intro}>제목과 카테고리를 정하고, 궁금한 상황을 구체적으로 적어주세요.</p><Message code={params.message} />
-      <QuestionComposer titleMax={limits.title_max} bodyMax={limits.body_max} initialSemester={defaultTimetableSemester()} /></>;
+      <QuestionComposer draftScope={await accountDraftScope(client)} titleMax={limits.title_max} bodyMax={limits.body_max} initialSemester={defaultTimetableSemester()} /></>;
   } catch { return <><h1>질문 작성</h1><Message code="unavailable" /></>; }
 }

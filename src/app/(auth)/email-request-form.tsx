@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { returnPath } from "../../auth/validation";
 
-export function EmailRequestForm({ children, operation, label }: {
+export function EmailRequestForm({ children, operation, label, next }: {
   children: ReactNode;
   operation: "signup" | "resend_signup" | "recovery";
   label: string;
+  next?: string;
 }) {
   const submitted = useRef(false);
   const [pending, setPending] = useState(false);
@@ -27,7 +29,7 @@ export function EmailRequestForm({ children, operation, label }: {
   }
 
   return <>
-    <form action="/auth/actions" method="post" onSubmit={submit} aria-busy={pending}>
+    <form action={next ? "/auth/actions?next=" + encodeURIComponent(returnPath(next)) : "/auth/actions"} method="post" onSubmit={submit} aria-busy={pending}>
       <input type="hidden" name="operation" value={operation} />
       {children}
       <button type="submit" disabled={pending}>{pending ? "요청 중…" : label}</button>

@@ -173,6 +173,15 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     <p role="status">{state === "loading" ? "강좌를 찾고 있습니다…" : state === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
     {state !== "loading" && (state === "error" || results.freshness.status !== "fresh") && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
     {state === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 검색어를 바꾸거나 조건을 초기화해보세요.</p>}
+    {state !== "error" && <ul className={styles.mobileCourses} aria-label="강좌 검색 결과" aria-busy={state === "loading"}>
+      {results.courses.map(course => {
+        const added = selectedCodes.includes(course.code), conflict = !added && selected.some(item => overlaps(course, item));
+        return <li key={course.code}><article><div className={styles.courseMain}><h3>{course.name}</h3><p>{course.instructor || "담당교수 미정"} · {course.credits}학점</p><p>{course.rawTime || "시간 미정"}</p>{conflict && <p className={styles.warning}>담은 수업과 시간 겹침</p>}</div>
+          <button type="button" disabled={added || selectedCodes.length >= 40 || busy || state !== "ready"} aria-label={course.name + " " + course.code + (added ? " 담김" : " 담기")} onClick={() => add(course)}>{added ? "담김" : "담기"}</button>
+          <details><summary>분반·강의실·수강 정보</summary><dl><dt>교과목번호</dt><dd>{course.code}</dd><dt>학과·구분</dt><dd>{course.department} · {course.category}</dd><dt>강의실</dt><dd>{course.location || "미정"}</dd><dt>수강신청 / 정원</dt><dd>{course.enrolled ?? "미제공"} / {course.capacity ?? "미제공"}</dd>{course.notes && <><dt>비고</dt><dd>{course.notes}</dd></>}</dl></details>
+        </article></li>;
+      })}
+    </ul>}
     {state !== "error" && <div className={styles.courseTableScroll} role="region" aria-label="강좌 검색 결과. 좌우로 스크롤할 수 있습니다." tabIndex={0} aria-busy={state === "loading"}>
       <table className={styles.courseTable}><caption>강좌 검색 결과</caption><thead><tr>{["학년", "구분", "교과목번호", "교과목명", "담당교수", "강의시간", "강의실", "학점", "강의", "실습", "수강신청", "정원", "비고", "시간표"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{results.courses.map(course => {
