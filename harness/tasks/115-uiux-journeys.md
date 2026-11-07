@@ -24,9 +24,9 @@
 
 ## Checkpoint
 
-- State: implemented and locally verified; independent review pending
+- State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 4b134c8758096aa2e0bdf795eefcfce164be5043
+- Last remote checkpoint SHA: eeba2a109cc085e24ce4cb22e04c584e7890e815
 - Last verified commit SHA: 4b134c8758096aa2e0bdf795eefcfce164be5043
 - Last completed milestone: Seven P1 implementations and screen-family changes; 48 dispositions/41-route coverage; safe full verify PASS with383 tests and build; scoped synthetic browser checks and source review.
 - Next exact action: Independent review of Draft PR #116 against the contract/evidence; plan F02/F07/M02/M04 follow-ups and decide R01 data exposure separately.
