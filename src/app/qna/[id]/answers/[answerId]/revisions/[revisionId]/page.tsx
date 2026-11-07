@@ -20,3 +20,5 @@ export default async function Revision({ params, searchParams }: { params: Promi
         <div className={styles.body}>{r.body}</div>{r.has_evidence && <img className={styles.image} src={`/qna/evidence/${answerId}?revision=${r.revision_id}`} alt={`버전 ${r.revision_number}의 공식자료 근거 이미지`} />}<EvaluationCounts {...r} /><CurrentnessHistory summary={r.currentness} /></article></>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }
+
+export const metadata = { title: "답변 과거 버전 · AICHIVE" };

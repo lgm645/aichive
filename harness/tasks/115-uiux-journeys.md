@@ -26,12 +26,12 @@
 
 - State: implementing
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: c6b8204767f150bbb4907b44738320497037db92
 - Last verified commit SHA: none
-- Last completed milestone: Read-only baseline and audit reconciled with latest main; unrelated original checkout preserved.
-- Next exact action: Implement shared form resilience, bounded account-scoped drafts and auth return-path preservation.
+- Last completed milestone: Shared POST resilience, draft isolation, auth return paths and mobile course layout implemented; screen-family copy, recovery and synthetic interaction fixtures added.
+- Next exact action: Complete isolated browser checks, reconcile finding dispositions, run safe full verification and review the complete PR diff.
 - Blockers: none
-- Checks still required: All scoped automated/browser checks and review.
+- Checks still required: Final-head verify, browser acceptance at 320/390/1280, detector triage and complete-diff review.
 
 ## Implementation discoveries
 

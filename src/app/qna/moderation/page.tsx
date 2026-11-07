@@ -18,3 +18,5 @@ export default async function ModerationQueuePage({ searchParams }: { searchPara
       <nav className={styles.pagination} aria-label="검토 페이지 이동">{queue.page > 1 && <Link href={`/qna/moderation?page=${queue.page - 1}`}>이전 페이지</Link>}<span>{queue.page} 페이지</span>{(queue.cases.length === queue.limit || queue.reconsiderations.length === queue.limit) && <Link href={`/qna/moderation?page=${queue.page + 1}`}>다음 페이지</Link>}</nav></>;
   } catch (error) { return <><h1>Q&A 신고 검토</h1><Failure error={error} /></>; }
 }
+
+export const metadata = { title: "Q&A 신고 검토 · AICHIVE" };

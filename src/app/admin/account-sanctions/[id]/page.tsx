@@ -31,3 +31,5 @@ export default async function SanctionDetailPage({ params, searchParams }: { par
     </SanctionFrame>;
   } catch (error) { return <SanctionFrame title="회원 경고·제한 사안" message={sanctionFailure(error)}><Link href="/admin/account-sanctions">관리 목록</Link></SanctionFrame>; }
 }
+
+export const metadata = { title: "회원 조치 상세 · AICHIVE" };

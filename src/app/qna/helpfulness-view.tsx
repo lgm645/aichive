@@ -8,7 +8,7 @@ export function EvaluationCounts({ helpful_count, not_helpful_count }: Helpfulne
 
 export function HelpfulnessControls({ answer, canVote, sort }: { answer: Answer; canVote: boolean; sort: AnswerSort }) {
   return <div className={styles.helpfulness}>
-    {canVote && !answer.is_mine ? <ResilientForm action="/qna/actions" method="post" aria-label="답변 도움 평가">
+    {canVote && !answer.is_mine ? <ResilientForm refreshOnSuccess action="/qna/actions" method="post" aria-label="답변 도움 평가">
       <input type="hidden" name="operation" value="set_helpfulness" /><input type="hidden" name="question_id" value={answer.question_id} />
       <input type="hidden" name="answer_id" value={answer.answer_id} /><input type="hidden" name="expected_revision_id" value={answer.revision_id} />
       <input type="hidden" name="expected_event_id" value={answer.helpfulness_token ?? ""} /><input type="hidden" name="sort" value={sort} />

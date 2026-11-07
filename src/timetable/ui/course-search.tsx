@@ -5,6 +5,7 @@ import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode } from "
 import type { LiveCourseResults, TimetableSemester } from "../contracts";
 import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters } from "../search";
 import styles from "./timetable.module.css";
+import { restoreSearch, writeSearch } from "../search-state";
 
 const koreaTime = new Intl.DateTimeFormat("ko-KR", {
   timeZone: "Asia/Seoul", year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit",
@@ -17,7 +18,7 @@ const catalogStatus = {
 };
 type FilterName = "scope" | "keyword" | "sort" | "times" | "grades" | "categories" | "credits";
 const filterLabels: Record<FilterName, string> = { scope: "전공/영역", keyword: "검색어", sort: "정렬", times: "시간", grades: "학년", categories: "구분", credits: "학점" };
-const names = Object.keys(filterLabels) as FilterName[];
+const names = (Object.keys(filterLabels) as FilterName[]).filter(name => name !== "keyword");
 const multiNames = ["grades", "categories", "credits"];
 
 function ScopeTree({ nodes, selected, choose }: { nodes: ScopeNode[]; selected: string; choose: (id: string) => void }) {
@@ -26,10 +27,11 @@ function ScopeTree({ nodes, selected, choose }: { nodes: ScopeNode[]; selected: 
     : <button type="button" aria-pressed={selected === node.id} onClick={() => choose(node.id)}>{node.label}</button>}</li>)}</ul>;
 }
 
-export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, searchRevision, add, updateSelection }: {
+export function CourseSearch({ semester, initialResults, selected, selectedCodes, busy, searchRevision, add, updateSelection, persistSearch = true }: {
   semester: TimetableSemester; initialResults: LiveCourseResults; selected: Course[]; selectedCodes: string[]; busy: boolean;
   searchRevision: number;
   add: (course: Course) => void; updateSelection: (data: LiveCourseResults, requested: string[]) => void;
+  persistSearch?: boolean;
 }) {
   const [filters, setFilters] = useState(emptyFilters);
   const [open, setOpen] = useState<FilterName | null>(null);
@@ -43,6 +45,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const [state, setState] = useState<"ready" | "loading" | "error">("ready");
   const [attempt, setAttempt] = useState(0);
   const [checkingDelayed, setCheckingDelayed] = useState(false);
+  const [restored, setRestored] = useState(false);
   const initialFilters = useRef(filters);
   const started = useRef(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -54,6 +57,24 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   const receiveSelection = useEffectEvent((data: LiveCourseResults, requested: string[]) => updateSelection(data, requested));
 
   useEffect(() => {
+    if (persistSearch && location.pathname === "/timetable") {
+      try {
+        const value = restoreSearch(new URLSearchParams(location.search));
+        if (JSON.stringify(value.filters) !== JSON.stringify(emptyFilters()) || value.page !== 1) {
+          setFilters(value.filters); setPage(value.page); setQueryDraft(value.filters.query); setTypeDraft(value.filters.keywordType);
+        }
+      } catch { /* Malformed query parameters do not prevent opening the catalog. */ }
+    }
+    setRestored(true);
+  }, [persistSearch]);
+  useEffect(() => {
+    if (restored && persistSearch && location.pathname === "/timetable") {
+      const url = writeSearch(new URL(location.href), filters, semester.year, semester.term, page);
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+  }, [restored, persistSearch, filters, semester.year, semester.term, page]);
+  useEffect(() => {
+    if (!restored) return;
     if (!started.current && filters === initialFilters.current && page === 1 && !attempt && !searchRevision && initialResults.freshness.status !== "refreshing") return;
     started.current = true;
     const abort = new AbortController();
@@ -63,7 +84,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
       const params = searchParameters(filters, semester.year, semester.term, page);
       for (const code of requested) params.append("selected", code);
       try {
-        const response = await fetch(`/timetable/courses?${params}`, { signal: abort.signal, cache: "no-store" });
+        const response = await fetch(`/timetable/courses?${params}`, { signal: AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]), cache: "no-store" });
         if (!response.ok) throw new Error();
         const data: LiveCourseResults = await response.json();
         if (abort.signal.aborted) return;
@@ -81,7 +102,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     setCheckingDelayed(false);
     void search(4);
     return () => { abort.abort(); clearTimeout(retry); };
-  }, [filters, semester.year, semester.term, page, attempt, searchRevision, initialResults.freshness.status]);
+  }, [restored, filters, semester.year, semester.term, page, attempt, searchRevision, initialResults.freshness.status]);
   useEffect(() => {
     if (open) panel.current?.querySelector<HTMLElement>(open === "keyword" ? 'input[type="search"]' : "input,button,summary")?.focus();
   }, [open]);
@@ -130,6 +151,11 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
 
   return <section className={styles.catalog} aria-labelledby="course-search-title">
     <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" onClick={() => { setFilters(emptyFilters()); setPage(1); close(); }}>조건 초기화</button></div>
+    <form className={styles.directSearch} role="search" aria-label="강좌 검색" onSubmit={event => { event.preventDefault(); apply({ query: queryDraft.trim(), keywordType: typeDraft }); }}>
+      <label>검색 대상<select value={typeDraft} onChange={event => setTypeDraft(event.target.value as CourseFilters["keywordType"])}>{Object.entries(keywordTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+      <label>검색어<input type="search" value={queryDraft} maxLength={100} placeholder="과목명, 교수명, 과목코드 등" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
+    </form>
+    {filters.query && <p>현재 검색: {keywordTypes[filters.keywordType]} “{filters.query}” <button type="button" onClick={() => { setQueryDraft(""); apply({ query: "" }); }}>검색어 지우기</button></p>}
     <div className={styles.filterBar} aria-label="강좌 검색 조건">{names.map(name => <div className={styles.filterChip} key={name}>
       <button type="button" aria-expanded={open === name} aria-controls="course-filter-panel" onClick={event => show(name, event.currentTarget)}><span>{filterLabels[name]}</span><strong>{caption(name)}</strong></button>
       {caption(name) !== "전체" && caption(name) !== "없음" && caption(name) !== "기본" && <button type="button" className={styles.resetFilter} aria-label={`${filterLabels[name]} 초기화`} onClick={() => reset(name)}>초기화</button>}

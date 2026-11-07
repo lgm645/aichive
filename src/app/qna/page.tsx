@@ -28,3 +28,5 @@ export default async function QnaList({ searchParams }: { searchParams: Promise<
     </>;
   } catch (error) { return <><h1>Q&A 지식 아카이브</h1><Message code={error instanceof QnaError ? error.code : "unavailable"} /><Link href="/qna">목록 다시 열기</Link></>; }
 }
+
+export const metadata = { title: "질문 목록 · AICHIVE" };

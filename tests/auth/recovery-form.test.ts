@@ -1,3 +1,4 @@
+import * as authValidation from "../../src/auth/validation";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -17,6 +18,7 @@ function mountedForm(operation = "recovery") {
   runInNewContext(code, {
     exports: exported,
     require(name: string) {
+      if (name === "../../auth/validation") return authValidation;
       if (name === "react/jsx-runtime") return jsxRuntime;
       assert.equal(name, "react");
       return {

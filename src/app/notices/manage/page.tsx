@@ -25,3 +25,5 @@ export default async function Manage({ searchParams }: { searchParams: Search })
       {!data.requests.length && <p className={styles.empty}>검토할 요청이 없습니다.</p>}<Pagination path="/notices/manage" page={data.page} has_more={data.has_more} /></>;
   } catch (error) { return <><h1>출처 운영 관리</h1><Message code={messageCode(error)} /><Link href="/notices/sources">출처 목록</Link></>; }
 }
+
+export const metadata = { title: "출처 운영 관리 · AICHIVE" };

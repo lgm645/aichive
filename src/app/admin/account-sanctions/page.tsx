@@ -24,3 +24,5 @@ export default async function SanctionQueuePage({ searchParams }: { searchParams
     </SanctionFrame>;
   } catch (error) { return <SanctionFrame title="회원 경고·제한 관리" message={sanctionFailure(error)}><p>전용 제재 관리 권한이 필요합니다.</p></SanctionFrame>; }
 }
+
+export const metadata = { title: "회원 경고와 제한 관리 · AICHIVE" };

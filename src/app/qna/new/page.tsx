@@ -16,3 +16,5 @@ export default async function NewQuestion({ searchParams }: { searchParams: Prom
       <QuestionComposer draftScope={await accountDraftScope(client)} titleMax={limits.title_max} bodyMax={limits.body_max} initialSemester={defaultTimetableSemester()} /></>;
   } catch { return <><h1>질문 작성</h1><Message code="unavailable" /></>; }
 }
+
+export const metadata = { title: "질문 작성 · AICHIVE" };

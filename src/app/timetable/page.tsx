@@ -13,7 +13,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
     const semester = params.year || params.term ? validSemester(Number(params.year), params.term) : undefined;
     const client = authConfigured() ? await pageAuth() : null;
     const data = await timetableEditorData(client, semester, params.id);
-    data.draftScope = data.accountState === "ready" && client ? await accountDraftScope(client) : "guest";
+    data.draftScope = data.accountState === "ready" && client ? await accountDraftScope(client) : data.accountState === "guest" ? "guest" : undefined;
     return <main id="main-content"><TimetableWorkspace initialData={data} /></main>;
   } catch { return <main id="main-content" className={styles.shell}><h1>시간표</h1><p>과목 정보가 없거나 시간표를 불러올 수 없습니다.</p><a href="/timetable">다시 불러오기</a></main>; }
 }

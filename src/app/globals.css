@@ -397,3 +397,5 @@ code {
 .passwordInput { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
 .passwordInput input { min-width: 0; flex: 1; }
 .passwordInput button { flex: 0 0 auto; padding: .5rem .75rem; }
+.navigationGuard { position: fixed; z-index: 100; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: 0 4px 24px color-mix(in srgb, var(--text) 15%, transparent); }
+.navigationGuard h2 { font-size: 1.125rem; }

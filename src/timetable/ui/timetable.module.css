@@ -132,3 +132,7 @@
   .mobileCourses dt { font-weight: 700; }
   .mobileCourses dd { margin: .25rem 0 .75rem; }
 }
+.directSearch { display: grid; grid-template-columns: minmax(7rem, .35fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; margin-block: 1rem; }
+.directSearch label { display: grid; gap: .5rem; min-width: 0; font-weight: 600; }
+.directSearch input, .directSearch select { width: 100%; min-width: 0; }
+@media (max-width: 480px) { .directSearch { grid-template-columns: minmax(0, 1fr) auto; } .directSearch label:first-child { grid-column: 1 / -1; } }

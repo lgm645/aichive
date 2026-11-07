@@ -19,3 +19,5 @@ export default async function DeleteQuestion({ params, searchParams }: { params:
       </ResilientForm>}</>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }
+
+export const metadata = { title: "질문 삭제 확인 · AICHIVE" };

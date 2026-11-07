@@ -1,4 +1,6 @@
 import { ResilientForm } from "../../../ui/resilient-form";
+import { AuthError } from "../../../auth/public";
+import { returnPath } from "../../../auth/validation";
 import { AuthFrame, type Search } from "../../(auth)/form";
 import { pageAuth } from "../../auth/context";
 import { errorMessageCode } from "../../auth/messages";
@@ -12,14 +14,14 @@ export const dynamic = "force-dynamic";
 const verificationLabels = { verified: "회원 인증 완료", unverified: "회원 인증 필요", revoked: "회원 인증 취소" };
 
 export default async function ProfilePage({ searchParams }: { searchParams: Search }) {
-  const { message } = await searchParams;
+  const { message, next } = await searchParams;
   try {
     const client = await pageAuth(), account = await requireAccount(client), profile = await ownProfile(client);
     let isInitialAdmin = false;
     try { const { data, error } = await client.rpc("has_initial_admin_access"); isInitialAdmin = !error && data === true; }
     catch { /* A pending optional admin rollout must not break member profiles. */ }
     const identity = profile ? publicIdentity(account, profile) : null;
-    return <AuthFrame title="마이페이지" message={message} signedIn>
+    return <AuthFrame title="마이페이지" message={message} signedIn next={next}>
       <section className={styles.identity} aria-label="내 프로필과 인증 상태">
         <div className={styles.identityText}>
           <span className={styles.avatar}><PersonIcon /></span>
@@ -68,6 +70,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
           <Link href="/account/withdraw">회원 탈퇴</Link>
         </div>
       </section>
+      {next && <p><Link href={returnPath(next)}>원래 하던 작업으로 돌아가기</Link></p>}
     </AuthFrame>;
-  } catch (error) { return <AuthFrame title="마이페이지" message={errorMessageCode(error)}><p>로그인 상태를 확인해 주세요.</p></AuthFrame>; }
+  } catch (error) { if (error instanceof AuthError && error.code === "unauthenticated") return <AuthFrame title="마이페이지"><p>로그인하면 내 프로필과 구독, 작성한 글을 관리할 수 있습니다.</p><Link href="/login?next=%2Faccount%2Fprofile">로그인하고 마이페이지 보기</Link></AuthFrame>; return <AuthFrame title="마이페이지" message={errorMessageCode(error)}><p>로그인 상태를 확인해 주세요.</p></AuthFrame>; }
 }
+
+export const metadata = { title: "마이페이지 · AICHIVE" };

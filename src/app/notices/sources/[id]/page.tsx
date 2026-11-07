@@ -43,3 +43,5 @@ export default async function Source({ params, searchParams }: { params: Promise
     </>;
   } catch (error) { return <><h1>출처 상세</h1><Message code={messageCode(error)} /><Link href="/notices/sources">출처 목록</Link></>; }
 }
+
+export const metadata = { title: "공지 출처 상세 · AICHIVE" };

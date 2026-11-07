@@ -6,6 +6,9 @@ interface RefreshReply {ok:boolean;code?:string;state?:string;succeeded?:number;
 export function ManualRefresh({scope,source,active,available}:{scope:"all"|"mine"|"source";source?:string;active:boolean;available:boolean}){
  const router=useRouter(),[busy,setBusy]=useState(false),[message,setMessage]=useState(""),[until,setUntil]=useState(0),[remaining,setRemaining]=useState(0);
  const [reloading,reload]=useTransition();
+ const [elapsed,setElapsed]=useState(0);
+ const scopeLabel=scope==="mine"?"내가 구독한 활성 출처":scope==="source"?"선택한 출처":"전체 활성 출처";
+ useEffect(()=>{if(!busy)return;const start=Date.now();setElapsed(0);const timer=setInterval(()=>setElapsed(Math.floor((Date.now()-start)/1000)),1000);return()=>clearInterval(timer);},[busy]);
  const canCollect=active&&available;
  useEffect(()=>{
   if(!until)return;
@@ -52,6 +55,7 @@ export function ManualRefresh({scope,source,active,available}:{scope:"all"|"mine
  };
  return <div aria-label="공지 새로고침">
   <button type="button" onClick={refresh} disabled={busy||reloading||remaining>0} aria-busy={busy||reloading}>새로고침</button>
+  {busy&&<p>{scopeLabel} 확인 중 · {elapsed}초 경과. 출처 수와 학교 응답에 따라 수분이 걸릴 수 있습니다. 기존 공지는 계속 읽을 수 있습니다.</p>}
   <p role="status">{reloading&&!canCollect?"저장된 공지 목록을 불러오는 중입니다.":message|| (canCollect?"최신 공지를 확인하고 목록을 갱신합니다.":"저장된 공지 목록을 다시 불러옵니다.")}{remaining>0&&` ${remaining}초 후 다시 시도할 수 있습니다.`}</p>
  </div>;
 }

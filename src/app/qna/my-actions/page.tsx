@@ -21,3 +21,5 @@ export default async function MyActionsPage({ searchParams }: { searchParams: Pr
       </article>) : <p className={styles.empty}>본인에게 적용된 조치가 없습니다.</p>}<p><Link href="/qna/reports">내 신고 접수 내역</Link></p></>;
   } catch (error) { return <><h1>본인 조치 및 재검토 요청</h1><Failure error={error} /></>; }
 }
+
+export const metadata = { title: "내 글 조치 내역 · AICHIVE" };

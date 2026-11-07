@@ -8,7 +8,7 @@ export function QuestionSearch({ q, category }: { q: string; category: Category 
   return <><form className={styles.feedSearch} method="get" action="/qna" aria-label="질문 검색">
     <label htmlFor="question-query">질문 검색<input id="question-query" type="search" name="q" defaultValue={q} maxLength={100} enterKeyHint="search" placeholder="제목과 본문에서 궁금한 내용을 찾아보세요" /></label>
     <input type="hidden" name="category" value={category} /><button type="submit">검색</button>
-  </form><nav className={styles.categories} aria-label="질문 분야">
+  </form>{(q || category) && <Link className={styles.resetSearch} href="/qna">모든 검색 조건 초기화</Link>}<nav className={styles.categories} aria-label="질문 분야">
     <Link href={urlWith("/qna", { q })} aria-current={category === "" ? "page" : undefined}>전체</Link>
     {Object.entries(categories).map(([key, name]) => <Link key={key} href={urlWith("/qna", { q, category: key })} aria-current={category === key ? "page" : undefined}>{name}</Link>)}
   </nav></>;

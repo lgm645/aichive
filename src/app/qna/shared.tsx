@@ -37,10 +37,10 @@ export function Eligibility({ access, next = "/qna" }: { access: CommunityAccess
   if (access === "eligible") return null;
   return <aside className={styles.panel} aria-label="작성 안내">
     {access === "guest" ? <><p>공개 질문·답변과 평가 결과는 누구나 읽을 수 있습니다. 작성·평가는 회원 인증을 마친 계정으로 이용해주세요.</p><Link href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link></>
-      : access === "unverified" ? <><p>읽기는 계속 가능합니다. 질문·답변 작성과 도움 평가·정보 평가에는 회원 인증이 필요합니다.</p><Link href="/account/verification">회원 인증하기</Link></>
+      : access === "unverified" ? <><p>읽기는 계속 가능합니다. 질문·답변 작성과 도움 평가·정보 평가에는 회원 인증이 필요합니다.</p><Link href={"/account/verification?next=" + encodeURIComponent(next)}>회원 인증하기</Link></>
       : access === "revoked" ? <><p>회원 인증이 취소되어 현재 작성할 수 없습니다. 기존 질문과 답변은 계속 읽을 수 있습니다.</p><Link href="/account/verification">인증 상태 확인</Link></>
       : access === "restricted" ? <p>{messages.restricted} 공개 질문과 답변은 계속 읽을 수 있습니다.</p>
-      : access === "profile_required" ? <><p>{messages.profile_required}</p><Link href="/account/profile">닉네임 설정</Link></>
+      : access === "profile_required" ? <><p>{messages.profile_required}</p><Link href={"/account/profile?next=" + encodeURIComponent(next)}>닉네임 설정</Link></>
       : <p>{access === "withdrawn" ? messages.withdrawn : "계정 상태를 확인할 수 없어 작성 기능을 잠시 사용할 수 없습니다."}</p>}
   </aside>;
 }

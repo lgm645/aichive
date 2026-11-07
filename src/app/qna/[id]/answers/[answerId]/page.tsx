@@ -16,3 +16,5 @@ export default async function AnswerLink({ params }: { params: Promise<{ id: str
   }
   redirect(`/qna/${answer.question_id}?answers=${answer.answer_page}#answer-${answer.answer_id}`);
 }
+
+export const metadata = { title: "답변 보기 · AICHIVE" };

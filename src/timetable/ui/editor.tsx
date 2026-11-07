@@ -70,7 +70,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [recoverable, setRecoverable] = useState<{ value: TimetableDraft; scope: string } | null>(null);
   const [draftReady, setDraftReady] = useState(false);
   const draftKind = "timetable:" + semesterKey(semester), draftScope = data.draftScope;
-  useUnsavedChanges(dirty && operation === "idle");
+  const navigationPrompt = useUnsavedChanges(dirty && !embedded && operation === "idle");
   useEffect(() => {
     const own = draftScope ? readDraft(draftKind, draftScope, isTimetableDraft) : null;
     const guest = !own && draftScope && draftScope !== "guest" ? readDraft(draftKind, "guest", isTimetableDraft) : null;
@@ -97,7 +97,11 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
   function report(reason: unknown) { setError(reason instanceof RequestError ? errors[reason.code] ?? errors.unavailable : errors.unavailable); }
   function updateUrl(value: NamedTimetable | null) {
-    if (!embedded && location.pathname === "/timetable") history.replaceState(history.state, "", `/timetable?year=${semester.year}&term=${semester.term}${value ? `&id=${value.id}` : ""}`);
+    if (!embedded && location.pathname === "/timetable") {
+      const url = new URL(location.href); url.searchParams.set("year", String(semester.year)); url.searchParams.set("term", semester.term);
+      if (value) url.searchParams.set("id", value.id); else url.searchParams.delete("id");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
   }
   function uniqueName(prefix: string) {
     const base = Array.from(prefix).slice(0, 32).join(""); let candidate = base;
@@ -192,7 +196,8 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     </div>
     <nav className={styles.workspaceNav} aria-label="시간표 작업"><a href="#course-search-title">과목 찾기</a><a href="#my-timetable-title">내 시간표 {codes.length}과목 · {selected.reduce((sum, course) => sum + course.credits, 0)}학점</a></nav>
     <p role="status" aria-atomic="true">{message}</p>
-    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(course.name + " 과목을 담았습니다."); }} />
+    {navigationPrompt}
+    <CourseSearch key={semesterKey(semester)} semester={semester} initialResults={initialResults} selected={selected} selectedCodes={codes} busy={busy} searchRevision={searchRevision} persistSearch={!embedded} updateSelection={updateSelection} add={course => { setSelected(current => current.some(item => item.code === course.code) || current.length + unknownCodes.length >= 40 ? current : [...current, course]); setTouched(true); setMessage(course.name + " 과목을 담았습니다."); }} />
     <div className={styles.library}>
       <label>저장된 시간표<select value={saved?.id ?? ""} disabled={busy} onChange={event => ask(event.target.value ? { kind: "select", id: event.target.value } : { kind: "new" })}><option value="">새 시간표</option>{items.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
       <div className={styles.libraryActions}><button type="button" disabled={busy || !canSave || items.length >= 20} onClick={() => ask({ kind: "new" })}>새 시간표</button><button type="button" disabled={busy || !canSave || items.length >= 20} onClick={() => ask({ kind: "copy" })}>복사</button><button type="button" disabled={busy || accountState === "guest"} onClick={() => ask({ kind: "refresh" })}>목록 새로고침</button>{saved && <button type="button" disabled={busy || !canSave} onClick={() => setConfirmDelete(true)}>삭제</button>}</div>

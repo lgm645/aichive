@@ -97,3 +97,13 @@
   .feedFooter { flex-direction: column; align-items: stretch; }
   .pager { justify-content: center; }
 }
+
+.nav a[aria-current="page"] { font-weight: 700; text-decoration: underline; text-underline-offset: .3em; }
+.defaultCheckboxes { display: none; }
+@media (max-width: 600px) {
+  .defaultDesktop { display: none; }
+  .defaultCheckboxes { display: grid; gap: .25rem; padding: .75rem; border: 1px solid var(--line); max-height: 22rem; overflow: auto; }
+  .defaultCheckboxes label { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding-block: .5rem; }
+  .defaultCheckboxes input { width: 1.2rem; min-height: 1.2rem; flex-shrink: 0; }
+  .defaultCheckboxes small { display: block; color: var(--muted); overflow-wrap: anywhere; }
+}

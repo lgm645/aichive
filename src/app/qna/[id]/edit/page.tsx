@@ -26,3 +26,5 @@ export default async function EditQuestion({ params, searchParams }: { params: P
       </ResilientForm></>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }
+
+export const metadata = { title: "질문 수정 · AICHIVE" };

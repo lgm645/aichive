@@ -29,3 +29,5 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     </AuthFrame>;
   } catch { return <AuthFrame title="관리자 메뉴"><p>지정된 관리자 계정으로 로그인해 주세요.</p><Link href="/account/profile">내 프로필</Link></AuthFrame>; }
 }
+
+export const metadata = { title: "관리 기능 · AICHIVE" };

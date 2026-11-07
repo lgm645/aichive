@@ -27,7 +27,7 @@ export default async function QuestionDetail({ params, searchParams }: { params:
       ? (qnaRPC(client, "preview_qna_comments", { p_answers: ids }) as Promise<Record<string, Comment[]>>).catch(() => ({}))
       : Promise.resolve({});
     const [mine, previews, timetables] = await Promise.all([mineRequest, previewsRequest, questionTimetables(client, id)]);
-    return <><Message code={query.message} /><article className={styles.panel} data-mark-open={question.is_mine ? undefined : true}
+    return <><nav className={styles.actions} aria-label="현재 위치"><Link href="/qna">질문 목록</Link><span>질문 상세</span></nav><Message code={query.message} /><article className={styles.panel} data-mark-open={question.is_mine ? undefined : true}
       data-fresh-kind="question" data-fresh-id={question.question_id} data-fresh-at={question.created_at}><h1>{question.title}</h1><div className={styles.meta}><span>{categories[question.category]}</span></div><AuthorTime {...question} /><div className={styles.body}>{question.body}</div>
       {timetables.length > 0 && <section><h2>첨부 시간표</h2><TimetableAttachments attachments={timetables} /></section>}
       {access === "eligible" && question.is_mine && !question.has_replies && <div className={styles.actions} aria-label="내 질문 관리"><Link href={`/qna/${question.question_id}/edit`}>질문 수정</Link>
@@ -59,3 +59,5 @@ export default async function QuestionDetail({ params, searchParams }: { params:
     return <Message code="unavailable" />;
   }
 }
+
+export const metadata = { title: "질문과 답변 · AICHIVE" };

@@ -26,7 +26,7 @@ async function handle(request: NextRequest, write: boolean) {
       const semester = validSemester(Number(request.nextUrl.searchParams.get("year")), request.nextUrl.searchParams.get("term"));
       if (request.nextUrl.searchParams.get("workspace") === "1") {
         const data = await timetableEditorData(client, semester);
-        data.draftScope = data.accountState === "ready" ? await accountDraftScope(client) : "guest";
+        data.draftScope = data.accountState === "ready" ? await accountDraftScope(client) : data.accountState === "guest" ? "guest" : undefined;
         return reply(data);
       }
       const saved = await readTimetable(client, semester);

@@ -15,3 +15,5 @@ export default async function QuestionHistory({ params, searchParams }: { params
       {!history.revisions.length && <p className={styles.empty}>이 페이지에 수정 이력이 없습니다.</p>}<Pagination path={`/qna/${id}/history`} {...history} /></>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }
+
+export const metadata = { title: "질문 수정 이력 · AICHIVE" };

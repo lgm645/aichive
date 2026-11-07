@@ -28,3 +28,5 @@ export default async function SanctionsPage({ searchParams }: { searchParams: Pr
     </SanctionFrame>;
   } catch (error) { return <SanctionFrame title="내 경고·커뮤니티 활동 제한" message={sanctionFailure(error)}><Link href="/login?next=/account/sanctions">로그인</Link></SanctionFrame>; }
 }
+
+export const metadata = { title: "내 경고와 제한 · AICHIVE" };

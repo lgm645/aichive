@@ -8,7 +8,7 @@ import type { AccountClient } from "../../src/auth/account";
 import * as flows from "../../src/auth/flows";
 import { AuthError } from "../../src/auth/public";
 import { authForm } from "../../src/auth/request";
-import { sameOriginMutation } from "../../src/auth/validation";
+import { returnPath, sameOriginMutation } from "../../src/auth/validation";
 import { errorMessageCode, messages } from "../../src/app/auth/messages";
 import { providerFixture } from "./provider-fixture";
 
@@ -35,7 +35,7 @@ function actions(client: AccountClient) {
     "../context": { routeAuth: () => ({ client, config: { origin } }) },
     "../messages": { errorMessageCode },
     "../../../auth/public": { AuthError },
-    "../../../auth/validation": { sameOriginMutation },
+    "../../../auth/validation": { returnPath, sameOriginMutation },
     "../../../auth/flows": flows,
     "../../../auth/account": { setNickname: unused },
     "../../../auth/withdrawal": { withdraw: unused },
@@ -80,7 +80,7 @@ test("real signup POST routes delivery, throttle, validation and service errors 
     const fixture = provider({ code, status, message: diagnostic });
     const response = await actions(fixture.client)(request());
     assert.equal(response.status, 303);
-    assert.equal(response.headers.get("location"), `${origin}/signup?message=${expected}`);
+    assert.equal(response.headers.get("location"), `${origin}/signup?message=${expected}&next=%2Faccount%2Fprofile`);
     assert.match(response.headers.get("cache-control")!, /private, no-store/);
     assert(messages[expected]);
     assert(!JSON.stringify([...response.headers]).includes(diagnostic));
@@ -88,14 +88,14 @@ test("real signup POST routes delivery, throttle, validation and service errors 
     assert.equal(fixture.calls.length, 1, "Never retry or send extra mail automatically");
   }
   const failed = await actions(provider(null, true).client)(request());
-  assert.equal(failed.headers.get("location"), `${origin}/signup?message=unavailable`);
+  assert.equal(failed.headers.get("location"), `${origin}/signup?message=unavailable&next=%2Faccount%2Fprofile`);
 });
 
 test("known and unknown account signup responses stay generic and expose no account identity", async () => {
   for (const error of [null, ...["user_already_exists", "email_exists"].map(code => ({ code, status: 422, message: diagnostic }))]) {
     const response = await actions(provider(error).client)(request());
     assert.equal(response.status, 303);
-    assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_sent`);
+    assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_sent&next=%2Faccount%2Fprofile`);
     assert.equal(await response.text(), "");
     assert(!JSON.stringify([...response.headers]).includes(diagnostic));
   }
@@ -110,11 +110,32 @@ test("confirmation resend uses the original PKCE callback and a uniform response
     };
     const fixture = { ...client, auth: { ...client.auth, resend } } as AccountClient;
     const response = await actions(fixture)(request("resend_signup"));
-    assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_resend_requested`);
+    assert.equal(response.headers.get("location"), `${origin}/signup?message=signup_resend_requested&next=%2Faccount%2Fprofile`);
     assert.match(response.headers.get("cache-control")!, /private, no-store/);
     assert.deepEqual(calls, [{ method: "resend", input: {
       type: "signup", email: "student@mail.knu.ac.kr", options: { emailRedirectTo: `${origin}/auth/confirm` },
     } }]);
     assert(!JSON.stringify([...response.headers]).includes(diagnostic));
   }
+});
+
+test("failed login retains its safe task destination and rejects foreign destinations", async () => {
+  for (const [next, expected] of [["/qna/new", "/qna/new"], ["https://elsewhere.example/private", "/account/profile"], ["//elsewhere.example", "/account/profile"]]) {
+    const fixture = providerFixture(); fixture.state.loginFails = true;
+    const response = await actions(fixture.client)(new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: { origin, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ operation: "login", email: "student@knu.ac.kr", password: "synthetic-password", next }) }));
+    const destination = new URL(response.headers.get("location")!);
+    assert.equal(destination.origin, origin); assert.equal(destination.pathname, "/login");
+    assert.equal(destination.searchParams.get("message"), "invalid_credentials");
+    assert.equal(destination.searchParams.get("next"), expected);
+    assert(!JSON.stringify([...response.headers]).includes("private-provider-detail"));
+    assert.equal(fixture.calls.filter(call => call.method === "signInWithPassword").length, 1);
+  }
+});
+
+test("mail routing retains a local task without adding authority fields to signup", async () => {
+  const fixture = provider(null);
+  const response = await actions(fixture.client)(new NextRequest(`${origin}/auth/actions?next=%2Fqna%2Fnew`, { method: "POST", headers: { origin, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ operation: "signup", email: "student@knu.ac.kr", password: "synthetic-password" }) }));
+  assert.equal(new URL(response.headers.get("location")!).searchParams.get("next"), "/qna/new");
+  const cookie = response.cookies.get("aichive-return"); assert.equal(cookie?.value, "/qna/new");
+  assert.deepEqual(fixture.calls[0], { method: "signUp", input: { email: "student@knu.ac.kr", password: "synthetic-password", options: { emailRedirectTo: `${origin}/auth/confirm` } } });
 });

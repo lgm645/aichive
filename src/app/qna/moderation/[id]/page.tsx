@@ -39,3 +39,5 @@ export default async function CasePage({ params, searchParams }: { params: Promi
       <h2>관리자 처리 이력</h2>{item.audit.map(event => <article className={styles.panel} key={event.event_id}><p>{event.operation} · <Time value={event.occurred_at} /></p><Status value={event.status} />{event.safe_reason && <p className={styles.body}>공개 사유: {event.safe_reason}</p>}{event.internal_reason && <p className={styles.body}>관리자 내부 사유: {event.internal_reason}</p>}</article>)}</>;
   } catch (error) { return <><h1>Q&A 신고 사건</h1><Failure error={error} /></>; }
 }
+
+export const metadata = { title: "Q&A 신고 사건 상세 · AICHIVE" };

@@ -64,3 +64,5 @@ export default async function Detail({params,searchParams}:{params:Promise<{id:s
     </AuthFrame>;
   }catch{return <AuthFrame title='인증 신청 심사'><p>심사 권한 또는 신청 상태를 확인할 수 없습니다.</p></AuthFrame>;}
 }
+
+export const metadata = { title: "회원 인증 심사 · AICHIVE" };

@@ -36,3 +36,5 @@ export default async function AnswerComments({ params, searchParams }: {
     return <><h1>답변 댓글</h1><Message code={error instanceof QnaError ? error.code : "unavailable"} /><Link href="/qna">질문 목록</Link></>;
   }
 }
+
+export const metadata = { title: "답변 댓글 · AICHIVE" };

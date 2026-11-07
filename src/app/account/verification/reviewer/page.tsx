@@ -14,3 +14,5 @@ export default async function Queue({searchParams}:{searchParams:Search}){
     {!rows.length&&<p>심사 대기 중인 신청이 없습니다.</p>}<Link href='/account/verification'>내 인증 상태</Link>
   </AuthFrame>;}catch{return <AuthFrame title='회원 인증 심사'><p>지정된 인증 검토 권한이 필요합니다.</p></AuthFrame>;}
 }
+
+export const metadata = { title: "회원 인증 심사 대기열 · AICHIVE" };
