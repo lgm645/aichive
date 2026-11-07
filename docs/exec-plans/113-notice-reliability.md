@@ -28,6 +28,12 @@ pacing, source ownership, exact URL budgets and deterministic report row order.
 - Review and final checkpoint: inspect main...HEAD, migration hashes and scoped paths; exact-head CI; update evidence/checkpoint.
 - Operations: reviewed merge/pin activation after the required human gate, observe normal scheduled execution without a duplicate scrape, compare safe diagnostics/source outcomes.
 
+On 2026-11-08 the user explicitly approved this exact PR114 merge/deployment,
+existing-scope pin activation and one deliberate bounded collection after the
+read-only diagnostic. Use that approved run for initial acceptance rather than
+dispatching any additional duplicate batch while waiting for cron. Continuous
+source expansion remains deferred.
+
 ## Risks and recovery
 
 Longer attempts must remain within three-minute source and ten-minute batch limits. Abort/deadline errors stop work, releases preserve previous success, and failed outcomes remain nonzero. Agent cleanup cannot leave open sockets. Rollback uses the previous operational pin; no data/schema rollback or deletion is needed. Historical timing does not prove DNS, blocking, IPv6 or connect-timeout causes. Schedule gaps do not establish actor/account/enable history. No replacement scheduler is provisioned.

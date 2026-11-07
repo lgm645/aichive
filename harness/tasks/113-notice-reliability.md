@@ -18,20 +18,20 @@
   - AC-4: A read-only schedule diagnostic distinguishes absent/queued/running/failed/successful/diagnostic runs and reports generation gaps using a bounded GitHub Actions read. It cannot dispatch workflows or access a database/source.
   - AC-5: Focused offline recovery, transport cleanup, safe-output and lease/budget regressions; safe harness/typecheck/full tests/build and exact-head CI pass. Review full main...head diff and immutable migrations.
 - Required verification: Node 24.11.1/npm 11.6.2, npm ci; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL empty and telemetry disabled; focused scraper tests then npm run verify. No live collection in verification.
-- Approval boundaries: Implementation, issue, branch and PR are authorized. Merge and collector-pin activation require the repository's human review/operations gate after a concrete verified result. No new paid infrastructure or secrets.
+- Approval boundaries: On 2026-11-08 the user explicitly approved PR114 squash merge at af7cfb6, linked Vercel production deployment, existing eleven-source collector activation, read-only diagnostic and one bounded collection check. Continuous source expansion is deferred. No new paid infrastructure, credentials, schema, source scope or backfill is authorized.
 - ExecPlan: ../../docs/exec-plans/113-notice-reliability.md
 - Evidence: ../evidence/113-notice-reliability.md
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: complete
 - Branch: fix/113-notice-reliability
-- Last remote checkpoint SHA: 6723ee97741c611825675b9a7da0390e629f757c (confirmed; initial PR114 checkpoint; current PR head is authoritative)
-- Last verified commit SHA: 6723ee97741c611825675b9a7da0390e629f757c (CI42381960590 passed); subsequent working-diff checks are recorded in evidence.
-- Last completed milestone: PR114; full safe374 tests/build PASS plus final29 focused recovery/host/lease checks and typecheck PASS; author full-range review and immutable migration scope inspection completed.
-- Next exact action: Confirm the final PR-head CI, obtain human review/merge approval, then deliberately activate the reviewed collector pin using the runbook and observe a normal scheduled run.
+- Last remote checkpoint SHA: af7cfb608d8c58ff2a214f177cad22f782ff091f (confirmed PR114 head; operational receipt follows on this branch)
+- Last verified commit SHA: 0a4b056317ce20d1c45619352779f2081dfd2fa8 (main CI375 PASS, production READY, read-only diagnostic PASS and live run42385127736 success11/11 with public timestamps updated)
+- Last completed milestone: Approved release applied to the existing eleven sources; 47 first-attempt HTTP requests succeeded, source-health timestamps updated on the public feed, enable/policy gates and pagination scope preserved. Initial operational acceptance PASS.
+- Next exact action: No implementation/release action remains for the approved scope. Observe ordinary cron operations through the existing status/diagnostics; source expansion is a separate deferred task.
 - Blockers: none
-- Checks still required: Final-head CI (authoritative PR checks), human/fresh review and merge approval, reviewed pin activation and normal scheduled source evidence. Historical schedule gaps are reported, not fixed by this transport change.
+- Checks still required: None for approved implementation and initial deployment acceptance. Sustained cron reliability remains unestablished; historical schedule gaps are reported, not fixed by HTTP recovery.
 
 ## Implementation discoveries
 
@@ -39,4 +39,6 @@
 - 2026-11-07: The existing operational pin ca0360f differs from current main ce8670e. Code merge alone cannot update the live collector.
 - 2026-11-07: Expanding requests to a delayed second source pass would require re-acquiring leases and budgeting all previous URL attempts; prefer bounded backoff inside the existing source lifetime for the first implementation, preserving the maximum of three requests.
 - 2026-11-07: Longer retries in a fully serial batch could starve healthy later hosts before the ten-minute deadline. Scheduled-only grouping serializes each registered host and lets independent hosts progress, matching the private dispatcher's one-connection-per-host limit; shared DB pacing and all request budgets remain.
+- 2026-11-08: User explicitly approved exact merge/deployment/one bounded collection after an initial automatic-approval rejection. The old enable state was restored before approval; authorized rollout then passed with no credential/schema/source expansion.
+- 2026-11-08: New collection completed00:12:45KST with success11/11, zero newly posted notices, 47 HTTP OK records and no retries. All11 public success timestamps advanced to00:11:37–00:12:44KST. This establishes initial operation, not a long-term failure-rate reduction.
 

@@ -76,10 +76,60 @@ evidence: https://github.com/lgm645/aichive/pull/114
 limitations: No production variable mutation, credential read/change, migration or live scrape. A separate human/fresh review and approved operational transition are outstanding.
 ```
 
-## Release boundary
+## Approved production rollout — 2026-11-08
 
-Live collector activation and improved school-source reliability are NOT_RUN.
-The previous live pin remains ca0360f4dffbc04c8843b0e382da0b47f2ab6610.
-Only normal authorized scheduled operation after reviewed activation can establish
-actual cause categories and recovery. No migrations, hosted writes or credentials
-were changed during verification.
+The user limited this release to the existing eleven sources and deferred ongoing
+source expansion. An initial exact merge request was rejected by automatic
+approval review; the original enable=true state was restored immediately. The
+user then explicitly approved PR114 squash merge, linked Vercel deployment,
+collector-pin activation, read-only diagnostic and one bounded live collection.
+The subsequently approved merge succeeded; no alternative merge path was used.
+
+```yaml
+recorded_at: 2026-11-08T00:11:43+09:00
+subject_commit: 0a4b056317ce20d1c45619352779f2081dfd2fa8
+environment: GitHub Ubuntu, Node24.11.1, npm11.6.2, PGlite memory, DATABASE_URL empty
+check: exact-main post-merge quality
+command: npm ci --no-audit --no-fund; npm run check:harness; npm run typecheck; npm test; npm run build
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
+observed: Main tree matches tested PR head af7cfb6 exactly; parent ce8670e. Main CI passed375 tests with zero fail/skip and compiled the build. Existing schema/permissions/source adapters are unchanged.
+evidence: https://github.com/lgm645/aichive/actions/runs/42384516480
+limitations: Isolated checks do not establish external source reliability; no formal GitHub APPROVED review was submitted. Author review and explicit user release approval are recorded separately.
+```
+
+```yaml
+recorded_at: 2026-11-08T00:11:43+09:00
+subject_commit: 0a4b056317ce20d1c45619352779f2081dfd2fa8
+environment: AICHIVE production; existing notice-only Actions role; read-only diagnostic
+check: activation preflight and public deployment
+command: Existing notice-hourly workflow with diagnostics_only=true; Vercel deployment read; public GET /notices/all
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-5]
+observed: Diagnostic42384599142 used0a4b056, reported DB_READY and HOURLY_READONLY_DIAGNOSTIC_READY, with zero source-request diagnostics. Production deployment dpl_Rsy6oipQffdsntKrZbbFSNseynB3 is READY at the same SHA. Public notices/all returned200 and displayed11 healthy sources with the earlier23:00–23:04KST success times. Collector then enabled at the reviewed pin for the approved run; pagination remains startup,library,kosaf,seeai.
+evidence: https://github.com/lgm645/aichive/actions/runs/42384599142
+limitations: Diagnostic performs no source requests/writes; the old public timestamps are a baseline, not proof of a new collection. No credentials, roles, migrations or source scope changed.
+```
+
+## Live collection outcome
+
+```yaml
+recorded_at: 2026-11-08T00:13:42+09:00
+subject_commit: 0a4b056317ce20d1c45619352779f2081dfd2fa8
+environment: AICHIVE existing scoped collector operation, approved eleven sources and existing four pagination targets
+check: one approved live collection and public freshness observation
+command: Existing notice-hourly workflow with diagnostics_only=false, exactly one dispatch; public GET /notices/all after completion
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-1, AC-2, AC-3, AC-5]
+observed: Run42385127736 checked out0a4b056 and completed00:12:45KST, success11/11, newly posted notices0. It emitted47 HTTP OK records, all first attempts, no source failures/retries. Collection start00:11:29KST. Public page returned200, reported11 healthy sources and all11 successful timestamps advanced after activation, from00:11:37 to00:12:44KST.
+evidence: https://github.com/lgm645/aichive/actions/runs/42385127736
+limitations: This run had no transient source failure, so delayed recovery was exercised in isolated fixtures rather than claimed from production. One bounded run does not establish sustained cron timing or long-term failure-rate reduction. No synthetic production data or extra source requests were used.
+```
+
+Initial operational acceptance is PASS. The previous working pin
+ca0360f4dffbc04c8843b0e382da0b47f2ab6610 remains the rollback target. Continuous
+source expansion is deferred. Task/evidence/plan receipt changes on the recovery
+branch do not change the activated runtime tree or its pinned main commit.
