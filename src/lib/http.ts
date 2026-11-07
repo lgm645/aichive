@@ -1,4 +1,5 @@
 import iconv from "iconv-lite";
+import { classifyHttpFailure } from "./http-failure";
 
 const CONTACT = process.env.SCRAPER_CONTACT ? ` (+${process.env.SCRAPER_CONTACT})` : "";
 export const DEFAULT_USER_AGENT = `KNU-Notice-Aggregator/0.1 (personal student project${CONTACT})`;
@@ -45,17 +46,37 @@ export interface FetchHtmlOptions {
   timeoutMs?: number;
   retries?: number; // 최초 요청을 제외한 재시도 횟수
   retryBaseMs?: number;
+  retryPolicy?: FetchRetryPolicy;
+}
+
+export interface FetchRetryPolicy {
+  delaysMs: readonly [number, number];
+  signal: AbortSignal;
+  // The guarded collector starts its network timer after shared host pacing.
+  timeoutManagedByFetcher?: boolean;
+  // Injectable clock for deterministic offline recovery tests.
+  wait?: (ms: number, signal: AbortSignal) => Promise<void>;
+}
+
+export function waitForRetry(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const abort = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener("abort", abort); resolve(); }, ms);
+    signal.addEventListener("abort", abort, { once: true });
+  });
 }
 
 export async function fetchHtml(
   url: string,
   opts: FetchHtmlOptions = {},
 ): Promise<string> {
-  const retries = Math.max(0, Math.floor(opts.retries ?? 2));
+  const retries = Math.max(0, Math.min(opts.retryPolicy ? 2 : Infinity, Math.floor(opts.retries ?? 2)));
   const retryBaseMs = Math.max(0, opts.retryBaseMs ?? 1500);
 
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
+      opts.retryPolicy?.signal.throwIfAborted();
       const res = await (opts.fetcher ?? fetch)(url, {
         headers: {
           "User-Agent": opts.ua ?? DEFAULT_USER_AGENT,
@@ -63,7 +84,8 @@ export async function fetchHtml(
           "Accept-Language": "ko,en;q=0.8",
         },
         redirect: "follow",
-        signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
+        signal: opts.retryPolicy?.timeoutManagedByFetcher ? opts.retryPolicy.signal
+          : AbortSignal.timeout(opts.timeoutMs ?? 30_000),
       });
       if (!res.ok) {
         throw new HttpStatusError(
@@ -76,18 +98,23 @@ export async function fetchHtml(
       const charset = detectCharset(res.headers.get("content-type"), buf);
       return iconv.decode(buf, charset);
     } catch (error) {
-      const retryable = !(error instanceof HttpStatusError) || error.retryable;
+      opts.retryPolicy?.signal.throwIfAborted();
+      const retryable = error instanceof HttpStatusError ? error.retryable
+        : !opts.retryPolicy || classifyHttpFailure(error).retryable;
       if (!retryable || attempt >= retries) throw error;
 
       const retryAfterMs = error instanceof HttpStatusError ? error.retryAfterMs : null;
       // 서버가 긴 대기를 명시했다면 값을 무시해 일찍 재요청하지 않고 다음 정기 수집에 맡긴다.
       if (retryAfterMs != null && retryAfterMs > 60_000) throw error;
 
-      const waitMs = retryAfterMs ?? Math.min(retryBaseMs * 2 ** attempt, 60_000);
+      const waitMs = retryAfterMs ?? (opts.retryPolicy
+        ? opts.retryPolicy.delaysMs[Math.min(attempt, 1)]
+        : Math.min(retryBaseMs * 2 ** attempt, 60_000));
       console.warn(
         `[http] HTTP_REQUEST_FAILED; ${waitMs}ms 후 재시도 ${attempt + 2}/${retries + 1}`,
       );
-      await sleep(waitMs);
+      if (opts.retryPolicy) await (opts.retryPolicy.wait ?? waitForRetry)(waitMs, opts.retryPolicy.signal);
+      else await sleep(waitMs);
     }
   }
 

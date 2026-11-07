@@ -21,6 +21,7 @@
     "db:check": "tsx src/scraper/db-check.ts",
     "scrape": "tsx src/scraper/scrape.ts --all",
     "scrape:cse": "tsx src/scraper/scrape.ts --source cse",
+    "notice:schedule-status": "tsx scripts/notice-schedule-status.ts",
     "test:auth:integration": "node --import tsx tests/auth/integration/run.ts",
     "test:auth:http": "node --import tsx tests/auth/integration/http.ts",
     "test:auth:migrations": "node --import tsx tests/auth/integration/migrations.ts",
@@ -63,7 +64,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "server-only": "0.0.1",
-    "web-push": "3.6.7"
+    "web-push": "3.6.7",
+    "undici": "7.30.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",

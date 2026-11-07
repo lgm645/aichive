@@ -38,6 +38,18 @@ Notices and Q&A use the selected centered campus feed: a760px reading column, co
 
 Notice feeds offer 10, 20, 30 and 50 items per page, with 20 as the default. Bottom navigation retains the active search, filters and size. A refresh button above search reloads the feed and uses the existing live refresh when available. Hourly collection can read up to ten list pages for explicitly enabled sources, with first-page scope still the operational default. See [Task #101](../harness/tasks/101-notice-pagination.md) and the [hourly runbook](development/NOTICE_HOURLY.md#expanded-list-pages).
 
+The scheduled collector supports a private twenty-second connection timeout, a
+thirty-second network deadline after host pacing, three-minute source budgets
+and ten/thirty-second retry waits within the existing three-request limit.
+Independent hosts can progress together while each host's sources remain serial.
+Safe request/source diagnostics distinguish network, parser and persistence
+failures. A read-only schedule inspector reports workflow state and generation
+gaps. Manual collection retains its existing defaults; operational activation
+still requires a deliberate reviewed collector pin. The existing undici7.30.1
+package is also an exact direct dependency for this transport. See
+[Task #113](../harness/tasks/113-notice-reliability.md) and the
+[HTTP recovery runbook](development/NOTICE_HOURLY.md#http-recovery-and-read-only-schedule-diagnosis).
+
 ### Request-driven notice collection (PR #82)
 
 The merged [PR #82](https://github.com/lgm645/aichive/pull/82) adds explicit authenticated collection on the notice refresh button. Manual/hourly callers share a five-second per-source start gate, finite ownership, fenced persistence and stricter host pacing/Retry-After. Personal refresh derives only the caller's subscriptions; failure preserves saved notices and prior success. GET/F5 remains a stored-data read. The forward migration and separate production-only runtime role/secret are applied; the manual flag is enabled and the hourly pin is synchronized to this SHA. Public HTTP capability/feed reads and guest/origin denials passed. A [real first collection](https://github.com/lgm645/aichive/actions/runs/40849185292) on the compatible Actions code succeeded11/11 and added11 notices (206→217). At18:39KST on2026-10-29, the user-triggered authenticated web refresh also completed11/11 through the manual runtime role and retained217 notices, with all original IDs/first_seen and private data preserved. [Evidence #81](../harness/evidence/81-manual-notice-refresh.md) distinguishes server acceptance from unavailable automated visual capture and isolated cooldown contention tests. Follow [notice operations](development/NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery) for recovery.

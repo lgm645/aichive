@@ -13,6 +13,59 @@ GitHub Actions runs the bounded existing eleven-source collector at minute17 eac
 - Identity, database/registry readiness, known active-source scope and health-schema readiness precede source requests. Paused/retired sources are skipped; no eligible source fails before fetching. Existing source URLs and adapters remain network authority.
 - By default, the same eleven first-list URLs are allowed, at most three attempts per URL and 33 per batch. All modes use GET only and disallow redirects, detail and attachment requests. Existing pacing (CSE 10s, home.knu.ac.kr 5s, other hosts 2s) and Retry-After behavior remain. Shared `scrape` concurrency serializes all collector workflows. The workflow timeout is 15 minutes and partial failures produce a failing workflow.
 
+## HTTP recovery and read-only schedule diagnosis
+
+The scheduled runner uses a private HTTP dispatcher with a 20-second connection
+timeout. Its 30-second network deadline starts after shared host pacing. Each
+source has a three-minute deadline inside the existing ten-minute batch budget,
+leaving time before the four-minute write lease expires. The dispatcher is
+destroyed in a finally block; it never changes the global dispatcher or the
+manual/web collector.
+
+Sources sharing a registered hostname run serially. Independent host groups may
+progress concurrently, each using one dispatcher connection and the existing
+shared host reservations. A slow university host therefore cannot consume the
+whole batch before an unrelated healthy host gets a turn. Final report rows
+retain configured source order; request counts and host pacing are unchanged.
+
+An exact list URL still gets at most three attempts. Transient scheduled failures
+wait ten seconds and then thirty seconds before retrying. A valid Retry-After
+takes precedence; a delay above sixty seconds ends that attempt as before.
+Source/batch cancellation interrupts retry sleep. Deterministic scope, budget,
+body, lease/state and TLS errors stop rather than consuming repeated requests.
+Earlier parsed pages may still persist through the existing fenced partial-result
+path; incomplete collection remains failed. This is bounded backoff inside the
+existing source lifetime, not a whole-job rerun or a later replay of successful
+sources.
+
+Structured `[collector-http]` records contain only a registered source ID,
+numeric page/offset/attempt, phase, fixed cause category, numeric HTTP status and
+elapsed/request milliseconds. `[collector-source]` failures distinguish fetch,
+parse/empty and persistence. URLs, tokens, exception messages, SQL, headers and
+response bodies are never emitted. CONNECT_TIMEOUT is observed only when the
+runtime cause supports that category; historical timings alone do not prove it.
+
+Run `npm run notice:schedule-status` with an already authenticated GitHub CLI to
+inspect the workflow and its latest 100 run records. It issues exactly two GETs,
+never dispatches a workflow, and does not read collector credentials or contact a
+database/source. It reports workflow activation state, latest scheduled
+status/conclusion, generation gaps and absence of a scheduled run in three hours.
+Manual dispatches are excluded because their diagnostic/live mode is unavailable
+from this bounded response. Workflow success alone does not certify source
+freshness or notice writes. Missing runs are distinct from failed runs; current
+activation state does not establish historical enable/disable or deletion events.
+This command is an operator diagnostic, not an independently scheduled alert.
+
+After code review and exact-head CI, merge the change and deliberately update
+`AICHIVE_COLLECTION_SHA` to the reviewed main revision while collection is
+disabled. Run the existing read-only diagnostic, then restore the previous
+activation setting and observe the next normal scheduled run without dispatching
+a duplicate live batch. Record per-source safe causes and recovery, not only the
+workflow conclusion. The prior working pin is the rollback; no schema or
+credential change is needed. Do not claim the historical missing schedules are
+fixed by HTTP recovery. If confirmed operation still requires punctual execution,
+review a separate scheduler/runner proposal before provisioning infrastructure.
+
 ## Success and delay semantics
 
 `notice_private.collection_health` stores one current row per source. Begin records an attempt token/server time and `running`, retaining earlier success. Finish updates only the matching running token, after parsing and notice persistence. Failure preserves the previous success; stale/replayed completions fail. Process termination can leave `running`; it cannot fabricate success. A health write failure also fails the run. Timestamps are not inferred from `scraped_at` or `app_meta.last_refresh`.
