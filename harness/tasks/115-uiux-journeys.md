@@ -30,12 +30,12 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 97bc5170334159804a9109f6c43f82da895e8ef9
-- Last verified commit SHA: 97bc5170334159804a9109f6c43f82da895e8ef9 (safe full verify and exact isolated Preview mobile browser retest)
-- Last completed milestone: Populated authenticated moderation and pre-submit flows passed. Corrected the wrapped validation link's click area and verified the fix at CSS widths of 320 and 390 pixels.
-- Next exact action: Obtain independent review and physical-device evidence for Draft PR #116.
+- Last remote checkpoint SHA: 6a04893fbf7032f5dee52bc76981b63555acc163
+- Last verified commit SHA: 4b80c99f9aaccdfd01cfdfd6ef329314a273da45 (safe full verify and local isolated review regressions)
+- Last completed milestone: Addressed the eight independent review findings and the narrow file-control overflow. The review's input, navigation, and browser cases passed in local fixtures.
+- Next exact action: Confirm CI for the new head and send the correction diff and recorded evidence for independent re-review. Obtain physical-device evidence before release.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
-- Checks still required: Independent review and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
+- Checks still required: Independent re-review, latest GitHub Harness quality, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
 ## Implementation discoveries
 
