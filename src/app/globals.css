@@ -69,6 +69,7 @@ body {
 :where(p, li, dd) { text-wrap: pretty; }
 :where(input, textarea, [contenteditable="true"]) { text-wrap: wrap; }
 input, textarea { caret-color: var(--accent); }
+input[type="file"] { min-inline-size: 0; max-inline-size: 100%; }
 button, input, select, textarea { font: inherit; }
 input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }

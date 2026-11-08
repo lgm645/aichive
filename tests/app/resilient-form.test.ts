@@ -69,10 +69,18 @@ test("a network failure never retries a mutation or clears input", async () => {
   assert.equal(ui.buttons[0].disabled,false);
 });
 
-test("a recognized mail success follows its safe destination", async () => {
+test("a recognized mail success stays locked until the page leaves, even if the next GET stalls", async () => {
   const ui=mountedForm(), [form]=ui.render(), pending=ui.submit(form);
   ui.resolve("recovery_sent"); await pending;
   assert.deepEqual(ui.navigations,["/forgot-password?message=recovery_sent"]);
+  assert.deepEqual(ui.fields.map(field => field.disabled), [true, true]);
+  assert.equal(ui.buttons[0].disabled, true);
+  await ui.submit(form);
+  assert.equal(ui.calls(), 1);
+  ui.restore(true);
+  assert.deepEqual(ui.fields.map(field => field.disabled), [false, true]);
+  assert.equal(ui.buttons[0].disabled, false);
+  assert.equal(ui.render()[0].props["aria-busy"], false);
 });
 
 test("the enhanced response retains page and fragment and rejects unsafe or malformed destinations", async () => {

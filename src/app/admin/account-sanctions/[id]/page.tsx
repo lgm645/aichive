@@ -1,17 +1,27 @@
 import { ReadFailure } from "../../../../ui/read-failure";
 import { withListPage } from "../../../list-page";
 import { ResilientForm } from "../../../../ui/resilient-form";
+import { listContext, withListContext } from "../../../../ui/list-context";
 import { BackToList, ContextLink as Link } from "../../../../ui/navigation-context";
 import { pageAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
-import { SanctionError, sanctionLabels } from "../../../../auth/sanctions";
+import { SanctionError, sanctionLabels, sanctionPage } from "../../../../auth/sanctions";
 import { sanctionAccess, sanctionDetail, type managerAction } from "../../../../admin/sanctions";
 import { ActionSummary, Hidden, Pagination, SafeReasons, SanctionFrame } from "../../../account/sanctions/ui";
 export const dynamic = "force-dynamic";
-async function SanctionDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kind?: string; page?: string; message?: string }> }) {
+async function SanctionDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ kind?: string; page?: string; message?: string; returnTo?: string }> }) {
   const { id } = await params, query = await searchParams;
+  const listHref = listContext(query.returnTo, "/admin/account-sanctions");
+  let retryHref: string | undefined;
   try {
-    if (query.kind && query.kind !== "action") throw new SanctionError("invalid_input"); const kind = query.kind === "action" ? "action" : "case";
+    if (query.kind && query.kind !== "action") throw new SanctionError("invalid_input");
+    if (query.page !== undefined && typeof query.page !== "string") throw new SanctionError("invalid_input");
+    const kind = query.kind === "action" ? "action" : "case";
+    const page = sanctionPage(query.page);
+    const retryQuery = new URLSearchParams();
+    if (kind === "action") retryQuery.set("kind", kind);
+    if (query.page !== undefined) retryQuery.set("page", String(page));
+    retryHref = withListContext(`/admin/account-sanctions/${encodeURIComponent(id)}${retryQuery.size ? "?" + retryQuery : ""}`, query.returnTo);
     const client = await pageAuth(); await requireAccount(client); const access = await sanctionAccess(client), detail = await sanctionDetail(client, id, kind, query.page);
     function form(operation: "warn" | "restrict" | "retract" | "release", reference: string) { return <ResilientForm confirmation="선택한 대상과 공개 사유를 확인해 주세요. 이 조치는 대상 회원의 이용 상태 또는 콘텐츠 공개 상태에 반영됩니다." action="/admin/account-sanctions/actions" method="post">
       <Hidden name="operation" value={operation} /><Hidden name="reference_id" value={reference} /><Hidden name="expected_version" value={detail.version} />
@@ -31,7 +41,7 @@ async function SanctionDetailPage({ params, searchParams }: { params: Promise<{ 
       <h2>조치 이력</h2>{extra.map(record)}{detail.actions.map(record)}{!detail.actions.length && <p>기록된 조치가 없습니다.</p>}
       <Pagination path={`/admin/account-sanctions/${id}${kind === "action" ? "?kind=action" : ""}`} page={detail.page} more={detail.has_more} />
     </SanctionFrame>;
-  } catch (error) { return <SanctionFrame title="회원 경고·제한 사안" ><ReadFailure error={error} listHref="/admin/account-sanctions" retryHref={`/admin/account-sanctions/${encodeURIComponent(id)}`}/><BackToList fallback="/admin/account-sanctions" label="검토하던 관리 목록으로"/></SanctionFrame>; }
+  } catch (error) { return <SanctionFrame title="회원 경고·제한 사안"><ReadFailure error={error} listHref={listHref} retryHref={retryHref}/></SanctionFrame>; }
 }
 
 export const metadata = { title: "회원 조치 상세 · AICHIVE" };

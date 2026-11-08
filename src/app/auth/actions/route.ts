@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { draftEpochCookie } from "../../../ui/draft-store";
 import { formResponse } from "../../form-response";
 import { routeAuth } from "../context";
 import { errorMessageCode } from "../messages";
@@ -50,6 +52,10 @@ export async function POST(request: NextRequest) {
         destination = "/login?message=withdrawn_done";
         break;
       }
+    }
+    if (op === "logout" || op === "withdraw") {
+      // Shared browser marker for draft cleanup, independent of the authorization cookies.
+      response.cookies.set(draftEpochCookie, randomUUID(), { path: "/", sameSite: "lax", secure: origin.startsWith("https:") });
     }
     if (["signup", "resend_signup", "recovery"].includes(op)) {
       const target = new URL(destination, origin); target.searchParams.set("next", next);

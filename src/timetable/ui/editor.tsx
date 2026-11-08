@@ -64,13 +64,15 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const [pending, setPending] = useState<Pending | null>(null), [confirmDelete, setConfirmDelete] = useState(false);
   const lock = useRef(false);
   const appearance = useRef(defaultAppearance());
-  const busy = externalBusy || operation !== "idle";
+  const workPending = externalBusy || operation !== "idle";
   const codes = courseCodes([...selected.map(course => course.code), ...unknownCodes]);
   const dirty = saved ? JSON.stringify(codes) !== JSON.stringify(saved.codes) || name !== saved.name : touched;
   let validName = true; try { timetableName(name); } catch { validName = false; }
   const conflicting = selected.filter(course => selected.some(other => other !== course && overlaps(course, other)));
   const [recoverable, setRecoverable] = useState<{ value: TimetableDraft; scope: string } | null>(null);
+  const [otherGuestDrafts, setOtherGuestDrafts] = useState<TimetableEditorData["semesters"]>([]);
   const [draftReady, setDraftReady] = useState(false);
+  const busy = workPending || recoverable !== null;
   const draftKind = "timetable:" + semesterKey(semester), draftScope = data.draftScope;
   const navigationPrompt = useUnsavedChanges(dirty && !embedded && operation === "idle");
   useEffect(() => { if (error) errorBox.current?.focus(); }, [error]);
@@ -79,7 +81,11 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     const guest = !own && draftScope && draftScope !== "guest" ? readDraft(draftKind, "guest", isTimetableDraft) : null;
     setRecoverable(own ? { value: own, scope: draftScope! } : guest ? { value: guest, scope: "guest" } : null);
     setDraftReady(!own && !guest);
-  }, [draftKind, draftScope]);
+    setOtherGuestDrafts(!embedded && draftScope && draftScope !== "guest" ? semesters.filter(item => {
+      const kind = "timetable:" + semesterKey(item);
+      return kind !== draftKind && readDraft(kind, "guest", isTimetableDraft);
+    }) : []);
+  }, [draftKind, draftScope, embedded, semesters]);
   useEffect(() => {
     if (!draftScope || !draftReady) return;
     if (dirty) writeDraft(draftKind, draftScope, { name, selected: selected.map(snapshotCourse), unknownCodes });
@@ -87,10 +93,11 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   }, [draftKind, draftScope, draftReady, dirty, name, selected, unknownCodes]);
   function recover(restore: boolean) {
     if (!recoverable) return;
-    if (restore) {
+    const draft = restore ? readDraft(draftKind, recoverable.scope, isTimetableDraft) : null;
+    if (draft) {
       setRemovedCourse(null);
-      setSaved(null); setName(uniqueName(recoverable.value.name + (items.some(item => item.name === recoverable.value.name) ? " 복원본" : "")));
-      setSelected(recoverable.value.selected.map(snapshotCourse)); setUnknownCodes(recoverable.value.unknownCodes); setTouched(true);
+      setSaved(null); setName(items.some(item => item.name === draft.name) ? uniqueName(draft.name + " 복원본") : draft.name);
+      setSelected(draft.selected.map(snapshotCourse)); setUnknownCodes(draft.unknownCodes); setTouched(true);
       setMessage("초안을 새 시간표로 복원했습니다. 저장된 시간표는 변경하지 않았습니다.");
     }
     removeDraft(draftKind, recoverable.scope); setRecoverable(null); setDraftReady(true);
@@ -98,7 +105,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   const Heading = embedded ? "h2" : "h1";
 
   useEffect(() => { onDirtyChange?.(dirty); }, [dirty, onDirtyChange]);
-  useEffect(() => { onBusyChange?.(busy); }, [busy, onBusyChange]);
+  useEffect(() => { onBusyChange?.(workPending); }, [workPending, onBusyChange]);
   function report(reason: unknown) { setError(reason instanceof RequestError ? errors[reason.code] ?? errors.unavailable : errors.unavailable); }
   function updateUrl(value: NamedTimetable | null) {
     if (!embedded && location.pathname === "/timetable") {
@@ -196,7 +203,8 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
   }
 
   return <>
-    {recoverable && <section className={styles.notice} aria-label="시간표 초안 복원"><h2>작성하던 시간표가 있습니다</h2><p>{recoverable.scope === "guest" && draftScope !== "guest" ? "로그인 전에 담은 과목을 이어서 편집할 수 있습니다. " : ""}이 탭에서 1시간 동안 보관합니다. 복원하면 새 시간표로 열리며 저장된 시간표는 그대로 유지됩니다.</p><button type="button" onClick={() => recover(true)}>초안 이어서 편집</button><button type="button" onClick={() => recover(false)}>초안 버리기</button></section>}
+    {recoverable && <section className={styles.notice} aria-label="시간표 초안 복원"><h2>작성하던 시간표가 있습니다</h2><p>{recoverable.scope === "guest" && draftScope !== "guest" ? "로그인 전에 담은 과목을 이어서 편집할 수 있습니다. " : ""}이 탭에서 1시간 동안 보관합니다. 복원하거나 초안을 버린 뒤 편집할 수 있습니다.</p><button type="button" onClick={() => recover(true)}>초안 이어서 편집</button><button type="button" onClick={() => recover(false)}>초안 버리기</button></section>}
+    {otherGuestDrafts.length > 0 && <section className={styles.notice} aria-label="다른 학기 시간표 초안"><h2>로그인 전에 작성한 시간표가 있습니다</h2><p>학기를 열면 해당 초안을 복원할 수 있습니다.</p>{otherGuestDrafts.map(item => <button type="button" key={semesterKey(item)} disabled={busy} onClick={() => ask({ kind: "semester", key: semesterKey(item) })}>{semesterLabel(item)} 초안 확인</button>)}</section>}
     <div className={styles.titleRow}><div><Heading>{embedded ? "시간표 만들기·불러오기" : "시간표"}</Heading><p>내 분반을 찾아 담고, 이름별로 시간표를 저장하세요.</p></div>
       <label className={styles.semester}>학기<select value={semesterKey(semester)} disabled={busy} onChange={event => ask({ kind: "semester", key: event.target.value })}>{semesters.map(item => <option key={semesterKey(item)} value={semesterKey(item)}>{semesterLabel(item)}</option>)}</select></label>
     </div>
@@ -220,7 +228,7 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
       </div>
       {accountState === "guest" && <p className={styles.notice}>과목을 담아 미리 볼 수 있습니다. <Link href="/login?next=%2Ftimetable">로그인하면 내 시간표를 저장할 수 있어요.</Link></p>}
       {!canSave && accountState !== "guest" && <p role="alert">저장된 시간표를 불러오지 못했습니다. 목록 새로고침을 눌러 다시 시도해주세요.</p>}
-      <p role="status" className={styles.saveStatus}>{busy ? "처리 중…" : dirty ? "저장하지 않은 변경사항이 있습니다." : saved ? "저장된 시간표입니다." : "새 시간표를 만들고 있습니다."}</p>
+      <p role="status" className={styles.saveStatus}>{workPending ? "처리 중…" : recoverable ? "초안 복원 선택을 기다리고 있습니다." : dirty ? "저장하지 않은 변경사항이 있습니다." : saved ? "저장된 시간표입니다." : "새 시간표를 만들고 있습니다."}</p>
       {error && <p ref={errorBox} role="alert" tabIndex={-1}>{error}</p>}
       {conflicting.length > 0 && <p role="alert" className={styles.notice}>수업시간이 겹칩니다. {conflicting.map(course => course.name).join(", ")}</p>}
       {!codes.length && <p className={styles.empty}>위 강좌 목록에서 수업을 담으면 여기에 시간표가 만들어집니다.</p>}

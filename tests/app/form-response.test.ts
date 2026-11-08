@@ -43,3 +43,11 @@ test("a queue action returning to the same queue reapplies filter and page besid
   assert.equal(url.searchParams.get("message"), "reconsideration_updated");
   assert.equal(url.hash, "#item");
 });
+
+test("duplicate returnTo values cannot select a destination or change its existing query", async () => {
+  const destination = "https://aichive.example/qna?message=question_deleted";
+  const query = new URLSearchParams([["returnTo", "/qna?q=first&page=2"], ["returnTo", "/notices"]]);
+  const request = new Request("https://aichive.example/qna/actions?" + query, { headers: { "X-Aichive-UI": "resilient-form" } });
+  const response = new NextResponse(null, { status: 303, headers: { Location: destination } });
+  assert.deepEqual(await formResponse(request, response).json(), { destination });
+});

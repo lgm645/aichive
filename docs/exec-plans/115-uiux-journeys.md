@@ -41,3 +41,9 @@ Implementation code through 4b134c8758096aa2e0bdf795eefcfce164be5043 passed safe
 Use the same Issue/PR for F02/F07/M02/M04. First add a pure bounded list-context contract and a shared loaded-record filter; retain mounted form contents when hiding nonmatching records. Compose links at the Next boundary without changing feature services or form body allowlists. Next distinguish operator read failures by existing safe error codes and add field-linked errors only where the field is actually known. Preserve help ids and do not map generic authority/transport failures to arbitrary inputs. Verify malicious return paths, filter scope/retention, native and server field associations, and the complete safe suite. R01 remains outside scope.
 
 Accessible validation follows the WAI [error notification guidance](https://www.w3.org/WAI/tutorials/forms/notifications/) and existing product language: explain recovery, link the summary to the control and connect the control to its error text.
+
+## Independent review corrections
+
+The independent review of `6a04893` reproduced draft loss and duplicate submission during a delayed success navigation. Resolve restoration before accepting new edits, preserve partially typed timetable names, and offer available guest drafts by semester on the timetable screen. Rotate a non-authoritative browser draft marker on successful logout or withdrawal so old tabs cannot read or recreate account drafts. Preserve the locked form through successful full navigation and release it on a cached-page restore.
+
+Then verify the exact navigation contracts for report receipts, deletion, sanction retries, and missing review targets. Reuse server validation for conditional source selection and reject ambiguous return parameters. Run focused regressions and the isolated browser fixture, then record the full safe suite and return the updated head for independent re-review.

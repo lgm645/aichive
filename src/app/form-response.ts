@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { listContext } from "../ui/list-context";
 
+export function requestListContext(request: Request) {
+  const values = new URL(request.url).searchParams.getAll("returnTo");
+  return values.length === 1 ? listContext(values[0], "") : "";
+}
+
 // The existing action has already validated input and chosen the native 303 destination.
 // A JSON envelope retains fragments that a followed fetch redirect would discard.
 export function formResponse(request: Request, response: NextResponse) {
   let destination = response.headers.get("Location");
   const requestUrl = new URL(request.url);
-  const context = listContext(requestUrl.searchParams.get("returnTo"), "");
+  const context = requestListContext(request);
   if (destination && context) {
     const target = new URL(destination);
     if (target.origin === requestUrl.origin && /^\/(qna|notices|admin|account\/verification|account\/sanctions)(\/|$)/.test(target.pathname)) {

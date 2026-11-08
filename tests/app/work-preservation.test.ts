@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { actionResult } from "../../src/ui/action-result";
-import { clearDrafts, draftLifetime, draftStorageKey, readDraft, removeDraft, writeDraft } from "../../src/ui/draft-store";
+import { clearDrafts, draftEpochCookie, draftLifetime, draftStorageKey, readDraft, removeDraft, syncDraftEpoch, writeDraft } from "../../src/ui/draft-store";
 import { isTimetableDraft } from "../../src/timetable/drafts";
 import { isQuestionDraft } from "../../src/app/qna/question-draft";
 import { restoreSearch, writeSearch } from "../../src/timetable/search-state";
@@ -53,9 +53,42 @@ test("draft storage isolates accounts, expires and rejects malformed data withou
 
 test("draft validators reject malformed courses and attachments rather than trusting browser storage", () => {
   assert.equal(isTimetableDraft({ name: "새 시간표", selected: [], unknownCodes: [] }), true);
+  assert.equal(isTimetableDraft({ name: "", selected: [], unknownCodes: [] }), true);
+  assert.equal(isTimetableDraft({ name: " ".repeat(80), selected: [], unknownCodes: [] }), true);
+  assert.equal(isTimetableDraft({ name: "x".repeat(81), selected: [], unknownCodes: [] }), false);
   assert.equal(isTimetableDraft({ name: "새 시간표", selected: [{ code: "forged" }], unknownCodes: [] }), false);
   assert.equal(isQuestionDraft({ title: "질문", body: "본문", category: "courses", attachments: [] }), true);
   assert.equal(isQuestionDraft({ title: "질문", body: "본문", category: "admin", attachments: [] }), false);
   assert.equal(isQuestionDraft({ title: "질문", body: "본문", category: "courses", attachments: [{ token: "forged" }] }), false);
+});
+
+test("a browser-wide logout marker invalidates older tabs and keeps new-scope drafts", () => {
+  const values: Record<string, string> = {};
+  Object.defineProperties(values, {
+    getItem: { value: (key: string) => values[key] ?? null },
+    setItem: { value: (key: string, value: string) => { values[key] = value; } },
+    removeItem: { value: (key: string) => { delete values[key]; } },
+  });
+  const doc = { cookie: "" };
+  Object.defineProperty(globalThis, "document", { value: doc, configurable: true });
+  Object.defineProperty(globalThis, "sessionStorage", { value: values, configurable: true });
+  const valid = (value: unknown): value is string => typeof value === "string";
+  try {
+    writeDraft("question", "account:a", "before logout");
+    writeDraft("timetable:2026:1", "guest", "guest draft");
+    const epoch = "cd45571c-33dc-4e64-8888-0123456789ab";
+    doc.cookie = "other=1; " + draftEpochCookie + "=" + epoch;
+    assert.equal(syncDraftEpoch(), epoch);
+    assert.equal(values[draftStorageKey("question", "account:a")], undefined);
+    assert.equal(values[draftStorageKey("timetable:2026:1", "guest")], undefined);
+    writeDraft("question", "account:a", "stale tab");
+    assert.equal(readDraft("question", "account:a", valid), null);
+    const scope = "account:a:" + epoch;
+    writeDraft("question", scope, "new session");
+    assert.equal(readDraft("question", scope, valid), "new session");
+  } finally {
+    Reflect.deleteProperty(globalThis, "document");
+    Reflect.deleteProperty(globalThis, "sessionStorage");
+  }
 });
 

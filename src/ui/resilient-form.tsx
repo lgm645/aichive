@@ -29,6 +29,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
   useEffect(() => {
     const reset = (event: PageTransitionEvent) => {
       if (!event.persisted || !locked.current) return;
+      const interrupted = activeAbort.current !== null;
       requestVersion.current++;
       activeAbort.current?.abort();
       activeAbort.current = null;
@@ -36,7 +37,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       restoreControls.current = null;
       locked.current = false;
       setPending(false);
-      setError(formErrors.unavailable);
+      if (interrupted) setError(formErrors.unavailable);
     };
     window.addEventListener("pageshow", reset);
     return () => {window.removeEventListener("pageshow", reset);requestVersion.current++;activeAbort.current?.abort();restoreControls.current?.();};
@@ -77,6 +78,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       controls.forEach((element, index) => { element.disabled = states[index]; });
     };
     restoreControls.current = restore;
+    let navigating = false;
     try {
       const encoded = target.enctype === "multipart/form-data" ? body : new URLSearchParams(Array.from(body).flatMap(([key, value]) => typeof value === "string" ? [[key, value]] : []));
       const response = await fetch(action, { method: "POST", body: encoded, headers: { "X-Aichive-UI": "resilient-form" }, credentials: "same-origin", redirect: "follow", signal: abort.signal });
@@ -92,10 +94,13 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       if (refreshOnSuccess) { setNotice(successMessage ?? "변경 사항을 저장했습니다."); router.refresh(); return; }
       // A full navigation clears stale authority snapshots and preserves native redirect behavior.
       location.assign(result.path);
+      navigating = true;
+      clearTimeout(timeout);
+      activeAbort.current = null;
     } catch {
       if (version === requestVersion.current) setError(formErrors.unavailable);
     } finally {
-      if (version === requestVersion.current) {
+      if (version === requestVersion.current && !navigating) {
         restore();
         restoreControls.current = null;
         activeAbort.current = null;

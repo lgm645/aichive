@@ -17,7 +17,7 @@ const reviewCohorts = Array.from({ length: 80 }, (_, index) => index + 20);
 
 async function Detail({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{message?:string;confirm?:string;returnTo?:string}>}){
   const query=await searchParams;
-  try{const {id}=await params,client=await pageAuth(),[a]=await reviewerApplications(client,id);if(!a) return <AuthFrame title='인증 신청 심사'><ReadFailure code='not_found' listHref='/account/verification/reviewer'/></AuthFrame>;
+  try{const {id}=await params,client=await pageAuth(),[a]=await reviewerApplications(client,id);if(!a) return <AuthFrame title='인증 신청 심사'><ReadFailure code='not_found' listHref={listContext(query.returnTo,'/account/verification/reviewer')}/></AuthFrame>;
     const proofType=a.state==='pending'&&a.proof_uploaded?await reviewerProofType(client,id):null;
     return <AuthFrame title='인증 신청 심사' message={query.message} beforeTitle={<ReviewBreadcrumbs detail/>} signedIn wide>
       {query.message&&verificationMessages[query.message]&&<p role={query.message==='decided'?'status':'alert'}>{verificationMessages[query.message]}</p>}

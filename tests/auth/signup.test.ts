@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
 import { NextRequest, NextResponse } from "next/server";
@@ -12,6 +13,7 @@ import { returnPath, sameOriginMutation } from "../../src/auth/validation";
 import { errorMessageCode, messages } from "../../src/app/auth/messages";
 import { providerFixture } from "./provider-fixture";
 import { formResponse } from "../../src/app/form-response";
+import { draftEpochCookie } from "../../src/ui/draft-store";
 
 const origin = "https://aichive.example";
 const diagnostic = "private-provider-diagnostic:not-a-public-message";
@@ -33,6 +35,7 @@ function actions(client: AccountClient) {
   const unused = () => assert.fail("Unrelated account operation must not run");
   const dependencies: Record<string, unknown> = {
     "next/server": { NextRequest, NextResponse },
+    "node:crypto": { randomUUID },
     "../../form-response": { formResponse },
     "../context": { routeAuth: () => ({ client, config: { origin } }) },
     "../messages": { errorMessageCode },
@@ -42,6 +45,7 @@ function actions(client: AccountClient) {
     "../../../auth/account": { setNickname: unused },
     "../../../auth/withdrawal": { withdraw: unused },
     "../../../auth/request": { authForm },
+    "../../../ui/draft-store": { draftEpochCookie },
   };
   runInNewContext(routeCode, { exports, URL, require(name: string) {
     assert(Object.hasOwn(dependencies, name), name); return dependencies[name];
@@ -51,6 +55,23 @@ function actions(client: AccountClient) {
 const request = (operation = "signup") => new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: {
   origin, "content-type": "application/x-www-form-urlencoded",
 }, body: new URLSearchParams({ operation, email: "student@mail.knu.ac.kr", ...(operation === "signup" && { password: "synthetic-password" }) }) });
+
+test("native and enhanced successful logout rotate the shared UI draft marker; failure leaves it alone", async () => {
+  for (const enhanced of [false, true]) {
+    const fixture = providerFixture();
+    const logout = () => new NextRequest(`${origin}/auth/actions`, { method: "POST", headers: {
+      origin, "content-type": "application/x-www-form-urlencoded",
+      ...(enhanced ? { "X-Aichive-UI": "resilient-form" } : {}),
+    }, body: "operation=logout" });
+    const response = await actions(fixture.client)(logout());
+    const cookies = response.headers.getSetCookie();
+    assert.equal(response.status, enhanced ? 200 : 303);
+    assert(cookies.some(cookie => cookie.startsWith(draftEpochCookie + "=")));
+    fixture.state.signoutFails = true;
+    const failed = await actions(fixture.client)(logout());
+    assert(!failed.headers.getSetCookie().some(cookie => cookie.startsWith(draftEpochCookie + "=")));
+  }
+});
 
 test("school and non-school signup addresses preserve the same PKCE redirect and no privilege metadata", async () => {
   for (const email of ["student@knu.ac.kr", "student@mail.knu.ac.kr", "person@gmail.com"]) {

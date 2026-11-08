@@ -6,7 +6,7 @@ import { AuthError } from "../../../auth/public";
 import { QnaError, type MyPostView } from "../../../qna/public";
 import { listMyPosts } from "../../../qna/read";
 import { pageNumber } from "../../../qna/validation";
-import { Pagination, urlWith } from "../shared";
+import { Message, Pagination, urlWith } from "../shared";
 import styles from "../qna.module.css";
 
 const path = "/qna/my-posts";
@@ -39,6 +39,7 @@ export default async function MyPostsPage({ searchParams }: {
     const { posts, page, has_more } = await listMyPosts(client, view, requestedPage);
     const viewPath = urlWith(path, { view });
     return <>{heading}
+      {params.message === "question_deleted" && <Message code={params.message} />}
       <nav className={styles.categories} aria-label="내가 쓴 글 종류">
         {Object.entries(views).map(([key, label]) => <Link key={key} href={urlWith(path, { view: key })}
           aria-current={view === key ? "page" : undefined} prefetch={false}>{label}</Link>)}
