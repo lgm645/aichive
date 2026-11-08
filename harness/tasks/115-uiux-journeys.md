@@ -30,12 +30,12 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 474e8f793cab6ce50196dfc3aafc25df7944b1d1
-- Last verified commit SHA: 2e0cc2a04a581eafa2d10bb1dac32205eac92b59 (safe local full verify and scoped browser observations)
-- Last completed milestone: F02/F07/M02/M04 follow-up implemented and pushed. Full safe verify and GitHub Harness quality passed. Existing-session reads on the production alias established a separate deployed baseline.
-- Next exact action: Review Draft PR #116 against the contract and evidence. Repeat authenticated read and pre-submit checks when an isolated deployment of the PR is available with a signed-in test operator.
-- Blockers: The signed-in browser session is on the production alias. No signed-in isolated PR environment was available for authenticated acceptance.
-- Checks still required: Independent review, isolated hosted authenticated acceptance, and physical-device verification. Real hosted mutations remain NOT_RUN.
+- Last remote checkpoint SHA: ab1b1a17c0172b9bdf8b27442b8d2f1858fc2202
+- Last verified commit SHA: ab1b1a17c0172b9bdf8b27442b8d2f1858fc2202 (GitHub Harness quality and isolated Preview browser checks)
+- Last completed milestone: Provisioned the authorized branch-scoped Preview with a separate Supabase project and two synthetic operators. Authenticated queue loading, filter/reset, and a missing-case recovery link passed.
+- Next exact action: Review Draft PR #116 against the contract and evidence. Use explicitly authorized synthetic cases for populated-list and pre-submit browser checks.
+- Blockers: The isolated queues contain zero cases. Automated approval rejected the activity and push migration. The remaining migration suffix is outside the verified operator Preview.
+- Checks still required: Independent review, populated isolated hosted journeys, and physical-device verification. Real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
 ## Implementation discoveries
 
