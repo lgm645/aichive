@@ -30,12 +30,12 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: ab1b1a17c0172b9bdf8b27442b8d2f1858fc2202
-- Last verified commit SHA: ab1b1a17c0172b9bdf8b27442b8d2f1858fc2202 (GitHub Harness quality and isolated Preview browser checks)
-- Last completed milestone: Provisioned the authorized branch-scoped Preview with a separate Supabase project and two synthetic operators. Authenticated queue loading, filter/reset, and a missing-case recovery link passed.
-- Next exact action: Review Draft PR #116 against the contract and evidence. Use explicitly authorized synthetic cases for populated-list and pre-submit browser checks.
-- Blockers: The isolated queues contain zero cases. Automated approval rejected the activity and push migration. The remaining migration suffix is outside the verified operator Preview.
-- Checks still required: Independent review, populated isolated hosted journeys, and physical-device verification. Real moderation, proof, sanction, and collection writes remain NOT_RUN.
+- Last remote checkpoint SHA: 97bc5170334159804a9109f6c43f82da895e8ef9
+- Last verified commit SHA: 97bc5170334159804a9109f6c43f82da895e8ef9 (safe full verify and exact isolated Preview mobile browser retest)
+- Last completed milestone: Populated authenticated moderation and pre-submit flows passed. Corrected the wrapped validation link's click area and verified the fix at CSS widths of 320 and 390 pixels.
+- Next exact action: Obtain independent review and physical-device evidence for Draft PR #116.
+- Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
+- Checks still required: Independent review and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
 ## Implementation discoveries
 
