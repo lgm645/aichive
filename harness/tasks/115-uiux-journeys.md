@@ -28,14 +28,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: implementing
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 702b9da564c7702a867470f3d618ad1f047d1af8
-- Last verified commit SHA: 7b1d3c3f75bc5f87f70d949f6cd263510c1e6847 (safe full verify, session guard regressions and correction browser checks)
-- Last completed milestone: Addressed the re-review's residual session-write defect and two regressions. Held-refresh and pre-notification browser checks issued zero timetable or question writes. Final safe verify passed 399 tests and build.
-- Next exact action: Confirm CI for the new head and return the three correction cases for independent re-review. Obtain physical-device evidence before release.
+- Last remote checkpoint SHA: 9e682beb905b8d1d0a91c95cd67db83e411053b3
+- Last verified commit SHA: 9e682beb905b8d1d0a91c95cd67db83e411053b3 (independent safe full verify, 399 tests and build; subsequent changes remain under verification)
+- Last completed milestone: Repaired stale answer-type errors and the empty client-validation banner. Pinned npm ci, 11 focused tests, typecheck, real-component 320/390px browser checks and the touched-file detector passed. Body errors/help, server guidance, values and single-submit behavior remained intact.
+- Next exact action: Run safe full verify on the code checkpoint, record that full SHA and results, push the evidence update, then confirm final-head CI and return for independent re-review.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
-- Checks still required: Independent re-review, latest GitHub Harness quality, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
+- Checks still required: Safe full verify, final-head GitHub Harness quality, independent re-review, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
 ## Implementation discoveries
 

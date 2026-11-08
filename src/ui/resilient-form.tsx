@@ -14,16 +14,19 @@ interface Props extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "
   successMessage?: string;
   refreshOnSuccess?: boolean;
 }
+const validationMessage = "아래 입력 항목을 확인한 뒤 다시 제출해 주세요.";
+
 export function ResilientForm({ children, confirmation, successMessage, refreshOnSuccess = false, method = "post", ...props }: Props) {
   const router = useRouter();
   const listReturn=useListContext();
   const form = useRef<HTMLFormElement>(null), errorBox = useRef<HTMLDivElement>(null), confirmationBox = useRef<HTMLElement>(null), locked = useRef(false);
-  const fields = useFormFeedback(form);
+  const fields = useFormFeedback(form, children);
   const requestVersion = useRef(0);
   const activeAbort = useRef<AbortController | null>(null);
   const restoreControls = useRef<(() => void) | null>(null);
   const [pending, setPending] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const showError = error && (error !== validationMessage || Object.keys(fields.context).length > 0);
   const submitter = useRef<HTMLElement | null>(null), confirmed = useRef(false);
   const id = useId();
   useEffect(() => {
@@ -53,7 +56,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
     if (!fields.validate()) {
       confirmed.current = false;
       setConfirming(false);
-      setError("아래 입력 항목을 확인한 뒤 다시 제출해 주세요.");
+      setError(validationMessage);
       return;
     }
     const button = (event.nativeEvent as SubmitEvent).submitter;
@@ -113,8 +116,8 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       }
     }
   }
-  return <FormFeedbackProvider value={fields.context}><form {...props} action={typeof props.action==="string"?withListContext(props.action,listReturn):props.action} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event=>{confirmed.current=false;setConfirming(false);fields.invalid(event);setError("아래 입력 항목을 확인한 뒤 다시 제출해 주세요.");}} onInputCapture={fields.input}>
-    {error && <div id={fields.summaryId} ref={errorBox} className="formFeedback" role="alert" tabIndex={-1} aria-labelledby={id}>
+  return <FormFeedbackProvider value={fields.context}><form {...props} action={typeof props.action==="string"?withListContext(props.action,listReturn):props.action} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event=>{confirmed.current=false;setConfirming(false);fields.invalid(event);setError(validationMessage);}} onInputCapture={fields.input}>
+    {showError && <div id={fields.summaryId} ref={errorBox} className="formFeedback" role="alert" tabIndex={-1} aria-labelledby={id}>
       <strong id={id}>처리하지 못했습니다</strong><p>{error}</p><FieldErrorSummary/>
       {error === formErrors.invalid_input && !Object.keys(fields.context).length && <button type="button" data-variant="secondary" onClick={() => form.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=checkbox]),select,textarea')?.focus()}>입력 내용 확인</button>}
     </div>}

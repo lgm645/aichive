@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type RefObject, type SyntheticEvent } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { fieldProblem, serverField } from "./field-validation";
 
 type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
@@ -28,7 +28,7 @@ function problem(field: Control) {
   });
 }
 
-export function useFormFeedback(form: RefObject<HTMLFormElement | null>) {
+export function useFormFeedback(form: RefObject<HTMLFormElement | null>, children?: ReactNode) {
   const prefix = useId();
   const [issues, setIssues] = useState<Record<string, Issue>>({});
   const frame = useRef(0);
@@ -51,6 +51,10 @@ export function useFormFeedback(form: RefObject<HTMLFormElement | null>) {
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {
     const byName = new Map(controls(form.current, true).map(field => [field.name, field]));
+    // Conditional controls can disappear without sending an input event.
+    if (Object.keys(issues).some(name => !byName.has(name))) {
+      setIssues(current => Object.fromEntries(Object.entries(current).filter(([name]) => byName.has(name))));
+    }
     const restore: Array<() => void> = [];
     for (const item of Object.values(issues)) {
       const field = byName.get(item.name);
@@ -68,7 +72,7 @@ export function useFormFeedback(form: RefObject<HTMLFormElement | null>) {
       });
     }
     return () => restore.forEach(cleanup => cleanup());
-  }, [issues, form]);
+  }, [issues, form, children]);
 
   function invalid(event: SyntheticEvent<HTMLFormElement>) {
     const field = event.target as Control;
