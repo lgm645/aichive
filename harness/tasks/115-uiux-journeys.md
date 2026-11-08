@@ -30,8 +30,8 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 6a04893fbf7032f5dee52bc76981b63555acc163
-- Last verified commit SHA: 4b80c99f9aaccdfd01cfdfd6ef329314a273da45 (safe full verify and local isolated review regressions)
+- Last remote checkpoint SHA: 7e9ae8b48846305dce0dbe03f6dfd7815beb7b55
+- Last verified commit SHA: 628b6d983df42948f5b68de8ccd9e1d276882071 (safe full verify and same-page success regression)
 - Last completed milestone: Addressed the eight independent review findings and the narrow file-control overflow. The review's input, navigation, and browser cases passed in local fixtures.
 - Next exact action: Confirm CI for the new head and send the correction diff and recorded evidence for independent re-review. Obtain physical-device evidence before release.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.

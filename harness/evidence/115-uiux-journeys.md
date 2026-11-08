@@ -112,3 +112,9 @@ limitations: Deterministic automation plus scoped synthetic browser observations
 - PASS — Local browser: a supported source decision without a source linked its error to the source select; rejection allowed the empty source and preserved the public reason on confirmation cancel. A CSS 320px fixture measured a 305px client and scroll width, with the file input inside its label.
 - PASS — Safe `npm run verify` passed Harness, typecheck, 396/396 tests and production build with pinned Node and memory PGlite. The Impeccable scan of affected surfaces had zero primary findings and nine advisories. Scoped diff review found no provider authorization, feature service, schema, or dependency changes.
 - NOT_RUN — Independent re-review of the corrected head, physical-device interaction, and live provider logout or withdrawal on the corrected code.
+
+## Same-page success follow-up on 628b6d9
+
+- PASS — The initial corrections and evidence head `7e9ae8b` passed [GitHub Harness quality](https://github.com/lgm645/aichive/actions/runs/42489267887) before this follow-up.
+- PASS — The final code also handles a successful destination with the same path and query and a fragment. The controlled regression observed the correct answer fragment and a forced reload while the controls stayed locked. The 22 focused tests passed. [HTML navigation algorithm](https://html.spec.whatwg.org/multipage/browsing-the-web.html#navigate-to-a-fragment)
+- PASS — Final safe `npm run verify` on `628b6d983df42948f5b68de8ccd9e1d276882071` passed Harness, typecheck, 397/397 tests and production build. Browser coverage for the preceding corrections is recorded above.
