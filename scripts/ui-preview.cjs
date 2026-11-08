@@ -74,7 +74,7 @@ async function page(url) {
     if (!allowed || /\/(route|actions)\.(tsx?|js)$/.test(absolute)) throw Error('Unstubbed service: ' + absolute);
     const exports = {}; cache.set(absolute, exports);
     const code = ts.transpileModule(fs.readFileSync(absolute, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-    vm.runInNewContext(code, { exports, URLSearchParams, require(name) {
+    vm.runInNewContext(code, { exports, URL, URLSearchParams, require(name) {
       if (name === 'react/jsx-runtime') return jsx;
       if (name === 'react') return React;
       if (name === 'node:crypto' && absolute.endsWith('/qna/comment-thread.tsx')) return { randomUUID: () => '11111111-1111-4111-8111-111111111111' };
@@ -94,7 +94,11 @@ async function page(url) {
 
   let content;
   const query = Object.fromEntries(url.searchParams);
-  if (url.pathname.startsWith('/qna/moderation')) {
+  if (['/login', '/signup', '/forgot-password'].includes(url.pathname)) {
+    content = await load(`src/app/(auth)${url.pathname}/page.tsx`).default({ searchParams: Promise.resolve(query) });
+  } else if (['/preview/not-found', '/preview/error', '/preview/loading'].includes(url.pathname)) {
+    content = element(load(`src/app/${url.pathname.slice('/preview/'.length)}.tsx`).default, { reset() {} });
+  } else if (url.pathname.startsWith('/qna/moderation')) {
     const body = await load('src/app/qna/moderation/page.tsx').default({ searchParams: Promise.resolve(query) });
     content = await load('src/app/qna/layout.tsx').default({ children: body });
   } else if (url.pathname === '/qna' || url.pathname === '/qna/new') {

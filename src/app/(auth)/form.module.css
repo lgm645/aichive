@@ -10,11 +10,27 @@
 .frame textarea { resize: vertical; }
 .frame label { font-size: .875rem; font-weight: 700; min-width: 0; }
 .frame label :is(input, select, textarea), .frame small { font-weight: 400; }
+.frame label :is(input, select, textarea) { font-size: var(--text-body); }
 .frame input[type="checkbox"] { width: auto; align-self: flex-start; }
 .frame button { padding: .8rem 1rem; background: var(--action); color: var(--on-action); border: 1px solid var(--action); border-radius: var(--control-radius); font-weight: 600; }
 .frame button:hover:not(:disabled):not([data-variant="secondary"]) { background: var(--action-hover); }
 .frame nav { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; }
 .frame small { font-size: .85rem; }
+.frame[data-auth] { max-width: 32rem; }
+.intro { margin: -.25rem 0 1.25rem; }
+.entryNote { font-size: var(--text-meta); }
+.feedback { border-block: 1px solid var(--line); padding-block: .85rem; }
+.feedback[data-tone="error"] { color: var(--danger); }
+.frame .recoveryLink { align-self: flex-end; display: inline-flex; align-items: center; min-height: 44px; margin-top: -.75rem; font-size: var(--text-meta); }
+.entryHelp { border-top: 1px solid var(--line); }
+.entryHelp > summary { padding-block: .75rem; min-height: 44px; font-size: var(--text-meta); font-weight: 600; }
+.entryHelp > p { margin: .25rem 0 1rem; font-size: var(--text-meta); }
+.entryHelp > a { display: inline-flex; align-items: center; min-height: 44px; }
+.mailSteps { padding-inline-start: 1.5rem; margin-block: 1.5rem; }
+.mailSteps li + li { margin-top: .75rem; }
+.frame .entryLinks { display: grid; justify-items: start; gap: .25rem; border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 1.5rem; font-size: var(--text-meta); }
+.entryLinks p { margin: 0; }
+.entryLinks p a { margin-inline-start: .35rem; font-weight: 700; }
 .frame nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .frame nav[aria-label="관리 기능"] { display: block; margin: 1.5rem 0 2rem; }
 .frame nav[aria-label="관리 기능"] ul { list-style: none; padding: 0; margin: 0; border-block: 1px solid var(--line); }

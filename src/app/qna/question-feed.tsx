@@ -22,7 +22,7 @@ export function QuestionFeed({ questions, returnTo }: { questions: QuestionSumma
         <span className={styles.badge}>{categories[question.category]}</span>
         <AuthorTime {...question} />
       </div>
-      <Link className={styles.answerCount} href={`/qna/${question.question_id}#answers-title`} data-waiting={question.answer_count === 0}>
+      <Link className={styles.answerCount} href={`/qna/${question.question_id}#answers-title`} aria-label={`${question.title} · ${question.answer_count === 0 ? "답변 대기" : `답변 ${question.answer_count}개 보기`}`} data-waiting={question.answer_count === 0}>
         <DiscussionIcon />{question.answer_count === 0 ? "답변 대기" : `답변 ${question.answer_count}개`}
       </Link>
     </div>

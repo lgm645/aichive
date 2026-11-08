@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { overlaps, semesterLabel, weekdays, type Course, type ScopeNode } from "../public";
 import type { LiveCourseResults, TimetableSemester } from "../contracts";
 import { creditOptions, emptyFilters, findScope, gradeOptions, keywordTypes, searchParameters, sortOptions, type CourseFilters } from "../search";
@@ -33,6 +33,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
   add: (course: Course) => void; updateSelection: (data: LiveCourseResults, requested: string[]) => void;
   persistSearch?: boolean;
 }) {
+  const id = useId();
   const [filters, setFilters] = useState(emptyFilters);
   const [open, setOpen] = useState<FilterName | null>(null);
   const [queryDraft, setQueryDraft] = useState("");
@@ -114,7 +115,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     return () => { window.removeEventListener("pointerup", stop); window.removeEventListener("pointercancel", stop); window.removeEventListener("blur", stop); };
   }, []);
 
-  function close() { dragging.current = null; setOpen(null); trigger.current?.focus(); }
+  function close() { dragging.current = null; setOpen(null); if (open) trigger.current?.focus(); trigger.current = null; }
   function apply(update: Partial<CourseFilters>) { setFilters(current => ({ ...current, ...update })); setPage(1); close(); }
   function show(name: FilterName, button: HTMLButtonElement) {
     if (open === name) { close(); return; }
@@ -151,14 +152,14 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     <div className={styles.sectionHeading}><h2 id="course-search-title">수업 목록에서 검색</h2><button type="button" data-variant="secondary" onClick={() => { setFilters(emptyFilters()); setQueryDraft(""); setTypeDraft("name"); setPage(1); close(); }}>조건 초기화</button></div>
     <form className={styles.directSearch} role="search" aria-label="강좌 검색" onSubmit={event => { event.preventDefault(); apply({ query: queryDraft.trim(), keywordType: typeDraft }); }}>
       <label>검색 대상<select value={typeDraft} onChange={event => setTypeDraft(event.target.value as CourseFilters["keywordType"])}>{Object.entries(keywordTypes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <label>검색어<input type="search" value={queryDraft} maxLength={100} placeholder="과목명, 교수명, 과목코드 등" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
+      <label>검색어<input type="search" value={queryDraft} maxLength={100} enterKeyHint="search" placeholder="과목명, 교수명, 과목코드 등" onChange={event => setQueryDraft(event.target.value)} /></label><button type="submit">검색</button>
     </form>
     {filters.query && <p>현재 검색: {keywordTypes[filters.keywordType]} “{filters.query}” <button type="button" onClick={() => { setQueryDraft(""); apply({ query: "" }); }}>검색어 지우기</button></p>}
     <div className={styles.filterBar} aria-label="강좌 검색 조건">{names.map(name => <div className={styles.filterChip} key={name}>
-      <button type="button" aria-expanded={open === name} aria-controls="course-filter-panel" onClick={event => show(name, event.currentTarget)}><span>{filterLabels[name]}</span><strong>{caption(name)}</strong></button>
+      <button type="button" aria-expanded={open === name} aria-controls={open ? id + "-panel" : undefined} onClick={event => show(name, event.currentTarget)}><span>{filterLabels[name]}</span><strong>{caption(name)}</strong></button>
       {caption(name) !== "전체" && caption(name) !== "없음" && caption(name) !== "기본" && <button type="button" className={styles.resetFilter} aria-label={`${filterLabels[name]} 초기화`} onClick={() => reset(name)}>초기화</button>}
     </div>)}</div>
-    {open && <div id="course-filter-panel" ref={panel} className={styles.filterPanel} role="group" aria-label={`${filterLabels[open]} 선택`} onKeyDown={event => { if (event.key === "Escape") close(); }}>
+    {open && <div id={id + "-panel"} ref={panel} className={styles.filterPanel} role="group" aria-label={`${filterLabels[open]} 선택`} onKeyDown={event => { if (event.key === "Escape") close(); }}>
       <div className={styles.panelTitle}><h3>{filterLabels[open]}</h3><button type="button" onClick={close}>닫기</button></div>
       {open === "scope" && <><button type="button" onClick={() => apply({ scope: "" })}>전체 과목</button>{semester.scopes.length ? <ScopeTree nodes={semester.scopes} selected={filters.scope} choose={id => apply({ scope: id })} /> : <p>이 학기의 전공·영역 분류가 아직 없습니다. 검색어로 과목을 찾아보세요.</p>}</>}
       {open === "sort" && <form onSubmit={event => { event.preventDefault(); apply({ sort: sortDraft }); }}>
@@ -190,7 +191,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
       </>}
     </div>}
     <p className={styles.catalogMeta}>{semesterLabel(semester)} · {checkingDelayed ? "학교 확인 지연 · 표시 자료 기준" : catalogStatus[results.freshness.status]} {koreaTime.format(new Date(results.freshness.checkedAt))} <a href={semester.sourceUrl} target="_blank" rel="noreferrer">학교 원문</a></p>
-    <p role="status">{state === "loading" ? "강좌를 찾고 있습니다…" : state === "error" ? "검색 결과를 불러오지 못했습니다." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
+    <p role="status" aria-atomic="true">{state === "loading" ? "강좌를 찾고 있습니다. 아래에는 이전 검색 결과가 표시됩니다." : state === "error" ? "검색 결과를 불러오지 못했습니다. 검색 다시 시도를 눌러 주세요." : `${results.total.toLocaleString("ko")}개 강좌 검색됨`}</p>
     {state !== "loading" && (state === "error" || results.freshness.status !== "fresh") && <button type="button" onClick={() => setAttempt(value => value + 1)}>검색 다시 시도</button>}
     {state === "ready" && results.total === 0 && <p className={styles.empty}>검색한 강좌가 없습니다. 검색어를 바꾸거나 조건을 초기화해보세요.</p>}
     {state !== "error" && <ul className={styles.mobileCourses} aria-label="강좌 검색 결과" aria-busy={state === "loading"}>

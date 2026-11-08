@@ -45,6 +45,9 @@
   box-sizing: border-box;
 }
 
+/* Keep the reading baseline usable with a smaller browser default; larger preferences still win. */
+html { font-size: max(100%, 16px); }
+
 html,
 body {
   margin: 0;
@@ -75,12 +78,16 @@ input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, t
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 button { min-height: 44px; }
 button:not(:disabled) { cursor: pointer; }
-button:disabled { cursor: wait; opacity: .6; }
+button:disabled { cursor: default; opacity: .6; }
+[aria-busy="true"] button:disabled { cursor: wait; }
 body button[data-variant="secondary"] { color: var(--text) !important; background: var(--card); border-color: var(--control-border); }
 body button[data-variant="danger"] { color: var(--paper) !important; background: var(--danger-action); border-color: var(--danger-action); }
 a { text-underline-offset: .22em; }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 summary { cursor: pointer; }
+input[type="checkbox"], input[type="radio"], progress { accent-color: var(--action); }
+:where([id], [tabindex="-1"]) { scroll-margin-block: 1rem; }
+:where([role="region"][tabindex="0"]) { scroll-padding: 1rem; }
 time { font-variant-numeric: tabular-nums; }
 .skipLink { position: absolute; top: 0; left: 1rem; max-width: calc(100% - 2rem); z-index: 100; transform: translateY(-100%); background: var(--text); color: var(--bg); padding: .75rem 1rem; border-radius: var(--control-radius); }
 .skipLink:focus { top: .75rem; transform: none; }
@@ -406,11 +413,13 @@ code {
   text-underline-offset: .2em;
 }
 .passwordInput { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
+.passwordField { display: grid; gap: .5rem; min-width: 0; }
 .passwordInput input { min-width: 0; flex: 1; }
 .passwordInput button { flex: 0 0 auto; padding: .5rem .75rem; }
 .queueList .queueSearch { flex-direction: row; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1.25rem .5rem; }
 .queueSearch label { display: grid; gap: .5rem; min-width: 0; flex: 1 1 12rem; }
 .queueSearch input, .queueSearch select { min-width: 0; width: 100%; }
+.queueSearch label :is(input, select) { font-size: var(--text-body); }
 .queueList [hidden] { display: none !important; }
 .queueList > p { font-size: .875rem; }
 .queuePaging { display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.5rem; }
@@ -418,3 +427,12 @@ code {
 .readFailure a { display: inline-flex; min-height: 44px; align-items: center; }
 .navigationGuard { position: fixed; z-index: 100; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: 0 4px 24px color-mix(in srgb, var(--text) 15%, transparent); }
 .navigationGuard h2 { font-size: 1.125rem; }
+
+.pageState { max-width: 42rem; padding-block: 3rem; }
+.pageState h1 { margin: 0 0 1rem; font-size: var(--text-title); line-height: 1.45; letter-spacing: -.02em; }
+.pageState p { margin-block: .75rem 1.5rem; max-width: 65ch; }
+.pageStateActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+.pageStateActions a, .pageStateActions button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
+.pageStateActions a { color: var(--accent); }
+.pageStateActions button { padding: .65rem 1rem; border: 1px solid var(--action); border-radius: var(--control-radius); background: var(--action); color: var(--on-action); font-weight: 600; }
+@media (max-width: 600px) { .pageState { padding-block: 2rem; } .pageState h1 { font-size: 1.5rem; } }
