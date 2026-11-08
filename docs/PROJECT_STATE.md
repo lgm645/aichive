@@ -6,6 +6,14 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Preserved work and clearer task journeys (PR #116)
+
+Existing enhanced POST forms retain input on coded failures, prevent duplicate submissions through successful navigation, and provide field-linked errors and confirmation for consequential actions. Conditional answer fields lose obsolete errors when the answer type changes while current body errors, help associations and written values remain intact. Native form responses and existing server authorization/freshness checks are preserved.
+
+Question and timetable recovery uses explicit restore/discard choices and one-hour tab-scoped drafts, separated by account or guest and timetable semester. Successful logout/withdrawal invalidates earlier draft sessions; editors also recheck the session marker immediately before writes. Guest schedules are offered after login and imported only on an explicit restoration choice. Passwords, proof/evidence bytes and hidden authority fields are not stored as drafts.
+
+Mobile timetable search and core course information are directly available above the planner. Existing operator queues filter only the records already loaded, preserve unsent reasons, and expose safe list/detail return context and task-specific read recovery. Notification title/preview DTO expansion remains outside this change. Actual provider-session cycles, physical-device use and final state-changing operator journeys remain separate release checks; [Task #115](../harness/tasks/115-uiux-journeys.md), its [finding map](exec-plans/115-uiux-findings.md) and [evidence](../harness/evidence/115-uiux-journeys.md) record the scope and verification limits.
+
 ### Timetable catalog, named schedules and question copies
 
 The header includes a timetable tab. The committed 2026 second-semester catalog contains5,588 sections with department/area, keyword, sort, time, grade, category and credit filters. Active accounts can save up to20 named private schedules per semester, copy/rename/select/delete them with owner/version checks, and customize weekly block fields, font and readable course colors in the browser. Adjacent meetings of the same section merge visually.

@@ -22,7 +22,7 @@
   - AC-9: Validated local returnTo context carries list filters/page through primary Q&A, notice-source and operator list/detail/nested/form-success journeys. External, ambiguous and oversized destinations fall back safely; authentication next rules remain unchanged.
   - AC-10: Operator detail/list read failures distinguish login, withdrawn/forbidden, missing/changed state and temporary unavailability, with usable safe recovery links and no raw diagnostics.
 - Required verification: npm ci; DB_DRIVER=pglite PGLITE_DATA=memory:// DATABASE_URL absent NEXT_TELEMETRY_DISABLED=1 npm run verify; focused behavior regressions; synthetic 320/390/1280px browser checks and detector. No real scraping.
-- Approval boundaries: User authorized this scoped implementation. New architecture/security/product-data exposure, real hosted changes, merge and deployment require separate approval.
+- Approval boundaries: User authorized this scoped implementation and explicitly authorized PR #116 merge on 2026-11-09 after the corrected-code results and remaining verification limits were reported. This includes the workflow-required PROJECT_STATE capability update. New architecture/security/product-data exposure, real hosted changes and manual deployment still require separate approval.
 - ExecPlan: ../../docs/exec-plans/115-uiux-journeys.md
 - Evidence: ../evidence/115-uiux-journeys.md
 
@@ -30,12 +30,12 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 8c822827bb0353195b7a605ac24ab4a9a06be6b9
-- Last verified commit SHA: 8c822827bb0353195b7a605ac24ab4a9a06be6b9 (safe full verify: Harness, types, 402 tests and production build; scoped real-component browser checks)
-- Last completed milestone: Repaired stale answer-type errors and the empty client-validation banner. Pinned npm ci, 11 focused tests, full 402-test verify/build, 320/390px browser checks and the touched-file detector passed. Body errors/help, server guidance, values and single-submit behavior remained intact.
-- Next exact action: Confirm GitHub Harness quality and Preview SHA for the evidence-update head, then return the corrected answer-type case for independent re-review. Obtain physical-device evidence before release.
+- Last remote checkpoint SHA: 348874cf0ba1c6b8afe7be0ad163822eef4e79af
+- Last verified commit SHA: 348874cf0ba1c6b8afe7be0ad163822eef4e79af (final-head Harness quality success; local full verify on unchanged code commit 8c822827bb0353195b7a605ac24ab4a9a06be6b9: 402 tests and build)
+- Last completed milestone: Corrected-code browser and full verification passed; final-head CI succeeded and Preview was READY on the same SHA. The user then authorized merge. The main capability snapshot now documents the resulting behavior and release limits.
+- Next exact action: Confirm CI for the merge-readiness documentation head, mark PR #116 ready, merge that exact SHA into main, and confirm GitHub's merged result and remote main SHA.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
-- Checks still required: Final-head GitHub Harness quality, independent re-review, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
+- Checks still required: Merge-readiness documentation HEAD CI and exact-SHA merge confirmation. A new independent reviewer approval is not claimed; the user explicitly authorized merge with the reported limits. Physical-device use, hosted second-page traversal, actual provider-session cycles and real moderation/proof/sanction/collection writes remain separate release checks and NOT_RUN.
 
 ## Implementation discoveries
 
