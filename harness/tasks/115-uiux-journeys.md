@@ -28,14 +28,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 9e682beb905b8d1d0a91c95cd67db83e411053b3
-- Last verified commit SHA: 9e682beb905b8d1d0a91c95cd67db83e411053b3 (independent safe full verify, 399 tests and build; subsequent changes remain under verification)
-- Last completed milestone: Repaired stale answer-type errors and the empty client-validation banner. Pinned npm ci, 11 focused tests, typecheck, real-component 320/390px browser checks and the touched-file detector passed. Body errors/help, server guidance, values and single-submit behavior remained intact.
-- Next exact action: Run safe full verify on the code checkpoint, record that full SHA and results, push the evidence update, then confirm final-head CI and return for independent re-review.
+- Last remote checkpoint SHA: 8c822827bb0353195b7a605ac24ab4a9a06be6b9
+- Last verified commit SHA: 8c822827bb0353195b7a605ac24ab4a9a06be6b9 (safe full verify: Harness, types, 402 tests and production build; scoped real-component browser checks)
+- Last completed milestone: Repaired stale answer-type errors and the empty client-validation banner. Pinned npm ci, 11 focused tests, full 402-test verify/build, 320/390px browser checks and the touched-file detector passed. Body errors/help, server guidance, values and single-submit behavior remained intact.
+- Next exact action: Confirm GitHub Harness quality and Preview SHA for the evidence-update head, then return the corrected answer-type case for independent re-review. Obtain physical-device evidence before release.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
-- Checks still required: Safe full verify, final-head GitHub Harness quality, independent re-review, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
+- Checks still required: Final-head GitHub Harness quality, independent re-review, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
 ## Implementation discoveries
 
