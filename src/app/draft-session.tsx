@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { syncDraftEpoch } from "../ui/draft-store";
+import { draftSessionEvent, syncDraftEpoch } from "../ui/draft-store";
 
 export function DraftSession() {
   const router = useRouter();
@@ -12,6 +12,7 @@ export function DraftSession() {
       const current = syncDraftEpoch();
       if (current === epoch) return;
       epoch = current;
+      window.dispatchEvent(new Event(draftSessionEvent));
       router.refresh();
     }
     window.addEventListener("focus", check);

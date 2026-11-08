@@ -2,6 +2,7 @@
 const prefix = "aichive-ui-draft-v1:";
 const epochKey = "aichive-ui-draft-epoch";
 export const draftEpochCookie = "aichive-draft-epoch";
+export const draftSessionEvent = "aichive-draft-session-change";
 export const draftLifetime = 60 * 60 * 1000;
 
 export function draftEpochValue(value: string | undefined) {

@@ -16,8 +16,10 @@ import { isQuestionDraft, type QuestionDraft } from "./question-draft";
 import { FormFeedbackProvider, FieldErrorSummary, useFormFeedback } from "../../ui/form-feedback";
 import { useListContext } from "../../ui/navigation-context";
 import { withListContext } from "../../ui/list-context";
+import { DraftSessionNotice, useDraftSession } from "../../ui/use-draft-session";
 
 export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScope }: { titleMax: number; bodyMax: number; initialSemester: Semester; draftScope?: string }) {
+  const session = useDraftSession(draftScope);
   const formReference=useRef<HTMLFormElement>(null),fields=useFormFeedback(formReference),listReturn=useListContext();
   const [title, setTitle] = useState(""), [body, setBody] = useState(""), [category, setCategory] = useState("");
   const [attachments, setAttachments] = useState<PreparedTimetableAttachment[]>([]);
@@ -27,8 +29,8 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
   const dialog = useRef<HTMLDialogElement>(null), opener = useRef<HTMLButtonElement>(null), feedbackBox = useRef<HTMLDivElement>(null), publishingLock = useRef(false), openedBefore = useRef(false);
   const [recoverable, setRecoverable] = useState<QuestionDraft | null>(null), [draftReady, setDraftReady] = useState(false);
   const dirty = !!(title || body || category || attachments.length);
-  const editLocked = publishing || recoverable !== null;
-  const navigationPrompt = useUnsavedChanges((dirty || editorDirty) && !publishing);
+  const editLocked = publishing || recoverable !== null || session.ended;
+  const navigationPrompt = useUnsavedChanges((dirty || editorDirty) && !publishing && !session.ended);
   useEffect(() => { if (message) feedbackBox.current?.focus(); }, [message]);
   useEffect(() => {
     const draft = draftScope ? readDraft("question", draftScope, isQuestionDraft) : null;
@@ -40,6 +42,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     else removeDraft("question", draftScope);
   }, [draftScope, draftReady, publishing, dirty, title, body, category, attachments]);
   function recover(restore: boolean) {
+    if (!session.check()) return;
     const draft = restore && draftScope ? readDraft("question", draftScope, isQuestionDraft) : null;
     if (draft) {
       setTitle(draft.title.slice(0, titleMax)); setBody(draft.body.slice(0, bodyMax)); setCategory(draft.category);
@@ -51,32 +54,35 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
   useEffect(() => { if (open) { dialog.current?.showModal(); openedBefore.current = true; } else if (openedBefore.current) opener.current?.focus(); }, [open]);
   function close() { if (editorBusy || preparing) return; if (editorDirty) setDiscard(true); else setOpen(false); }
   async function show() {
-    if (preparing || attachments.length >= 3) return;
+    if (!session.check() || preparing || attachments.length >= 3) return;
     setPreparing(true); setMessage("");
     try {
       const { year, term } = editorData?.semester ?? initialSemester;
       const response = await fetch(`/timetable/api?workspace=1&year=${year}&term=${term}`, { cache: "no-store", signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error();
       const data = await response.json() as TimetableEditorData;
+      if (!session.check()) return;
       if (data.accountState !== "ready") throw new Error();
       setEditorData(data); setEditorDirty(false); setEditorBusy(false); setDiscard(false); setOpen(true);
     } catch { setMessage("unavailable"); }
     finally { setPreparing(false); }
   }
   async function attach(saved: NamedTimetable, appearance: TimetableAppearance) {
+    if (!session.check()) return;
     if (attachments.length >= 3) throw new Error();
     setPreparing(true);
     try {
       const response = await fetch("/timetable/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ operation: "attach", id: saved.id, version: saved.version, appearance }), signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw new Error();
       const value = preparedAttachmentValue(await response.json());
+      if (!session.check()) return;
       setAttachments(current => current.some(item => item.id === value.id) ? current : [...current, value].slice(0, 3));
       setOpen(false);
     } finally { setPreparing(false); }
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (publishingLock.current || recoverable || preparing || open) return;
+    if (!session.check() || publishingLock.current || recoverable || preparing || open) return;
     if(!fields.validate()){setMessage("invalid_input");return;}
     const values = new URLSearchParams();
     for (const [key, value] of new FormData(event.currentTarget)) if (typeof value === "string") values.append(key, value);
@@ -84,6 +90,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     try {
       const response = await fetch(withListContext("/qna/actions",listReturn), { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: values, signal: AbortSignal.timeout(30000) });
       const destination = new URL(response.url);
+      if (!session.check()) return;
       if (response.ok && destination.origin === location.origin && /^\/qna\/[0-9a-f-]{36}$/i.test(destination.pathname) && destination.searchParams.get("message") === "question_created") {
         if (draftScope) removeDraft("question", draftScope);
         location.assign(destination.href); return;
@@ -92,6 +99,7 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     } catch { setMessage("unavailable"); }
     publishingLock.current = false; setPublishing(false);
   }
+  if (session.ended) return <DraftSessionNotice />;
   return <FormFeedbackProvider value={fields.context}>
     {navigationPrompt}
     {recoverable && <section className="formFeedback" aria-label="질문 초안 복원"><h2>작성하던 질문이 있습니다</h2><p>이 탭에서 1시간 동안 보관한 초안입니다. 이어 쓰거나 새로 시작할지 선택하면 입력할 수 있습니다. 만료된 시간표 첨부는 다시 선택해야 합니다.</p><button type="button" onClick={() => recover(true)}>초안 이어 쓰기</button><button type="button" data-variant="secondary" onClick={() => recover(false)}>초안 버리고 새로 쓰기</button></section>}

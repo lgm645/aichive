@@ -15,7 +15,7 @@ webpack({ mode: 'development', target: 'web', devtool: false,
   module: { rules: [{ test: /\.(tsx?|css)$/, exclude: /node_modules/, use: path.join(root, 'scripts/ui-journey-loader.cjs') }] },
 }, (error, stats) => {
   if (error || stats.hasErrors()) { console.error(error?.message || stats.toString({ all: false, errors: true })); process.exitCode = 1; return; }
-  let posts = 0, resultNavigations = 0;
+  let posts = 0, resultNavigations = 0, timetablePosts = 0, questionPosts = 0;
   http.createServer(async (req, res) => {
     if (!['127.0.0.1:4178', 'localhost:4178'].includes(req.headers.host)) { res.writeHead(403).end(); return; }
     const url = new URL(req.url, 'http://127.0.0.1:4178');
@@ -24,6 +24,8 @@ webpack({ mode: 'development', target: 'web', devtool: false,
       if (req.headers.origin !== 'http://127.0.0.1:4178' || !['/fixture/action', '/fixture/logout', '/qna/actions', '/timetable/api'].includes(url.pathname)) { res.writeHead(403).end(); return; }
       let size = 0; for await (const chunk of req) { size += chunk.length; if (size > 1048576) { res.writeHead(413).end(); return; } }
       posts++;
+      if (url.pathname === '/timetable/api') timetablePosts++;
+      if (url.pathname === '/qna/actions') questionPosts++;
       if (url.pathname === '/fixture/logout') { res.writeHead(303, { Location: '/question', 'Set-Cookie': 'aichive-draft-epoch=' + randomUUID() + '; Path=/; SameSite=Lax' }).end(); return; }
       await new Promise(resolve => setTimeout(resolve, 750));
       if (url.pathname === '/timetable/api') { res.writeHead(409, { 'Content-Type': 'application/json' }).end('{"error":"conflict"}'); return; }
@@ -33,7 +35,8 @@ webpack({ mode: 'development', target: 'web', devtool: false,
       res.writeHead(303, { Location: destination }).end(); return;
     }
     if (req.method !== 'GET') { res.writeHead(405).end(); return; }
-    if (url.pathname === '/fixture-count') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ posts, resultNavigations })); return; }
+    if (url.pathname === '/fixture-count') { res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ posts, resultNavigations, timetablePosts, questionPosts })); return; }
+    if (url.pathname === '/fixture-empty') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><title>합성 세션 응답 대기</title>'); return; }
     if (url.pathname === '/fixture-narrow') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end('<!doctype html><html lang="ko"><title>320px 합성 검증</title><iframe title="320px 파일 입력" src="/field-errors" style="border:0;width:320px;height:680px"></iframe></html>');
       return;

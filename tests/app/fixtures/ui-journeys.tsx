@@ -41,14 +41,25 @@ function App() {
   const path = location.pathname;
   const params = new URLSearchParams(location.search), member = params.get("role") === "member";
   const [epoch, setEpoch] = useState(syncDraftEpoch);
+  const [refreshHeld, setRefreshHeld] = useState(false);
   useEffect(() => {
-    const refresh = () => setEpoch(syncDraftEpoch());
+    const refresh = () => {
+      if (new URLSearchParams(location.search).has("holdRefresh")) setRefreshHeld(true);
+      else setEpoch(syncDraftEpoch());
+    };
     window.addEventListener("fixture-refresh", refresh);
     return () => window.removeEventListener("fixture-refresh", refresh);
   }, []);
   const accountScope = "account:fixture-a" + (epoch ? ":" + epoch : "");
   const activeSemester = params.get("term") === "1" ? otherSemester : semester;
-  return <><DraftSession/><header className="wrap"><strong>AICHIVE · 격리 합성 동작 검토</strong><p>실제 계정·DB·메일·수집에 연결하지 않습니다.</p><nav><a href="/timetable">시간표</a> · <a href="/question">질문 작성</a> · <a href="/form">입력 실패</a> · <a href="/confirm">중요 조치 확인</a> · <a href="/other">다른 화면</a></nav></header><main id="main-content">
+  return <><DraftSession/><header className="wrap"><strong>AICHIVE · 격리 합성 동작 검토</strong><p>실제 계정·DB·메일·수집에 연결하지 않습니다.</p><nav><a href="/timetable">시간표</a> · <a href="/question">질문 작성</a> · <a href="/form">입력 실패</a> · <a href="/confirm">중요 조치 확인</a> · <a href="/other">다른 화면</a></nav>
+    {params.has("holdRefresh") && <section aria-label="합성 세션 변경">
+      <form method="post" action="/fixture/logout" target="fixture-logout-target"><button type="submit">합성 세션 종료</button></form>
+      <iframe title="합성 세션 응답" name="fixture-logout-target" src="/fixture-empty"/>
+      <button type="button" onClick={() => window.dispatchEvent(new Event("focus"))}>세션 변경 감지</button>
+      <p role="status">{refreshHeld ? "화면 갱신 보류됨" : "화면 갱신 보류 대기"}</p>
+    </section>}
+  </header><main id="main-content">
     {path.startsWith("/qna/moderation")||path==="/field-errors"||path==="/recovery" ? <FollowupFixture/> : path === "/timetable" ? <TimetableWorkspace key={accountScope} initialData={{ ...fixtureData, semester: activeSemester, accountState: member ? "ready" : "guest", draftScope: member ? accountScope : "guest" }} /> :
       path === "/question" ? <div className="wrap"><h1>질문 작성</h1><QuestionComposer key={accountScope} titleMax={200} bodyMax={10000} initialSemester={semester} draftScope={accountScope} /></div> :
       path === "/login" ? <div className="wrap"><h1>합성 로그인</h1><a href="/timetable?role=member">합성 회원으로 시간표 열기</a></div> :

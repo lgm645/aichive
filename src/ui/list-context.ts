@@ -21,6 +21,7 @@ export function listContext(value: unknown, fallback = "/qna"): string {
       const item = url.searchParams.get(key)!;
       if (item.length > (key === "source" ? 128 : key === "q" ? 120 : 80) || /[\u0000-\u001f\u007f]/.test(item)) return fallback;
       if (key === "page" && (!/^[1-9]\d{0,4}$/.test(item) || Number(item) > 10000)) return fallback;
+      if (key === "view" && url.pathname === "/qna/my-posts" && !["questions", "answers"].includes(item)) return fallback;
       if (item) clean.set(key, item);
     }
     return url.pathname + (clean.size ? "?" + clean : "");

@@ -16,6 +16,8 @@ test("list context preserves bounded filters/page without accepting arbitrary re
   for(const value of ["https://elsewhere.example/qna","//elsewhere.example/qna","/qna\\evil","/qna/../notices","/qna?q=a&q=b","/qna?next=/login","/qna?q=%0A","/login","/qna#private","/qna?page=10001","/qna?q="+"x".repeat(121)])assert.equal(listContext(value,"/notices/sources"),"/notices/sources",value);
   assert.equal(listContext("/qna?page=10000"),"/qna?page=10000");
   assert.equal(listContext(["/qna"]),"/qna");
+  for (const view of ["typo", "", "Questions"]) assert.equal(listContext("/qna/my-posts?view=" + view + "&page=2", ""), "");
+  for (const view of ["questions", "answers"]) assert.equal(listContext("/qna/my-posts?view=" + view + "&page=2", ""), "/qna/my-posts?view=" + view + "&page=2");
 });
 
 test("detail context remains separate from body fields and retains exact answer fragment",()=>{
