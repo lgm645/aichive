@@ -93,7 +93,11 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
       if (operation === "logout" || operation === "withdraw") clearDrafts();
       if (refreshOnSuccess) { setNotice(successMessage ?? "변경 사항을 저장했습니다."); router.refresh(); return; }
       // A full navigation clears stale authority snapshots and preserves native redirect behavior.
-      location.assign(result.path);
+      const next = new URL(result.path, location.origin);
+      if (next.hash && next.pathname === location.pathname && next.search === location.search) {
+        history.replaceState(history.state, "", result.path);
+        location.reload();
+      } else location.assign(result.path);
       navigating = true;
       clearTimeout(timeout);
       activeAbort.current = null;

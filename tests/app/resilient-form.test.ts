@@ -6,11 +6,13 @@ import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 import * as feedback from "../../src/ui/action-result";
 
-function mountedForm() {
+function mountedForm(currentPath = "/forgot-password") {
   const slots: any[] = [], listeners = new Map<string, (event: any) => void>();
   let cursor = 0, calls = 0, resolve!: (value: any) => void, reject!: (error: Error) => void;
   const response = new Promise((yes, no) => { resolve = yes; reject = no; });
-  const navigations: string[] = [], sent: URLSearchParams[] = [], origin = "https://aichive.example";
+  const navigations: string[] = [], replaced: string[] = [], sent: URLSearchParams[] = [], origin = "https://aichive.example";
+  const current = new URL(currentPath, origin);
+  let reloads = 0;
   const exported: Record<string, any> = {}, buttons = [{ disabled: false }, { disabled: true }];
   const fields = [{ disabled: false }, { disabled: true }];
   const values = new Map([["operation", "recovery"], ["email", "synthetic@example.edu"]]);
@@ -19,7 +21,8 @@ function mountedForm() {
   runInNewContext(code, { exports: exported, URL, URLSearchParams, AbortSignal,AbortController,setTimeout,clearTimeout,
     FormData: class { data: Map<string,string>; constructor(form: typeof dom) { this.data = new Map(form.values); } get(key: string) { return this.data.get(key); } [Symbol.iterator]() { return this.data[Symbol.iterator](); } },
     fetch: (_url: URL, options: { body: URLSearchParams }) => { calls++; sent.push(options.body); return response; },
-    location: { origin, assign: (path: string) => navigations.push(path) },
+    location: { origin, pathname: current.pathname, search: current.search, assign: (path: string) => navigations.push(path), reload: () => { reloads++; } },
+    history: { state: null, replaceState: (_state: unknown, _title: string, path: string) => replaced.push(path) },
     window: { addEventListener: (name: string, fn: (event: any) => void) => listeners.set(name, fn), removeEventListener: (name: string) => listeners.delete(name) },
     require(name: string) {
       if (name === "react/jsx-runtime") return jsxRuntime;
@@ -39,7 +42,7 @@ function mountedForm() {
     },
   });
   const render = () => { cursor=0; return exported.ResilientForm({ action: "/auth/actions", method: "post", children: jsxRuntime.jsx("button", { type: "submit", children: "이메일 받기" }) }).props.children; };
-  return { render, buttons, fields, values, sent, navigations, calls: () => calls,
+  return { render, buttons, fields, values, sent, navigations, replaced, reloads: () => reloads, calls: () => calls,
     submit: (form: any) => form.props.onSubmit({ preventDefault() {}, currentTarget: dom, nativeEvent: { submitter: null } }),
     restore: (persisted: boolean) => listeners.get("pageshow")?.({ persisted }),
     resolve: (code: string) => resolve({ ok: true, redirected: true, headers: new Headers(), url: origin + "/forgot-password?message=" + code }),
@@ -89,6 +92,18 @@ test("the enhanced response retains page and fragment and rejects unsafe or malf
     assert.deepEqual(ui.navigations, typeof destination==="string"&&destination.startsWith("https://aichive.example/") ? ["/qna/a?answers=2&message=answer_created#answer-b"] : []);
     assert.equal(ui.calls(),1); assert.equal(ui.values.get("email"),"synthetic@example.edu");
   }
+});
+
+test("success on the same route and query reloads instead of leaving a locked form after a fragment jump", async () => {
+  const path = "/qna/a?answers=2&message=helpfulness_updated";
+  const ui = mountedForm(path + "#answer-a"), [form] = ui.render();
+  const pending = ui.submit(form);
+  ui.resolveJson("https://aichive.example" + path + "#answer-b");
+  await pending;
+  assert.deepEqual(ui.replaced, [path + "#answer-b"]);
+  assert.equal(ui.reloads(), 1);
+  assert.deepEqual(ui.navigations, []);
+  assert.equal(ui.buttons[0].disabled, true);
 });
 
 test("interrupted BFCache restore unlocks controls, retains values and ignores a late success without retrying",async()=>{
