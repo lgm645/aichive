@@ -396,7 +396,14 @@ code {
 .formStatus:empty { display: none; }
 .fieldError { display: block; color: var(--danger); font-size: .875rem; font-weight: 400; line-height: 1.65; }
 .fieldErrorLinks { margin-block: .5rem; padding-inline-start: 1.25rem; }
-.fieldErrorLinks a { color: var(--accent); text-underline-offset: .2em; }
+.fieldErrorLinks a {
+  display: block;
+  min-block-size: 44px;
+  padding-block: .5rem;
+  color: var(--accent);
+  line-height: 1.5;
+  text-underline-offset: .2em;
+}
 .passwordInput { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
 .passwordInput input { min-width: 0; flex: 1; }
 .passwordInput button { flex: 0 0 auto; padding: .5rem .75rem; }
