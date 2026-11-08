@@ -5,7 +5,7 @@ import test from "node:test";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 
-function editorSession() {
+function editorSession(scope = "account:test") {
   const slots: any[] = [], listeners = new Map<string, () => boolean>();
   let cursor = 0, epoch = "";
   const exported: Record<string, any> = {};
@@ -31,7 +31,7 @@ function editorSession() {
     },
   });
   return {
-    render() { cursor = 0; return exported.useDraftSession("account:test") as { ended: boolean; check(): boolean }; },
+    render() { cursor = 0; return exported.useDraftSession(scope) as { ended: boolean; check(): boolean }; },
     rotate() { epoch = "new-session"; },
     notify(name: string) { listeners.get(name)?.(); },
   };
@@ -49,10 +49,12 @@ test("session invalidation closes the editor while a server refresh remains pend
 });
 
 test("the mutation guard detects a changed session even before any refresh or focus event", () => {
-  const session = editorSession();
-  const before = session.render();
-  assert.equal(before.check(), true);
-  session.rotate();
-  assert.equal(before.check(), false);
-  assert.equal(session.render().ended, true);
+  for (const scope of ["account:test", "guest"]) {
+    const session = editorSession(scope);
+    const before = session.render();
+    assert.equal(before.check(), true);
+    session.rotate();
+    assert.equal(before.check(), false);
+    assert.equal(session.render().ended, true);
+  }
 });

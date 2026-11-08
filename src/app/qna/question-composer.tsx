@@ -37,10 +37,10 @@ export function QuestionComposer({ titleMax, bodyMax, initialSemester, draftScop
     setRecoverable(draft); setDraftReady(!draft);
   }, [draftScope]);
   useEffect(() => {
-    if (!draftScope || !draftReady || publishing) return;
+    if (!draftScope || !draftReady || publishing || !session.check()) return;
     if (dirty) writeDraft("question", draftScope, { title, body, category, attachments });
     else removeDraft("question", draftScope);
-  }, [draftScope, draftReady, publishing, dirty, title, body, category, attachments]);
+  }, [draftScope, draftReady, publishing, dirty, title, body, category, attachments, session.check]);
   function recover(restore: boolean) {
     if (!session.check()) return;
     const draft = restore && draftScope ? readDraft("question", draftScope, isQuestionDraft) : null;

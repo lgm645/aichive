@@ -89,10 +89,10 @@ function TimetableEditor({ data, embedded, externalBusy, changeSemester, onAttac
     }) : []);
   }, [draftKind, draftScope, embedded, semesters]);
   useEffect(() => {
-    if (!draftScope || !draftReady) return;
+    if (!draftScope || !draftReady || !session.check()) return;
     if (dirty) writeDraft(draftKind, draftScope, { name, selected: selected.map(snapshotCourse), unknownCodes });
     else removeDraft(draftKind, draftScope);
-  }, [draftKind, draftScope, draftReady, dirty, name, selected, unknownCodes]);
+  }, [draftKind, draftScope, draftReady, dirty, name, selected, unknownCodes, session.check]);
   function recover(restore: boolean) {
     if (!session.check() || !recoverable) return;
     const draft = restore ? readDraft(draftKind, recoverable.scope, isTimetableDraft) : null;
