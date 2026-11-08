@@ -7,7 +7,7 @@ export default async function Login({ searchParams }: { searchParams: Search }) 
   const { message, next } = await searchParams;
   return <AuthFrame title="로그인" message={message} next={next} mode="login">
     <p className={styles.intro}>내 공지와 시간표, 질문·답변을 이어서 이용하세요.</p>
-    <ResilientForm action="/auth/actions" method="post"><input type="hidden" name="operation" value="login" /><input type="hidden" name="next" value={returnPath(next)} /><EmailField login /><PasswordField />
+    <ResilientForm action="/auth/actions" method="post" aria-label="로그인" pendingMessage="로그인 중입니다. 잠시 기다려 주세요." errorTitle="로그인하지 못했습니다"><input type="hidden" name="operation" value="login" /><input type="hidden" name="next" value={returnPath(next)} /><EmailField login /><PasswordField />
       <Link className={styles.recoveryLink} href={"/forgot-password" + (next ? "?next=" + encodeURIComponent(returnPath(next)) : "")}>비밀번호를 잊었나요?</Link>
       <button type="submit">로그인</button>
     </ResilientForm>

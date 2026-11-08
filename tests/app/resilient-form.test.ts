@@ -6,7 +6,7 @@ import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 import * as feedback from "../../src/ui/action-result";
 
-function mountedForm(currentPath = "/forgot-password") {
+function mountedForm(currentPath = "/forgot-password", props: Record<string, unknown> = {}) {
   const slots: any[] = [], listeners = new Map<string, (event: any) => void>();
   let cursor = 0, calls = 0, resolve!: (value: any) => void, reject!: (error: Error) => void;
   const response = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -41,7 +41,7 @@ function mountedForm(currentPath = "/forgot-password") {
       };
     },
   });
-  const render = () => { cursor=0; return exported.ResilientForm({ action: "/auth/actions", method: "post", children: jsxRuntime.jsx("button", { type: "submit", children: "이메일 받기" }) }).props.children; };
+  const render = () => { cursor=0; return exported.ResilientForm({ action: "/auth/actions", method: "post", children: jsxRuntime.jsx("button", { type: "submit", children: "이메일 받기" }), ...props }).props.children; };
   return { render, buttons, fields, values, sent, navigations, replaced, reloads: () => reloads, calls: () => calls,
     submit: (form: any) => form.props.onSubmit({ preventDefault() {}, currentTarget: dom, nativeEvent: { submitter: null } }),
     restore: (persisted: boolean) => listeners.get("pageshow")?.({ persisted }),
@@ -63,6 +63,20 @@ test("one synchronous submit, external live status and coded failure preserve in
   assert.deepEqual(ui.fields.map(field=>field.disabled),[false,true],"failed submission restores prior disabled states exactly");
   assert.equal(ui.navigations.length,0); const [failed]=ui.render();
   assert.equal(failed.props.children[0].props.role,"alert"); assert.equal(failed.props["aria-busy"],false);
+});
+
+test("task-specific pending and failure copy stays outside native form attributes", async () => {
+  const ui = mountedForm("/login", { pendingMessage: "로그인 중입니다.", errorTitle: "로그인하지 못했습니다" });
+  const [form] = ui.render(), pending = ui.submit(form);
+  const [busy, status] = ui.render();
+  assert.equal(status.props.children, "로그인 중입니다.");
+  assert.equal(busy.props.pendingMessage, undefined);
+  assert.equal(busy.props.errorTitle, undefined);
+  ui.reject(new Error("synthetic network failure")); await pending;
+  const [failed] = ui.render();
+  assert.equal(failed.props.children[0].props.children[0].props.children, "로그인하지 못했습니다");
+  assert.equal(ui.calls(), 1);
+  assert.equal(ui.values.get("email"), "synthetic@example.edu");
 });
 
 test("a network failure never retries a mutation or clears input", async () => {

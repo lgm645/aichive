@@ -108,3 +108,5 @@
   .defaultCheckboxes input { width: 1.2rem; min-height: 1.2rem; flex-shrink: 0; }
   .defaultCheckboxes small { display: block; color: var(--muted); overflow-wrap: anywhere; }
 }
+.externalLink { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; }
+.externalLink svg { width: 1rem; height: 1rem; flex: none; }

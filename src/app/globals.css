@@ -399,6 +399,8 @@ code {
 .formFeedback { width: 100%; margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--line); color: var(--text); }
 .formFeedback h2, .formFeedback h3 { margin-top: 0; }
 .formFeedback p { margin-block: .5rem .85rem; }
+.formFeedback:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
 .formFeedback button { margin: .25rem .5rem .25rem 0; }
 .formStatus { flex-basis: 100%; font-size: .875rem; margin-block: .5rem; }
 .formStatus:empty { display: none; }

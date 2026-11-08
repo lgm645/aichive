@@ -13,10 +13,12 @@ interface Props extends Omit<FormHTMLAttributes<HTMLFormElement>, "onSubmit" | "
   confirmation?: string;
   successMessage?: string;
   refreshOnSuccess?: boolean;
+  pendingMessage?: string;
+  errorTitle?: string;
 }
 const validationMessage = "아래 입력 항목을 확인한 뒤 다시 제출해 주세요.";
 
-export function ResilientForm({ children, confirmation, successMessage, refreshOnSuccess = false, method = "post", ...props }: Props) {
+export function ResilientForm({ children, confirmation, successMessage, refreshOnSuccess = false, pendingMessage = "요청을 처리하고 있습니다. 잠시 기다려 주세요.", errorTitle = "처리하지 못했습니다", method = "post", ...props }: Props) {
   const router = useRouter();
   const listReturn=useListContext();
   const form = useRef<HTMLFormElement>(null), errorBox = useRef<HTMLDivElement>(null), confirmationBox = useRef<HTMLElement>(null), locked = useRef(false);
@@ -26,6 +28,7 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
   const restoreControls = useRef<(() => void) | null>(null);
   const [pending, setPending] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [confirming, setConfirming] = useState(false);
+  const [confirmationAction, setConfirmationAction] = useState("확인하고 제출");
   const showError = error && (error !== validationMessage || Object.keys(fields.context).length > 0);
   const submitter = useRef<HTMLElement | null>(null), confirmed = useRef(false);
   const id = useId();
@@ -61,7 +64,9 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
     }
     const button = (event.nativeEvent as SubmitEvent).submitter;
     if (confirmation && !confirmed.current) {
-      submitter.current = button; setConfirming(true); return;
+      submitter.current = button;
+      setConfirmationAction(button?.textContent?.trim() || "확인하고 제출");
+      setConfirming(true); return;
     }
     confirmed.current = false; setConfirming(false);
     const action = new URL(target.action, location.origin);
@@ -118,15 +123,15 @@ export function ResilientForm({ children, confirmation, successMessage, refreshO
   }
   return <FormFeedbackProvider value={fields.context}><form {...props} action={typeof props.action==="string"?withListContext(props.action,listReturn):props.action} ref={form} method={method} onSubmit={submit} aria-busy={pending} onInvalidCapture={event=>{confirmed.current=false;setConfirming(false);fields.invalid(event);setError(validationMessage);}} onInputCapture={fields.input}>
     {showError && <div id={fields.summaryId} ref={errorBox} className="formFeedback" role="alert" tabIndex={-1} aria-labelledby={id}>
-      <strong id={id}>처리하지 못했습니다</strong><p>{error}</p><FieldErrorSummary/>
+      <strong id={id}>{error === validationMessage ? "입력 내용을 확인해 주세요" : errorTitle}</strong><p>{error}</p><FieldErrorSummary/>
       {error === formErrors.invalid_input && !Object.keys(fields.context).length && <button type="button" data-variant="secondary" onClick={() => form.current?.querySelector<HTMLElement>('input:not([type=hidden]):not([type=checkbox]),select,textarea')?.focus()}>입력 내용 확인</button>}
     </div>}
     {children}
-    {confirming && <section ref={confirmationBox} className="formFeedback" role="group" aria-label="최종 확인" tabIndex={-1}>
-      <h3>제출 전에 확인해 주세요</h3><p>{confirmation}</p>
+    {confirming && <section ref={confirmationBox} className="formFeedback" role="group" aria-label="최종 확인" aria-describedby={id + "-confirmation"} tabIndex={-1} onKeyDown={event => { if (event.key === "Escape") { event.preventDefault(); setConfirming(false); submitter.current?.focus(); } }}>
+      <strong>제출 전에 확인해 주세요</strong><p id={id + "-confirmation"}>{confirmation}</p>
       <button type="button" data-variant="secondary" onClick={() => { setConfirming(false); submitter.current?.focus(); }}>돌아가기</button>
-      <button type="button" onClick={() => { confirmed.current = true; form.current?.requestSubmit(submitter.current instanceof HTMLButtonElement ? submitter.current : undefined); }}>확인하고 제출</button>
+      <button type="button" onClick={() => { confirmed.current = true; form.current?.requestSubmit(submitter.current instanceof HTMLButtonElement ? submitter.current : undefined); }}>{confirmationAction}</button>
     </section>}
-  </form><p className="formStatus" role="status" aria-atomic="true">{pending ? "저장 중입니다. 응답을 기다려 주세요." : notice}</p></FormFeedbackProvider>;
+  </form><p className="formStatus" role="status" aria-atomic="true">{pending ? pendingMessage : notice}</p></FormFeedbackProvider>;
 }
 

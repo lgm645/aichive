@@ -1,4 +1,5 @@
 import { FieldError } from "../../../../ui/form-feedback";
+import { ExternalLinkIcon } from "../../../icons";
 import { withListPage } from "../../../list-page";
 import { BackToList, ContextLink as Link, ListContextField } from "../../../../ui/navigation-context";
 import { AdminFields } from "../../../admin-fields";
@@ -7,7 +8,7 @@ import { mySource } from "../../../../notices/subscriptions";
 import { defaultNoticePageSize, noticePageSize, sourceStates } from "../../../../notices/public";
 import { routeIdentifier, text } from "../../../../notices/validation";
 import { noticePageContext } from "../../context";
-import { Message, NoticeList, SubscriptionControl, messageCode, sourcePath, type Search } from "../../shared";
+import { Message, NoticeList, SubscriptionControl, messageCode, sourcePath, urlWith, type Search } from "../../shared";
 import { NoticePageSizeForm, NoticePager } from "../../notice-feed";
 import { PendingForm } from "../../pending-form";
 import styles from "../../notices.module.css";
@@ -26,7 +27,7 @@ async function Source({ params, searchParams }: { params: Promise<{ id: string }
     const management = state === "active" ? (source as Awaited<ReturnType<typeof mySource>>).management : undefined;
     const health = await collectionHealth(client, [id]);
     return <><BackToList fallback="/notices/sources" label="공지 목록으로 돌아가기"/><h1 className={styles.sourceTitle}>{source.display_name}</h1><div className={styles.meta}>{source.category} · {sourceStates[source.state]}</div><p className={styles.plain}>{source.description}</p><Message code={sp.message} />
-      {source.public_url && <p><a href={source.public_url} target="_blank" rel="noopener noreferrer">출처 홈페이지 ↗</a></p>}<SubscriptionControl source={source} state={state} />
+      {source.public_url && <p><a className={styles.externalLink} href={source.public_url} target="_blank" rel="noopener noreferrer" aria-label="출처 홈페이지 새 탭에서 보기">출처 홈페이지<ExternalLinkIcon /></a></p>}<SubscriptionControl source={source} state={state} />
       {source.state !== "active" && <p>기존 공지는 계속 볼 수 있습니다. 신규 구독과 수집은 중단되어 있습니다.</p>}
       <SourceHealth source={source} health={health} />
       <h2>최근 공지</h2>
@@ -37,7 +38,7 @@ async function Source({ params, searchParams }: { params: Promise<{ id: string }
         <label>제목 검색<input type="search" name="q" maxLength={100} defaultValue={q} /></label><button type="submit">검색</button>
       </form>
       <NoticePageSizeForm path={path} filters={{ q }} limit={limit} />
-      <NoticeList notices={feed.notices} />{!feed.notices.length && <p className={styles.empty}>{q ? "조건에 맞는 공지가 없습니다." : "아직 수집된 공지가 없습니다."}</p>}
+      <NoticeList notices={feed.notices} />{!feed.notices.length && <p className={styles.empty}>{q ? <>조건에 맞는 공지가 없습니다. <Link href={urlWith(path, { limit })}>검색어 지우고 이 출처 공지 보기</Link></> : "아직 수집된 공지가 없습니다."}</p>}
       <NoticePager path={path} page={feed.page} hasMore={feed.has_more} filters={{ q }} limit={feed.page_size} visible={feed.notices.length} />
       {management && <section className={styles.panel} aria-label="출처 운영 관리"><h2>출처 운영 관리</h2><p>이름과 홈페이지 변경은 기존 구독을 유지합니다. 중단·종료해도 과거 공지를 보존합니다.</p>
         <PendingForm label="출처 정보 변경"><AdminFields context={management} /><input type="hidden" name="operation" value="source" /><input type="hidden" name="source_id" value={source.source_id} />

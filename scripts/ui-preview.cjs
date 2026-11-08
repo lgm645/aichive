@@ -35,14 +35,14 @@ async function page(url) {
   const denied = () => { throw new Error('synthetic access denied'); };
   stub('src/app/draft-scope', { accountDraftScope: async () => 'account:synthetic' });
   stub('src/timetable/live-catalog', { defaultTimetableSemester: () => ({ year: 2026, term: '2' }) });
-  stub('src/ui/resilient-form', { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, ...props }) => element('form', props, children) });
+  stub('src/ui/resilient-form', { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, pendingMessage, errorTitle, ...props }) => element('form', props, children) });
   stub('src/app/auth/context', { pageAuth: async () => client, authConfigured: () => true });
   stub('src/auth/account', { requireAccount: async () => { if (role === 'guest') return denied(); return { account_id: 'synthetic', lifecycle: 'active', member_verification: 'verified', verified_cohort: 2024 }; }, ownProfile: async () => ({ nickname: author.nickname }), publicIdentity: () => author });
   stub('src/app/notices/context', { noticePageContext: async () => ({ client, state: role === 'guest' ? 'guest' : 'active' }) });
   const feed = async (_client, filters = {}) => { const matched = sampleNotices.filter(n => (!filters.q || n.title.includes(filters.q)) && (!filters.category || n.category.includes(filters.category))); return { notices: matched, page: 1, page_size: 50, has_more: false, has_subscriptions: true }; };
-  stub('src/notices/read', { publicFeed: feed, listSources: async () => ({ sources: [source], page: 1, has_more: false }), noticeDetail: async () => notices[0] });
+  stub('src/notices/read', { publicFeed: feed, listSources: async () => ({ sources: [source], page: 1, has_more: false }), noticeDetail: async () => notices[0], sourceDetail: async () => source });
   stub('src/notices/feed', { myFeed: feed });
-  stub('src/notices/subscriptions', { myCatalog: async () => ({ sources: [{ ...source, subscribed: true }], page: 1, has_more: false }) });
+  stub('src/notices/subscriptions', { myCatalog: async () => ({ sources: [{ ...source, subscribed: true }], page: 1, has_more: false }), mySource: async () => ({ ...source, subscribed: true }) });
   // The component receives a fixture health map; actual pure status formatting still runs.
   const health = load('src/notices/collection-health.ts');
   stub('src/notices/collection-health', { ...health, collectionHealth: async () => new Map([[source.source_id, { source_id: source.source_id, status: 'success', last_success_at: new Date().toISOString(), last_attempt_at: new Date().toISOString() }]]) });
@@ -115,6 +115,9 @@ async function page(url) {
     content = await load('src/app/admin/account-sanctions/page.tsx').default({ searchParams: Promise.resolve(query) });
   } else if (url.pathname.startsWith('/account')) {
     content = await load('src/app/account/profile/page.tsx').default({ searchParams: Promise.resolve(query) });
+  } else if (url.pathname.startsWith('/notices/sources/')) {
+    const body = await load('src/app/notices/sources/[id]/page.tsx').default({ params: Promise.resolve({ id: source.source_id }), searchParams: Promise.resolve(query) });
+    content = element(load('src/app/notices/layout.tsx').default, { children: body });
   } else if (url.pathname === '/notices/sources') {
     const body = await load('src/app/notices/sources/page.tsx').default({ searchParams: Promise.resolve(query) });
     content = element(load('src/app/notices/layout.tsx').default, { children: body });
