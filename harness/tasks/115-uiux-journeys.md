@@ -30,12 +30,12 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 2e0cc2a04a581eafa2d10bb1dac32205eac92b59
+- Last remote checkpoint SHA: 474e8f793cab6ce50196dfc3aafc25df7944b1d1
 - Last verified commit SHA: 2e0cc2a04a581eafa2d10bb1dac32205eac92b59 (safe local full verify and scoped browser observations)
-- Last completed milestone: F02/F07/M02/M04 follow-up implemented and pushed. Full safe verify passed 393 tests and build. Synthetic browser checks confirmed field and list recovery.
-- Next exact action: Review Draft PR #116 against the contract and evidence. R01 notification exposure requires a separate product decision.
-- Blockers: none
-- Checks still required: Final GitHub Harness quality and independent review. Hosted authenticated mutations and physical-device verification remain NOT_RUN.
+- Last completed milestone: F02/F07/M02/M04 follow-up implemented and pushed. Full safe verify and GitHub Harness quality passed. Existing-session reads on the production alias established a separate deployed baseline.
+- Next exact action: Review Draft PR #116 against the contract and evidence. Repeat authenticated read and pre-submit checks when an isolated deployment of the PR is available with a signed-in test operator.
+- Blockers: The signed-in browser session is on the production alias. No signed-in isolated PR environment was available for authenticated acceptance.
+- Checks still required: Independent review, isolated hosted authenticated acceptance, and physical-device verification. Real hosted mutations remain NOT_RUN.
 
 ## Implementation discoveries
 
