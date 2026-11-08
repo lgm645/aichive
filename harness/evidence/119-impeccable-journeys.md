@@ -1,6 +1,6 @@
 # Evidence: Task #119
 
-Base: f0a7c171f72da1201be63847d3adf219c27b3591. Synthetic fixture checks do not establish hosted account/mail/operator behavior. The tested application sources match first checkpoint 7b0b173b5cb50d8ba79bb4c69b145bc73494423d; subsequent changes are preview/documentation and the explicitly noted CSS follow-up. Final-head CI is recorded separately.
+Base: f0a7c171f72da1201be63847d3adf219c27b3591. The initial safe local verify covered application checkpoint 7b0b173b5cb50d8ba79bb4c69b145bc73494423d. Linux CI and the independent review cover final application checkpoint d19437a6ac871936da10bd521dd8b2ca331e0109. The subsequent checkpoint changes documentation only. Hosted login, mail delivery and operator actions remain outside the synthetic evidence.
 
 ## Safe local verification
 
@@ -59,6 +59,6 @@ Base: f0a7c171f72da1201be63847d3adf219c27b3591. Synthetic fixture checks do not 
 - CSS/preview follow-up: production build PASS, exit 0. Browser root at 200% is 32px; final focused password input is about 237px wide at 320px, with the display control on the next row. Source preview syntax and harness PASS after documentation/capture additions.
 
 - First checkpoint 7b0b173b5cb50d8ba79bb4c69b145bc73494423d was pushed and matched git ls-remote.
-- Draft PR #120 targets dependency branch fix/117-uiux-promax at f0a7c171f72da1201be63847d3adf219c27b3591. The repository CI triggers PRs targeting main, so a stacked PR does not trigger that event. A safe workflow_dispatch on the final branch will be used for final-head Linux verification.
-- Independent fresh-context source/capture review: pending at this record update. React review checked consumed presentation props, stable hook order, existing abort/cleanup/lock behavior, semantic labels, native controls and server/client boundaries; no package or policy changes.
+- Draft PR #120 targets dependency branch fix/117-uiux-promax at f0a7c171f72da1201be63847d3adf219c27b3591. The repository CI triggers PRs targeting main. [Linux Harness quality workflow_dispatch](https://github.com/lgm645/aichive/actions/runs/42524552387) on d19437a6ac871936da10bd521dd8b2ca331e0109 completed with npm ci, harness, typecheck, tests and build all PASS. The same SHA was confirmed on origin and received a successful Vercel Preview status. Retargeted main PR checks remain a merge gate.
+- Independent fresh-context source/capture review: `ship` for this refinement. The reviewer opened all eight captures, inspected f0a7c17..d19437a, verified scope and preserved native POST, duplicate-submit locking, validated return paths, input retention, permissions and notice data contracts. No material fixes. React review checked presentation props, hook order, abort/cleanup, semantic labels and boundaries.
 - Merge and release are separate approvals. Original dirty collector checkout remains outside the change.

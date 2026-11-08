@@ -23,16 +23,17 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/119-impeccable-journeys
-- Last remote checkpoint SHA: 7b0b173b5cb50d8ba79bb4c69b145bc73494423d
-- Last verified commit SHA: 7b0b173b5cb50d8ba79bb4c69b145bc73494423d (local full safe verify; later CSS/preview refinements separately built/observed)
-- Last completed milestone: Pinned capability analysis and all 41 route dispositions; concrete shared/auth/source fixes; 407 tests and build PASS; source detector empty; synthetic viewport/keyboard/confirmation/reset checks recorded. Independent review in progress.
-- Next exact action: Resolve independent review, push final scoped checkpoint and dispatch safe final-head CI (stacked PR #120 does not trigger main-target PR CI).
-- Blockers: none
-- Checks still required: Independent review disposition; final-head Linux CI; final push confirmation. Real provider/mail/proof/operator writes, physical touch and full screen-reader validation remain NOT_RUN limitations.
+- Last remote checkpoint SHA: d19437a6ac871936da10bd521dd8b2ca331e0109
+- Last verified commit SHA: d19437a6ac871936da10bd521dd8b2ca331e0109 (Linux install/harness/types/tests/build PASS, synthetic browser and independent review complete)
+- Last completed milestone: Pinned capability analysis and all 41 route dispositions, shared/auth/source fixes, 407 tests, source detector, eight captures, and independent review disposition `ship`.
+- Next exact action: Review stacked [Draft PR #120](https://github.com/lgm645/aichive/pull/120) and its dependency [Draft PR #118](https://github.com/lgm645/aichive/pull/118). After human merge approval, land the dependency first, retarget #120 to main, confirm the main-target checks, then land #120. Follow the separate release authorization step.
+- Blockers: User approval for merge and production release.
+- Checks still required: CI on the retargeted PR before merge. Real provider/mail/proof/operator writes, physical touch and full screen-reader validation remain NOT_RUN limitations.
 
 ## Implementation discoveries
 
 - Remote main remains 71594c9f559aed074af5fe94c40e0881073828ab; PR #118 is open Draft at the base SHA. This branch intentionally stacks on its improvements.
 - Supplied Whale session is deployed AICHIVE; inspection is read-only. No session credentials are copied to fixtures.
+- 2026-11-09: User confirmed the existing white/SUIT/red visual style and asked to prioritize usability and readability.

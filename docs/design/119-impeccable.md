@@ -71,7 +71,7 @@ F = 공통 폼 대기/오류/확인/키보드 개선. R = 기존 읽기·탐색�
 | `/account/profile` | F: 닉네임/로그아웃; 공개 신원·권한 분리 유지 |
 | `/account/reset-password` | F + 생성 비밀번호의 입력 설정; 복구 세션 계약 유지 |
 | `/account/withdraw` | F: 원래 탈퇴 동작 이름·취소와 입력 보존; 보존 안내 유지 |
-| `/account/notifications` | F가 사용되는 기존 요청에 적용; 읽음·푸시 권한/전달 데이터는 유지 |
+| `/account/notifications` | R: 알림 열기와 푸시 설정의 전용 상태 표시, 권한, 전달 데이터 유지 |
 | `/account/admin` | R: 업무 목록·서버 capability·이력 경계 유지 |
 | `/account/sanctions` | F: 이의제기·상태 확인; 공개 사유·정책 유지 |
 | `/account/verification` | F: 신청·취소; 증빙 처리/기한/권한 유지 |
@@ -82,9 +82,9 @@ F = 공통 폼 대기/오류/확인/키보드 개선. R = 기존 읽기·탐색�
 | `/notices` | R + 비회원 로그인/가입의 검증된 동일 복귀 경로 |
 | `/notices/all` | R + 가입 진입 맥락; 게시일/최초 확인일·원문·갱신 규칙 유지 |
 | `/notices/detail/[id]` | R: 원문·출처·목록 복귀 계약 유지 |
-| `/notices/sources` | F가 사용되는 요청과 공통 입력 오류; 출처/구독 필터 유지 |
+| `/notices/sources` | R + 비회원 로그인과 가입의 복귀 경로 일치. 출처 필터와 구독 버튼의 전용 상태 표시 유지 |
 | `/notices/sources/[id]` | F + 빈 검색 복구·페이지 크기 보존·기존 SVG 외부 링크 |
-| `/notices/requests` | F: 등록/취소; 입력 URL은 수집 대상으로 전환하지 않음 |
+| `/notices/requests` | F + 비회원 로그인과 가입의 복귀 경로 일치. 요청 등록·취소와 참고 URL 처리 계약 유지 |
 | `/notices/manage` | F: 관리 동작 확인·오류·취소; 출처·기본 구독·검토 범위 유지 |
 | `/qna` | R: 전체 제목·분야·검색·답변 링크 유지 |
 | `/qna/new` | R: 별도 작성기의 등록 상태·1시간 초안·첨부·권한 유지 |
@@ -98,7 +98,7 @@ F = 공통 폼 대기/오류/확인/키보드 개선. R = 기존 읽기·탐색�
 | `/qna/[id]/answers/[answerId]/comments` | R/F: 기존 댓글 UI와 ResilientForm 사용 지점; 독자적인 삭제 확인 정책 유지 |
 | `/qna/[id]/answers/[answerId]/history` | R: 답변 수정 이력 유지 |
 | `/qna/[id]/answers/[answerId]/revisions/[revisionId]` | R: 과거 본문·평가 스냅샷 유지 |
-| `/qna/reports` | F: 보충/요청; 접수·공개 범위 유지 |
+| `/qna/reports` | R: 내 신고 접수와 상태 읽기. 새 신고·보충은 별도 신고 양식에서 처리 |
 | `/qna/reports/new` | F: 필수 오류·실패 보존; 신고 대상·사유 계약 유지 |
 | `/qna/my-actions` | F: 재검토 요청; 기존 조치와 복귀 유지 |
 | `/qna/moderation` | F: 큐 운영 요청; 필터·현재 불러온 범위 유지 |
