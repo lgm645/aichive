@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { routeAuth } from "../../auth/context";
+import { accountDraftScope } from "../../draft-scope";
 import { AuthError } from "../../../auth/public";
 import { sameOriginMutation } from "../../../auth/validation";
 import { deleteNamedTimetable, readNamedTimetable, readTimetable, saveNamedTimetable, saveTimetable, TimetableConflict, TimetableError } from "../../../timetable/persistence";
@@ -23,7 +24,11 @@ async function handle(request: NextRequest, write: boolean) {
         return reply({ ...saved, courses });
       }
       const semester = validSemester(Number(request.nextUrl.searchParams.get("year")), request.nextUrl.searchParams.get("term"));
-      if (request.nextUrl.searchParams.get("workspace") === "1") return reply(await timetableEditorData(client, semester));
+      if (request.nextUrl.searchParams.get("workspace") === "1") {
+        const data = await timetableEditorData(client, semester);
+        data.draftScope = data.accountState === "ready" ? await accountDraftScope(client) : data.accountState === "guest" ? "guest" : undefined;
+        return reply(data);
+      }
       const saved = await readTimetable(client, semester);
       const { courses } = await lookupSavedCourses(semester, saved.codes);
       return reply({ ...saved, courses });

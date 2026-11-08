@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../form-response";
 import { routeAuth } from "../../auth/context";
 import { requireAccount } from "../../../auth/account";
 import { resourceAdminFields } from "../../../auth/admin-freshness";
@@ -46,5 +47,5 @@ export async function POST(request: NextRequest) {
   }
   if (json) return NextResponse.json({ message, ...(status === 200 ? { subscribed } : {}) }, { status, headers: response.headers });
   const url = new URL(destination, origin); url.searchParams.set("message", message);
-  response.headers.set("Location", url.href); return response;
+  response.headers.set("Location", url.href); return formResponse(request, response);
 }

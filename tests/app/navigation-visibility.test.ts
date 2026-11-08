@@ -1,3 +1,4 @@
+import { uiFixtureDependency } from "./ui-fixture-dependencies";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -12,6 +13,7 @@ function component(path: string, dependencies: Record<string, unknown> = {}) {
   runInNewContext(ts.transpileModule(readFileSync(path, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText, { exports, require(name: string) {
+      const ui = uiFixtureDependency(name); if (ui !== undefined) return ui;
     if (name === "react/jsx-runtime") return jsxRuntime;
     if (name === "next/link") return { default: ({ children, ...props }: any) => jsxRuntime.jsx("a", { ...props, children }) };
     if (name.endsWith(".module.css")) return { default: {} };

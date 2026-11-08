@@ -1,5 +1,7 @@
+import { FieldError } from "../../ui/form-feedback";
+import { ResilientForm } from "../../ui/resilient-form";
 import { randomUUID } from "node:crypto";
-import Link from "next/link";
+import { ContextLink as Link } from "../../ui/navigation-context";
 import styles from "./qna.module.css";
 import { attributionLabel } from "../../qna/public";
 import type { PublicIdentity } from "../../auth/public";
@@ -15,21 +17,21 @@ export function CommentThread({ questionId, answerId, canWrite, comments = [], m
     {comments.map(comment => <article id={`comment-${comment.id}`} className={styles.comment} key={comment.id}>
       <div className={styles.meta}><span>{attributionLabel(comment.author)}</span><time dateTime={comment.created_at}>{date.format(new Date(comment.created_at))}</time></div>
       <p className={styles.body}>{comment.body}</p>
-      {comment.mine && <form method="post" action="/qna/comments/actions">
+      {comment.mine && <ResilientForm confirmation="이 댓글을 삭제할까요? 삭제할 댓글의 내용을 확인해 주세요." method="post" action="/qna/comments/actions">
         <input type="hidden" name="operation" value="delete" /><input type="hidden" name="question" value={questionId} />
         <input type="hidden" name="answer" value={answerId} /><input type="hidden" name="comment" value={comment.id} />
         <button type="submit" data-variant="secondary">댓글 삭제</button>
-      </form>}
+      </ResilientForm>}
     </article>)}
-    {(!full && (more || !comments.length)) && <Link href={path}>댓글 보기</Link>}
-    {full && !comments.length && <p className={styles.muted}>아직 댓글이 없습니다.</p>}
+    {(!full && more) && <Link href={path}>댓글 보기</Link>}
+    {!comments.length && <p className={styles.muted}>아직 댓글이 없습니다.</p>}
     {canWrite && <details className={styles.utilities} open={full}><summary>댓글 달기</summary>
-      <form className={styles.form} method="post" action="/qna/comments/actions">
+      <ResilientForm className={styles.form} method="post" action="/qna/comments/actions">
         <input type="hidden" name="operation" value="create" /><input type="hidden" name="question" value={questionId} />
         <input type="hidden" name="answer" value={answerId} /><input type="hidden" name="request" value={randomUUID()} />
-        <label>댓글 내용<textarea name="body" required maxLength={2000} /></label>
+        <label>댓글 내용<textarea name="body" required maxLength={2000} /><FieldError name="body"/></label>
         <button type="submit">댓글 등록</button>
-      </form>
+      </ResilientForm>
     </details>}
   </section>;
 }

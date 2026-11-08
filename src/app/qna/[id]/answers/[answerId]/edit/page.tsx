@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { withListPage } from "../../../../../list-page";
+import { ContextLink as Link } from "../../../../../../ui/navigation-context";
 import { notFound } from "next/navigation";
 import { answerDetail } from "../../../../../../qna/read";
 import { qnaLimits } from "../../../../../../qna/write";
@@ -8,7 +9,7 @@ import { AuthorTime, Eligibility, Message, Tombstone } from "../../../../shared"
 import { AnswerForm } from "../../../../answer-form";
 import styles from "../../../../qna.module.css";
 
-export default async function EditAnswer({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ message?: string }> }) {
+async function EditAnswer({ params, searchParams }: { params: Promise<{ id: string; answerId: string }>; searchParams: Promise<{ message?: string }> }) {
   const { id, answerId } = await params, query = await searchParams;
   try {
     const { client, access } = await qnaPageContext(), answer = await answerDetail(client, answerId, id);
@@ -18,3 +19,7 @@ export default async function EditAnswer({ params, searchParams }: { params: Pro
     return <><h1>답변 수정</h1><AuthorTime {...answer} /><Message code={query.message} /><Link href={`/qna/${id}?answers=${answer.answer_page}#answer-${answerId}`}>현재 답변 보기</Link><section className={styles.panel}><AnswerForm questionId={id} bodyMax={limits.body_max} answer={answer} /></section></>;
   } catch (error) { if (error instanceof QnaError && error.code === "hidden") return <Tombstone />; if (error instanceof QnaError && ["not_found", "invalid_input"].includes(error.code)) notFound(); return <Message code="unavailable" />; }
 }
+
+export const metadata = { title: "답변 수정 · AICHIVE" };
+
+export default withListPage(EditAnswer);

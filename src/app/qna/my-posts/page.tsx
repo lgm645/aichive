@@ -1,3 +1,4 @@
+import { withListContext } from "../../../ui/list-context";
 import Link from "next/link";
 import { pageAuth } from "../../auth/context";
 import { requireAccount } from "../../../auth/account";
@@ -5,7 +6,7 @@ import { AuthError } from "../../../auth/public";
 import { QnaError, type MyPostView } from "../../../qna/public";
 import { listMyPosts } from "../../../qna/read";
 import { pageNumber } from "../../../qna/validation";
-import { Pagination, urlWith } from "../shared";
+import { Message, Pagination, urlWith } from "../shared";
 import styles from "../qna.module.css";
 
 const path = "/qna/my-posts";
@@ -38,6 +39,7 @@ export default async function MyPostsPage({ searchParams }: {
     const { posts, page, has_more } = await listMyPosts(client, view, requestedPage);
     const viewPath = urlWith(path, { view });
     return <>{heading}
+      {params.message === "question_deleted" && <Message code={params.message} />}
       <nav className={styles.categories} aria-label="내가 쓴 글 종류">
         {Object.entries(views).map(([key, label]) => <Link key={key} href={urlWith(path, { view: key })}
           aria-current={view === key ? "page" : undefined} prefetch={false}>{label}</Link>)}
@@ -48,7 +50,7 @@ export default async function MyPostsPage({ searchParams }: {
           const href = post.answer_id ? `${questionPath}/answers/${post.answer_id}` : questionPath;
           return <article className={styles.question} key={post.answer_id ?? post.question_id}>
             <div className={styles.questionContent}>
-              <h2><Link href={href} prefetch={false}>{post.title}</Link></h2>
+              <h2><Link href={withListContext(href,retry)} prefetch={false}>{post.title}</Link></h2>
               <time className={styles.badge} dateTime={post.created_at}>{dateFormat.format(new Date(post.created_at))}</time>
               <p className={styles.excerpt}>{post.excerpt}</p>
             </div>

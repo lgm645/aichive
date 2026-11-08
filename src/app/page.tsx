@@ -16,3 +16,5 @@ export default async function Home({
   }
   redirect("/notices/all" + (query.size ? "?" + query.toString() : ""));
 }
+
+export const metadata = { title: "공지 모아보기 · AICHIVE" };

@@ -1,6 +1,7 @@
 import {NextRequest,NextResponse} from 'next/server';
+import {formResponse} from '../../../form-response';
 import {routeAuth} from '../../../auth/context';
-import {sameOriginMutation} from '../../../../auth/validation';
+import {returnPath,sameOriginMutation} from '../../../../auth/validation';
 import {requireAccount} from '../../../../auth/account';
 import {AuthError} from '../../../../auth/public';
 import {resourceAdminFields} from '../../../../auth/admin-freshness';
@@ -35,5 +36,7 @@ export async function POST(request:NextRequest){
       destination+='?message=decided';
     }
   }catch(error){destination+='?message='+(error instanceof AuthError?error.code:'unavailable');}
-  response.headers.set('Location',new URL(destination,origin).href);return response;
+  const target=new URL(destination,origin);
+  if(target.pathname==='/account/verification'&&request.nextUrl.searchParams.has('next'))target.searchParams.set('next',returnPath(request.nextUrl.searchParams.get('next')));
+  response.headers.set('Location',target.href);return formResponse(request,response);
 }

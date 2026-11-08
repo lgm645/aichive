@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../../form-response";
 import { routeAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { sameOriginMutation } from "../../../../auth/validation";
@@ -34,5 +35,5 @@ export async function POST(request: NextRequest) {
   }
   response.headers.set("Location", new URL(`${path}?message=${message}`, origin).href);
   response.headers.set("Cache-Control", "private, no-store");
-  return response;
+  return formResponse(request, response);
 }

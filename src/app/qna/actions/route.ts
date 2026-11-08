@@ -1,4 +1,5 @@
 import { after, NextRequest, NextResponse } from "next/server";
+import { formResponse, requestListContext } from "../../form-response";
 import { routeAuth } from "../../auth/context";
 import { sameOriginMutation } from "../../../auth/validation";
 import { AuthError } from "../../../auth/public";
@@ -52,7 +53,11 @@ export async function POST(request: NextRequest) {
       const question_id = publicId(form.get("question_id")), expected_revision_id = publicId(form.get("expected_revision_id"));
       if (form.get("operation") === "delete_question") {
         destination = `/qna/${question_id}/delete`;
-        await deleteQuestion(client, { question_id, expected_revision_id }); destination = "/qna?message=question_deleted";
+        await deleteQuestion(client, { question_id, expected_revision_id });
+        const context = requestListContext(request);
+        const list = new URL(/^\/qna(?:\/my-posts)?(?:\?|$)/.test(context) ? context : "/qna", origin);
+        list.searchParams.set("message", "question_deleted");
+        destination = list.pathname + list.search;
       } else {
         destination = `/qna/${question_id}/edit`;
         await editQuestion(client, { question_id, expected_revision_id, title: form.get("title"), body: form.get("body"), category: form.get("category"), preserve_topic: form.get("preserve_topic") === "confirmed" });
@@ -80,5 +85,5 @@ export async function POST(request: NextRequest) {
     const code = error instanceof QnaError ? error.code : error instanceof AuthError && ["unauthenticated", "withdrawn", "forbidden", "invalid_input"].includes(error.code) ? error.code : "unavailable";
     destination = `${destination.split("?")[0]}?message=${code}${selectedSort ? `&sort=${selectedSort}` : ""}`;
   }
-  response.headers.set("Location", new URL(destination, origin).href); return response;
+  response.headers.set("Location", new URL(destination, origin).href); return formResponse(request, response);
 }

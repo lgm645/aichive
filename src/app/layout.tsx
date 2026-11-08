@@ -9,6 +9,7 @@ const suit = localFont({
 import "./globals.css";
 import { AccountEntry } from "./auth/entry";
 import { ActivityController } from "./activity-controller";
+import { DraftSession } from "./draft-session";
 
 // 서버 함수 실행 리전(서울/icn1)은 vercel.json 의 "regions" 로 지정한다.
 // (preferredRegion 라우트 설정은 Edge 런타임 전용 — 여기 nodejs 함수엔 무효)
@@ -30,7 +31,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body className={suit.variable}><a className="skipLink" href="#main-content">본문으로 건너뛰기</a><AccountEntry />{children}<ActivityController /></body>
+      <body className={suit.variable}><a className="skipLink" href="#main-content">본문으로 건너뛰기</a><AccountEntry />{children}<ActivityController /><DraftSession /></body>
     </html>
   );
 }

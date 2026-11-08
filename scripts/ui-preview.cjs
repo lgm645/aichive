@@ -33,6 +33,9 @@ async function page(url) {
   const stubs = new Map();
   const stub = (relative, value) => stubs.set(file(relative), value);
   const denied = () => { throw new Error('synthetic access denied'); };
+  stub('src/app/draft-scope', { accountDraftScope: async () => 'account:synthetic' });
+  stub('src/timetable/live-catalog', { defaultTimetableSemester: () => ({ year: 2026, term: '2' }) });
+  stub('src/ui/resilient-form', { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, ...props }) => element('form', props, children) });
   stub('src/app/auth/context', { pageAuth: async () => client, authConfigured: () => true });
   stub('src/auth/account', { requireAccount: async () => { if (role === 'guest') return denied(); return { account_id: 'synthetic', lifecycle: 'active', member_verification: 'verified', verified_cohort: 2024 }; }, ownProfile: async () => ({ nickname: author.nickname }), publicIdentity: () => author });
   stub('src/app/notices/context', { noticePageContext: async () => ({ client, state: role === 'guest' ? 'guest' : 'active' }) });
@@ -67,7 +70,7 @@ async function page(url) {
     if (!fs.existsSync(absolute)) absolute += fs.existsSync(absolute + '.tsx') ? '.tsx' : '.ts';
     if (!absolute.startsWith(file('src/') )) throw Error('Preview module outside src');
     // No provider, filesystem, network, persistence or mutation handlers can be imported.
-    const allowed = absolute.includes('/src/app/') || /\/src\/(auth|qna|notices)\/(public|navigation|validation|collection-health|sanctions)\.ts$/.test(absolute);
+    const allowed = absolute.includes('/src/app/') || absolute.includes('/src/ui/') || /\/src\/(auth|qna|notices)\/(public|navigation|validation|collection-health|sanctions)\.ts$/.test(absolute);
     if (!allowed || /\/(route|actions)\.(tsx?|js)$/.test(absolute)) throw Error('Unstubbed service: ' + absolute);
     const exports = {}; cache.set(absolute, exports);
     const code = ts.transpileModule(fs.readFileSync(absolute, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;

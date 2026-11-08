@@ -1,3 +1,4 @@
+import { RevealLink } from "../../../ui/reveal-link";
 import Link from "next/link";
 import type { Account } from "../../../auth/public";
 import styles from "./guide.module.css";
@@ -10,7 +11,7 @@ export function ProfileGuide({ hasNickname, verification }: {
     <h2 id="profile-guide-title">AICHIVE 시작하기</h2>
     <ol>
       <li><strong>닉네임 설정{hasNickname && " · 완료"}</strong>
-        {!hasNickname && <p>질문과 답변에 표시할 이름을 <a href="#nickname">아래에서 설정해 주세요.</a></p>}</li>
+        {!hasNickname && <p>질문과 답변에 표시할 이름을 <RevealLink target="nickname">닉네임을 설정해 주세요.</RevealLink></p>}</li>
       <li><strong>회원 인증{verification === "verified" ? " · 완료" : verification === "revoked" ? " · 취소됨" : " · 확인 필요"}</strong>
         <p>이메일 확인과 별개로, 인공지능전공 재학생 또는 입학·등록이 확인된 신입생인지 검토합니다.</p>
         <Link href="/account/verification">{verification === "unverified" ? "회원 인증 상태·신청" : "회원 인증 상태 확인"}</Link>

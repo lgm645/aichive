@@ -1,3 +1,4 @@
+import { uiFixtureDependency } from "./ui-fixture-dependencies";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -19,6 +20,8 @@ function moduleFrom(file: string, dependencies: Record<string, unknown> = {}) {
   runInNewContext(code, {
     exports: exported, URLSearchParams,
     require(name: string) {
+      if (Object.hasOwn(dependencies, name)) return dependencies[name];
+      const ui = uiFixtureDependency(name); if (ui !== undefined) return ui;
       if (name === "react/jsx-runtime") return jsxRuntime;
       if (name === "next/link") return { default: Link };
       if (name.endsWith(".module.css")) return { default: {} };
@@ -113,6 +116,7 @@ test("missing health rollout preserves the successful feed and its saved-data re
     "../../notices/validation": { text: (value: string) => value },
     "../../notices/read": { publicFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; }, listSources: async () => ({ sources: [source] }) },
     "../../notices/feed": { myFeed: async (_client: unknown, input: {limit: number}) => { assert.equal(input.limit, 20); return data; } },
+    "../../notices/subscriptions": { myCatalog: async () => ({ sources: [source], has_more: false }) },
     "../../notices/collection-health": healthModule,
     "../../platform/notices/collector-config": { manualRefreshAvailable: () => false },
     "./manual-refresh": { ManualRefresh: () => jsxRuntime.jsx("button", { children: "새로고침" }) },
@@ -130,7 +134,7 @@ test("missing health rollout preserves the successful feed and its saved-data re
     assert.match($.text(), /기존 저장 공지/);
     assert.match($.text(), /갱신 상태를 확인할 수 없습니다/);
     assert.equal($("button").text(), "새로고침");
-    assert.ok(html.indexOf("새로고침") < html.indexOf('aria-label="공지 검색"'));
+    assert.ok(html.indexOf('aria-label="공지 검색"') < html.indexOf("새로고침"));
     assert(!html.includes("synthetic-private-schema-detail"));
   }
 });

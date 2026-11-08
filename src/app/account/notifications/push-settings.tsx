@@ -5,7 +5,7 @@ import styles from "./push-settings.module.css";
 type Preferences = { answer: boolean; comment: boolean };
 type DeviceState = "checking" | "ready" | "unsupported" | "unavailable";
 async function save(input: object) {
-  const response = await fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) });
+  const response = await fetch("/api/activity", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input), signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error("저장하지 못했습니다.");
   return response.json();
 }
@@ -62,6 +62,7 @@ export function PushSettings({ initial, publicKey }: { initial: Preferences; pub
         } catch { /* The server has already disabled delivery for this endpoint. */ }
         return;
       }
+      if (Notification.permission === "denied") throw new Error("이 사이트의 알림이 차단되어 있습니다. 브라우저의 사이트 설정에서 알림 권한을 바꾼 뒤 다시 켜 주세요.");
       if (await Notification.requestPermission() !== "granted") {
         throw new Error("알림을 허용하려면 휴대폰 또는 브라우저의 알림 설정을 확인해주세요.");
       }
@@ -76,6 +77,7 @@ export function PushSettings({ initial, publicKey }: { initial: Preferences; pub
     });
   }
 
+  useEffect(() => { if (location.hash === "#push-heading") document.getElementById("push-heading")?.closest("details")?.setAttribute("open", ""); }, []);
   return <section className={styles.settings} aria-labelledby="push-heading">
     <h2 id="push-heading">휴대폰 푸시</h2>
     {publicKey && deviceState === "ready" ? <label className={styles.device}>
@@ -91,6 +93,7 @@ export function PushSettings({ initial, publicKey }: { initial: Preferences; pub
       : deviceState === "checking" ? "이 기기의 푸시 상태를 확인하고 있어요."
       : deviceState === "unavailable" ? "푸시 상태를 확인하지 못했습니다. 페이지를 새로고침해 주세요."
       : "iPhone에서는 홈 화면에 AICHIVE를 추가한 뒤 실행해 주세요. 푸시를 지원하는 브라우저에서 알림을 켤 수 있습니다."}</p>}
+    <p>{enabled ? preferences.answer || preferences.comment ? "이 기기에서 선택한 종류의 푸시를 받습니다." : "이 기기의 푸시는 켜져 있지만 받을 종류가 모두 꺼져 있습니다." : "이 기기의 푸시는 꺼져 있습니다. 받을 종류를 미리 선택해 둘 수 있습니다."}</p>
     <fieldset className={styles.preferences} disabled={busy}>
       <legend>받을 푸시 종류</legend>
       {(["answer", "comment"] as const).map(kind => <label key={kind} className={styles.preference}>

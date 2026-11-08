@@ -31,7 +31,7 @@ export default async function Notifications({ searchParams }: { searchParams: Pr
     return <main id="main-content" className={styles.shell}>{heading}
       {event && <OpenEvent key={event} id={event} />}
       {query.message === "unavailable" && <p role="alert">이 알림의 글을 열 수 없습니다.</p>}
-      <PushSettings initial={settings} publicKey={process.env.AICHIVE_VAPID_PUBLIC_KEY} />
+      <details className={styles.utilities}><summary id="push-settings">휴대폰 푸시 설정</summary><PushSettings initial={settings} publicKey={process.env.AICHIVE_VAPID_PUBLIC_KEY} /></details>
       <section aria-label="받은 알림"><h2>받은 알림</h2>
         {!events.items.length && <p className={styles.empty}>{page === 1 ? "아직 받은 알림이 없습니다." : "이 페이지에는 알림이 없습니다."}</p>}
         {events.items.map(item => <form className={styles.activityEvent} key={item.id} method="post" action="/account/notifications/open">

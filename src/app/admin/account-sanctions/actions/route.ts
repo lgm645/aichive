@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { formResponse } from "../../../form-response";
 import { routeAuth } from "../../../auth/context";
 import { requireAccount } from "../../../../auth/account";
 import { sameOriginMutation } from "../../../../auth/validation";
@@ -13,5 +14,5 @@ export async function POST(request: NextRequest) {
     if (["review", "close"].includes(form.get("operation")!)) { await reviewSanctionAppeal(client, form); code = "reviewed"; }
     else { const result = await manageSanction(client, form); destination += `/${result.action_id}?kind=action`; }
   } catch (error) { code = sanctionFailure(error); }
-  response.headers.set("Location", new URL(`${destination}${destination.includes("?") ? "&" : "?"}message=${code}`, origin).href); return response;
+  response.headers.set("Location", new URL(`${destination}${destination.includes("?") ? "&" : "?"}message=${code}`, origin).href); return formResponse(request, response);
 }

@@ -1,3 +1,5 @@
+import { FieldError } from "../../../ui/form-feedback";
+import { ResilientForm } from "../../../ui/resilient-form";
 import Link from "next/link";
 import { requireAccount } from "../../../auth/account";
 import { mySanctions, type SanctionAction } from "../../../auth/sanctions";
@@ -8,8 +10,8 @@ export const dynamic = "force-dynamic";
 
 function OwnerAction({ action }: { action: SanctionAction }) {
   return <article><ActionSummary action={action} />{["restrict", "legacy_observation"].includes(action.operation) && !action.appeal &&
-    <form action="/account/sanctions/actions" method="post"><Hidden name="operation" value="appeal" /><Hidden name="action_id" value={action.action_id} />
-      <label>이 제한에 대한 이의제기<textarea name="explanation" required maxLength={2000} rows={4} /></label><small>각 제한 조치마다 한 번 접수할 수 있습니다. 이미 접수된 설명은 변경되지 않습니다.</small><button type="submit">이의제기 접수</button></form>}</article>;
+    <ResilientForm action="/account/sanctions/actions" method="post"><Hidden name="operation" value="appeal" /><Hidden name="action_id" value={action.action_id} />
+      <label>이 제한에 대한 이의제기<textarea name="explanation" required maxLength={2000} rows={4} /><FieldError name="explanation"/></label><small>각 제한 조치마다 한 번 접수할 수 있습니다. 이미 접수된 설명은 변경되지 않습니다.</small><button type="submit">이의제기 접수</button></ResilientForm>}</article>;
 }
 export default async function SanctionsPage({ searchParams }: { searchParams: Promise<{ page?: string; message?: string }> }) {
   const query = await searchParams;
@@ -27,3 +29,5 @@ export default async function SanctionsPage({ searchParams }: { searchParams: Pr
     </SanctionFrame>;
   } catch (error) { return <SanctionFrame title="내 경고·커뮤니티 활동 제한" message={sanctionFailure(error)}><Link href="/login?next=/account/sanctions">로그인</Link></SanctionFrame>; }
 }
+
+export const metadata = { title: "내 경고와 제한 · AICHIVE" };

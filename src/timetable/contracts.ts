@@ -14,4 +14,5 @@ export interface TimetableEditorData {
   semester: TimetableSemester; semesters: TimetableSemester[]; initialResults: LiveCourseResults;
   initialSaved: NamedTimetable | null; initialTimetables: NamedTimetable[]; initialSelected: Course[];
   accountState: "guest" | "ready" | "unavailable";
+  draftScope?: string;
 }

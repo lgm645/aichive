@@ -17,7 +17,7 @@ export default async function QnaLayout({ children }: { children: React.ReactNod
     // Navigation visibility is advisory; the moderation page still enforces authorization.
   }
   return <main id="main-content" className={styles.shell}><RouteNav label="Q&A 탐색" items={[
-    { href: "/qna", label: "질문 목록", exact: true }, { href: "/qna/my-posts", label: "내가 쓴 글" },
+    { href: "/qna", label: "질문 목록", exact: true, activeOn: ["/qna", "/qna/new"] }, { href: "/qna/my-posts", label: "내가 쓴 글" },
     { href: "/qna/reports", label: "내 신고" },
     { href: "/qna/my-actions", label: "내 조치" }, ...(canReview ? [{ href: "/qna/moderation", label: "신고 검토" }] : []),
   ]} />{children}</main>;

@@ -110,3 +110,32 @@
   .selected li { gap: .5rem; }
   .filterPanel { padding: .75rem; }
 }
+
+.workspaceNav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1rem; }
+.workspaceNav a { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem .9rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); }
+.library { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.weekDisclosure { margin-block: 1rem; }
+.weekDisclosure > summary { min-height: 44px; padding-block: .7rem; font-weight: 700; cursor: pointer; }
+.mobileCourses { display: none; }
+@media (max-width: 600px) {
+  .courseTableScroll { display: none; }
+  .mobileCourses { display: block; list-style: none; padding: 0; margin: 1rem 0; border-top: 1px solid var(--line); }
+  .mobileCourses li { padding-block: 1rem; border-bottom: 1px solid var(--line); }
+  .mobileCourses article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem; }
+  .mobileCourses .courseMain { min-width: 0; }
+  .mobileCourses h3 { font-size: 1rem; line-height: 1.6; }
+  .mobileCourses p { margin: .25rem 0; font-size: .875rem; }
+  .mobileCourses article > button { align-self: start; }
+  .mobileCourses details { grid-column: 1 / -1; }
+  .mobileCourses summary { min-height: 44px; padding-block: .5rem; }
+  .mobileCourses dl { margin: .5rem 0; font-size: .875rem; }
+  .mobileCourses dt { font-weight: 700; }
+  .mobileCourses dd { margin: .25rem 0 .75rem; }
+}
+.directSearch { display: grid; grid-template-columns: minmax(7rem, .35fr) minmax(0, 1fr) auto; gap: .75rem; align-items: end; margin-block: 1rem; }
+.directSearch label { display: grid; gap: .5rem; min-width: 0; font-weight: 600; }
+.directSearch input, .directSearch select { width: 100%; min-width: 0; }
+.shell .directSearch > button { color: var(--on-action); background: var(--action); border-color: var(--action); font-weight: 700; }
+.shell .directSearch > button:hover:enabled { color: var(--on-action); background: var(--action-hover); }
+.catalog .sectionHeading > button[data-variant="secondary"]:hover:enabled { background: var(--card); border-color: var(--accent); }
+@media (max-width: 480px) { .directSearch { grid-template-columns: minmax(0, 1fr) auto; } .directSearch label:first-child { grid-column: 1 / -1; } }

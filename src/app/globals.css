@@ -69,6 +69,7 @@ body {
 :where(p, li, dd) { text-wrap: pretty; }
 :where(input, textarea, [contenteditable="true"]) { text-wrap: wrap; }
 input, textarea { caret-color: var(--accent); }
+input[type="file"] { min-inline-size: 0; max-inline-size: 100%; }
 button, input, select, textarea { font: inherit; }
 input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea { min-height: 44px; }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
@@ -387,3 +388,33 @@ code {
   line-height: 1;
 }
 .newPostBadge[hidden] { display: none; }
+
+.formFeedback { width: 100%; margin-block: 1rem; padding-block: 1rem; border-block: 1px solid var(--line); color: var(--text); }
+.formFeedback h2, .formFeedback h3 { margin-top: 0; }
+.formFeedback p { margin-block: .5rem .85rem; }
+.formFeedback button { margin: .25rem .5rem .25rem 0; }
+.formStatus { flex-basis: 100%; font-size: .875rem; margin-block: .5rem; }
+.formStatus:empty { display: none; }
+.fieldError { display: block; color: var(--danger); font-size: .875rem; font-weight: 400; line-height: 1.65; }
+.fieldErrorLinks { margin-block: .5rem; padding-inline-start: 1.25rem; }
+.fieldErrorLinks a {
+  display: block;
+  min-block-size: 44px;
+  padding-block: .5rem;
+  color: var(--accent);
+  line-height: 1.5;
+  text-underline-offset: .2em;
+}
+.passwordInput { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
+.passwordInput input { min-width: 0; flex: 1; }
+.passwordInput button { flex: 0 0 auto; padding: .5rem .75rem; }
+.queueList .queueSearch { flex-direction: row; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1.25rem .5rem; }
+.queueSearch label { display: grid; gap: .5rem; min-width: 0; flex: 1 1 12rem; }
+.queueSearch input, .queueSearch select { min-width: 0; width: 100%; }
+.queueList [hidden] { display: none !important; }
+.queueList > p { font-size: .875rem; }
+.queuePaging { display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin-top:1.5rem; }
+.queuePaging a { display:inline-flex;min-height:44px;align-items:center; }
+.readFailure a { display: inline-flex; min-height: 44px; align-items: center; }
+.navigationGuard { position: fixed; z-index: 100; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(38rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; box-shadow: 0 4px 24px color-mix(in srgb, var(--text) 15%, transparent); }
+.navigationGuard h2 { font-size: 1.125rem; }
