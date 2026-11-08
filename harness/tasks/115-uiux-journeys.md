@@ -30,10 +30,10 @@
 
 - State: ready-for-review
 - Branch: fix/115-uiux-journeys
-- Last remote checkpoint SHA: 7e9ae8b48846305dce0dbe03f6dfd7815beb7b55
-- Last verified commit SHA: 628b6d983df42948f5b68de8ccd9e1d276882071 (safe full verify and same-page success regression)
-- Last completed milestone: Addressed the eight independent review findings and the narrow file-control overflow. The review's input, navigation, and browser cases passed in local fixtures.
-- Next exact action: Confirm CI for the new head and send the correction diff and recorded evidence for independent re-review. Obtain physical-device evidence before release.
+- Last remote checkpoint SHA: 702b9da564c7702a867470f3d618ad1f047d1af8
+- Last verified commit SHA: 7b1d3c3f75bc5f87f70d949f6cd263510c1e6847 (safe full verify, session guard regressions and correction browser checks)
+- Last completed milestone: Addressed the re-review's residual session-write defect and two regressions. Held-refresh and pre-notification browser checks issued zero timetable or question writes. Final safe verify passed 399 tests and build.
+- Next exact action: Confirm CI for the new head and return the three correction cases for independent re-review. Obtain physical-device evidence before release.
 - Blockers: The activity and push migration was rejected by automatic approval and is outside the verified operator Preview.
 - Checks still required: Independent re-review, latest GitHub Harness quality, and physical-device verification. Hosted second-page traversal and real moderation, proof, sanction, and collection writes remain NOT_RUN.
 
