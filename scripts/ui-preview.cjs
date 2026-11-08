@@ -135,7 +135,7 @@ async function page(url) {
   let globalCss = fs.readFileSync(file('src/app/globals.css'), 'utf8').replace('@media (prefers-color-scheme: dark)', url.searchParams.get('theme') === 'dark' ? '@media all' : '@media (prefers-color-scheme: dark)');
   if (url.searchParams.get('font') === 'pretendard' && compareFont) globalCss += 'body{--font-ko-sans:"Pretendard Variable";}';
   if (url.searchParams.get('font') === 'fallback') globalCss += 'body{--font-ko-sans:"Unavailable UI Face";}';
-  if (url.searchParams.get('scale') === '200') globalCss += 'html{font-size:200%;}';
+  if (url.searchParams.get('scale') === '200') globalCss += 'html{font-size:max(200%,32px);}';
   if (url.searchParams.get('stress') === 'spacing') globalCss += '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICHIVE · 합성 UI 검토</title><style>' + fontCss + globalCss + [...css.values()].join('\n') + '.qa-tools{padding:12px 16px;border-top:1px solid var(--control-border);font-size:13px;max-width:1120px;margin:32px auto;color:var(--muted)}.qa-tools a{display:inline-flex;min-height:44px;align-items:center;margin-right:16px;color:var(--accent)}</style></head><body><a class="skipLink" href="#main-content">본문으로 바로가기</a>' + markup + toolbar + '</body></html>';
 }
@@ -146,7 +146,16 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1:4177');
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-src 'none'; base-uri 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-src 'self'; base-uri 'none'");
+    if (url.pathname === '/preview/frame') {
+      const width = [320, 390, 1280].includes(Number(url.searchParams.get('width'))) ? Number(url.searchParams.get('width')) : 390;
+      const target = new URL(url.searchParams.get('path') || '/signup', 'http://127.0.0.1:4177');
+      if (target.origin !== 'http://127.0.0.1:4177' || target.pathname.startsWith('/preview/frame')) { res.writeHead(400).end(); return; }
+      const src = (target.pathname + target.search).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${width}px 합성 화면 검증</title><style>body{margin:0;font:16px sans-serif}p{margin:8px;text-align:center}iframe{display:block;border:0;border-inline:1px solid;margin:auto;width:${width}px;height:900px;box-sizing:content-box}</style><p>${width}px · 실제 계정·데이터와 분리된 화면 검증</p><iframe title="${width}px 합성 화면" src="${src}"></iframe></html>`);
+      return;
+    }
     if (url.pathname === '/fonts/SUIT-Variable.woff2') { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(file('src/app/fonts/SUIT-Variable.woff2'))); return; }
     if (url.pathname === '/fonts/compare-pretendard.woff2' && compareFont) { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(compareFont)); return; }
     res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(await page(url));

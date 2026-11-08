@@ -400,7 +400,7 @@ code {
 .formFeedback h2, .formFeedback h3 { margin-top: 0; }
 .formFeedback p { margin-block: .5rem .85rem; }
 .formFeedback:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
-input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
+body :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--danger); border-width: 2px; }
 .formFeedback button { margin: .25rem .5rem .25rem 0; }
 .formStatus { flex-basis: 100%; font-size: .875rem; margin-block: .5rem; }
 .formStatus:empty { display: none; }
@@ -414,9 +414,9 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
   line-height: 1.5;
   text-underline-offset: .2em;
 }
-.passwordInput { display: flex; align-items: stretch; gap: .5rem; min-width: 0; }
+.passwordInput { display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem; min-width: 0; }
 .passwordField { display: grid; gap: .5rem; min-width: 0; }
-.passwordInput input { min-width: 0; flex: 1; }
+.passwordInput input { min-width: 0; flex: 1 1 12rem; }
 .passwordInput button { flex: 0 0 auto; padding: .5rem .75rem; }
 .queueList .queueSearch { flex-direction: row; display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-block: 1.25rem .5rem; }
 .queueSearch label { display: grid; gap: .5rem; min-width: 0; flex: 1 1 12rem; }

@@ -25,12 +25,12 @@
 
 - State: implementing
 - Branch: fix/119-impeccable-journeys
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Read-only preflight; preserved clean PR #118 dependency and dirty collector checkout; pinned upstream.
-- Next exact action: Apply shared feedback/confirmation and entry-context fixes, then verify synthetic journeys.
+- Last remote checkpoint SHA: 7b0b173b5cb50d8ba79bb4c69b145bc73494423d
+- Last verified commit SHA: 7b0b173b5cb50d8ba79bb4c69b145bc73494423d (local full safe verify; later CSS/preview refinements separately built/observed)
+- Last completed milestone: Pinned capability analysis and all 41 route dispositions; concrete shared/auth/source fixes; 407 tests and build PASS; source detector empty; synthetic viewport/keyboard/confirmation/reset checks recorded. Independent review in progress.
+- Next exact action: Resolve independent review, push final scoped checkpoint and dispatch safe final-head CI (stacked PR #120 does not trigger main-target PR CI).
 - Blockers: none
-- Checks still required: npm ci; verify; focused interactions; responsive inspection; detector; independent review; push confirmation.
+- Checks still required: Independent review disposition; final-head Linux CI; final push confirmation. Real provider/mail/proof/operator writes, physical touch and full screen-reader validation remain NOT_RUN limitations.
 
 ## Implementation discoveries
 

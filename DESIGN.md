@@ -114,6 +114,10 @@ components:
 
 # Design System: AICHIVE
 
+## Existing journey feedback — Task #119
+
+[Impeccable capability analysis and all-route dispositions](docs/design/119-impeccable.md) document the refinement. Shared forms describe request progress, with explicit login/mail states. Validation summaries name the input task and receive visible focus; invalid fields retain text errors with a stronger boundary. Confirmation repeats the original submit action, supports Escape/back with focus return, and preserves revalidation and native POST. Guest signup and login share the existing validated return destination. Source-search empty states offer a reset that preserves page size. Existing SVG external-link affordances are reused. The approved palette, type, reading structure and service authority remain unchanged.
+
 ## Existing screen refinement — Task #117
 
 The user's 2026-11-09 direction keeps clear typography, lists and journeys within the approved campus feed identity. [Upstream analysis and all 41 route dispositions](docs/exec-plans/117-uiux-review.md) explain the applied UI UX Pro Max guidance and excluded visual recommendations. [Task/evidence](harness/tasks/117-uiux-promax.md) own implementation and verification status.
