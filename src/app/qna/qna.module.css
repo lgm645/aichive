@@ -118,7 +118,7 @@
   .question { padding: .75rem 0; }
   .question h2 { font-size: 1rem; }
   .excerpt { font-size: .875rem; }
-  .shell:has(.floatingAction) { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .shell:has(.composer > .floatingAction) { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
   .floatingAction, .composer > .floatingAction {
     display: inline-flex;
     position: fixed;
@@ -131,6 +131,8 @@
   }
   .composer details[open] + .floatingAction,
   .shell:has(:is(input, textarea, select):focus) .floatingAction { display: none; }
+  .pageHeading > .floatingAction { position: static; border-radius: var(--control-radius); font-size: 1rem; }
+  .shell:has(:is(input, textarea, select):focus) .pageHeading > .floatingAction { display: inline-flex; }
 }
 .acceptance { display: grid; gap: .4rem; padding: .75rem 0 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); color: var(--success); font-size: .875rem; overflow-wrap: anywhere; }
 .counts, .sort { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; }

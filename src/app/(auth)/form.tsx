@@ -17,7 +17,7 @@ export function AuthFrame({ title, message, children, beforeTitle, signedIn = fa
     {configured && message && Object.hasOwn(messages, message) && <p className={styles.feedback} data-tone={success ? "success" : "error"} role={success ? "status" : "alert"}>{messages[message]}</p>}
     {!configured ? <p role="status">{messages.unavailable}</p> : children}
     {mode ? <nav className={styles.entryLinks} aria-label="계정 메뉴">
-      <p>{mode === "login" ? <>아직 계정이 없나요? <Link href={authLink("/signup")}>회원가입</Link></> : <>이미 가입했나요? <Link href={authLink("/login")}>로그인</Link></>}</p>
+      <p>{mode === "login" ? <>아직 계정이 없나요? <Link href={authLink("/signup")}>회원가입</Link></> : <>{mode === "recovery" ? "비밀번호가 기억났나요?" : "이미 가입했나요?"} <Link href={authLink("/login")}>로그인</Link></>}</p>
       <Link href="/notices/all">전체 공지 둘러보기</Link>
     </nav> : <nav aria-label="계정 메뉴">{!signedIn && <><Link href={authLink("/login")}>로그인</Link><Link href={authLink("/signup")}>회원가입</Link><Link href={authLink("/forgot-password")}>비밀번호 재설정</Link></>}<Link href="/account/profile">내 프로필</Link><Link href="/">공지 목록</Link></nav>}
   </main>;

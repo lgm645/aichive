@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/117-uiux-promax
-- Last remote checkpoint SHA: none
-- Last verified commit SHA: none
-- Last completed milestone: Confirmed remote main and clean isolated checkout; inspected merged #115 and pinned upstream source.
-- Next exact action: Complete route/component inventory and synthetic baseline inspection, then apply scoped fixes.
+- Last remote checkpoint SHA: 134d00fe70754153c0f69bd6b846005446600034
+- Last verified commit SHA: 134d00fe70754153c0f69bd6b846005446600034 (exact Linux Harness/types/tests/build PASS); final scoped follow-up has local type/affected-test/build and browser evidence and needs final-head CI confirmation.
+- Last completed milestone: Pinned upstream analysis, all 41 route dispositions, common/auth improvements, mobile Q&A and enlarged-menu corrections, full 405-test verify, changed-interaction checks, ten synthetic captures and complete in-thread diff review.
+- Next exact action: Confirm required CI on the final pushed PR #118 head, then obtain independent maintainer review. Merge and deployment remain separate approvals.
 - Blockers: none
-- Checks still required: Install completion, implementation, focused checks, safe verify, browser inspection, detector and final diff review.
+- Checks still required: Final-head CI confirmation on PR #118; independent maintainer review. Physical device/touch, full screen reader, hosted mail/auth cycles and real operator writes remain NOT_RUN release checks.
 
 ## Implementation discoveries
 

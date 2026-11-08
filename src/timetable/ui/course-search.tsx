@@ -156,7 +156,7 @@ export function CourseSearch({ semester, initialResults, selected, selectedCodes
     </form>
     {filters.query && <p>현재 검색: {keywordTypes[filters.keywordType]} “{filters.query}” <button type="button" onClick={() => { setQueryDraft(""); apply({ query: "" }); }}>검색어 지우기</button></p>}
     <div className={styles.filterBar} aria-label="강좌 검색 조건">{names.map(name => <div className={styles.filterChip} key={name}>
-      <button type="button" aria-expanded={open === name} aria-controls={open ? id + "-panel" : undefined} onClick={event => show(name, event.currentTarget)}><span>{filterLabels[name]}</span><strong>{caption(name)}</strong></button>
+      <button type="button" aria-expanded={open === name} aria-controls={open === name ? id + "-panel" : undefined} onClick={event => show(name, event.currentTarget)}><span>{filterLabels[name]}</span><strong>{caption(name)}</strong></button>
       {caption(name) !== "전체" && caption(name) !== "없음" && caption(name) !== "기본" && <button type="button" className={styles.resetFilter} aria-label={`${filterLabels[name]} 초기화`} onClick={() => reset(name)}>초기화</button>}
     </div>)}</div>
     {open && <div id={id + "-panel"} ref={panel} className={styles.filterPanel} role="group" aria-label={`${filterLabels[open]} 선택`} onKeyDown={event => { if (event.key === "Escape") close(); }}>
