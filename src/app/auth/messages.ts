@@ -1,4 +1,5 @@
 import { AuthError } from "../../auth/public";
+import { formErrors } from "../../ui/action-result";
 
 export const messages: Record<string, string> = {
   unavailable: "현재 계정 기능을 이용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
@@ -12,7 +13,7 @@ export const messages: Record<string, string> = {
   signup_sent: "가입 가능한 주소라면 확인 이메일이 발송됩니다. 받은 편지함과 스팸함을 확인해 주세요.",
   signup_resend_requested: "재요청을 접수했습니다. 이메일 확인이 남아 있고 발송할 수 있는 주소라면 메일이 도착합니다. 최근에 요청했다면 1분 이상 기다려 주세요.",
   email_rate_limited: "이메일 요청이 잠시 제한되었습니다. 받은 편지함과 스팸함을 확인하고, 메일이 없다면 1분 이상 지난 뒤 다시 요청해 주세요.",
-  email_delivery_unavailable: "현재 확인 이메일을 보낼 수 없습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 운영자에게 알려 주세요.",
+  email_delivery_unavailable: formErrors.email_delivery_unavailable,
   recovery_sent: "등록된 주소라면 재설정 이메일을 보냈습니다. 받은 편지함을 확인해 주세요.",
   password_updated: "비밀번호를 변경했습니다. 새 비밀번호로 로그인해 주세요.",
   profile_saved: "닉네임을 저장했습니다.",

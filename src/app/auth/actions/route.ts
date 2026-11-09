@@ -64,6 +64,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const target = new URL(destination, origin);
     target.searchParams.set("message", errorMessageCode(error));
+    if (operation === "resend_signup") target.searchParams.set("view", "resend");
     if (["login", "signup", "resend_signup", "recovery"].includes(operation) || operation === "profile" && request.nextUrl.searchParams.has("next")) target.searchParams.set("next", next);
     destination = target.pathname + target.search;
   }

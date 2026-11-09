@@ -6,7 +6,7 @@ import styles from "./form.module.css";
 import { returnPath } from "../../auth/validation";
 import { PasswordInput } from "../../ui/password-field";
 
-export type Search = Promise<{ message?: string; next?: string }>;
+export type Search = Promise<{ message?: string; next?: string; view?: string }>;
 export function AuthFrame({ title, message, children, beforeTitle, signedIn = false, wide = false, next, mode }: { title: string; message?: string; children: React.ReactNode; beforeTitle?: React.ReactNode; signedIn?: boolean; wide?: boolean; next?: string; mode?: "login" | "signup" | "recovery" }) {
   const configured = authConfigured();
   const authLink = (path: string) => next ? path + "?next=" + encodeURIComponent(returnPath(next)) : path;

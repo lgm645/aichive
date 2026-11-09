@@ -5,6 +5,7 @@ import test from "node:test";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
 import * as feedback from "../../src/ui/action-result";
+import { messages } from "../../src/app/auth/messages";
 
 function mountedForm(currentPath = "/forgot-password", props: Record<string, unknown> = {}) {
   const slots: any[] = [], listeners = new Map<string, (event: any) => void>();
@@ -84,6 +85,22 @@ test("a network failure never retries a mutation or clears input", async () => {
   ui.reject(new Error("synthetic network failure")); await pending;
   assert.equal(ui.calls(),1); assert.equal(ui.values.get("email"),"synthetic@example.edu"); assert.equal(ui.navigations.length,0);
   assert.equal(ui.buttons[0].disabled,false);
+});
+
+test("enhanced signup displays the same actionable delivery error as native signup", async () => {
+  const ui = mountedForm("/signup");
+  const [form, status] = ui.render();
+  assert.equal(status.props.role, "status");
+  assert.equal(status.props.children, "");
+  const pending = ui.submit(form);
+  ui.resolve("email_delivery_unavailable");
+  await pending;
+  const [failed] = ui.render();
+  assert.match(messages.email_delivery_unavailable, /잠시 후 다시 시도해 주세요/);
+  assert.equal(failed.props.children[0].props.children[1].props.children, messages.email_delivery_unavailable);
+  assert.equal(ui.values.get("email"), "synthetic@example.edu");
+  assert.equal(ui.buttons[0].disabled, false);
+  assert.deepEqual(ui.navigations, []);
 });
 
 test("a recognized mail success stays locked until the page leaves, even if the next GET stalls", async () => {

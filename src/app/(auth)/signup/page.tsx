@@ -3,7 +3,7 @@ import { EmailRequestForm } from "../email-request-form";
 import styles from "../form.module.css";
 
 export default async function Signup({ searchParams }: { searchParams: Search }) {
-  const { message, next } = await searchParams;
+  const { message, next, view } = await searchParams;
   const sent = message === "signup_sent" || message === "signup_resend_requested";
   const signupForm = <EmailRequestForm next={next} operation="signup" label="확인 이메일 받기"><EmailField /><PasswordField creating /></EmailRequestForm>;
   return <AuthFrame title={sent ? "가입 메일 확인" : "회원가입"} message={message} next={next} mode="signup">
@@ -13,8 +13,8 @@ export default async function Signup({ searchParams }: { searchParams: Search })
       {signupForm}
     </>}
     <details className={styles.entryHelp}><summary>이메일 확인과 회원 인증은 어떻게 다른가요?</summary><p>이메일 확인은 가입한 주소가 본인 것인지 확인하는 단계입니다. 질문·답변 작성과 평가에 필요한 회원 인증은 가입 후 별도로 신청할 수 있습니다.</p></details>
-    <details className={styles.entryHelp} open={message === "email_rate_limited" || undefined}>
-      <summary>확인 이메일이 오지 않았나요?</summary>
+    <details className={styles.entryHelp} open={view === "resend" || message === "email_rate_limited" || undefined}>
+      <summary id="resend-signup">확인 이메일이 오지 않았나요?</summary>
       <p>받은 편지함과 스팸함을 확인해 주세요. 마지막 요청 후 1분 이상 지났다면 가입할 때 입력한 이메일로 다시 요청할 수 있습니다.</p>
       <EmailRequestForm next={next} operation="resend_signup" label="확인 이메일 다시 보내기"><EmailField /></EmailRequestForm>
     </details>

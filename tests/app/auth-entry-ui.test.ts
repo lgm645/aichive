@@ -32,7 +32,7 @@ const signup = component("src/app/(auth)/signup/page.tsx", { "../form": frame, "
 const page = async (render: typeof login, params: Record<string, string>) => load(renderToStaticMarkup(await render({ searchParams: Promise.resolve(params) })));
 
 test("login keeps native submission, safe next and password-manager semantics with contextual recovery", async () => {
-  for (const next of ["/timetable?year=2026&term=2", "https://outside.invalid/"]) {
+  for (const next of ["/qna/new", "https://outside.invalid/", "//outside.invalid/"]) {
     const $ = await page(login, { next });
     const form = $("form").first();
     assert.equal(form.attr("action"), "/auth/actions"); assert.equal(form.attr("method"), "post");
@@ -44,11 +44,28 @@ test("login keeps native submission, safe next and password-manager semantics wi
     assert.equal(password.attr("autocomplete"), "current-password");
     assert.equal($(`label[for="${password.attr("id")}"]`).text(), "비밀번호");
     assert.equal(form.find('button[aria-label="비밀번호 표시"]').attr("aria-controls"), password.attr("id"));
+    assert.equal(form.find('button[aria-label="비밀번호 표시"]').attr("aria-pressed"), undefined);
     const recovery = new URL(form.find('a[href^="/forgot-password"]').attr("href")!, "https://aichive.invalid");
     assert.equal(recovery.searchParams.get("next"), validation.returnPath(next));
     const nav = $('nav[aria-label="계정 메뉴"]');
     assert.equal(nav.find('a[href^="/login"],a[href="/account/profile"]').length, 0);
     assert.equal(new URL(nav.find('a[href^="/signup"]').attr("href")!, "https://aichive.invalid").searchParams.get("next"), validation.returnPath(next));
+  }
+});
+
+test("the login help link opens the resend form with the validated task destination", async () => {
+  for (const next of ["/qna/new", "//outside.invalid/"]) {
+    const loginPage = await page(login, { next });
+    const target = new URL(loginPage('details a[href^="/signup"]').attr("href")!, "https://aichive.invalid");
+    assert.equal(target.pathname, "/signup");
+    assert.equal(target.searchParams.get("next"), validation.returnPath(next));
+    assert.equal(target.hash, "#resend-signup");
+    const $ = await page(signup, Object.fromEntries(target.searchParams));
+    const disclosure = $(target.hash).parent();
+    assert.notEqual(disclosure.attr("open"), undefined);
+    const form = disclosure.find('form:has(input[value="resend_signup"])');
+    assert.equal(form.attr("method"), "post");
+    assert.equal(new URL(form.attr("action")!, target.origin).searchParams.get("next"), validation.returnPath(next));
   }
 });
 
@@ -63,8 +80,21 @@ test("signup accepts general email and retains signup/resend boundaries and new-
   assert.equal(form.find('[name="password"]').attr("minlength"), "8");
   assert.equal(form.find('[name="password"]').attr("maxlength"), "128");
   assert.equal($('form:has(input[value="resend_signup"]) [name="password"]').length, 0);
+  assert.equal($("#resend-signup").parent().attr("open"), undefined);
   assert.match($.text(), /학교 이메일이 아니어도 가입할 수 있습니다/);
   assert.equal(form.closest("details").length, 0);
+});
+
+test("email feedback names the specific action during submission and on failure", () => {
+  for (const [operation, description] of [
+    ["signup", "가입 확인 이메일을 요청"],
+    ["resend_signup", "가입 확인 이메일을 다시 요청"],
+    ["recovery", "비밀번호 재설정 이메일을 요청"],
+  ]) {
+    const { props } = emailForm.EmailRequestForm({ operation, label: "이메일 요청" });
+    assert(props.pendingMessage.startsWith(description));
+    assert(props.errorTitle.startsWith(description));
+  }
 });
 
 test("mail waiting remains privacy-preserving and puts a new signup behind explicit disclosure", async () => {

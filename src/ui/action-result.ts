@@ -10,6 +10,7 @@ export const formErrors: Record<string, string> = {
   stale_admin_form: "권한 또는 처리 상태가 변경되었습니다. 작성한 사유를 복사하고 현재 상태를 다시 확인해 주세요.",
   rate_limited: "잠시 후 다시 시도해 주세요. 작성한 내용은 유지됩니다.",
   email_rate_limited: "이메일 요청이 많습니다. 마지막 요청 후 1분 이상 기다린 뒤 다시 시도해 주세요.",
+  email_delivery_unavailable: "현재 확인 이메일을 보낼 수 없습니다. 잠시 후 다시 시도해 주세요. 문제가 계속되면 운영자에게 알려 주세요.",
   invalid_recovery: "재설정 링크가 만료되었거나 사용되었습니다. 새 재설정 이메일을 요청해 주세요.",
   question_locked: "첫 답변이 등록되어 질문을 수정하거나 삭제할 수 없습니다. 작성한 내용은 유지됩니다.",
   has_answers: "첫 답변이 등록되어 이 질문을 삭제할 수 없습니다.",
