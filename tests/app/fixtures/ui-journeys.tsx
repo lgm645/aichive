@@ -21,6 +21,13 @@ export const fixtureData: TimetableEditorData = { semester, semesters: [semester
 const fixtureFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input, location.origin);
+  if (url.origin === location.origin && url.pathname === "/timetable/courses" && !init?.method) {
+    const all = fixtureData.initialResults.courses;
+    const query = url.searchParams.get("q") ?? "";
+    const courses = all.filter(item => (item.name + item.instructor + item.code).includes(query));
+    return Promise.resolve(Response.json({ ...fixtureData.initialResults, courses, total: courses.length,
+      selectedCourses: all.filter(item => url.searchParams.getAll("selected").includes(item.code)) }));
+  }
   if (url.origin === location.origin && url.pathname === "/timetable/api" && url.searchParams.get("workspace") === "1" && !init?.method) {
     const epoch = syncDraftEpoch();
     const member = new URLSearchParams(location.search).get("role") === "member";

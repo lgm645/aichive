@@ -114,6 +114,23 @@ components:
 
 # Design System: AICHIVE
 
+## Existing journey feedback — Task #119
+
+[Impeccable capability analysis and all-route dispositions](docs/design/119-impeccable.md) document the refinement. Shared forms describe request progress, with explicit login/mail states. Validation summaries name the input task and receive visible focus; invalid fields retain text errors with a stronger boundary. Confirmation repeats the original submit action, supports Escape/back with focus return, and preserves revalidation and native POST. Guest signup and login share the existing validated return destination. Source-search empty states offer a reset that preserves page size. Existing SVG external-link affordances are reused. The approved palette, type, reading structure and service authority remain unchanged.
+
+## Existing screen refinement — Task #117
+
+The user's 2026-11-09 direction keeps clear typography, lists and journeys within the approved campus feed identity. [Upstream analysis and all 41 route dispositions](docs/exec-plans/117-uiux-review.md) explain the applied UI UX Pro Max guidance and excluded visual recommendations. [Task/evidence](harness/tasks/117-uiux-promax.md) own implementation and verification status.
+
+- The root reading baseline is at least 16px (`max(100%, 16px)`), retaining larger browser default preferences. Body/input text remains one rem; smaller labels and metadata remain distinct. Native browser zoom stays available.
+- Below 600px the five primary destinations share equal-width columns; text can wrap when enlarged. Brand support text uses the existing .8125rem metadata step. Section navigation keeps its existing wrapping behavior.
+- Login/signup/recovery use a 32rem maximum frame, persistent labels, contextual password recovery, one primary form action and concise alternative account/public-reading links. Same-browser email confirmation and separate member verification remain explicit. Additional help uses native details.
+- Password fields use a separate explicit label, associated helper/error text and a named pressed-state display toggle. Login uses current-password and username autofill; creation uses new-password and email autofill.
+- Shared loading/error/404 surfaces use the existing heading scale, bounded reading width and 44px recovery actions. Disabled availability and actual busy states have distinct cursor feedback.
+- Anchors and keyboard destinations receive scroll margin; scrollable regions receive scroll padding. The timetable's public search anchor is preserved and filter panels use instance-specific IDs.
+
+No new base colors, fonts, image assets or decorative motion are introduced. The modal backdrop's existing black transparency and legacy inactive CSS values remain local exceptions; they are not promoted to new tokens. The detector's mobile 1.5rem heading signals correspond to the already documented mobile headline step below.
+
 ## Overview
 
 **Creative North Star: "캠퍼스 피드"**

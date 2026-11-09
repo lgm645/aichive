@@ -155,6 +155,22 @@ test("failed login retains its safe task destination and rejects foreign destina
   }
 });
 
+test("native resend validation errors return to the open resend form", async () => {
+  const fixture = provider(null);
+  const response = await actions(fixture.client)(new NextRequest(`${origin}/auth/actions?next=%2Fqna%2Fnew`, {
+    method: "POST",
+    headers: { origin, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ operation: "resend_signup", email: "student@localhost" }),
+  }));
+  assert.equal(response.status, 303);
+  const destination = new URL(response.headers.get("location")!);
+  assert.equal(destination.pathname, "/signup");
+  assert.equal(destination.searchParams.get("message"), "invalid_input");
+  assert.equal(destination.searchParams.get("view"), "resend");
+  assert.equal(destination.searchParams.get("next"), "/qna/new");
+  assert.equal(fixture.calls.length, 0);
+});
+
 test("mail routing retains a local task without adding authority fields to signup", async () => {
   const fixture = provider(null);
   const response = await actions(fixture.client)(new NextRequest(`${origin}/auth/actions?next=%2Fqna%2Fnew`, { method: "POST", headers: { origin, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ operation: "signup", email: "student@knu.ac.kr", password: "synthetic-password" }) }));

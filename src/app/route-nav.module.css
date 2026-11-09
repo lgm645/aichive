@@ -5,3 +5,7 @@
 .section { margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
 .section a { border-bottom-width: 3px; font-size: .875rem; padding-inline: .85rem; }
 @media (max-width: 600px) { .nav { gap: .1rem; } .nav a { padding-inline: .6rem; } .section { margin-bottom: .75rem; } .section a { padding-inline: .45rem; font-size: .875rem; } }
+@media (max-width: 600px) {
+  .primary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 3rem), 1fr)); gap: .25rem; width: 100%; }
+  .primary a { min-width: 0; padding: .7rem .15rem; font-size: .875rem; line-height: 1.5; text-align: center; }
+}

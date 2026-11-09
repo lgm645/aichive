@@ -27,6 +27,7 @@
 .feedSearch { display: flex; align-items: end; margin: .75rem 0 .5rem; }
 .feedSearch label { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .5rem; font-size: .875rem; font-weight: 700; }
 .feedSearch input { width: 100%; min-height: 48px; padding: .7rem .9rem; border: 1px solid var(--control-border); border-right: 0; border-radius: 12px 0 0 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 400; }
+.feedSearch label input { font-size: var(--text-body); }
 .shell .feedSearch button { min-height: 48px; flex-shrink: 0; border-radius: 0 12px 12px 0; padding: .7rem 1rem; }
 .categories { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 .75rem; }
 .categories a { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: .5rem .85rem; border: 1px solid var(--control-border); border-radius: 24px; color: var(--text); font-size: .875rem; text-decoration: none; }
@@ -90,6 +91,7 @@
 .form input, .form textarea, .form select, .search input, .search select { width: 100%; min-width: 0; padding: .7rem .8rem; border: 1px solid var(--control-border); border-radius: var(--control-radius); color: var(--text); background: var(--card); font: inherit; }
 .form label, .search label { min-width: 0; font-size: .875rem; font-weight: 700; }
 .form :is(input, textarea, select), .search :is(input, select), .form small { font-weight: 400; }
+.form label :is(input, textarea, select), .search label :is(input, select) { font-size: var(--text-body); }
 .form textarea { resize: vertical; min-height: 9rem; }
 .form .confirmation { display: flex; flex-direction: row; align-items: flex-start; gap: .6rem; }
 .form .confirmation input { width: 1.1rem; height: 1.1rem; margin-top: .25rem; flex-shrink: 0; }
@@ -99,7 +101,8 @@
 .shell .secondaryAction:hover { border-color: var(--accent); text-decoration: underline; }
 .shell button:hover:not(:disabled):not([data-variant="secondary"]):not(:where([data-timetable-editor] *)) { background: var(--action-hover); }
 .actions a, .pagination a { display: inline-flex; align-items: center; min-height: 44px; }
-.shell button:disabled:not(:where([data-timetable-editor] *)) { opacity: .6; cursor: wait; }
+.shell button:disabled:not(:where([data-timetable-editor] *)) { opacity: .6; cursor: default; }
+.shell [aria-busy="true"] button:disabled:not(:where([data-timetable-editor] *)) { cursor: wait; }
 .pagination { justify-content: center; margin: 2rem 0; }
 .message { border-block: 1px solid var(--line); color: var(--danger); padding: .8rem 0; margin: 1rem 0; }
 .message[data-tone="success"] { color: var(--success); }
@@ -115,7 +118,7 @@
   .question { padding: .75rem 0; }
   .question h2 { font-size: 1rem; }
   .excerpt { font-size: .875rem; }
-  .shell:has(.floatingAction) { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
+  .shell:has(.composer > .floatingAction) { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
   .floatingAction, .composer > .floatingAction {
     display: inline-flex;
     position: fixed;
@@ -128,6 +131,8 @@
   }
   .composer details[open] + .floatingAction,
   .shell:has(:is(input, textarea, select):focus) .floatingAction { display: none; }
+  .pageHeading > .floatingAction { position: static; border-radius: var(--control-radius); font-size: 1rem; }
+  .shell:has(:is(input, textarea, select):focus) .pageHeading > .floatingAction { display: inline-flex; }
 }
 .acceptance { display: grid; gap: .4rem; padding: .75rem 0 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); color: var(--success); font-size: .875rem; overflow-wrap: anywhere; }
 .counts, .sort { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1rem 0; }
@@ -159,6 +164,8 @@
 .comment { padding-block: .6rem; border-bottom: 1px solid var(--line); scroll-margin-block-start: 5rem; }
 .comment p { margin: .25rem 0 .6rem; }
 .activityEvent { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; padding-block: .75rem; border-bottom: 1px solid var(--line); }
+.activityEvent button { flex: 1 1 18rem; justify-content: flex-start; text-align: start; line-height: 1.65; }
+.activityEvent .meta { margin: .25rem 0; gap: .4rem .75rem; }
 
 .resetSearch { display: inline-flex; align-items: center; min-height: 44px; margin-block: .5rem; color: var(--accent); }
 .revisionComparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; }

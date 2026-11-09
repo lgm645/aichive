@@ -72,14 +72,26 @@ test("static AICHIVE navigation reaches the current public, subscription, Q&A an
   assert.equal($("form").length, 0);
 });
 test("guest has login/signup entry; withdrawn account keeps the public path without signup invitation", () => {
-  const guest = load(renderToStaticMarkup(jsxRuntime.jsx(shared.AccountPrompt, { state: "guest", next: "/notices?source=cse" })));
-  assert.equal(guest('a[href="/signup"]').length, 1);
+  const guest = load(renderToStaticMarkup(jsxRuntime.jsx(shared.AccountPrompt, { state: "guest", next: "/notices/sources/cse" })));
+  assert.equal(guest('a[href^="/signup"]').length, 1);
+  const signup = new URL(guest('a[href^="/signup"]').attr("href")!, "http://localhost");
+  assert.equal(signup.searchParams.get("next"), "/notices/sources/cse");
   const login = new URL(guest('a[href^="/login"]').attr("href")!, "http://localhost");
-  assert.equal(login.searchParams.get("next"), "/notices?source=cse");
+  assert.equal(login.searchParams.get("next"), "/notices/sources/cse");
   const withdrawn = load(renderToStaticMarkup(jsxRuntime.jsx(shared.AccountPrompt, { state: "withdrawn" })));
-  assert.equal(withdrawn('a[href="/signup"], a[href^="/login"]').length, 0);
+  assert.equal(withdrawn('a[href^="/signup"], a[href^="/login"]').length, 0);
   assert.equal(withdrawn('a[href="/notices/all"]').length, 1);
   assert.match(withdrawn('[role="alert"]').text(), /탈퇴/);
+});
+
+test("guest entry never forwards an external or protocol-relative return destination", () => {
+  for (const next of ["https://outside.invalid/", "//outside.invalid/path"]) {
+    const $ = load(renderToStaticMarkup(jsxRuntime.jsx(shared.AccountPrompt, { state: "guest", next })));
+    for (const path of ["/login", "/signup"]) {
+      const link = new URL($(`a[href^="${path}"]`).attr("href")!, "http://localhost");
+      assert.equal(link.searchParams.get("next"), "/account/profile");
+    }
+  }
 });
 test("feed failure retains a safe retry and sources path without rendering internal failures", async () => {
   const { FeedView } = moduleFrom("src/app/notices/feed-view.tsx", {

@@ -16,7 +16,7 @@ export function uiFixtureDependency(name: string): unknown {
   if (name.endsWith("/notices/subscriptions")) return { myCatalog: async () => ({ sources: [], has_more: false, page: 1 }) };
   if (name.endsWith("/auth/validation")) return authValidation;
   if (name.endsWith("/ui/password-field")) return { PasswordInput };
-  if (name.endsWith("/ui/resilient-form")) return { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, ...props }: any) => jsx.jsx("form", { ...props, children }) };
+  if (name.endsWith("/ui/resilient-form")) return { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, pendingMessage, errorTitle, ...props }: any) => jsx.jsx("form", { ...props, children }) };
   return undefined;
 }
 

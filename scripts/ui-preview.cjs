@@ -35,14 +35,14 @@ async function page(url) {
   const denied = () => { throw new Error('synthetic access denied'); };
   stub('src/app/draft-scope', { accountDraftScope: async () => 'account:synthetic' });
   stub('src/timetable/live-catalog', { defaultTimetableSemester: () => ({ year: 2026, term: '2' }) });
-  stub('src/ui/resilient-form', { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, ...props }) => element('form', props, children) });
+  stub('src/ui/resilient-form', { ResilientForm: ({ children, confirmation, successMessage, refreshOnSuccess, pendingMessage, errorTitle, ...props }) => element('form', props, children) });
   stub('src/app/auth/context', { pageAuth: async () => client, authConfigured: () => true });
   stub('src/auth/account', { requireAccount: async () => { if (role === 'guest') return denied(); return { account_id: 'synthetic', lifecycle: 'active', member_verification: 'verified', verified_cohort: 2024 }; }, ownProfile: async () => ({ nickname: author.nickname }), publicIdentity: () => author });
   stub('src/app/notices/context', { noticePageContext: async () => ({ client, state: role === 'guest' ? 'guest' : 'active' }) });
   const feed = async (_client, filters = {}) => { const matched = sampleNotices.filter(n => (!filters.q || n.title.includes(filters.q)) && (!filters.category || n.category.includes(filters.category))); return { notices: matched, page: 1, page_size: 50, has_more: false, has_subscriptions: true }; };
-  stub('src/notices/read', { publicFeed: feed, listSources: async () => ({ sources: [source], page: 1, has_more: false }), noticeDetail: async () => notices[0] });
+  stub('src/notices/read', { publicFeed: feed, listSources: async () => ({ sources: [source], page: 1, has_more: false }), noticeDetail: async () => notices[0], sourceDetail: async () => source });
   stub('src/notices/feed', { myFeed: feed });
-  stub('src/notices/subscriptions', { myCatalog: async () => ({ sources: [{ ...source, subscribed: true }], page: 1, has_more: false }) });
+  stub('src/notices/subscriptions', { myCatalog: async () => ({ sources: [{ ...source, subscribed: true }], page: 1, has_more: false }), mySource: async () => ({ ...source, subscribed: true }) });
   // The component receives a fixture health map; actual pure status formatting still runs.
   const health = load('src/notices/collection-health.ts');
   stub('src/notices/collection-health', { ...health, collectionHealth: async () => new Map([[source.source_id, { source_id: source.source_id, status: 'success', last_success_at: new Date().toISOString(), last_attempt_at: new Date().toISOString() }]]) });
@@ -74,7 +74,7 @@ async function page(url) {
     if (!allowed || /\/(route|actions)\.(tsx?|js)$/.test(absolute)) throw Error('Unstubbed service: ' + absolute);
     const exports = {}; cache.set(absolute, exports);
     const code = ts.transpileModule(fs.readFileSync(absolute, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
-    vm.runInNewContext(code, { exports, URLSearchParams, require(name) {
+    vm.runInNewContext(code, { exports, URL, URLSearchParams, require(name) {
       if (name === 'react/jsx-runtime') return jsx;
       if (name === 'react') return React;
       if (name === 'node:crypto' && absolute.endsWith('/qna/comment-thread.tsx')) return { randomUUID: () => '11111111-1111-4111-8111-111111111111' };
@@ -94,7 +94,11 @@ async function page(url) {
 
   let content;
   const query = Object.fromEntries(url.searchParams);
-  if (url.pathname.startsWith('/qna/moderation')) {
+  if (['/login', '/signup', '/forgot-password'].includes(url.pathname)) {
+    content = await load(`src/app/(auth)${url.pathname}/page.tsx`).default({ searchParams: Promise.resolve(query) });
+  } else if (['/preview/not-found', '/preview/error', '/preview/loading'].includes(url.pathname)) {
+    content = element(load(`src/app/${url.pathname.slice('/preview/'.length)}.tsx`).default, { reset() {} });
+  } else if (url.pathname.startsWith('/qna/moderation')) {
     const body = await load('src/app/qna/moderation/page.tsx').default({ searchParams: Promise.resolve(query) });
     content = await load('src/app/qna/layout.tsx').default({ children: body });
   } else if (url.pathname === '/qna' || url.pathname === '/qna/new') {
@@ -111,6 +115,9 @@ async function page(url) {
     content = await load('src/app/admin/account-sanctions/page.tsx').default({ searchParams: Promise.resolve(query) });
   } else if (url.pathname.startsWith('/account')) {
     content = await load('src/app/account/profile/page.tsx').default({ searchParams: Promise.resolve(query) });
+  } else if (url.pathname.startsWith('/notices/sources/')) {
+    const body = await load('src/app/notices/sources/[id]/page.tsx').default({ params: Promise.resolve({ id: source.source_id }), searchParams: Promise.resolve(query) });
+    content = element(load('src/app/notices/layout.tsx').default, { children: body });
   } else if (url.pathname === '/notices/sources') {
     const body = await load('src/app/notices/sources/page.tsx').default({ searchParams: Promise.resolve(query) });
     content = element(load('src/app/notices/layout.tsx').default, { children: body });
@@ -128,7 +135,7 @@ async function page(url) {
   let globalCss = fs.readFileSync(file('src/app/globals.css'), 'utf8').replace('@media (prefers-color-scheme: dark)', url.searchParams.get('theme') === 'dark' ? '@media all' : '@media (prefers-color-scheme: dark)');
   if (url.searchParams.get('font') === 'pretendard' && compareFont) globalCss += 'body{--font-ko-sans:"Pretendard Variable";}';
   if (url.searchParams.get('font') === 'fallback') globalCss += 'body{--font-ko-sans:"Unavailable UI Face";}';
-  if (url.searchParams.get('scale') === '200') globalCss += 'html{font-size:200%;}';
+  if (url.searchParams.get('scale') === '200') globalCss += 'html{font-size:max(200%,32px);}';
   if (url.searchParams.get('stress') === 'spacing') globalCss += '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}';
   return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AICHIVE · 합성 UI 검토</title><style>' + fontCss + globalCss + [...css.values()].join('\n') + '.qa-tools{padding:12px 16px;border-top:1px solid var(--control-border);font-size:13px;max-width:1120px;margin:32px auto;color:var(--muted)}.qa-tools a{display:inline-flex;min-height:44px;align-items:center;margin-right:16px;color:var(--accent)}</style></head><body><a class="skipLink" href="#main-content">본문으로 바로가기</a>' + markup + toolbar + '</body></html>';
 }
@@ -139,7 +146,16 @@ http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://127.0.0.1:4177');
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-src 'none'; base-uri 'none'");
+    res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; frame-src 'self'; base-uri 'none'");
+    if (url.pathname === '/preview/frame') {
+      const width = [320, 390, 1280].includes(Number(url.searchParams.get('width'))) ? Number(url.searchParams.get('width')) : 390;
+      const target = new URL(url.searchParams.get('path') || '/signup', 'http://127.0.0.1:4177');
+      if (target.origin !== 'http://127.0.0.1:4177' || target.pathname.startsWith('/preview/frame')) { res.writeHead(400).end(); return; }
+      const src = (target.pathname + target.search).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.end(`<!doctype html><html lang="ko"><meta charset="utf-8"><title>${width}px 합성 화면 검증</title><style>body{margin:0;font:16px sans-serif}p{margin:8px;text-align:center}iframe{display:block;border:0;border-inline:1px solid;margin:auto;width:${width}px;height:900px;box-sizing:content-box}</style><p>${width}px · 실제 계정·데이터와 분리된 화면 검증</p><iframe title="${width}px 합성 화면" src="${src}"></iframe></html>`);
+      return;
+    }
     if (url.pathname === '/fonts/SUIT-Variable.woff2') { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(file('src/app/fonts/SUIT-Variable.woff2'))); return; }
     if (url.pathname === '/fonts/compare-pretendard.woff2' && compareFont) { res.setHeader('Content-Type', 'font/woff2'); res.end(fs.readFileSync(compareFont)); return; }
     res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(await page(url));

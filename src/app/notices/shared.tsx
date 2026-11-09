@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { returnPath } from "../../auth/validation";
 import { sourceStates, type Notice, type NoticeSource, type SubscriptionSource } from "../../notices/public";
 import { sourcePath } from "../../notices/navigation";
 export { messageCode, sourcePath } from "../../notices/navigation";
@@ -10,7 +11,8 @@ import { ReadableNoticeList } from "./notice-feed";
 
 export type Search = Promise<Record<string, string | string[] | undefined>>;
 export function AccountPrompt({ state, next = "/notices", compact = false, actionLabel = "로그인하고 구독하기" }: { state: "guest" | "withdrawn"; next?: string; compact?: boolean; actionLabel?: string }) {
-  return <aside className={styles.accountPrompt}>{compact && state === "guest" ? <p>관심 출처를 구독하면 내 공지에서 모아 볼 수 있습니다.</p> : <Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />}{state === "guest" && <><Link href={`/login?next=${encodeURIComponent(next)}`}>{actionLabel}</Link><Link href="/signup">회원가입</Link></>}{!compact && <Link href="/notices/all">전체 공지 보기</Link>}</aside>;
+  const destination = encodeURIComponent(returnPath(next));
+  return <aside className={styles.accountPrompt}>{compact && state === "guest" ? <p>관심 출처를 구독하면 내 공지에서 모아 볼 수 있습니다.</p> : <Message code={state === "guest" ? "unauthenticated" : "withdrawn"} />}{state === "guest" && <><Link href={`/login?next=${destination}`}>{actionLabel}</Link><Link href={`/signup?next=${destination}`}>회원가입</Link></>}{!compact && <Link href="/notices/all">전체 공지 보기</Link>}</aside>;
 }
 export function SubscriptionControl({ source, state }: { source: NoticeSource | SubscriptionSource; state: "active" | "guest" | "withdrawn" }) {
   if (state !== "active") return state === "guest" ? <Link href={`/login?next=${encodeURIComponent(sourcePath(source.source_id))}`}>로그인하고 구독하기</Link> : <Message code="withdrawn" />;
