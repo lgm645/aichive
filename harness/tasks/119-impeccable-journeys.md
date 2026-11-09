@@ -24,14 +24,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/119-impeccable-journeys
-- Last remote checkpoint SHA: 35fa873d69358a89b4363130b4522f9c79cf54fd
-- Last verified commit SHA: d19437a6ac871936da10bd521dd8b2ca331e0109 (Linux install/harness/types/tests/build PASS, synthetic browser and independent review complete)
-- Last completed milestone: Pinned capability analysis and all 41 route dispositions, shared/auth/source fixes, 407 tests, source detector, eight captures, and independent review disposition `ship`.
-- Next exact action: Implement and verify AC-6, then retarget [Draft PR #120](https://github.com/lgm645/aichive/pull/120) to main for combined review. Keep [Draft PR #118](https://github.com/lgm645/aichive/pull/118) as the reference for the first pass.
-- Blockers: None for implementation and review.
-- Checks still required: Focused regression, synthetic browser, safe verify, independent review and final-head PR CI. Real provider/mail/proof/operator writes, physical touch and full screen-reader validation remain NOT_RUN limitations.
+- Last remote checkpoint SHA: ea1a22a9359862c0ec41b11f785deea96387db6f (application checkpoint; the evidence update is documentation only)
+- Last verified commit SHA: ea1a22a9359862c0ec41b11f785deea96387db6f (AC-6 focused, browser and independent review evidence)
+- Last completed milestone: Combined both passes, completed AC-6, and retargeted [Draft PR #120](https://github.com/lgm645/aichive/pull/120) to main. Kept [Draft PR #118](https://github.com/lgm645/aichive/pull/118) as the first-pass reference.
+- Next exact action: Check the [final PR head and its CI](https://github.com/lgm645/aichive/pull/120/checks) before the human merge decision. Follow separate release authorization.
+- Blockers: None for review.
+- Checks still required: Final-head PR CI before merge. Real provider/mail/proof/operator writes, physical touch and full screen-reader validation remain NOT_RUN limitations.
 
 ## Implementation discoveries
 
