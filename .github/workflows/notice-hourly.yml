@@ -2,7 +2,7 @@ name: AICHIVE hourly notice collection
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       diagnostics_only:
@@ -10,6 +10,11 @@ on:
         type: boolean
         required: true
         default: true
+      network_only:
+        description: Compare DNS/TCP/TLS only (no HTTP, database or credentials)
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -19,8 +24,11 @@ concurrency:
 
 jobs:
   collect:
-    if: github.ref == 'refs/heads/main' && (vars.AICHIVE_COLLECTION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.diagnostics_only))
+    if: github.ref == 'refs/heads/main' && !inputs.network_only && (vars.AICHIVE_COLLECTION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.diagnostics_only))
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: 15
     steps:
       - name: Validate reviewed revision
@@ -40,7 +48,15 @@ jobs:
           cache: npm
       - name: Install without collector credentials
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check recent actual scheduled collection
+        if: github.event_name == 'schedule' || inputs.diagnostics_only
+        id: due
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only && 'true' || 'false' }}
+        run: npx --no-install tsx scripts/notice-collection-due.ts
       - name: Collect approved notice list pages
+        if: github.event_name != 'schedule' || steps.due.outputs.collect_due == 'true'
         env:
           EXPECTED_SHA: ${{ vars.AICHIVE_COLLECTION_SHA }}
           AICHIVE_COLLECTION_ENABLED: ${{ vars.AICHIVE_COLLECTION_ENABLED }}
@@ -54,3 +70,23 @@ jobs:
         run: |
           export COLLECTOR_CHECKOUT_SHA="$(git rev-parse HEAD)"
           npx --no-install tsx scripts/collect-hourly.ts
+  network-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.network_only
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Probe four registered hosts without HTTP or database access
+        run: node --import tsx scripts/notice-network-diagnostics.ts

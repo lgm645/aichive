@@ -2,11 +2,13 @@
 
 [Task #65](../../harness/tasks/65-hourly-notice-refresh.md) · [Evidence](../../harness/evidence/65-hourly-notice-refresh.md)
 
-GitHub Actions runs the bounded existing eleven-source collector at minute17 each hour. GitHub may delay or omit scheduled runs. Under [Task #81](../../harness/tasks/81-manual-notice-refresh.md), an explicit authenticated manual POST also collects, using its separate gated notice-only runtime role. GET/F5 remains read-only and preserves feed filters. Actions retains its own collector credential; Vercel receives only the separate manual role. Follow the [coordinated activation sequence](NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery); hourly and manual callers must share compatible source leases, fenced writes and host pacing.
+GitHub Actions offers the bounded existing eleven-source collector at minutes17 and47 each hour. A read-only guard skips collection if an actual scheduled collection step started within50 minutes, retaining approximately hourly source traffic while adding a recovery opportunity after missed dispatches. It examines up to20 runs and ten jobs responses, excluding manual diagnostics and deferred/skipped collection steps. A failed API check fails closed before the credential-bearing collection step. A deferred workflow is not a successful collection and does not advance health timestamps. GitHub may still delay or omit either opportunity. Under [Task #81](../../harness/tasks/81-manual-notice-refresh.md), an explicit authenticated manual POST also collects, using its separate gated notice-only runtime role. GET/F5 remains read-only and preserves feed filters. Actions retains its own collector credential; Vercel receives only the separate manual role. Follow the [coordinated activation sequence](NOTICE_COLLECTION.md#manual-refresh-activation-and-recovery); scheduled and manual callers must share compatible source leases, fenced writes and host pacing.
 
 ## Runtime contract
 
 - `.github/workflows/notice-hourly.yml` accepts `schedule` and operator `workflow_dispatch` on main only. Manual dispatch defaults to read-only diagnostics. An attempted run may not be rerun through GitHub's retry control; deliberate later dispatch is a new run.
+  Read-only readiness also verifies the Actions due-check API/token/output path, regardless of whether a collection is currently due; it still never requests a notice or writes collection data.
+  The separate explicit `network_only=true` mode can also run from a reviewed task branch. It skips the collector entirely, receives no database credentials, and compares four code-registered hosts on standard runners using DNS and one verified TLS socket per host. It never sends HTTP requests or accesses a database. The repository is private, so standard runner time consumes the existing Actions allowance; do not assume public-repository free usage.
 - `AICHIVE_COLLECTION_ENABLED=true`, `AICHIVE_COLLECTION_POLICY_APPROVED=true` and a reviewed 40-character `AICHIVE_COLLECTION_SHA` are required repository variables for collection. Missing/invalid values fail closed. An explicit manual read-only diagnostic is allowed while the enable flag is false/absent, so readiness can be verified before activation. Checkout is pinned to that SHA; later application commits do not silently change the live collector. Update the pin only after review and CI. The workflow definition itself follows main.
 - The enable flag has no automatic expiry. Record an operator and intended operating period; if source permission is time-limited, provision matching credential expiry and stop the workflow at that boundary.
 - Use only `AICHIVE_NOTICE_COLLECTOR_DATABASE_URL` in the collection step, with the existing `aichive_notice_collect_haksa` role in isolated AICHIVE. It already has eleven-source RLS, column-limited notice writes and one connection. Installation never receives the credential. NO postgres/service_role fallback, db:init, migration, runtime DDL or private user access.
@@ -44,6 +46,16 @@ elapsed/request milliseconds. `[collector-source]` failures distinguish fetch,
 parse/empty and persistence. URLs, tokens, exception messages, SQL, headers and
 response bodies are never emitted. CONNECT_TIMEOUT is observed only when the
 runtime cause supports that category; historical timings alone do not prove it.
+
+`[collector-connect]` adds a fixed registered hostname, last connection phase
+(`dns`, `tcp`, `tls`, or `ready`), safe cause code, elapsed time and completed
+DNS/TCP/TLS durations. A timeout after DNS but before TCP is distinguished from
+a timeout after TCP but before the HTTPS handshake. Records represent new
+connections rather than HTTP requests; keep-alive requests need no new record.
+Socket addresses, certificate details and foreign exception strings are omitted.
+Observing these events does not change the resolver, TLS verification or budgets.
+The explicit `network_only` probe emits the same phase categories separately as
+`[collector-network-probe]`; a failed probe remains a failing diagnostic job.
 
 Run `npm run notice:schedule-status` with an already authenticated GitHub CLI to
 inspect the workflow and its latest 100 run records. It issues exactly two GETs,

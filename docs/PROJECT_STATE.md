@@ -6,6 +6,12 @@ This is the repository capability and release snapshot required by the [merge-re
 
 ## Implemented in the inspected main
 
+### Scheduled connection visibility and recovery opportunities (Task #121)
+
+The scheduled-only transport records safe DNS/TCP/TLS progress and bounded timings for registered hosts. An explicit credential-free network diagnostic compares four existing hosts without HTTP or database access. The existing Ubuntu runner is retained because the observed Linux/Windows/macOS comparison succeeded in all three environments and did not establish a persistent platform-specific block.
+
+Scheduled opportunities occur at minutes17 and47. A bounded read-only Actions guard defers if a real scheduled collection step started within50 minutes; diagnostic or skipped workflow successes do not count as collection. Shared concurrency, reviewed operational pin, source/host pacing, request/retry limits and truthful partial failures remain. GitHub can still delay/drop either opportunity; this is mitigation, not an independent scheduler or a guarantee of hourly freshness. Existing eleven sources and manual refresh behavior are unchanged. [Task #121](../harness/tasks/121-collector-network.md) and [evidence](../harness/evidence/121-collector-network.md) distinguish implementation, comparison and release validation.
+
 ### Preserved work and clearer task journeys (PR #116)
 
 Existing enhanced POST forms retain input on coded failures, prevent duplicate submissions through successful navigation, and provide field-linked errors and confirmation for consequential actions. Conditional answer fields lose obsolete errors when the answer type changes while current body errors, help associations and written values remain intact. Native form responses and existing server authorization/freshness checks are preserved.
