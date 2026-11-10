@@ -7,14 +7,14 @@
 - Outcome: Scheduled connections identify DNS/TCP/TLS progress safely; a bounded credential-free comparison guides the runner choice; additional scheduled opportunities reduce recovery gaps without claiming punctual delivery.
 - Base commit: 9a4f68f1db619c6008b4056c365c523d87632bb0
 - Dependencies: Existing pinned Undici 7.30.1, source/host leases and pacing, reviewed collector SHA, standard GitHub runners in the existing account and linked AICHIVE Vercel project.
-- Allowed modification areas: scripts/collector-transport.ts and connection/network diagnostic helpers; .github/workflows/notice-hourly.yml; focused tests/scraper/**; docs/development/NOTICE_HOURLY.md, docs/PROJECT_STATE.md; this task, evidence and ExecPlan.
+- Allowed modification areas: scripts/collector-transport.ts and connection/network diagnostic helpers, scripts/notice-collection-due.ts; .github/workflows/notice-hourly.yml; focused tests/scraper/**; docs/development/NOTICE_HOURLY.md, docs/PROJECT_STATE.md; this task, evidence and ExecPlan.
 - Forbidden modification areas: Sources/URLs/adapters/IDs, database/schema/migrations/roles, manual refresh behavior, feed/UI/Auth/Q&A/timetable/admin, dependencies, notice_all, new credentials or paid infrastructure.
 - Non-goals: New sources, generic proxy/SSRF endpoints, retry/request-budget increases, hiding partial failures, guaranteed cron punctuality, automatic broad reruns.
 - Acceptance criteria:
   - AC-1: Scheduled connections report fixed allowlisted hostname, DNS/TCP/TLS progress and bounded timings/cause codes, with no addresses, URLs, raw errors, credentials or response bodies. Diagnostic sink failures cannot change collection results.
   - AC-2: An explicit manual network-only mode compares standard hosted execution environments, without database secrets/access, HTTP requests or writes; only four registered diagnostic hosts and bounded verified TLS connections are possible.
   - AC-3: Choose the scheduled runner from observed diagnostics and retain the 20s connection/30s request/180s source/600s batch limits, three attempts, per-host pacing, write fences and truthful partial failures. No global/manual transport changes.
-  - AC-4: Increase scheduled opportunities within existing free infrastructure, preserve the single scrape concurrency group and disabled/policy/reviewed-SHA gates, and document that GitHub can delay/drop schedules.
+  - AC-4: Increase scheduled opportunities within existing infrastructure, but defer when an actual scheduled collection started within50 minutes; skipped/diagnostic workflows never prove collection freshness. Preserve the single scrape concurrency group and disabled/policy/reviewed-SHA gates. API failures fail closed. Document that GitHub can delay/drop schedules.
   - AC-5: Safe harness/typecheck/tests/build and exact-head CI pass; review the full main...head diff. Merge and deploy the reviewed result under the user's authorization, switch the collector pin, and verify readiness plus one bounded collection/public health.
 - Required verification: Node 24.11.1/npm 11.6.2; npm ci; DB_DRIVER=pglite, PGLITE_DATA=memory://, DATABASE_URL empty; focused offline tests and npm run verify. Live probes/collection are separate authorized release evidence, never harness tests.
 - Approval boundaries: User authorized implementation, merge, deployment and existing-scope operational validation. No new paid service, scheduler provider, credential, schema/role or source expansion is authorized. Reassess with a concrete proposal if those become necessary.
@@ -25,10 +25,10 @@
 
 - State: implementing
 - Branch: fix/121-collector-network
-- Last remote checkpoint SHA: none
+- Last remote checkpoint SHA: 3d75aee33f5897cbeb99f1a58c5cd792fc7cb6a5
 - Last verified commit SHA: none for this task
 - Last completed milestone: Connection observer and credential-free four-host probe implemented. Typecheck, harness and 25 focused tests pass with in-memory PGlite; loopback fixture requires execution outside the restricted network sandbox.
-- Next exact action: Implement and test credential-free connection probes; publish an initial checkpoint and dispatch the network-only comparison from this branch.
+- Next exact action: Verify the bounded actual-attempt guard, record the hosted comparison, complete full checks and review before the authorized release.
 - Blockers: none
 - Checks still required: AC-1–AC-5, comparison, full safe checks, review, CI and authorized release validation.
 
@@ -38,3 +38,4 @@
 - 2026-11-10: User confirmed web refresh at 09:09 KST; all eleven public success timestamps advanced. Time and execution environment both differ from the failed scheduled runs, so this does not establish IP blocking.
 - 2026-11-10: AICHIVE's linked Vercel team is Hobby, whose legacy Cron Jobs allow daily frequency only. An hourly Vercel migration would require a different scheduling design; do not silently add a paid plan or another provider.
 - 2026-11-10: Repository metadata confirms private visibility. Standard runners consume the existing account's Actions allowance; do not assume public-repository free usage or select a more expensive permanent runner without considering that constraint.
+- 2026-11-10: Network comparison 42729388455 succeeds for all four hosts on Linux/Windows/macOS. This snapshot does not justify changing the permanent runner or prove a sustained network block. Retain Ubuntu; add phase visibility and a second schedule opportunity with an actual-attempt interval guard, rather than doubling ordinary source traffic.

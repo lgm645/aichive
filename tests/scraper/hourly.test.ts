@@ -60,12 +60,19 @@ test("real collector lifecycle records each result after storage, isolates failu
     events.length=0; await runScrape({sourceId:"cse",dry:true,concurrent:true,delayMs:0,lifecycle}); assert.equal(events.length,0);
   } finally {ADAPTERS.gnuboard.fetchList=original;fetcher.restore();await endDb();}
 });
-test("workflow runs hourly with reviewed checkout, no lifecycle secrets, shared serialization and no schema init", async () => {
+test("workflow offers two scheduled opportunities with reviewed checkout and credential-free network diagnostics", async () => {
   const text=await readFile(".github/workflows/notice-hourly.yml","utf8");
-  assert.match(text,/cron: '17 \* \* \* \*'/);assert.match(text,/workflow_dispatch:/);
+  assert.match(text,/cron: '17,47 \* \* \* \*'/);assert.match(text,/workflow_dispatch:/);
   assert.match(text,/ref: \$\{\{ vars.AICHIVE_COLLECTION_SHA \}\}/);assert.match(text,/group: scrape/);
   assert.match(text,/cancel-in-progress: false/);assert.match(text,/timeout-minutes: 15/);
   assert.doesNotMatch(text,/db:init|service_role|pull_request_target/);
   assert.ok(text.indexOf("DATABASE_URL:")>text.indexOf("- name: Collect approved"));
   assert.match(text,/default: true/);assert.match(text,/--ignore-scripts/);
+  const probe=text.slice(text.indexOf("  network-probe:"));
+  assert.match(probe,/github.event_name == 'workflow_dispatch' && inputs.network_only/);
+  assert.doesNotMatch(probe,/secrets\.|DATABASE_URL|collect-hourly|continue-on-error/);
+  assert.match(text,/!inputs.network_only/);
+  assert.match(probe,/persist-credentials: false/);
+  assert.match(text,/actions: read/);
+  assert.match(text,/steps.due.outputs.collect_due == 'true'/);
 });
