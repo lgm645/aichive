@@ -52,3 +52,17 @@
 - acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
 - observed: Full verify423 tests pass, zero fail/skip, harness/typecheck/build pass. Final readiness delta passes nine focused tests, typecheck, harness and build. The review covers the entire9a4f68f...329b734 range plus that delta: only allowed scripts/workflow/tests/docs change; source/manual/DB/schema/roles/dependencies/web config and quality CI have zero diff. Original leases, pacing, budgets, certificate validation and dispatcher cleanup remain authoritative. Reruns cannot bypass the due guard; manual live mode cannot use the diagnostic exception. No unresolved actionable review finding.
 - limitations: This is a repository/contract-led self-review, not an independent external review. Exact final-head CI and operational acceptance remain pending. Diagnostics establish phase visibility and current connectivity, not the physical cause of historical failures or zero future failure risk.
+
+## Exact-head CI and authorized release
+
+- recorded_at: 2026-11-10T10:04:16+09:00
+- subject_commit: PR head35e324bfdd2601e462327050adad7e4c203c3216 and released main67257a8bababe14bfb80e3092f47793a2909b39e; identical tree12877c4fb18bbcf9ab0003191df6b77ca6f12ca2
+- environment: GitHub Ubuntu/Node24.11.1 safe in-memory quality CI; linked AICHIVE Vercel production; existing dedicated Actions collector role and exact eleven-source scope
+- check: exact-head/main CI, merge/deployment/pin transition, read-only due/readiness, one bounded collection and public health
+- command: required Harness quality workflow; SHA-guarded PR122 squash merge; disable collection, set reviewed pin, run diagnostics_only=true, restore enable, run diagnostics_only=false once; read public /notices/all and scoped Vercel deployment/runtime metadata
+- result: PASS
+- exit_code: 0
+- acceptance_criteria: [AC-1, AC-2, AC-3, AC-4, AC-5]
+- observed: PR and main CI each pass harness/typecheck,424 tests with zero fail/skip and production build. Production deployment dpl_DBpjsKvgk6prcrwdbtBayyNjNPXA is READY for main67257a8 with aichive-eight.vercel.app assigned. Disabled readiness42732316281 logs COLLECTOR_DUE, DB_READY and HOURLY_READONLY_DIAGNOSTIC_READY, zero collector-http records. Enable restoredtrue; policytrue; existing expanded scope startup,library,kosaf,seeai retained. Live42732497014 completes10:01:54KST success11/11,new0;47 HTTP records allOK,24 connection records allready/OK with complete DNS/TCP/TLS timings. Public GET200 shows all eleven 정상 갱신, with last-success timestamps10:00:33–10:01:53KST replacing09:09 timestamps. Scoped new-deployment error/fatal aggregation returns no rows in the observed window.
+- evidence: https://github.com/lgm645/aichive/pull/122 ; https://github.com/lgm645/aichive/actions/runs/42731088712 ; https://github.com/lgm645/aichive/actions/runs/42732244572 ; https://github.com/lgm645/aichive/actions/runs/42732316281 ; https://github.com/lgm645/aichive/actions/runs/42732497014
+- limitations: One bounded collection and current connectivity establish initial operation, not zero future failures or a sustained rate change. The new normal scheduled opportunity/defer cadence has not yet been observed over time. GitHub may still delay/drop schedules. Historical DNS/TCP/TLS cause remains unknown. Rollback coordinates the prior workflow and pin; no new provider, paid plan, source, credential, schema or role was introduced. No independent external review is claimed.

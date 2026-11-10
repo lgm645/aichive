@@ -19,4 +19,8 @@ Hobby Vercel legacy cron cannot replace an hourly scheduler. New scheduler servi
 
 ## Recovery and risks
 
-Keep the previous reviewed pin 0a4b056317ce20d1c45619352779f2081dfd2fa8 for rollback. Disable scheduling before any pin transition if a live run is active; restore enable state only after the new pin is verified. Revert only this task's workflow changes if a new runner is incompatible. Do not change the runtime's manual credentials, roles, source IDs, data or adapter behavior. Network records must not print IPs, exception strings or secrets. No claim of punctual cron or zero future failures.
+Rollback is coordinated: while collection is disabled and no batch is active, restore the previous workflow definition from9a4f68f1db619c6008b4056c365c523d87632bb0 together with previous reviewed pin0a4b056317ce20d1c45619352779f2081dfd2fa8. The old pin alone lacks the new due helper and cannot run the new guard. Verify read-only readiness before enabling. Do not change manual credentials, roles, source IDs, data or adapters. Network records must not print IPs, exception strings or secrets. No claim of punctual cron or zero future failures.
+
+## Release observation
+
+PR122 merged under the user's authorization to67257a8; PR/main CI, production READY, due/readiness, a single11/11 collection and all public timestamps were observed. See the task/evidence for exact SHAs, run links and limits. The rollback coordination was also made explicit in the PR before merge; this receipt adds it to the recovery documentation without changing runtime code.

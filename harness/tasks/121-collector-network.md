@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: ready-for-review
+- State: complete
 - Branch: fix/121-collector-network
-- Last remote checkpoint SHA: 329b7349e1ec89aa5c98d5874b888c1c765adbad
-- Last verified commit SHA: 329b7349e1ec89aa5c98d5874b888c1c765adbad (full safe verify423 PASS); subsequent31-line readiness-wiring delta passes nine focused tests, typecheck, harness and build before the next checkpoint.
-- Last completed milestone: Hosted comparison succeeds on all three environments; retain Ubuntu. Full local verification and contract-led full-range review pass, including the final read-only due-check wiring. Scope/data/runtime budgets preserved.
-- Next exact action: Confirm exact final-head CI, mark PR122 ready and merge under the user's authorization; observe Vercel production, transition the collector pin while disabled, verify read-only due/readiness and one bounded collection plus public health.
+- Last remote checkpoint SHA: 35e324bfdd2601e462327050adad7e4c203c3216 (confirmed reviewed PR122 head; this operational receipt follows on the retained recovery branch)
+- Last verified commit SHA: 67257a8bababe14bfb80e3092f47793a2909b39e (main CI424 PASS, production READY, due/readiness PASS, collection11/11 and all public timestamps advanced)
+- Last completed milestone: User-authorized PR122 squash merge and deployment completed. Reviewed pin activated with prior enable/policy/pagination scope preserved. One collection succeeds11/11,47 HTTP OK and24 complete DNS/TCP/TLS connection records; public health is normal for all eleven sources.
+- Next exact action: None for approved implementation and initial operational acceptance. Observe ordinary scheduled opportunities through existing status/diagnostics; sustained reliability and any later evidence-supported network remedy remain separate from this snapshot. Source expansion is deferred.
 - Blockers: none
-- Checks still required: Exact final-head CI and AC-5 authorized merge/deployment/operational validation.
+- Checks still required: None for the approved change and initial release validation. Punctual scheduling and a sustained failure-rate reduction remain unestablished.
 
 ## Implementation discoveries
 
@@ -39,3 +39,5 @@
 - 2026-11-10: AICHIVE's linked Vercel team is Hobby, whose legacy Cron Jobs allow daily frequency only. An hourly Vercel migration would require a different scheduling design; do not silently add a paid plan or another provider.
 - 2026-11-10: Repository metadata confirms private visibility. Standard runners consume the existing account's Actions allowance; do not assume public-repository free usage or select a more expensive permanent runner without considering that constraint.
 - 2026-11-10: Network comparison 42729388455 succeeds for all four hosts on Linux/Windows/macOS. This snapshot does not justify changing the permanent runner or prove a sustained network block. Retain Ubuntu; add phase visibility and a second schedule opportunity with an actual-attempt interval guard, rather than doubling ordinary source traffic.
+- 2026-11-10: PR122 head35e324b and main67257a8 have identical tree12877c4fb18bbcf9ab0003191df6b77ca6f12ca2. Both CI runs pass424 tests. Readiness42732316281 verifies actual due-check API/token/output and DB readiness with zero source HTTP records while disabled. Live42732497014 finishes10:01:54KST with11/11 success,47 HTTP OK,24 ready/OK connections and no retries/failures; all24 records have DNS/TCP/TLS durations.
+- 2026-11-10: Rollback must coordinate the previous workflow definition9a4f68f with prior pin0a4b056 while disabled. The old executable has no due helper; pin-only rollback would fail the new workflow's guard. No schema, credential or data rollback is required.

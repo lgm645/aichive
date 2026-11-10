@@ -73,8 +73,10 @@ After code review and exact-head CI, merge the change and deliberately update
 disabled. Run the existing read-only diagnostic, then restore the previous
 activation setting and observe the next normal scheduled run without dispatching
 a duplicate live batch. Record per-source safe causes and recovery, not only the
-workflow conclusion. The prior working pin is the rollback; no schema or
-credential change is needed. Do not claim the historical missing schedules are
+workflow conclusion. Rollback to the pre-Task121 executable must restore both
+the previous workflow definition (9a4f68f) and prior pin (0a4b056) while disabled;
+the old pin alone lacks the new due-check helper. Verify read-only readiness
+before enabling. No schema, credential or data change is needed. Do not claim the historical missing schedules are
 fixed by HTTP recovery. If confirmed operation still requires punctual execution,
 review a separate scheduler/runner proposal before provisioning infrastructure.
 
