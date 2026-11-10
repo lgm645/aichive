@@ -23,14 +23,14 @@
 
 ## Checkpoint
 
-- State: implementing
+- State: ready-for-review
 - Branch: fix/121-collector-network
-- Last remote checkpoint SHA: 3d75aee33f5897cbeb99f1a58c5cd792fc7cb6a5
-- Last verified commit SHA: none for this task
-- Last completed milestone: Connection observer and credential-free four-host probe implemented. Typecheck, harness and 25 focused tests pass with in-memory PGlite; loopback fixture requires execution outside the restricted network sandbox.
-- Next exact action: Verify the bounded actual-attempt guard, record the hosted comparison, complete full checks and review before the authorized release.
+- Last remote checkpoint SHA: 329b7349e1ec89aa5c98d5874b888c1c765adbad
+- Last verified commit SHA: 329b7349e1ec89aa5c98d5874b888c1c765adbad (full safe verify423 PASS); subsequent31-line readiness-wiring delta passes nine focused tests, typecheck, harness and build before the next checkpoint.
+- Last completed milestone: Hosted comparison succeeds on all three environments; retain Ubuntu. Full local verification and contract-led full-range review pass, including the final read-only due-check wiring. Scope/data/runtime budgets preserved.
+- Next exact action: Confirm exact final-head CI, mark PR122 ready and merge under the user's authorization; observe Vercel production, transition the collector pin while disabled, verify read-only due/readiness and one bounded collection plus public health.
 - Blockers: none
-- Checks still required: AC-1–AC-5, comparison, full safe checks, review, CI and authorized release validation.
+- Checks still required: Exact final-head CI and AC-5 authorized merge/deployment/operational validation.
 
 ## Implementation discoveries
 

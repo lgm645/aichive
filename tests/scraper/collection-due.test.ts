@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtemp, readFile, unlink, rmdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { collectionDue, writeCollectionDue, type DueIO } from "../../scripts/notice-collection-due";
 
 const now = Date.parse("2026-11-10T01:00:00Z");
@@ -59,4 +62,27 @@ test("invalid context, malformed API data, future timestamps and read failures s
   await assert.rejects(writeCollectionDue({GITHUB_REPOSITORY:"other/repo",GITHUB_EVENT_NAME:"schedule"},
     async()=>{calls++;return new Response();}), /CONTEXT_INVALID/);
   assert.equal(calls, 0);
+});
+test("read-only readiness validates real API wiring without granting manual live collection or reruns", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "aichive-due-")), output = join(directory, "output");
+  const env = {GITHUB_REPOSITORY:"lgm645/aichive",GITHUB_EVENT_NAME:"workflow_dispatch",GITHUB_REF:"refs/heads/main",
+    GITHUB_RUN_ATTEMPT:"1",GITHUB_RUN_ID:"20",COLLECTOR_DIAGNOSTIC_ONLY:"true",GITHUB_TOKEN:"synthetic-token",GITHUB_OUTPUT:output};
+  let calls = 0;
+  const send: typeof fetch = async (input, init) => {
+    calls++;
+    assert.equal(input, "https://api.github.com/repos/lgm645/aichive/actions/workflows/notice-hourly.yml/runs?per_page=20");
+    assert.equal(init?.redirect, "error");
+    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer synthetic-token");
+    return Response.json({workflow_runs:[]});
+  };
+  try {
+    await writeCollectionDue(env, send);
+    assert.equal(await readFile(output,"utf8"), "collect_due=true\n");
+    assert.equal(calls, 1);
+    for (const invalid of [{COLLECTOR_DIAGNOSTIC_ONLY:"false"},{GITHUB_RUN_ATTEMPT:"2"},{GITHUB_REF:"refs/heads/task"}])
+      await assert.rejects(writeCollectionDue({...env,...invalid}, send), /CONTEXT_INVALID/);
+    assert.equal(calls, 1);
+    await assert.rejects(writeCollectionDue(env, async()=>new Response(null,{status:403})), /READ_FAILED/);
+    assert.equal(await readFile(output,"utf8"), "collect_due=true\n");
+  } finally { await unlink(output).catch(()=>{}); await rmdir(directory); }
 });

@@ -49,10 +49,11 @@ jobs:
       - name: Install without collector credentials
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check recent actual scheduled collection
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.diagnostics_only
         id: due
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          COLLECTOR_DIAGNOSTIC_ONLY: ${{ inputs.diagnostics_only && 'true' || 'false' }}
         run: npx --no-install tsx scripts/notice-collection-due.ts
       - name: Collect approved notice list pages
         if: github.event_name != 'schedule' || steps.due.outputs.collect_due == 'true'

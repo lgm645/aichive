@@ -33,7 +33,8 @@ export async function collectionDue(runId: string, io: DueIO): Promise<boolean> 
 }
 
 export async function writeCollectionDue(env: Record<string, string | undefined> = process.env, send: typeof fetch = fetch): Promise<void> {
-  if (env.GITHUB_REPOSITORY !== "lgm645/aichive" || env.GITHUB_EVENT_NAME !== "schedule" ||
+  const diagnostic = env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.COLLECTOR_DIAGNOSTIC_ONLY === "true";
+  if (env.GITHUB_REPOSITORY !== "lgm645/aichive" || (env.GITHUB_EVENT_NAME !== "schedule" && !diagnostic) ||
       env.GITHUB_REF !== "refs/heads/main" || env.GITHUB_RUN_ATTEMPT !== "1" ||
       !env.GITHUB_TOKEN || !env.GITHUB_OUTPUT) throw new Error("COLLECTOR_DUE_CONTEXT_INVALID");
   const due = await collectionDue(env.GITHUB_RUN_ID ?? "", {
