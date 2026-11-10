@@ -10,6 +10,11 @@ on:
         type: boolean
         required: true
         default: true
+      network_only:
+        description: Compare DNS/TCP/TLS only (no HTTP, database or credentials)
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -19,7 +24,7 @@ concurrency:
 
 jobs:
   collect:
-    if: github.ref == 'refs/heads/main' && (vars.AICHIVE_COLLECTION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.diagnostics_only))
+    if: github.ref == 'refs/heads/main' && !inputs.network_only && (vars.AICHIVE_COLLECTION_ENABLED == 'true' || (github.event_name == 'workflow_dispatch' && inputs.diagnostics_only))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -54,3 +59,23 @@ jobs:
         run: |
           export COLLECTOR_CHECKOUT_SHA="$(git rev-parse HEAD)"
           npx --no-install tsx scripts/collect-hourly.ts
+  network-probe:
+    if: github.event_name == 'workflow_dispatch' && inputs.network_only
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, windows-latest, macos-15]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Install without credentials
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Probe four registered hosts without HTTP or database access
+        run: node --import tsx scripts/notice-network-diagnostics.ts
