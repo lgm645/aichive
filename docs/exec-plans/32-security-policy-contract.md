@@ -1,5 +1,7 @@
 # Issue #32 — 공동 관리자 보안 구현 ExecPlan
 
+현재 기술 설계 해결 작업은 [새 실행 계획](#기술-설계-해결--현재-실행-계획)을 따른다. 그 절의 정확한 E1–E9는 아래 PR34 당시 후보 표를 이번 설계에서 구체화한 것이며, 어떤 코드도 구현 승인하지 않는다. 이전12단계·정책·위험·검증 이력은 보존한다.
+
 [Task / S-01–S-14](../../harness/tasks/32-security-policy-contract.md) · [승인 정책 ADR 0003](../decisions/0003-contest-admin-security-policy.md) · [Evidence](../../harness/evidence/32-security-policy-contract.md)
 
 **POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW**. 아래는 독립 리뷰에 제출하는 **미구현 설계**다. 정책 기본안은 승인되었지만 설계 선택의 타당성, 정확한 코드 범위와 코드 실행은 아직 승인되지 않았다. 이번 작업은 문서/추적/Draft PR에서 끝난다. 코드 또는 SQL 예제를 실행 지시로 제공하지 않는다.
@@ -238,3 +240,166 @@ M5는 구현 단위의 위치이며 **활성화 순서**가 아니다. 먼저 M2
 
 - 2026-10-18: PR33의 미선택 추천안에서 사용자 승인 P1–P6/P8 기본 정책으로 전환했다. 경로 B/P7 유예는 유지한다. 구 문서와 독립 리뷰 원문은 삭제하지 않는다.
 - 2026-10-18: P5의 한 명 임시 운영·마지막 탈퇴 허용을 구체화하고, P6의 근거/정족수 부재 STOP을 합성 trust-loss 시나리오에 추가했다. F01/F03/F04/F05에 endpoint·외부 원장·잠금 후보와 검증을 연결했다. 이 선택은 독립 설계/아키텍처 승인 완료를 뜻하지 않는다.
+
+## 기술 설계 해결 — 현재 실행 계획
+
+2026-10-19 · 기준 main `f77815f1777e5afad14dd121a6a9eb075dc366cb` · branch `chore/32-technical-design-resolution`.
+
+**ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY**. 위 PR34 정책 계약 이력은 보존한다. 현재 기술 선택은 [ADR0004](../decisions/0004-admin-security-protocol.md), [ADR0005](../decisions/0005-verification-proof-delivery.md), [Surface](../security/ISSUE32_ADMIN_SURFACE.md), [Lock Graph](../security/ISSUE32_LOCK_GRAPH.md), [Storage 전환 절차](../development/ISSUE32_STORAGE_TRANSITION.md)가 구체화한다. 아래 E1–E9가 위의 포괄적인 후보 표를 이번 설계에서 대체한다. **현재 코드 allowlist는 0개**다. 파일을 제안한 것은 생성·수정·실행 승인이 아니다.
+
+### E1–E9 정확한 후보 파일과 최소 구현 경계
+
+모든 행은 `SCOPE_REVIEW_REQUIRED`다. 기존 파일은 기준 SHA에서 존재를 확인한 후보, 신규 파일은 아직 없는 제안이다. 경로를 줄이거나 디렉터리 전체를 허용하지 않는다. 각 E의 테스트 파일은 E9의 공통 실행 계약을 함께 따른다. 두 ADR 이외의 새로운 Provider/인프라/배포/의존성 선택이 필요하면 별도 ADR 또는 이 ADR의 재리뷰와 정확한 allowlist 변경이 선행한다.
+
+#### E1 — Forward DB 경계
+
+| 구분 | 정확한 후보 / 책임 |
+| --- | --- |
+| 신규 M45 | `supabase/migrations/202610190045_admin_security_state.sql` — private root/roster/security state/session binding/operation/receipt/audit·목적별 identity link와 ACL 기반. accounts/account_capabilities/operational_restrictions의 기존 ID·버전 의미 유지 |
+| 신규 M46 | `supabase/migrations/202610190046_admin_session_guards.sql` — current Provider projection, admin guard, action confirmation/요청 permit, 기존 보호 reads·mutation의 guard와 stale form 검사. 기존 overload의 EXECUTE revoke 또는 drop |
+| 신규 M47 | `supabase/migrations/202610190047_private_proof_delivery.sql` — verification_proofs와 별도 object map/conversion journal/retired path, proof metadata·permit·claim/revalidate/finish, Q&A moderator permit 연동 |
+| 신규 M48 | `supabase/migrations/202610190048_security_operations.sql` — confirmation/ledger inbox import, bootstrap/deny/recovery/status/finalize, external certificate와 원자 final10/receipt 소비. 임의 DML 또는 범용 위임 함수 없음 |
+| 신규 M49 | `supabase/migrations/202610190049_ordered_security_lifecycle.sql` — 기존 함수의 ordered prefix, 탈퇴/cleanup/recovery/retention/trigger·Evidence closure의 순서 통합 |
+| 기존 변경 | `tests/auth/migration-hashes.json` — 승인 후 새 SQL의 hash만 추가. 기존44개 entry와 SQL bytes는 불변 |
+| 실제 현재 경계 | 041 unrestricted_capability_id,042 require_sanction_manager/lock_account_sanction/sanction_capability_transition,044 admin_form_context/require_fresh_admin 및8 mutation;010 authorize_verification_proof,004 withdraw_my_account/consume_my_password_recovery,001 finish_account_cleanup. 전체 protected RPC/overload는 Surface 표, 추가 trigger/closure/maintenance 함수는 Lock Graph §2–6의 명시 목록 |
+| 테스트 | 신규 `tests/auth/integration/admin-security-migrations.ts`, `tests/auth/integration/admin-security-races.ts`, `tests/auth/integration/admin-security-acl.ts`; 기존 `tests/auth/migration.test.ts`의 기존 hash 불변 확인 |
+
+번호·날짜는 현재 main의044 다음을 위한 **정확한 이름 후보**이며 예약이 아니다. 미래 main/catalog를 재확인하여 충돌 시 새 정확한 이름을 리뷰한다. M45→M49의 중간 배포는 관리자 ingress가 닫힌 상태에서만 허용하며 M49/guard/Storage 전환/검증 receipt 전에는 Bootstrap apply 금지다. M46이 참조하는 객체는 M45 또는 같은 migration에서 먼저 정의한다. PG 함수 의존/DDL lock/ACL·Provider schema/PF-02/06 결과에 따라 분할 변경이 필요하면 STOP하고 이 범위를 다시 승인받는다. SQL은 이번에 작성하지 않는다.
+
+#### E2 — 공통 세션·폼·인가 계약
+
+- 신규: `src/auth/admin-security.ts`, `src/platform/auth/admin-mfa.ts`.
+- 기존 변경 후보: `src/auth/admin-freshness.ts`, `src/auth/public.ts`, `src/platform/auth/server.ts`, `src/app/auth/context.ts`, `src/app/admin-fields.tsx`.
+- 확인한 경계: AdminContext/ResourceAdminContext/adminFields/resourceAdminFields, adminMutationArgs/resourceAdminMutationArgs, getUser 기반 request client. 새 guard 결과 DTO와 session binding/epoch/action-confirmation 참조를 기존 저장 폼의 grant/restriction/resource 버전에 **추가**한다. 현재 값으로 오래된 폼을 재작성하지 않는다. MFA adapter의 직접 challenge/verify와 작업 확인은 ADR0004의 subject/session/digest/nonce 계약을 사용한다.
+- 최소 범위: 공통 parser/DTO·본인 세션의 MFA 확인과 목적 제한 RPC transport. `src/proxy.ts`를 인가 경계로 변경하는 것은 선택하지 않는다. 현재 cookie refresh를 전면 인증 정책으로 바꾸지 않는다. Provider hook/내부 schema 접근은 M46과 PF-01/02 의존이며 지원되지 않으면 BLOCKED다.
+- 테스트: 신규 `tests/auth/admin-security.test.ts`, 기존 `tests/auth/admin-freshness.test.ts`, 신규 `tests/auth/integration/admin-security-provider.ts`, `tests/auth/integration/admin-security-http.ts`.
+- 미확정/ADR: ADR0004; Provider projection·전체 인증 변경 검출·Verifier와 앱의 같은 session 전달/작업별 확인 UX는 PF-01/02와 독립 리뷰를 통과해야 한다. 새 패키지/프록시/외부 event hook 파일은 이 후보에 암묵 포함되지 않는다.
+
+#### E3 — Verification 관리자 경로
+
+- 기존 변경 후보: `src/auth/verification.ts`, `src/app/account/verification/actions/route.ts`, `src/app/account/verification/reviewer/page.tsx`, `src/app/account/verification/reviewer/[id]/page.tsx`, `src/app/account/verification/reviewer/layout.tsx`.
+- 신규 앱 파일: 없음. 확인한 RPC는 has_verification_reviewer/reviewer_verifications(uuid)와 decide_verification/revoke_verification이다. reviewerApplications는 같은 reviewer_verifications에 nullable application ID를 전달해 목록/상세를 구분한다. 정확한 overload는 Surface와 구현 시작 catalog를 대조한다.
+- 선택: verification_reviewer의 G/M, queue/detail/form·mutation의 현재 상태 검사. proof 경로/metadata는 E7로 분리한다. 제출자 본인의 신청/취소·D-05 기한은 변경하지 않는다.
+- Forward: M46/M47/M49. 테스트: 기존 `tests/auth/verification-review.test.ts`, `tests/auth/verification-request.test.ts`; 신규 `tests/auth/integration/admin-security-http.ts`, `tests/auth/integration/admin-security-browser.ts`.
+- PF-01/02/06, ADR0004/0005. reviewer와 subject가 다른 계정인 lock 순서, saved form과 직접 RPC 모두 검증하기 전 구현 수용 불가.
+
+#### E4 — Notice 관리 분기
+
+- 기존 변경 후보: `src/notices/management.ts`, `src/notices/requests.ts`, `src/notices/read.ts`, `src/notices/public.ts`, `src/notices/subscriptions.ts`, `src/notices/default-catalog.ts`, `src/app/notices/manage/page.tsx`, `src/app/notices/manage/catalog/route.ts`, `src/app/notices/sources/[id]/page.tsx`, `src/app/notices/actions/route.ts`.
+- 신규 앱 파일: 없음. 실제 my_notice_access/is_manager/get_my_notice_source/list_notice_source_requests/get_notice_default_sources, review_notice_source_request/manage_notice_source/set_notice_default_sources와 source_requests/source_audit/default_sources가 경계다. subscriptions의 관리 context와 default-catalog의 can_manage 분기도 포함한다.
+- 선택: notice_source_manager의 G/M; 혼합 공개/본인 DTO에서 관리자 필드만 guard 후 생성. 관리 권한 없는 일반 목록·피드·구독은 기존 동작을 유지한다. scraper/식별자/first_seen_at/link/cooldown 변경 없음.
+- Forward: M46/M49. 테스트: 기존 `tests/notices/requests.test.ts`, `tests/notices/catalog.test.ts`; 신규 `tests/auth/integration/admin-security-http.ts`, `tests/auth/integration/admin-security-browser.ts`.
+- PF-01/02/06, ADR0004. mixed read가 account부터 잠근 뒤 guard를 부르는 기존 prefix를 바꿔야 한다. 표 밖 feed/ingestion 변경이 필요하면 별도 scope 리뷰다.
+
+#### E5 — Q&A moderation·Account sanctions
+
+- 기존 변경 후보: `src/qna/moderation.ts`, `src/app/qna/moderation/page.tsx`, `src/app/qna/moderation/[id]/page.tsx`, `src/app/qna/moderation/forms.tsx`, `src/app/qna/moderation/actions/route.ts`, `src/app/qna/reports/request.ts`, `src/admin/sanctions.ts`, `src/auth/sanctions.ts`, `src/auth/sanction-request.ts`, `src/app/admin/account-sanctions/page.tsx`, `src/app/admin/account-sanctions/[id]/page.tsx`, `src/app/admin/account-sanctions/actions/route.ts`, `src/app/account/sanctions/ui.tsx`.
+- 신규 앱 파일: 없음. 실제 moderator_id/require_moderator, queue/case/moderate/finalize/reconsideration; require_sanction_manager/queue/case/action/manage_account_sanction/review_account_sanction_appeal 및 report_cases/content_visibility/operational_restrictions/appeal state가 경계다.
+- 선택: qna_moderator와 account_sanction_manager를 분리한 G/M. 공용 sanctions UI의 관리자 버튼·saved precondition만 보강하며 본인 appeal·일반 reconsideration은 관리자 MFA로 막지 않는다. privileged target 제재 거부 유지. moderator image는 E7이다.
+- Forward: M46/M49. 테스트: 기존 `tests/qna/moderation-ui-request.test.ts`, `tests/auth/sanction-request.test.ts`; 신규 `tests/auth/integration/admin-security-http.ts`, `tests/auth/integration/admin-security-races.ts`.
+- PF-01/02/06, ADR0004/0005. 일반 create_qna_answer/trigger의 잠금 승격 후보는 M49의 별도 scope review 항목이며 Q&A 제품 기능 확장이 아니다.
+
+#### E6 — 본인 MFA 상태·자발 탈퇴
+
+- 신규: `src/app/account/security/page.tsx`, `src/app/account/security/actions/route.ts`.
+- 기존 변경 후보: `src/auth/withdrawal.ts`, `src/platform/auth/lifecycle-admin.ts`, `src/app/account/withdraw/page.tsx`.
+- 실제 withdraw_my_account/finish_account_cleanup/pending cleanup와 Auth admin.deleteUser, signOut(global)의 DB→Provider 분리가 경계다. 선택 인터페이스는 본인 MFA 확인·현재 binding 상태·HELD/RECOVERY_NEEDED 안내, 자발 탈퇴 commit 후 cleanup 재시도다. 독립 운영 credential 발급/Recovery apply UI·범용 grant UI를 만들지 않는다.
+- Forward: M46/M49. 테스트: 기존 `tests/auth/withdrawal.test.ts`, `tests/auth/cleanup-queue.test.ts`; 신규 `tests/auth/integration/admin-security-recovery.ts`, `tests/auth/integration/admin-security-browser.ts`.
+- PF-01/02/05/06, ADR0004. 두 founder 동시 탈퇴/마지막0명 허용과 departed quorum 제외를 실제 검사한다. 일반 Auth factor 관리 변경의 검출 책임은 UI가 아니라 PF-02의 live guard다. E2와 별도 verifier origin 사이의 세션·CSRF UX를 미확정 상태로 구현하지 않는다.
+
+#### E7 — 보호 원본 전달·전환
+
+- 신규: `src/platform/auth/verification-delivery.ts`, `src/platform/auth/verification-transition.ts`, `scripts/verification-proof-transition.ts`.
+- 기존 변경 후보: `src/app/account/verification/proof/[id]/route.ts`, `src/platform/auth/verification-storage.ts`, `src/platform/auth/verification-config.ts`, `src/platform/auth/verification-maintenance.ts`, `src/auth/verification-maintenance.ts`, `src/platform/qna/evidence-vault.ts`, `src/platform/qna/evidence-vault-contract.ts`, `src/app/qna/evidence/[id]/route.ts`.
+- 실제60초 proofSigner/302·authorize_verification_proof, Q&A begin/revalidate/finish 및 after callback, verification cleanup/retention이 경계다. 선택은 ADR0005의 B: 새 전용 private bucket으로 검증된 mapping 전환, **전체 old path/CDN 폐쇄 증명 후** permit 기반 전송. 단순 proxy 교체는 불충분하다.
+- 최소 범위: MIME metadata부터 G, 사용자 JWT로 P 발급→전용 worker claim→fetch/hash/revalidate→handoff→관측된 server close. Range 거부/조건부 캐시 미사용. Q&A public Policy B와 기존 D-05 삭제 기한·logical ID 보존. immutable old object_name을 수정해 전환 이력을 지우지 않는다.
+- Forward: M47/M49. 테스트: 기존 `tests/auth/verification-storage.test.ts`, `tests/auth/verification-maintenance.test.ts`, `tests/qna/vault-permits.test.ts`; 신규 `tests/auth/integration/admin-security-storage.ts`, `tests/auth/integration/admin-security-delivery-races.ts`.
+- PF-03/06 및 ADR0005/Storage runbook 필수. 현재 **PROVIDER_FEASIBILITY_BLOCKED**. 공급자가 전체 CDN closure를 증명할 수 없거나 응답 close/worker fence를 관측할 수 없으면 HOLD_COMPLETE를 구현 승인하지 않는다. 별도 delivery server/새 CDN/호스팅 config·패키지는 추가 ADR/정확한 scope와 승인이 필요하다.
+
+#### E8 — 독립 verifier·operator·외부 원장
+
+- 신규: `tools/admin-security/verifier-server.ts`, `tools/admin-security/confirmation-page.ts`, `scripts/admin-security.ts`, `src/admin/security-manifest.ts`, `src/platform/admin/security-operator.ts`, `src/platform/admin/security-db.ts`, `src/platform/admin/security-ledger.ts`, `src/platform/admin/security-credentials.ts`, `docs/development/ADMIN_SECURITY.md`.
+- 기존 변경: 이 후보 단계에서는 없음. 아직 없는 verifier/ledger를 기존 기능으로 표현하지 않는다. 기존 account/capability/cleanup/Stage A ACL과의 연결은 E1의 제한 함수만 사용한다.
+- 선택: ManifestCoreV1/ConfirmationReceiptV1/LedgerPermitV1, separate origin의 명시 확인, 제한 역할의 inbox import와 apply/status, 외부 linearizable CAS·one dispatch·unknown quarantine. app bundle에서 operator/verifier 모듈 import 금지. CLI에는 임의 SQL·사람 검색·DB URL override·bootstrap reset이 없다.
+- Forward: M45/M48/M49. 테스트: 신규 `tests/auth/admin-security-manifest.test.ts`, `tests/auth/integration/admin-security-bootstrap.ts`, `tests/auth/integration/admin-security-recovery.ts`, `tests/auth/integration/admin-security-ledger.ts`, `tests/auth/integration/admin-security-acl.ts`.
+- PF-01/04/05/06, ADR0004. 파일명은 adapter 경계만 제안한다. 외부 원장 제품, keystore/issuer, deployment ingress/restore fence, 실제 발급/보관 책임자, dependency·infra 파일은 **미선정**이다. 이들을 채우지 못하면 E8 구현·운영을 시작하지 않는다. 합성 자격은 실제 Recovery Authority의 증거가 아니다.
+
+#### E9 — 격리 검증 경계
+
+| 구분 | 정확한 파일 후보 |
+| --- | --- |
+| 신규 단위/계약 | `tests/auth/admin-security.test.ts`, `tests/auth/admin-security-manifest.test.ts` |
+| 신규 실제 Auth/HTTP/UI | `tests/auth/integration/admin-security-provider.ts`, `tests/auth/integration/admin-security-http.ts`, `tests/auth/integration/admin-security-browser.ts` |
+| 신규 DB/역할/동시성 | `tests/auth/integration/admin-security-migrations.ts`, `tests/auth/integration/admin-security-acl.ts`, `tests/auth/integration/admin-security-races.ts` |
+| 신규 Storage/응답 | `tests/auth/integration/admin-security-storage.ts`, `tests/auth/integration/admin-security-delivery-races.ts` |
+| 신규 운영/복원 | `tests/auth/integration/admin-security-bootstrap.ts`, `tests/auth/integration/admin-security-recovery.ts`, `tests/auth/integration/admin-security-ledger.ts` |
+| 신규 격리 fixture | `tests/auth/integration/admin-security-fixture.ts` — run nonce/생성한 대상·synthetic authority·barrier/cleanup ownership만. 운영 target/기존 DB fallback 금지 |
+| 기존 변경 후보 | `tests/auth/integration/local-stack.ts`, `tests/auth/integration/target.ts`, `tests/auth/integration-target.test.ts`, `tests/auth/admin-freshness.test.ts`, `tests/auth/verification-review.test.ts`, `tests/auth/verification-request.test.ts`, `tests/auth/sanction-request.test.ts`, `tests/auth/withdrawal.test.ts`, `tests/auth/cleanup-queue.test.ts`, `tests/auth/verification-storage.test.ts`, `tests/auth/verification-maintenance.test.ts`, `tests/notices/requests.test.ts`, `tests/notices/catalog.test.ts`, `tests/qna/moderation-ui-request.test.ts`, `tests/qna/vault-permits.test.ts` |
+
+`local-stack.ts`는 현재 `issue28-[a-f0-9]{12}` 생성 tag만 허용한다. #32용 generated tag/realpath/ownership 확인을 좁게 추가하기 전에 기존 폴더나 개발 volume을 새 시험으로 쓰지 않는다. `target.ts`는 loopback HTTP/DB와54321/54322/54324 포트·postgres DB를 고정한다. 포트 충돌이면 기존 stack을 임의 중단/재사용하지 않고 STOP한다. 필요한 추가 port 변경은 정확한 test guard와 scope를 다시 리뷰한다.
+
+`scripts/test.mjs`는 현재 `tests` 아래 `*.test.ts`를 재귀 발견한다. 위 신규 unit test를 위해 그 스크립트나 package/workflow를 바꿀 필요가 확인되지 않았다. 실제 integration 파일은 별도 명시 opt-in runner이며 일반 CI에 Auth/Storage 실행을 끼워 넣지 않는다. 기존 Stage A42-suite+추가044/Policy B 회귀 목록은 위 V10을 유지하고, 새 보안 contract tests로 대체하지 않는다.
+
+### PF-01–PF-06 제한 실험 계약 — 전부 NOT_RUN
+
+현재 사용자는 문서만 승인했다. 아래는 **후속 사용자 승인에 제시할 최소 실험 범위**다. 이번 작업에서 계정/키/DB/SQL/Storage를 생성하거나 연결하지 않는다. 실험 전 정확한 파일 allowlist, 임시 환경 소유권, 종료·폐기 절차와 사용 가능한 authority를 별도 계약으로 승인받아야 한다.
+
+공통 후보 환경은 Node24.11.1/npm11.6.2, repository-pinned Supabase SDK2.117.2/CLI2.120.0과 **그 CLI가 실제 선택한 Auth/PostgreSQL/Storage 이미지 digest를 실행 전 기록한** loopback stack이다. 임시 `.recon/issue32-<run nonce>`는 추후 승인된 fixture가 새로 생성한 경로·volume만 사용하며 테스트 후에도 ownership 검증 없이 지우지 않는다. 공식 문서/master source를 설치 이미지 대신 쓰지 않는다. 합성 계정·TOTP·키는 허용된 시험 안에서만 만들고 OTP/secret/JWT/원본/전체 로그를 Git/GitHub에 남기지 않는다. Hosted CDN 시험은 loopback으로 대체할 수 없으며 별도 빈 비운영 project 승인 없이는 NOT_RUN이다.
+
+| ID / 최소 환경·대상 | 실험과 통과 assertion | 실패·추가 승인 경계 |
+| --- | --- | --- |
+| PF-01 MFA/manifest/clock | 두 합성 user/session/verified TOTP로 실제 challenge→verify와 반환 session/factor를 대조. explicit accept 누락/nonce·digest·actor/session/factor/issuer 변조와 교차 origin·CSRF 거부. 같은 operation 두 확인, deadline 직전/동일/이후 및 lock 후 만료, clock rollback/불명, Provider 성공+DB 등록 실패, commit 직전 지연. 필요한 field/서명·time uncertainty와 commit 시각을 분리 관측 | API에 없는 값을 추정하거나 OTP 성공만으로 승인 처리하면 FAIL. 같은 session 전달과 DB clock/최종300초 상한을 입증하지 못하면 SCOPE_REVIEW_REQUIRED. mock clock만으로 Provider PASS 금지. E1/E2/E6/E8/E9 |
+| PF-02 current auth/DB binding | 설치 image의 pg_catalog/역할에서 최소 projection 가능성을 확인. factor 추가/제거/재등록·reset·password recovery·ban·logout·session expiry/inactivity/timebox·refresh·동시 직접 Auth/admin API를 실행하고 이벤트를 일부러 누락. 각 Surface read/write/direct RPC/worker claim이 현재 live 상태와 직렬화되어 old effect0, 새 epoch 자동 rebind0. AAL/factor/AMR와 Provider 설정을 실제 확인 | 내부 schema 접근 미지원, factor-set phantom/일시 변경 누락, 세션 정책/직접 변경 경로 미검출 또는 Provider lock cycle이면 BLOCKED. webhook 추가만으로 해결했다고 하지 않음. alternative auth gateway는 새 아키텍처 승인. E1–E7/E9 |
+| PF-03 old URL/CDN/응답 | runbook T0–T9 및 HTTP matrix. synthetic old signed URL의 warm/cold/CDN/direct/bulk/transform 경로를 만든 뒤 copy integrity·old origin retire·전체 edge closure acknowledgement/범위 대조. fresh network request가 hold-complete 뒤 bytes0. Range/conditional/head, response handoff/abort/worker kill/orphan fence를 실제 network timeline으로 관측 | local Storage 결과를 hosted CDN PASS로 확대 금지. 관측 probe 일부/TTL 대기는 전체 폐쇄 증명 아님. closure API/worker close 증명 불가면 PROVIDER_FEASIBILITY_BLOCKED. 새 server/CDN 필요 시 추가 ADR/파일 승인. E1/E3/E7/E9 |
+| PF-04 ledger/crash/restore/disposal | DB와 다른 복원 단위의 시험 ledger, CAS 충돌·dispatch 모든 crash 지점과 응답 유실. final10/receipt/consume는 all-or-nothing, 외부 실패 때 새 grant0. 실제 시험 backup/clone을 network 격리에서 복원하여 외부 generation/instance fence 및 disposed identity/proof 재노출0, 옛 permit/rebootstrap0. 원장도 복원했을 때 admission이 거부되는 부정 사례 | ledger 제품/CAS durability·독립 backup/ingress·비복원 키를 검증하지 못하면 BLOCKED. hosted 복원 제어권은 별도 빈 환경 승인 필요. 실제 P8 기간은 결정하지 않음. E1/E8/E9 |
+| PF-05 actor/issuer/recovery ACL | 시험에서만 새 synthetic issuer/역할/자격을 생성. Actor matrix의 각 operation×resource×credential 부정 사례, anon/authenticated/service_role/SET ROLE/membership/default EXECUTE/DML/TRUNCATE 검사. A–E와 issuer rotation/revocation, 한 명 불참·departed·양측 앱/operator 상실·Authority 부재에서 STOP. 응급 deny는 원장 outage에도 commit | 합성 신원/키 결과는 실제 운영 책임자·실제 사람/자격 보유 증거 아님. 운영 재발급 authority가 없는데 단독 승인·self-declaration으로 회복하면 FAIL. E1/E8/E9 |
+| PF-06 PG 전체 잠금/rollback | 실제 PG C0/C1/C2/C3, Lock Graph L01–L11과 현재 pg_proc/trigger/FK/ACL을 대조. barrier/pg_blocking_pids/SQLSTATE, 양순서 경쟁·deadlock control·lock/statement timeout·transaction 전체 rollback·Provider 내부 writer를 관측. 네트워크 대기 동안 root/account lock0, saved forms/permits stale effect0 | PGlite/정적 graph로 deadlock-free PASS 금지. 새 정상 graph의40P01, 못 찾은 implicit lock 또는 scope 밖 repair가 필요하면 FAIL/정확한 scope 재리뷰. E1–E9 |
+
+통과 evidence는 subject commit·dependency/image digest·격리 target provenance·S/V/PF/L ID·실제 command/exit·PASS/FAIL/BLOCKED/NOT_RUN·예상/관측 상태·짧은 redacted HTTP/SQLSTATE/lock timeline을 포함한다. reviewer는 실패 기록과 재검증된 수정 SHA를 함께 받는다. 전체 로그나 계정/OTP/URL token을 대신 넘기지 않는다.
+
+### R/F 상태와 상호 참조
+
+| Finding | 현재 결정·문서 | 상태 / 아직 필요한 근거 |
+| --- | --- | --- |
+| R-01 | 별도 verifier, DB 사전 slot/300초·명시 동의 receipt, atomic DB 소비 — ADR0004 §2 | High/OPEN; DESIGN_SELECTED_FEASIBILITY_PENDING, PF-01 및 새 설계 리뷰 |
+| R-02 | live Provider projection+immutable session binding+epoch+DB 목적 permit — ADR0004 §3/Surface 전 행 | High/OPEN; DESIGN_SELECTED_FEASIBILITY_PENDING, PF-02와 전체 경로·직접 RPC/overload 검사 |
+| R-03 | 새 전용 private copy+old path/edge closure+server-close permit — ADR0005/runbook | High/OPEN; PROVIDER_FEASIBILITY_BLOCKED, PF-03 |
+| R-04 | 분리 credential/issuer와 A–E 복구 정족수 — ADR0004 §4 | High/OPEN; DESIGN_SELECTED_FEASIBILITY_PENDING, PF-05와 실제 운영 신뢰 별도 확인 |
+| R-05 | 외부 CAS/한 dispatch/불명 격리/restore admission·폐기 재적용 — ADR0004 §5 | High/OPEN; DESIGN_SELECTED_FEASIBILITY_PENDING, PF-04 |
+| R-06 | 현재 잠금 충돌과 새 rank/forward 목록·L01–L11 — Lock Graph | High/OPEN; DESIGN_SELECTED_FEASIBILITY_PENDING, PF-06/02 |
+| F-01–F-05 | 기존 Proof/MFA/Recovery/Replay/잠금 위험 이력은 Task와 위 V 표 그대로 | **모두 High/OPEN**. 문서 작성, author V0 또는 일반 CI로 CLOSE 금지 |
+| N-01 | Task S-08에 V5 추가. 아래 양방향 참조 대조 | 문서 수정 완료; 정책 의미 불변. 새 독립 Reviewer 확인은 대기 |
+
+N-01 이후의 정확한 mapping은 다음과 같다. S01 표기는 Task의 S-01을 뜻한다.
+
+| S → V | V → S |
+| --- | --- |
+| S01: V1,V2 | V1: S01,S02 |
+| S02: V1,V3 | V2: S01,S08 |
+| S03: V3,V9 | V3: S02,S03 |
+| S04: V4 | V4: S04,S05,S12 |
+| S05: V4,V5 | V5: S05,S06,S08 |
+| S06: V5,V6 | V6: S06,S07 |
+| S07: V6 | V7: S08,S09 |
+| S08: V2,V5,V7 | V8: S10 |
+| S09: V7,V10 | V9: S03,S10,S11 |
+| S10: V8,V9 | V10: S09,S13 |
+| S11: V9,V11 | V11: S11,S13 |
+| S12: V4 | V12: S14 |
+| S13: V10,V11 | — |
+| S14: V12 | — |
+
+### Milestone·증거·Reviewer 인계
+
+1. TD0–TD3: 기준/원격/리뷰 출처/Doc Allowlist 고정, 두 ADR·Surface·Lock Graph·runbook 초안, pinned 설치와 V0. 첫 문서 checkpoint `364a1dfb44e6a5fd746e5bc1abec65d36571d4a7`를 push했다. 이 SHA의 E1–E9 appendix는 아직 미완성이므로 최종 인계 SHA와 구별한다.
+2. 현재 문서 완료: 이 appendix와 정확한 파일 존재/신규 구분, S/V 양방향, R별10항목·실제 소스 일치, 과거 기록/44 migration 보호를 author 정적으로 검사한다. 관측 결과만 Evidence에 append한다.
+3. GitHub 인계: **[Docs-only Draft PR35](https://github.com/lgm645/aichive/pull/35) 하나**를 생성했고 [Issue32](https://github.com/lgm645/aichive/issues/32) 현재 상태·남은 Gate를 기록하면서 이전 본문을 보존했다. 최종 evidence/checkpoint 포함 commit을 push 후 원격·PR head·해당 HEAD CI를 다시 조회한다. CI 완료 영수증은 PR/Issue에 남겨 자기 SHA를 기록하려고 무한 metadata commit하지 않는다.
+4. 새 독립 Reviewer는 main→최종 HEAD diff의 TD1–TD8, 기존 ADR0003/SPEC/Rules/Stage A, PR34의 [전달된 독립 리뷰 receipt](https://github.com/lgm645/aichive/pull/34#issuecomment-6248060530), 새 Evidence와 CI를 받는다. 원문 보고서를 받은 것처럼 표현하지 않는다. 이 작성자의 정적 검토는 독립 리뷰가 아니다.
+
+Reviewer가 먼저 판정할 것은 선택한 신뢰 경계·300초/commit 의미·live Provider 지원·old URL closure·실제 authority/외부 fence·전체 lock order의 충족 가능성이다. PF 통과 여부, `SCOPE_REVIEW_REQUIRED` 파일/아키텍처 해소, 사용자 코드 승인, 실제 구현 행동 리뷰는 각각 따로 기록한다. 독립 설계 리뷰가 문서를 수용해도 미실행 PF 또는 실제 운영 조건을 PASS로 바꾸지 않는다.
+
+**코드 구현 전 Gate:** 정확한 E 파일/forward 번호와 실제 source/catalog diff 재확인; PF 제한 실험 별도 승인·실행·독립 evidence 평가; 두 ADR/전달 topology/Provider 내부 API 접근·credential 분리의 독립 설계 리뷰; 별도 사용자 코드 구현 승인. 해소되지 않은 영역은 계속 차단한다.
+
+**Production 전 Gate:** 실제 두 사람과 다섯 권한씩의 대상 확인, operator/issuer/Recovery Authority/ledger의 실제 소유·독립 보관·회수 책임, clock/backup/restore/ingress 통제, 정확한 Storage/CDN 전체 폐쇄와 D-05 전환, P8 여섯 목적별 기간·폐기 책임, release/schema/검증 receipt 및 실행·배포·grant의 별도 승인. 합성 feasibility PASS나 Draft PR/CI는 이 승인이 아니다.
+
+최종 보고 상태는 `ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY`다. 문서 handoff 뒤 STOP하며 구현/Ready/merge/Issue29·32 종료는 하지 않는다.

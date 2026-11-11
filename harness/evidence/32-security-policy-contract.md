@@ -158,3 +158,107 @@ limitations: This observed local V0 result is not a new automatic-review or CI P
 ```
 
 E0–E5 및 위의 과거 NOT_RUN/금지 범위는 각 기록 시점의 이력으로 보존한다. 이번 Ready/조건부 merge 허용은 Task AC-9와 사용자 후속 승인에 한정하며, 구현·실운영·Issue 종료를 허용하지 않는다.
+
+## TD0 — Technical Design Resolution preflight
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb
+environment: Windows; Git/GitHub REST; source/docs only; no provider execution
+check: new design baseline, issue/review provenance, docs allowlist
+command: git status --short --branch; git branch -a -vv; git ls-remote origin; GitHub GET issues/29,32,28 and comments, pulls/34 and reviews/comments, open pulls, actions/runs/39136523981; git fetch origin; git switch -c chore/32-technical-design-resolution origin/main
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10]
+observed: Remote main equals expected f77815f1777e5afad14dd121a6a9eb075dc366cb. Original clean branch chore/32-security-policy-contract local/remote a9ba761ac46485cb88e136984fabef8915dc38aa preserved; PR34 merged to expected main; main CI39136523981 completed/success at exact main SHA. Issue29/32 OPEN,28 CLOSED; open PR inventory empty. New docs branch created from fetched main. Exact TD1-TD8 Markdown allowlist fixed before design edits.
+evidence: https://github.com/lgm645/aichive/pull/34#issuecomment-6251196491 ; https://github.com/lgm645/aichive/actions/runs/39136523981
+limitations: Initial sandbox git network lookup failed; read-only escalation succeeded. gh is unavailable, so existing Git credential was used only in memory for GitHub REST. No credentials printed/stored. PR34 R01-R06/N01 provenance is the attributed user-supplied independent-review receipt; original full reviewer report was not supplied there. This author does not reissue that review.
+```
+
+## TD1 — pinned installation attempts
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD documentation work in progress
+environment: Windows; Node24.11.1/npm11.6.2; DB_DRIVER=pglite; PGLITE_DATA=memory://; DATABASE_URL unset; NEXT_TELEMETRY_DISABLED=1
+check: pinned installation
+command: npm ci --no-audit --no-fund
+result: FAIL
+exit_code: 1
+acceptance_criteria: [AC-16]
+observed: Initial sandbox attempt failed EPERM while creating node_modules/@noble/ciphers. No dependency/runtime/lockfile change requested.
+limitations: Installation failure is not a security runtime result. Raw npm log not committed.
+```
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD documentation work in progress
+environment: Windows; same pinned runtime and safe memory environment
+check: installation retry
+command: npm ci --no-audit --no-fund
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-16]
+observed: Same-command approved escalation completed; added80 packages in2m. Existing whatwg-encoding deprecation warning only.
+limitations: No application/Auth/SQL/Storage execution. Harness/scoped diff/final HEAD CI follow separately.
+```
+
+## TD2 — static findings and unresolved tests
+
+Source inspection confirms the current60-second verification302/Signed URL, service-only Vault caller-ID boundary,041 R-before-C versus044 C-before-R and042 R-before-C paths,042 capability trigger C-before-R, proof reviewer-before-subject and041 permit-before-account paths. Additional static candidates are012 purge account order and037 create_qna_answer's Q SHARE followed by025 trigger parent UPDATE; neither is a newly observed runtime deadlock. Details are in the new Surface/Lock Graph documents.
+
+Official Supabase MFA/challenge/verify/JWT/session/Storage/CDN documents and Auth source were read, not executed. Provider master source is not the installed image's schema proof. Current Auth reset/factor invalidation,300-second clock boundary, old object/CDN closure, credential/role separation, external CAS/restore and multi-connection PostgreSQL behavior remain **NOT_RUN**. R-01–R-06 and F-01–F-05 remain High/OPEN. New independent design review is NOT_RUN. Scope/interface choices are DESIGN_SELECTED_FEASIBILITY_PENDING; no code allowlist is opened.
+
+## TD3 — first design checkpoint V0
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: f77815f1777e5afad14dd121a6a9eb075dc366cb plus TD1-TD8 documentation draft
+environment: Windows; pinned Node/npm; safe memory settings; no DB connection
+check: harness, exact docs scope, migration and evidence protection
+command: npm run check:harness; git diff --check; read-only Node git-blob SHA256/allowlist/evidence-prefix comparison
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10, AC-15, AC-16]
+observed: Harness16 task contracts/52 deterministic fixtures PASS; whitespace check clean. Exactly8 allowed Markdown files changed/added. All44 migration baseline Git-blob SHA256 values match tracked inventory and current normalized Git content; all non-allowlist tracked files unchanged. Existing32 Evidence is an intact prefix. N01 adds V5 to S08 without changing its policy text.
+limitations: E1-E9/PF contract completion and final review handoff are still in progress at this checkpoint. This is author V0, not independent review or Provider security acceptance. Final committed-head CI follows the Draft PR.
+```
+
+## TD4 — technical contract completion and author static verification
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: 364a1dfb44e6a5fd746e5bc1abec65d36571d4a7 plus completed TD documentation diff
+environment: Windows; Node24.11.1/npm11.6.2; safe memory settings; source/docs only
+check: complete E1-E9/PF contract, reciprocal acceptance references, source/paths/history/migration protection
+command: npm run check:harness; git diff --check f77815f1777e5afad14dd121a6a9eb075dc366cb; read-only Node Git-blob/SHA256/history/path/link/S-V assertions; source-only SQL function-definition inventory; git ls-remote origin and GitHub open-pull GET
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-11, AC-12, AC-13, AC-14, AC-15, AC-16]
+observed: Harness16 contracts/52 fixtures and diff PASS. Exactly8 allowed Markdown files. All44 baseline migration hashes and normalized Git content unchanged; no non-allowlist tracked changes. Existing Evidence prefix intact; historical ExecPlan body intact; historical Task differs only by current/historical headings and authorized S08 V5 reference. S01-S14 and V1-V12 reciprocal edges agree. All46 local documentation links/anchors resolve. Current E appendix has98 unique repository path references,63 existing and35 explicitly proposed new paths, including5 uncreated forward migration candidates. Source function latest-definition inventory agrees with reviewed Lock Graph migration provenance. Remote design checkpoint364a1df and mainf77815f unchanged; no open PR before creation.
+limitations: These are author static checks, not independent security review, Provider behavior or deadlock-free proof. PF01-PF06 and all actual security S/V experiments remain NOT_RUN. E scope is still SCOPE_REVIEW_REQUIRED; R03 PROVIDER_FEASIBILITY_BLOCKED and all R/F High/OPEN.
+```
+
+첫 체크포인트의 commit/push 승인 검토는 사용량 제한으로 한 차례 실행되지 않았다. 사용자의 계속 진행 지시 후 같은 작업을 다시 승인받아364a1df를 push했고 원격 SHA를 확인했다. 자동 위험 판정을 우회한 실행은 없다.
+
+첫 상호 참조 검증 스크립트는 `S01/02` 표기의02를 읽지 못해 `S2->V1` assertion으로 exit1했다. 문서의 mapping 오류가 아니라 일회 read-only 검사 parser 오류였다. 축약된 S 표기를 모두 펼치도록 검사식을 수정한 재실행에서14개 S/12개 V의 양방향 전체 edge가 일치했다. 이 실패를 실제 보안 테스트 FAIL/PASS로 해석하지 않는다.
+
+정적 자체 검토에서 실제 존재하지 않는 단수 `reviewer_verification` 표기를 제거하고 실제 nullable UUID RPC를 명시했다. Factor 집합 INSERT phantom/Provider 내부 writer lock, verifier-origin의 동일 session 전달, 사전 ledger permit과 dispatch certificate의 구별 및 dispatch gateway 침해 경계를 추가했다. 이 보완도 PF 지원 여부를 입증하지 않으며 설계 미결을 숨기지 않는다.
+
+## TD5 — committed design, Draft PR and Issue32 handoff
+
+```yaml
+recorded_at: 2026-10-19
+subject_commit: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82
+environment: Windows; pinned Node/npm safe memory V0; GitHub REST metadata only
+check: committed-head V0, remote checkpoint, authorized Draft PR and issue read-back
+command: npm run check:harness; git diff --check f77815f1777e5afad14dd121a6a9eb075dc366cb; git status; git push/ls-remote; POST pulls draft=true; PATCH issues/32; GET pulls/35/files, issues/29,32, actions/runs/39164585551/jobs
+result: PASS
+exit_code: 0
+acceptance_criteria: [AC-10, AC-15, AC-16, AC-17]
+observed: Commit89eb312 local/remote/PR head match, clean worktree. Local Harness16/52 and full-base diff PASS. PR35 OPEN/Draft with exactly8 allowed Markdown files, basef77815f unchanged. PR attached to task. Issue32 top status now technical-design-blocked-pending-feasibility; read-back body exact and prior full body retained. Issues29/32 OPEN. Existing branches and review/evidence history retained. Independent design review and all Provider security behavior remain NOT_RUN.
+evidence: https://github.com/lgm645/aichive/pull/35 ; https://github.com/lgm645/aichive/issues/32 ; https://github.com/lgm645/aichive/actions/runs/39164585551
+limitations: CI39164585551 at this SHA was in_progress: install/Harness/typecheck success, tests running, build pending at observation. This is not a completed CI PASS. Final tracking metadata changes follow this receipt; after pushing them, exact final HEAD/remote/CI will be recorded on PR35 and Issue32 without another self-referential evidence commit. No Ready/merge/issue closure or security implementation performed.
+```
+
+최종 Reviewer packet은 [PR35 diff·최종 receipt](https://github.com/lgm645/aichive/pull/35), 현재 Task/ExecPlan, ADR0004/0005, Surface/Lock Graph/Storage 전환 절차, TD0–TD5와 기존 ADR0003/Stage A/PR34 리뷰 출처다. 문서 작업의 완료와 R/F 보안 Finding의 해결은 다른 판정이다. 최종 상태는 **ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY**이며 제한 실험·코드 구현·Production은 각각 별도 승인 대기다.

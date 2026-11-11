@@ -1,10 +1,68 @@
-# Task #32: 공동 관리자 정책 기록 및 구현 계약
+# Task #32: 공동 관리자 기술 설계 해결 계약
+
+**ISSUE32_TECHNICAL_DESIGN_BLOCKED_PENDING_FEASIBILITY — IMPLEMENTATION_BLOCKED** · 2026-10-19 KST
+
+이번 사용자 지시는 R-01–R-06의 인터페이스·신뢰 경계·상태 전이·검증 계약을 문서로 구체화하고 N-01을 보완하는 것이다. 아래 현재 Contract/Checkpoint가 이번 작업을 소유한다. PR34 당시 계약·승인·실패·리뷰 기록은 뒤에 보존하며, 그때의 Ready/조건부 merge 승인은 새 PR에 적용하지 않는다. 승인된 정책 P1–P6/P8과 P7 유예, S-01–S-14의 행동 기준은 유지한다.
+
+## Contract
+
+- Issue: https://github.com/lgm645/aichive/issues/32
+- Product requirement/decision: [ADR 0003](../../docs/decisions/0003-contest-admin-security-policy.md), 사용자 2026-10-18 Technical Design Resolution 지시. 정책 재선택 없이 설계·문서화만 승인.
+- Outcome: R-01–R-06 기술 계약과 정확한 E1–E9 후보, Provider feasibility/독립 리뷰/구현/운영 Gate를 분리하여 Docs-only Draft PR 하나와 Issue32에 인계한다.
+- Base commit: f77815f1777e5afad14dd121a6a9eb075dc366cb
+- Dependencies: PR33/34 merged; PR34 final head a9ba761ac46485cb88e136984fabef8915dc38aa; Stage A #28 CLOSED; Issue29/32 OPEN; 001–044와 기존 hash inventory; canonical WORKFLOW/SPEC/Architecture/DB/Security Rules.
+- Allowed modification areas: 아래 TD1–TD8 정확한 Markdown 파일만. GitHub는 새 문서 브랜치 push, Draft PR 하나 생성/본문·증거 갱신, Issue32 상태·설계 인계 기록을 허용한다. 기존 승인·리뷰·실패 기록을 보존한다.
+- Forbidden modification areas: TD1–TD8 이외 모든 파일; 앱/서버/테스트 코드, 신규 또는 기존 Migration/SQL/hash, dependencies/runtime/workflows, canonical SPEC/PROJECT_STATE/Rules, Stage A와29 기록. 실제 SQL/Auth/DB/Storage/CDN/계정 조회·생성·MFA/권한/Bootstrap/Recovery/운영 자격 실행, Production/notice_all, Ready/merge/Issue 종료/기존 branch·evidence 삭제 금지.
+- Non-goals: B-1 Issue/구현, master_admin/ID 우회/self-grant, 정책 완화, P8 기간 숫자 결정, 새 독립 리뷰 PASS 발급.
+- Acceptance criteria:
+  - AC-10: remote main/기존 branch/clean tree/Issue29·32/열린 PR/PR34 review와 exact main CI를 확인하고 작업 전 TD1–TD8을 고정한다. 예상 충돌 시 STOP.
+  - AC-11: R-01–R-06별 결정 또는 차단 이유, 주체·경계, I/O/상태, ACL, 정상/거부, race/replay/compromise, 정확한 파일 후보, 실제 assertions, Reviewer evidence와 운영 조건을 연결한다.
+  - AC-12: 코드 기반 관리자 경로 전수 목록과 041/042/044·탈퇴/trigger/permit 잠금 그래프를 작성한다. 정적 분석을 Provider PASS 또는 deadlock-free로 쓰지 않는다.
+  - AC-13: old URL 폐쇄의 두 대안과 추천, 별도 ADR/전환 절차/격리 검증 환경을 작성한다. 미입증 경계는 PROVIDER_FEASIBILITY_BLOCKED로 유지한다.
+  - AC-14: E1–E9 신규·기존 정확한 파일, forward 후보, 인터페이스, 최소 범위, 테스트, feasibility·ADR·승인 의존성을 식별한다. 미확정은 SCOPE_REVIEW_REQUIRED이며 현재 코드 allowlist는 0개다.
+  - AC-15: N-01의 S-08→V5를 보완하고 S/V 양방향 연결을 확인한다. F-01–F-05 High/OPEN과 과거 승인·FAIL·리뷰를 보존한다.
+  - AC-16: pinned npm ci/Harness/diff/TD allowlist/44 migration hash·보호 파일을 확인하고 commit/push/remote SHA, Draft PR, Issue32 read-back, 최종 HEAD CI를 기록한다.
+  - AC-17: 최종 문서·SHA·CI·남은 Gate와 독립 Reviewer 인계 자료를 제공하고 지정된 기술 설계 상태로 보고 후 STOP한다. 구현 착수를 주장하지 않는다.
+- Required verification: Node24.11.1/npm11.6.2, safe DB_DRIVER=pglite/PGLITE_DATA=memory://, DATABASE_URL unset/NEXT_TELEMETRY_DISABLED=1의 npm ci --no-audit --no-fund, npm run check:harness, git diff --check 및 전체 base...HEAD 파일/보호 bytes/hash. 최종 PR HEAD의 기존 CI install/Harness/types/tests/build 관측. 실제 Provider·SQL·HTTP·합성 실험은 NOT_RUN.
+- Approval boundaries: 기술 선택은 독립 설계 리뷰와 feasibility 대기다. 제한 실험, 정확한 코드 범위와 사용자 구현 승인, 실제 운영자/Recovery Authority/P8/배포·전환·grant 승인은 각각 별도다.
+- ExecPlan: ../../docs/exec-plans/32-security-policy-contract.md
+- Evidence: ../evidence/32-security-policy-contract.md
+
+## 현재 Doc Allowlist — 작업 전 고정
+
+| ID | 정확한 파일 | 목적 |
+| --- | --- | --- |
+| TD1 | `docs/decisions/0004-admin-security-protocol.md` | MFA/Manifest, 운영 자격, 외부 원장/복원 기술 ADR |
+| TD2 | `docs/decisions/0005-verification-proof-delivery.md` | old URL/새 전달 경계 대안과 선택 |
+| TD3 | `docs/security/ISSUE32_ADMIN_SURFACE.md` | 실제 관리자 경로/RPC·service·saved form 계약 |
+| TD4 | `docs/security/ISSUE32_LOCK_GRAPH.md` | 기존 전체 관련 잠금·trigger와 새 순서/경쟁 검증 |
+| TD5 | `docs/development/ISSUE32_STORAGE_TRANSITION.md` | 보존·폐쇄·복구 전환 절차와 검증 환경 |
+| TD6 | `harness/tasks/32-security-policy-contract.md` | 현재 계약, N-01, checkpoint; 이전 계약 보존 |
+| TD7 | `docs/exec-plans/32-security-policy-contract.md` | 정확한 E1–E9 및 제한 feasibility/인계 계획 |
+| TD8 | `harness/evidence/32-security-policy-contract.md` | 관측 append만; 기존 이력 불변 |
+
+## Checkpoint
+
+- State: blocked
+- Branch: chore/32-technical-design-resolution
+- Last remote checkpoint SHA: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82 (완성 설계 push/remote/PR head 일치. 이 이후 최종 추적 commit의 SHA/CI는 아래 GitHub receipt에서 확인)
+- Last verified commit SHA: 89eb3123e81a4bcec2283ab13bb8dc9d25d66c82 (committed-head local Harness16/52·diff PASS; Provider/독립 리뷰 PASS 아님)
+- Last completed milestone: TD1–TD8 문서·정확한 E1–E9/PF 계약 작성과 정적 검증 완료. Draft PR35 생성·첨부, Issue32에 정확한 차단 상태 추가 후 기존 본문 보존/read-back 확인. 44 migration/hash와 과거 기록 보존.
+- Next exact action: 최종 추적 commit을 push한 뒤 같은 HEAD CI/remote/8-file diff를 PR35·Issue32 최종 receipt에 기록하고 STOP한다. 후속 Reviewer는 그 exact HEAD의 독립 설계 리뷰와 PF 제한 실험 승인 범위를 판정한다. 구현은 시작하지 않는다.
+- Blockers: R-01–R-06 및 F-01–F-05 High/OPEN. Provider/운영 신뢰 미검증, 독립 설계 리뷰·사용자 구현 승인 없음.
+- Checks still required: 최종 추적 commit의 CI/원격 read-back은 PR35·Issue32 receipt가 권위다. PF-01–PF-06/보안 S-V/새 독립 리뷰 NOT_RUN, 실제 운영 신뢰·P8 기간 미확인.
+
+[Draft PR35와 최종 SHA/CI receipt](https://github.com/lgm645/aichive/pull/35) · [Issue32 현재 상태/인계 receipt](https://github.com/lgm645/aichive/issues/32). 문서 내부의 이전 관측 SHA를 이 이후 commit의 PASS로 확대하지 않는다.
+
+## PR34 정책 계약 이력
+
+아래는 PR34 당시 계약과 checkpoint다. 현재 작업 범위/완료 상태는 위 Contract/Checkpoint를 따른다. S-08의 V5 추가만 이번 N-01 추적 보완이며 정책 의미는 그대로다.
 
 **POLICY_BASELINE_APPROVED_IMPLEMENTATION_BLOCKED_PENDING_DESIGN_REVIEW** · 2026-10-18 KST
 
 이 Task는 승인된 정책을 구현 수용 기준으로 고정한다. **현재 실행 범위는 문서뿐**이며 아래 S 기준/구현 후보는 코드 작성 허가가 아니다. 독립 설계 리뷰 이후에도 사용자의 별도 코드 구현 승인이 필요하다.
 
-## Contract
+## Historical Contract — PR34
 
 - Issue: https://github.com/lgm645/aichive/issues/32
 - Parent: https://github.com/lgm645/aichive/issues/29
@@ -64,7 +122,7 @@
 | S-05 | caller의 actor/operator/MFA/epoch 주장은 신뢰하지 않음. capability_manager 단독으로 네 업무 또는 proof 접근 불가. 각 기능의 개별 권한·목적·대상 제한과 least privilege 유지. | P1/P3; V4,V5 |
 | S-06 | 한 명/두 명/마지막 관리자의 deny-only Hold 뒤 오래된/새 세션의 보호 읽기·쓰기·queue·proof/image·앱 root 접근 거부. Stage A restriction도 계속 거부. 다섯 grant 행 보존; 별도 운영 자격의 emergency deny/Recovery는 독립 정책을 따른다. | P3/P4; V5,V6 |
 | S-07 | 완료된 Hold 이후 과거 Signed URL·direct Storage·fresh-origin·CDN·range/conditional 새 원본 접근 실패. 준비 중/전송 중 응답을 정확히 구분. 미검증 topology는 NOT_RUN/BLOCKED, 실패는 FAIL. 기존 Q&A Vault/Policy B와 D-05 보존. | P4; F-01; V6 |
-| S-08 | grant revoke/regrant, restriction release, Hold release, recovery 전 saved form/JWT/보안 세대 거부; 새 세대에서 새 확인/폼은 성공. 실제 다중 PostgreSQL 연결의 양순서 race·lock wait·deadlock·timeout에서 부분 grant/성공 감사 없음. | P2–P6; V2,V7 |
+| S-08 | grant revoke/regrant, restriction release, Hold release, recovery 전 saved form/JWT/보안 세대 거부; 새 세대에서 새 확인/폼은 성공. 실제 다중 PostgreSQL 연결의 양순서 race·lock wait·deadlock·timeout에서 부분 grant/성공 감사 없음. | P2–P6; V2,V5,V7 |
 | S-09 | 정상 실수의 마지막 root 제거 거부, 한 명 탈퇴 뒤 적격 한 명 임시 운영, 탈퇴자 정족수 제외/자동 이전 금지. 마지막/동시 탈퇴와 emergency Hold는 0명 RECOVERY_NEEDED 허용. 직접 RPC·cleanup과 일반 회원 탈퇴/구제권 보존. | P5; V7,V10 |
 | S-10 | A/B/C 복구: 한 명/양측 앱·MFA 상실, 기존 operator까지 상실한 뒤 별도 합성 신뢰 기반의 신규 자격 발급/승인/복구. 옛 operator/request/token 거부; 신뢰 근거·정족수 부재 STOP. withdrawn/restricted 부활·Bootstrap 재실행 없음. 실제 자격 가용성 증명과 구별. | P1/P6; F-02; V8,V9 |
 | S-11 | 여섯 목적별 기록과 최소 actor/target/action/time/version/operation/승인 provenance, 사유 분리. 무권한 조회/update/delete/truncate 거부, 실패를 성공 audit로 남기지 않음. 합성 unlink/폐기/backup 복원 차단과 최소 anti-replay 상태 유지. 비밀/원본 증빙 없음. | P8; V9,V11 |
@@ -78,7 +136,7 @@
 
 예상 밖 main/브랜치/작업 트리·겹치는 writer, 기존 Migration/hash 변조, 실제 데이터/Production 필요, 권한·PII·아키텍처 범위 확대, 5분 확인/현재 세대의 강제 불가, 기존 URL 폐쇄 불가, 복구 신뢰/정족수 부재, 안전하지 않은 잠금/부분 성공, 실제 보안 검증 실패 시 영향받는 경계를 STOP한다. 새 정책을 임의 발명하거나 기간 완화/TTL 대기/단독 복구로 우회하지 않는다. 실패한 독립 리뷰는 새 수정과 재리뷰 전까지 유지한다.
 
-## Checkpoint
+## Historical Checkpoint — PR34
 
 - State: ready-for-review
 - Branch: chore/32-security-policy-contract
